@@ -938,7 +938,7 @@ async function vSvc() {
     '<div><label>Search</label><input id="sq" placeholder="Reference, centre, centre ID, service"></div>' +
     '<div><label>From</label><input type="date" id="sfrom"></div><div><label>To</label><input type="date" id="sto"></div>' +
     '<div><label>Sort</label><select id="ssort"><option value="last_activity">Last activity</option><option value="created_at">Submitted</option><option value="ref">Reference</option><option value="centre_name">Centre</option><option value="status">Status</option></select></div>' +
-    '<div><button class="btn" id="sgo">Refresh</button> <button class="btn alt" id="scat">Catalogue</button> <button class="btn alt" id="sset">Settings</button></div></div></div><div id="sbody"><div class="skel"></div></div>' +
+    '<div><button class="btn" id="sgo">Refresh</button> <button class="btn alt" id="scat">Catalogue</button> <button class="btn alt" id="sset">Settings</button> <button class="btn alt" id="salerts">Desktop alerts</button></div></div></div><div id="sbody"><div class="skel"></div></div>' +
     '<p class="small mut">Requests from centre Owners (VLE360 → Income Opportunities). Techmin talks only to the centre, never to the customer. Documents are deleted 180 days after a request is closed. Payments are confirmed only by the registry with Razorpay (and every 15 minutes for pending ones).</p>';
   $('#sq').value = SVCF.q; $('#sfrom').value = SVCF.from; $('#sto').value = SVCF.to; $('#ssort').value = SVCF.sort;
   const load = async () => {
@@ -951,6 +951,7 @@ async function vSvc() {
   let tq; $('#sq').oninput = () => { clearTimeout(tq); tq = setTimeout(() => { SVCF.q = $('#sq').value; SVCF.page = 1; load(); }, 350); };
   $('#scat').onclick = svcCatalogue;
   $('#sset').onclick = svcSettings;
+  $('#salerts').onclick = async () => { if (typeof Notification === 'undefined') return msg('This browser cannot show desktop alerts.', 'bad'); const p = await Notification.requestPermission(); msg(p === 'granted' ? 'Desktop alerts are on for this browser.' : 'Desktop alerts were not allowed in this browser.', p === 'granted' ? 'ok' : 'bad'); };
   await load();
   if (SVCQ) $('#sst').innerHTML = '<option value="OPEN">Open</option><option value="">All</option>' + Object.keys(SVCQ.statuses).map(k => '<option value="' + k + '">' + esc(SVCQ.statuses[k]) + '</option>').join('');
   $('#sst').value = SVCF.status;
@@ -973,10 +974,21 @@ function svcLinesForm(items) {
 function svcLinesTable(x) {
   return '<table class="small"><thead><tr><th>Description</th><th>Taxable</th><th>GST</th><th>Total</th></tr></thead><tbody>' + x.lines.map(l => '<tr><td class="w">' + esc(l.description) + '</td><td>' + svcMoney(l.taxable) + '</td><td>' + svcMoney(l.tax) + ' (' + l.gst_rate + '%)</td><td>' + svcMoney(l.total) + '</td></tr>').join('') + '<tr><th>Total</th><th>' + svcMoney(x.taxable) + '</th><th>' + svcMoney(x.tax) + ' ' + esc(x.tax_split || '') + '</th><th>' + svcMoney(x.total) + '</th></tr></tbody></table>';
 }
+const SVCD = {}; // requests opened in this console tab (memory only), shown at once and refreshed
 async function svcOpen(id) {
-  $('#m').innerHTML = '<h1>Service request</h1><div id="flash"></div><div class="card"><div class="skel"></div><div class="skel"></div></div>';
+  const have = SVCD[id];
+  if (have) svcDetailDraw(have); else $('#m').innerHTML = '<h1>Service request</h1><div id="flash"></div><div class="card"><div class="skel"></div><div class="skel"></div></div>';
   let r;
-  try { r = await call('admin.vle_svc_get', id.startsWith('ref:') ? { ref: id.slice(4) } : { req_id: id }); } catch (e) { SVCOPEN = ''; $('#m').innerHTML = '<h1>Service request</h1><div class="msg bad">' + esc(e.message) + '</div><p><button class="btn alt" id="sback">Back</button></p>'; $('#sback').onclick = vSvc; return; }
+  try { r = await call('admin.vle_svc_get', id.startsWith('ref:') ? { ref: id.slice(4) } : { req_id: id }); } catch (e) { if (have) { msg('Showing the last copy. ' + e.message, 'bad'); return; } SVCOPEN = ''; $('#m').innerHTML = '<h1>Service request</h1><div class="msg bad">' + esc(e.message) + '</div><p><button class="btn alt" id="sback">Back</button></p>'; $('#sback').onclick = vSvc; return; }
+  SVCD[r.req_id] = r;
+  if (tab !== 'vleo' || (SVCOPEN && SVCOPEN !== id && SVCOPEN !== r.req_id)) return;
+  SVCOPEN = r.req_id;
+  if (have && JSON.stringify(have) === JSON.stringify(r)) return;
+  const typed = $('#smf') ? $('#smf').text.value : '';
+  svcDetailDraw(r);
+  if (typed && $('#smf')) $('#smf').text.value = typed;
+}
+function svcDetailDraw(r) {
   SVCOPEN = r.req_id;
   const docs = Object.fromEntries(r.documents.map(d => [d.doc_id, d]));
   const L = svcLinesForm(r.items);
@@ -999,7 +1011,7 @@ async function svcOpen(id) {
     '<div class="card"><h3>Conversation</h3><div id="sthr">' + (r.messages.map(m => '<div style="border-left:3px solid ' + (m.visibility === 'INTERNAL' ? 'var(--gold)' : m.author_kind === 'VLE' ? 'var(--teal)' : m.author_kind === 'SYSTEM' ? 'var(--line)' : 'var(--navy)') + ';padding:6px 10px;margin:8px 0;' + (m.visibility === 'INTERNAL' ? 'background:#fffbeb' : '') + '"><div class="small"><b>' + esc(m.author) + '</b> · ' + dt(m.at) + (m.visibility === 'INTERNAL' ? ' · <span class="badge b-warn">internal note — not shown to the centre</span>' : '') + (m.author_kind === 'TECHMIN' && m.visibility === 'PUBLIC' ? (m.read_at ? ' · read by centre' : ' · not read yet') : '') + '</div><div style="white-space:pre-wrap">' + esc(m.body) + '</div>' + (m.docs.length ? '<div>' + m.docs.map(x => docs[x] ? docBtn(docs[x]) : '').join(' ') + '</div>' : '') + '</div>').join('') || '<p class="mut">No messages yet.</p>') + '</div>' +
     '<form id="smf"><label>Message</label><textarea name="text" rows="3" placeholder="Reply, ask for documents or post an update"></textarea><div class="chk" style="margin:8px 0"><label><input type="checkbox" name="internal"> Internal note (not shown to the centre)</label><label><input type="checkbox" name="ask"> This asks the centre for information or documents</label></div><p><button class="btn">Send</button></p></form></div>' +
     '<div class="card"><h3>Activity and audit</h3><div class="tw"><table class="small"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>From</th><th>To</th><th>Detail</th></tr></thead><tbody>' + r.audit.slice().reverse().map(a => '<tr><td>' + dt(a.at) + '</td><td>' + esc(a.actor) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.old_value) + '</td><td>' + esc(a.new_value) + '</td><td class="w">' + esc(a.detail) + '</td></tr>').join('') + '</tbody></table></div></div>';
-  const again = () => svcOpen(r.req_id);
+  const again = () => { delete SVCD[r.req_id]; return svcOpen(r.req_id); };
   const act = async (fn, okMsg) => { try { await fn(); await again(); msg(okMsg); } catch (e) { msg(e.message, 'bad'); } };
   $('#sback').onclick = () => { SVCOPEN = ''; vSvc(); };
   document.querySelectorAll('[data-sdoc]').forEach(b => b.onclick = async () => { try { const d = await call('admin.vle_svc_doc', { doc_id: b.dataset.sdoc }); const bin = atob(d.data); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: d.mime })); a.download = d.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); msg('Downloaded — recorded in the audit log.'); } catch (e) { msg(e.message, 'bad'); } });
@@ -1016,7 +1028,16 @@ async function svcOpen(id) {
   document.querySelectorAll('[data-srefund]').forEach(b => b.onclick = () => { const why = prompt('Reason for the FULL refund through Razorpay'); if (why && confirm('Refund the full amount to the centre through Razorpay? This cannot be undone.')) act(() => call('admin.vle_svc_refund', { pay_id: b.dataset.srefund, reason: why, confirm: true }), 'Refund started.'); });
   document.querySelectorAll('[data-sdisp]').forEach(b => b.onclick = () => { const n = prompt('Dispute details (Razorpay case number)'); if (n) act(() => call('admin.vle_svc_dispute', { pay_id: b.dataset.sdisp, note: n }), 'Marked as disputed.'); });
   document.querySelectorAll('[data-sdres]').forEach(b => b.onclick = () => { const n = prompt('How was the dispute resolved?'); if (n) act(() => call('admin.vle_svc_dispute', { pay_id: b.dataset.sdres, note: n, resolved: true }), 'Dispute closed.'); });
-  $('#smf').onsubmit = ev => { ev.preventDefault(); const f = ev.target; act(() => call('admin.vle_svc_msg', { req_id: r.req_id, text: f.text.value, internal: f.internal.checked, ask_info: f.ask.checked }), f.internal.checked ? 'Internal note saved.' : 'Message sent to the centre.'); };
+  $('#smf').onsubmit = async ev => {
+    ev.preventDefault(); const f = ev.target; const text = f.text.value, internal = f.internal.checked;
+    const b = f.querySelector('button'); b.disabled = true;
+    try {
+      await call('admin.vle_svc_msg', { req_id: r.req_id, text, internal, ask_info: f.ask.checked });
+      const cur = Object.assign({}, r, { messages: r.messages.concat([{ msg_id: 'local', at: new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 19), author_kind: 'TECHMIN', author: 'Techmin (admin)', visibility: internal ? 'INTERNAL' : 'PUBLIC', body: text, docs: [], read_at: '' }]) });
+      SVCD[r.req_id] = cur; svcDetailDraw(cur); msg(internal ? 'Internal note saved.' : 'Message sent to the centre.');
+      svcOpen(r.req_id);
+    } catch (e) { b.disabled = false; msg(e.message, 'bad'); }
+  };
 }
 async function svcCatalogue() {
   let c;
@@ -1041,6 +1062,50 @@ async function svcSettings() {
   $('#ssback').onclick = vSvc;
   $('#ssf').onsubmit = async ev => { ev.preventDefault(); const f = ev.target; try { await call('admin.vle_svc_settings', { values: { notify_email: f.notify.value, console_url: f.url.value, enabled: f.on.checked } }); msg('Saved.'); } catch (e) { msg(e.message, 'bad'); } };
 }
+
+// ---------- live updates (3.9.0): new centre messages and ticket replies show within seconds ----------
+let LIVE = null;
+const liveCall = (a, x) => (typeof call0 === 'function' ? call0 : call)(a, x);
+function liveDot(t, on) { const a = document.querySelector('#nav a[data-t="' + t + '"]'); if (!a) return; let d = a.querySelector('.livedot'); if (on && !d) { d = document.createElement('span'); d.className = 'livedot'; d.textContent = 'new'; d.style.cssText = 'margin-left:auto;background:#f4c542;color:#12345a;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:800'; a.appendChild(d); } if (!on && d) d.remove(); }
+function liveToast(text, t) {
+  let box = document.getElementById('livebox');
+  if (!box) { box = document.createElement('div'); box.id = 'livebox'; box.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:360px'; document.body.appendChild(box); }
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+  b.style.cssText = 'text-align:left;border:0;border-left:4px solid #f4c542;background:#12345a;color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(18,52,90,.3);font:600 13.5px/1.4 inherit;cursor:pointer';
+  b.onclick = () => { b.remove(); tab = t; show(); };
+  box.appendChild(b); setTimeout(() => b.remove(), 20000);
+  try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) { const n = new Notification('Techmin Console', { body: text, tag: 'tc-' + t }); n.onclick = () => { window.focus(); tab = t; show(); n.close(); }; } } catch (e) { /* optional */ }
+  if (!/^\(\d+\)/.test(document.title)) document.title = '(1) ' + document.title;
+}
+async function liveSvc() {
+  if (tab !== 'vleo') { liveDot('vleo', true); liveToast('New activity in Income Opportunities.', 'vleo'); return; }
+  liveToast('New activity in Income Opportunities — updated on screen.', 'vleo');
+  if (SVCOPEN) svcOpen(SVCOPEN);
+  else if (!(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) vSvc();
+}
+async function liveTkt() {
+  if (tab !== 'vlet' || !VT) { liveDot('vlet', true); liveToast('New activity in Support tickets.', 'vlet'); return; }
+  liveToast('New activity in Support tickets — updated on screen.', 'vlet');
+  const typed = $('#tfm') ? $('#tfm').text.value : '';
+  try { VT = await vtCall('admin.vle_tickets'); vtDraw(); } catch (e) { return; }
+  if (typed) { let n = 0; const put = () => { if ($('#tfm') && !$('#tfm').text.value) $('#tfm').text.value = typed; else if (++n < 20) setTimeout(put, 300); }; setTimeout(put, 300); }
+}
+async function liveTick() {
+  try {
+    if (KEY) {
+      const s = await liveCall('admin.vle_svc_updates', {});
+      if (!LIVE) LIVE = { svc: s.svc, tkt: s.tkt };
+      const svc = s.svc && s.svc !== LIVE.svc, tkt = s.tkt && s.tkt !== LIVE.tkt;
+      LIVE = { svc: s.svc || LIVE.svc, tkt: s.tkt || LIVE.tkt };
+      if (svc) liveSvc();
+      if (tkt) liveTkt();
+    }
+  } catch (e) { /* registry slow or offline: next round */ }
+  setTimeout(liveTick, document.hidden ? 30000 : 7000);
+}
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('#nav a'); if (a) { liveDot(a.dataset.t, false); document.title = document.title.replace(/^\(\d+\) /, ''); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = document.title.replace(/^\(\d+\) /, ''); });
+setTimeout(liveTick, 4000);
 
 const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
 setHH(); window.addEventListener('resize', setHH); new MutationObserver(setHH).observe(document.querySelector('header'), { childList: true, subtree: true, attributes: true });
