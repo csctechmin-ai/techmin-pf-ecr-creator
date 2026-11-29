@@ -4,6 +4,8 @@ VLE360 is office software for CSC, Akshaya, E-Seva and Jan Seva centres: billing
 
 **Early access.** VLE360 is in early access: it is still being developed, features and screens may change, and some errors may remain. Keep regular backups, check important figures before you rely on them, and report problems to {{email}}.
 
+**Version 3.9.0 (29 November 2026): Income Opportunities** — offer Techmin's professional tax, accounting, registration and compliance services to your customers, and follow every request, message, quotation and payment in VLE360. See *Income Opportunities (version 3.9.0)* below.
+
 **Version 3.8.0 (28 November 2026): VLEBook is now VLE360 — The Operating System for VLEs.** Your data, licence, plan price, web address and backups do not change. Why the name changed: see *VLE360 (formerly VLEBook)* in section 4. Also new: **Send to counter by QR** (customers send photos and PDFs from their phone, at no extra cost), a **UPI QR with the balance due** on bills, a **Dues** list with WhatsApp reminders, **Quick size** (exact KB), photo clean-up, passport photo background / joint photo / name and date, **Aadhaar prints that follow UIDAI**, a **rate list**, **family members**, more reminder types and 7 new templates. See *New in version 3.8.0* in section 4.
 
 **Version 3.7.0 (27 November 2026):** **Document Studio** — type letters, applications and legal drafts in Malayalam, Hindi or English (type in English letters and pick the Malayalam / Hindi word), 9 office templates and 85 legal drafts; everything is saved in VLE360 by itself and is in your backups. Open *Document Studio* in the menu (Digital Studio). See *Document Studio (version 3.7.0)* in section 4. Also new: **Faircent Sub DSA Partner** — the Owner can apply to join Techmin as a Sub DSA partner of Faircent (menu → Partner Programmes → *Faircent Sub DSA*); see *Faircent Sub DSA Partner (version 3.7.0)*.
@@ -137,6 +139,35 @@ Expenses, transfers and daily closing (the books in **Books & GST** follow these
 
 ### Staff Commission
 Set each staff member's commission (percentage or fixed per service, daily or monthly). See what is payable today or this month and record payouts.
+
+### Income Opportunities (version 3.9.0)
+Menu → Partner Programmes → **Income Opportunities** (Owner only; every plan and the free trial; needs the internet).
+
+Techmin Wealth Partners offers professional services — GST, income tax, TDS, audit, accounting, company and LLP registration and filings, trademarks, FSSAI and export certificates, other business registrations and legal drafting — that you can offer to your customers. **You stay the single point of contact for your customer; Techmin works with you only and never contacts your customer.** No prices are shown in the list; Techmin sends a quotation for each request. Service names and descriptions are shown in English, as Techmin writes them.
+
+**Sending a request (tab *Browse & Request Services*)**
+1. Search or open a category. A short description is shown under every service. Tick one or more services; the count and the *Selected services* list show what you picked (× removes one).
+2. Your centre name, VLE360 ID, registered mobile and email are filled in from your registration with Techmin and cannot be changed here (raise a Help & Support ticket to correct them). There are no fields for the customer's name or contact.
+3. Describe what the customer needs (at least 15 letters) — business details, deadlines and instructions. Do not write passwords or OTPs. Add a requested completion date if you have one.
+4. Attach documents: PDF, JPG or PNG only, up to 10 files of 10 MB each (VLE360 checks the real file type, not only the name). Use *Quick size* in PDF & Image Studio if a file is larger.
+5. Tick the consent: you are authorised by your customer to share these details and documents with Techmin for this service.
+6. Press **Submit Service Request**. If no service is ticked, VLE360 says *Please select at least one service before submitting your request*, moves you to the list and sends nothing. Pressing twice or a network retry never creates a second request.
+
+Only after Techmin's registry confirms the request do you see its reference (for example *V360-SR-2026-000001*) and the status *Request Submitted – Awaiting Techmin Review*. Techmin gets a notice in its console and an email (without the documents or your requirement text).
+
+**Following requests (tab *My Service Requests*)**
+- Counts at the top: Open requests, Awaiting your action, Awaiting Techmin, Payment pending, Completed. The same counts appear on the dashboard card *Income Opportunities — My Service Requests*.
+- Filter by status, service and date, or search by reference. *New update* marks a request with something new from Techmin.
+- **Open request & conversation** shows: each service with its own status (one service can be completed while another is still in progress), your requirement, the status history with dates, the documents, the quotation, payments and the conversation.
+- **Conversation:** write to Techmin and attach more documents while the request is open. Your messages show *Read by Techmin* once read. When Techmin needs something, the status becomes *Additional Information Required from VLE* and the card says *Your action needed*.
+- **Quotation:** Techmin's quotation lists each line with the taxable value, GST and total (CGST + SGST for Kerala centres, IGST for other States). Ask questions in the conversation, then **Accept quotation** or **Reject** (with a reason). An expired quotation cannot be accepted — ask for a new one.
+- **Payment:** Techmin then sends a payment request. **Pay … with Razorpay** opens Razorpay's own window (UPI, cards, net banking or wallets; VLE360 never sees your card or bank details). The payment is marked paid only after Techmin's registry has checked it with Razorpay; if the window closed or the internet dropped, press **Check payment** — Techmin also checks pending payments every 15 minutes. After that, **Download receipt** (a payment receipt; Techmin issues the GST tax invoice separately). Paying does not complete the service: Techmin marks each service completed when the work is done.
+- **Cancel this request** (with a reason) is possible until payment is received. After that, write to Techmin in the conversation.
+- **Closed requests** (Completed, Declined by Techmin or Cancelled) keep their full history, but new messages cannot be added. If something more is needed, ask Techmin through Help & Support; Techmin can reopen the request.
+
+**Statuses:** Request Submitted – Awaiting Techmin Review · Under Techmin Review · Additional Information Required from VLE · Quotation Shared – Awaiting VLE Decision · Payment Requested – Awaiting VLE Payment · Payment Received – Awaiting Processing · In Progress · On Hold – Awaiting External Authority / Information · Completed · Declined by Techmin · Cancelled.
+
+**Documents are kept** in Techmin's private storage, in a separate folder for each request, and are **deleted 180 days after the request is closed**. Messages and the activity record are kept. Requests, messages and documents are not stored on your computer (only the dashboard counts are).
 
 ### VLE360 (formerly VLEBook) — version 3.8.0
 From version 3.8.0 the software is called **VLE360 — The Operating System for VLEs**, with a new logo. Each user who used VLEBook before sees a short note about this once.

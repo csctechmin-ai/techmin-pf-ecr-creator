@@ -1629,6 +1629,37 @@
     ],
     "right": 0
    }
+  },
+  "opportunities": {
+   "title": "Income Opportunities: Techmin's professional services for your customers",
+   "summary": "Send a customer's GST, tax, registration or compliance work to Techmin, and follow messages, quotation, payment and completion in VLE360.",
+   "what": "A screen (menu → Partner Programmes → Income Opportunities) with Techmin's list of professional services. You select services, describe the customer's need, attach documents and send a service request. Each request has its own tracking page and conversation with Techmin.",
+   "why": "You can offer your customers work that needs a professional (GST, income tax, company or LLP filings, trademarks, FSSAI and more) while you stay their single point of contact.",
+   "before": [
+    "Owner sign-in and internet. The computer must be registered with Techmin (Users & Licence → Check licence online once).",
+    "Your customer's permission to share the details and documents.",
+    "Documents as PDF, JPG or PNG, up to 10 MB each."
+   ],
+   "steps": [
+    "Open Income Opportunities. Search or open a category and tick one or more services — read the short description under each.",
+    "Check your centre details on the right (from your registration; they cannot be changed here).",
+    "Describe what the customer needs, add a date if there is a deadline and attach the documents.",
+    "Tick the consent and press Submit Service Request. Note the reference (V360-SR-…).",
+    "Open My Service Requests to follow it: reply to Techmin, add documents, accept or reject the quotation and pay the payment request with Razorpay.",
+    "Download the receipt after payment. Techmin marks each service completed when the work is done."
+   ],
+   "result": "A request with a reference, a status you can follow, a conversation with Techmin and a receipt for every verified payment.",
+   "careful": "Techmin never contacts your customer — you pass on questions and results. Never write passwords or OTPs. A payment counts only after Techmin's registry has checked it with Razorpay; paying does not complete the service by itself. Documents are deleted 180 days after the request is closed.",
+   "wrong": "If nothing is ticked, VLE360 asks you to select at least one service and sends nothing. If a document is refused, convert it to PDF or make it smaller with Quick size. If the payment window closed, press Check payment.",
+   "check": {
+    "q": "Who does Techmin talk to about the customer's work?",
+    "a": [
+     "Only the centre (you)",
+     "The customer directly",
+     "Both, by email"
+    ],
+    "right": 0
+   }
   }
  },
  "tours": {
@@ -1799,6 +1830,14 @@
   "maskedaadhaar": {
    "term": "Masked Aadhaar",
    "def": "An Aadhaar where the first 8 digits are hidden as XXXX XXXX and only the last 4 digits show, as UIDAI describes it."
+  },
+  "servicerequest": {
+   "term": "Service request",
+   "def": "One request to Techmin in Income Opportunities, for one or more services, with a reference like V360-SR-2026-000001, its own status, conversation, documents, quotation and payments."
+  },
+  "quotation": {
+   "term": "Quotation",
+   "def": "Techmin's price for a service request: each line with the taxable value, GST and total. You accept or reject it before a payment request is sent."
   }
  },
  "faq": {
@@ -1897,6 +1936,14 @@
   "qrprivacy": {
    "q": "Can Techmin see the files customers send by QR?",
    "a": "No. The phone locks (encrypts) each file with a key that is only in the QR code shown at your counter; that key never reaches Techmin. Techmin's relay holds only the locked file and deletes it as soon as your counter receives it, and every session within 30 minutes. The files are not saved in VLE360's data either."
+  },
+  "svcprivacy": {
+   "q": "What happens to the documents I send in Income Opportunities?",
+   "a": "They go to Techmin only after you tick the consent, are kept in Techmin's private storage in a separate folder for that request, are used only for that service, and are deleted 180 days after the request is closed. Emails to Techmin carry only the reference, centre details and service names. Nothing is stored on your computer except the dashboard counts."
+  },
+  "svcpayment": {
+   "q": "I paid but the request still shows payment pending. What now?",
+   "a": "Press Check payment on the request. VLE360 marks a payment as paid only after Techmin's registry confirms it with Razorpay; Techmin also checks pending payments every 15 minutes. If money was taken but no payment is found, Razorpay usually returns it within 5–7 working days. You can also write to Techmin in the request's conversation."
   }
  }
 }

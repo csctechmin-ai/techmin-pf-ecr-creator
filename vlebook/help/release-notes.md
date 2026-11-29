@@ -2,6 +2,15 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 3.9.0 — 29 November 2026
+
+- **New: Income Opportunities** (menu → Partner Programmes; Owner only; every plan and the free trial). Offer Techmin Wealth Partners' professional services (102 services in 10 categories — GST, income tax and audit, company, LLP, trademark, FSSAI and export, registrations, legal drafting, logo design) to your customers. Select one or more services (search, categories, a short description under each), describe the requirement, tick consent, attach PDF/JPG/PNG documents (10 files, 10 MB each) and submit. Your centre details come from your Techmin registration and cannot be edited; no customer contact fields; Techmin works only with you.
+- **My Service Requests**: counts (open, awaiting you, awaiting Techmin, payment pending, completed), filters, and a tracking page per request with per-service status, status history, documents, quotation, payments and a two-way conversation with read marks. Dashboard card with the same counts.
+- **Quotation and payment**: accept or reject Techmin's quotation (GST shown per line); pay a payment request in Razorpay's window. Marked paid only after Techmin's registry has checked it with Razorpay (also every 15 minutes for pending payments); receipt after confirmation; paying never completes a service by itself.
+- **Techmin Console → Income Opportunities**: queue with filters, search, sorting and pages; each request with verified centre details, each service as a line with its own status and internal note, documents (every download logged), conversation and internal notes, quotation, payment request, Razorpay check, refund and dispute, status changes only along allowed steps, reopening with a reason, full activity record, and an editable service catalogue.
+- Documents are kept in a private Techmin folder per request and deleted 180 days after the request is closed. Legal documents version 1.28: Privacy Policy, Terms, Disclaimer and Refund Policy updated for Income Opportunities.
+- Techmin's registry was updated (new VLEBookServices.gs; VLEBook.gs routes vle.svc_* and admin.vle_svc_*).
+
 ## Version 3.8.0 — 28 November 2026
 
 - **New name: VLE360 — The Operating System for VLEs** (was VLEBook), with a new logo and app icon. Another company sells a different product called “VLE Book” to the same centres; a clearly different name avoids mix-ups. Each user who used VLEBook before sees a one-time note explaining this. Data, licences, plans and prices, the web address, backups and sign-in do not change; the sync folder *VLEBook-sync*, the backup tag *VLEBOOK_BACKUP*, database names and the Windows Print Bridge files keep their names so that nothing breaks. tools.complypro.co.in/vle360/ opens the same app.

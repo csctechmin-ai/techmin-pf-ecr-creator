@@ -64,6 +64,8 @@ Renewal Reminders, Original Documents & Privacy, Help & Support tickets and the 
 
 **Version 3.8.0.** The software is now called VLE360 (formerly VLEBook). Licences, plans, prices, invoices and refunds are not affected by the new name. *Send to counter by QR* is included in every plan at no extra charge; it is not sold or refunded separately.
 
+**Income Opportunities payments (from version 3.9).** Payments for professional services are made to Techmin Wealth Partners against a payment request in VLE360, in Razorpay's window. (a) Before work starts, if a request is cancelled or declined after payment, Techmin refunds the amount paid in full through Razorpay to the same payment method. (b) After work has started, a refund (full or part) is decided by Techmin according to the work done and any government fees already paid, which cannot be recovered; write to Techmin in the request's conversation. (c) If a payment was charged twice or an amount does not match, Techmin refunds the excess after checking with Razorpay. (d) Refunds started by Techmin are recorded in the request; banks usually credit them within 5–7 working days. (e) If money was taken but no payment reached Techmin, Razorpay usually returns it automatically within 5–7 working days. These terms do not change the refund terms for VLE360 subscriptions above.
+
 ## 6. How to ask for a refund
 
 Email **{{email}}** with your centre name, Centre ID and Device Code (Users & Licence), the payment reference / UTR and the reason. You will receive an acknowledgement within 2 working days.

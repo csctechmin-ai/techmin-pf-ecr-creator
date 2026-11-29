@@ -642,3 +642,28 @@ Refresh responses दबाएँ। गूगल फ़ॉर्म्स स�
 | कार्ड प्रिंट से पहले *आधार — केवल व्यक्तिगत प्रति* | VLE360 UIDAI का पालन करता है: ई-आधार से प्रिंट व्यक्तिगत प्रति होते हैं, आधिकारिक आधार PVC कार्ड नहीं | ग्राहक की अपनी प्रति के लिए *व्यक्तिगत प्रति प्रिंट करें* दबाएँ, या आधिकारिक कार्ड चाहिए तो *UIDAI का myAadhaar पोर्टल खोलें*। |
 | *VLEBook* नाम अब भी दिखता है (सिंक फ़ोल्डर, बैकअप फ़ाइल, Windows पर प्रिंट ब्रिज) | ये नाम जान-बूझकर रखे गए हैं ताकि सिंक, बैकअप और प्रिंटिंग चलते रहें | कुछ नहीं करना है। |
 
+## संस्करण 3.9.0 — आय के अवसर (Income Opportunities)
+
+| क्या दिखता है | क्यों | क्या करें |
+|---|---|---|
+| *Only the Owner of the centre can send service requests to Techmin* | Manager, Operator या Accountant के रूप में साइन-इन | मालिक से साइन-इन करवाएँ। अनुरोधों में ग्राहक के दस्तावेज़ होते हैं, इसलिए केवल मालिक भेज सकता है। |
+| *No connection to Techmin* / *Income Opportunities needs the internet* | कंप्यूटर ऑफ़लाइन है या Techmin तक नहीं पहुँचा | इंटरनेट जोड़ें और *Try again* दबाएँ। इन अनुरोधों के लिए कंप्यूटर पर कुछ नहीं रखा जाता। |
+| *This computer is not registered with Techmin yet* | इस कंप्यूटर पर लाइसेंस ऑनलाइन नहीं जाँचा गया | Users & Licence → *Check licence online* एक बार खोलें, फिर Income Opportunities खोलें। |
+| *Please select at least one service before submitting your request* | कोई सेवा टिक नहीं है | सूची में एक या अधिक सेवाएँ टिक करें; कुछ नहीं भेजा गया। |
+| *Describe the customer's requirement (at least 15 letters)* | ज़रूरत का बॉक्स खाली या बहुत छोटा है | लिखें कि ग्राहक को क्या चाहिए, समय-सीमा के साथ। |
+| *Tick the box to confirm you are authorised…* | सहमति टिक नहीं है | केवल तभी टिक करें जब ग्राहक ने विवरण और दस्तावेज़ साझा करने की अनुमति दी हो। |
+| *Only PDF, JPG or PNG files* | Word, Excel, ZIP या अन्य फ़ाइल, या .pdf नाम दी गई दूसरी फ़ाइल | दस्तावेज़ को PDF के रूप में सेव/प्रिंट करें, या फ़ोटो (JPG) लें। |
+| *Larger than 10 MB* / *Up to 10 documents at a time* | हर अपलोड की सीमा | *Quick size* से फ़ाइल छोटी करें; और दस्तावेज़ बाद में बातचीत में भेजें। |
+| संदर्भ दिखने के बाद *Some documents were not uploaded* | अपलोड के समय इंटरनेट चला गया | अनुरोध सेव है। उसे खोलें और बचे दस्तावेज़ बातचीत में जोड़ें। |
+| *A selected service is no longer offered* | Techmin ने वह सेवा बंद कर दी | सूची ताज़ा करें और फिर चुनें। |
+| *Your centre has sent 20 service requests today* | केंद्र की दैनिक सीमा | बाकी कल भेजें, या कई सेवाएँ एक ही अनुरोध में रखें। |
+| *Techmin is not taking new service requests right now* | Techmin ने नए अनुरोध रोके हैं | पुराने अनुरोध देखते रहें; बाद में कोशिश करें। |
+| लिखते समय *This request is closed* | पूर्ण, अस्वीकृत या रद्द अनुरोध केवल पढ़ने के लिए हैं | Help & Support से Techmin को फिर खोलने के लिए कहें, या नया अनुरोध भेजें। |
+| *This quotation has expired* | उसकी *valid until* तारीख बीत गई | बातचीत में Techmin से नया कोटेशन माँगें। |
+| *Online payment is not available right now* | Techmin की ओर से Razorpay सेट नहीं है | बातचीत में Techmin को लिखें। |
+| *The payment window was closed…* / भुगतान *started — not confirmed yet* दिखाता है | पुष्टि से पहले Razorpay विंडो बंद हुई या इंटरनेट गया | **Check payment** दबाएँ। Techmin भी हर 15 मिनट में जाँचता है। पैसा कटा पर भुगतान न मिले तो Razorpay आमतौर पर 5–7 कार्य दिवस में लौटा देता है। |
+| *The amount paid does not match the request* | Razorpay तक अलग राशि पहुँची | भुगतान नहीं माना जाता; Techmin जाँचता है। बातचीत में लिखें। |
+| *This payment request has expired* | नियत तारीख बीत गई | Techmin से नया भुगतान अनुरोध माँगें। |
+| रद्द करते समय *Work has started after payment* | भुगतान हो चुके अनुरोध को VLE360 से रद्द नहीं किया जा सकता | बातचीत में Techmin को लिखें। |
+| दस्तावेज़ पर *deleted* | अनुरोध बंद हुए 180 दिन हो गए | इतिहास रहता है; दस्तावेज़ वापस नहीं लाए जा सकते। |
+
