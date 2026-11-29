@@ -414,7 +414,7 @@
    "src": [
     "js/core/printservice.js",
     "js/modules/printdialog.js",
-    "print-bridge/VLEBook-Print-Bridge.ps1"
+    "print-bridge/VLE360-Print-Bridge.ps1"
    ]
   },
   {
@@ -426,8 +426,8 @@
    "added": "3.5.0",
    "updated": "3.5.0",
    "src": [
-    "print-bridge/Install VLEBook Print Bridge.cmd",
-    "print-bridge/VLEBook-Print-Bridge.ps1",
+    "print-bridge/Install VLE360 Print Bridge.cmd",
+    "print-bridge/VLE360-Print-Bridge.ps1",
     "js/core/printservice.js"
    ]
   },
