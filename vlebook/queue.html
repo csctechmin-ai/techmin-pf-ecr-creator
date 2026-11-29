@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Queue display — VLE360</title>
+  <link rel="icon" href="icons/favicon-32.png">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: 'Segoe UI', 'Nirmala UI', Roboto, Arial, sans-serif; background: #0F2B46; color: #fff; display: flex; flex-direction: column; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 2vh 3vw; background: #0A1F33; }
+    header b { font-size: 3.2vh; }
+    header span { font-size: 2.6vh; opacity: .85; }
+    main { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 2vw; padding: 3vh 3vw; }
+    .now { background: #087E8B; border-radius: 2vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .now small { font-size: 3.4vh; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+    .now .tok { font-size: 22vh; font-weight: 800; line-height: 1; margin: 2vh 0; }
+    .now .ctr { font-size: 5vh; font-weight: 700; }
+    .side { display: flex; flex-direction: column; gap: 2vh; }
+    .box { background: rgba(255,255,255,.08); border-radius: 1.6vh; padding: 2vh 2vw; }
+    .box h2 { margin: 0 0 1vh; font-size: 2.8vh; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+    .row { display: flex; justify-content: space-between; font-size: 4vh; padding: .6vh 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .row:last-child { border: 0; }
+    .next { font-size: 8vh; font-weight: 800; color: #F4C542; }
+    .wait { display: flex; flex-wrap: wrap; gap: 1vh; font-size: 3.4vh; }
+    .wait span { background: rgba(255,255,255,.14); border-radius: 1vh; padding: .4vh 1.2vw; }
+    footer { text-align: center; font-size: 2vh; opacity: .7; padding: 1vh; }
+    .flash { animation: flash 1s ease-in-out 3; }
+    @keyframes flash { 50% { background: #F4C542; color: #0F2B46; } }
+    .msg { margin: auto; font-size: 3vh; text-align: center; padding: 4vh; }
+  </style>
+</head>
+<body>
+  <header><b id="q-centre">VLE360</b><span id="q-clock"></span></header>
+  <main id="q-main"><div class="msg">Loading the queue…</div></main>
+  <footer>Please wait for your token number to be called · Shows token numbers only · VLE360</footer>
+  <script src="js/queue-display.js"></script>
+</body>
+</html>

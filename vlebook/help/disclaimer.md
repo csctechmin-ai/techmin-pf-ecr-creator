@@ -56,6 +56,8 @@ PDF & Image Tools and the Document Workbench process files on the centre's compu
 
 **Income Opportunities (from version 3.9).** The service names and short descriptions in Income Opportunities are general information to help choose a service; they are not legal, tax or professional advice and do not say that a registration, filing, certificate or audit applies to a particular customer. Applicability, eligibility, scope, government fees and timelines are confirmed by Techmin for each request in its quotation and conversation. VLE360 does not decide outcomes with any government authority and does not guarantee them. The GST shown in a quotation or payment request is entered by Techmin for that service; VLE360 calculates the totals from it but does not decide the tax treatment.
 
+**VLE Operations and Mini Website (from version 4.0).** Job statuses, due dates, appointment times, queue tokens and complaint targets are what the centre records and sets; VLE360 does not read government portals or guarantee any processing time, and complaint targets are not legal or statutory deadlines. Reminders appear only while VLE360 is open on a computer. A centre's Mini Website is written and published by that centre; Techmin checks new pages and address or name changes, but does not verify every statement, service or charge shown, and the page is not a government website. Requests sent from a centre's page reach that centre only; the centre decides whether and when to respond.
+
 ## 5. Techmin Updates and blog
 
 Notices and blog articles shown in VLE360 are for general information. They may be summaries and may not reflect the latest change in law or procedure. Always confirm with the official source.

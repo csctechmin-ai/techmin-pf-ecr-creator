@@ -1,6 +1,6 @@
 {
- "doc_version": "1.9",
- "vlebook_version": "3.9.0",
+ "doc_version": "2.0",
+ "vlebook_version": "4.0.0",
  "updated": "2026-11-29",
  "languages": [
   "en",
@@ -53,7 +53,11 @@
    "upi-dues",
    "aadhaar-uidai",
    "family",
-   "opportunities"
+   "opportunities",
+   "ops-dashboard",
+   "ops-appointments",
+   "ops-complaints",
+   "ops-customers"
   ],
   "advanced": [
    "billing-edit",
@@ -76,7 +80,10 @@
    "health",
    "printmeter",
    "counters",
-   "faircent"
+   "faircent",
+   "ops-assets",
+   "ops-website",
+   "ops-reports"
   ]
  },
  "lessons": [
@@ -144,7 +151,7 @@
    "level": "beginner",
    "min": 2,
    "added": "3.5.0",
-   "updated": "3.9.0",
+   "updated": "4.0.0",
    "src": [
     "js/modules/dashboard.js",
     "js/app.js"
@@ -226,9 +233,10 @@
    "level": "daily",
    "min": 4,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.0.0",
    "src": [
-    "js/modules/pending-work.js"
+    "js/modules/pending-work.js",
+    "js/core/opsjobs.js"
    ],
    "img": "pending"
   },
@@ -857,6 +865,106 @@
     "js/core/opportunities.js"
    ],
    "img": "opportunities"
+  },
+  {
+   "id": "ops-dashboard",
+   "cat": "daily",
+   "nav": "ops_dashboard",
+   "level": "daily",
+   "min": 4,
+   "added": "4.0.0",
+   "updated": "4.0.0",
+   "src": [
+    "js/modules/ops-dashboard.js",
+    "js/core/opsnotify.js",
+    "js/core/opsdata.js"
+   ],
+   "img": "ops-dashboard"
+  },
+  {
+   "id": "ops-appointments",
+   "cat": "daily",
+   "nav": "ops_appointments",
+   "level": "daily",
+   "min": 6,
+   "added": "4.0.0",
+   "updated": "4.0.0",
+   "src": [
+    "js/modules/ops-appointments.js",
+    "js/core/opsqueue.js",
+    "js/queue-display.js"
+   ],
+   "img": "ops-appointments"
+  },
+  {
+   "id": "ops-complaints",
+   "cat": "daily",
+   "nav": "ops_complaints",
+   "level": "daily",
+   "min": 5,
+   "added": "4.0.0",
+   "updated": "4.0.0",
+   "src": [
+    "js/modules/ops-complaints.js",
+    "js/core/opscomplaints.js"
+   ],
+   "img": "ops-complaints"
+  },
+  {
+   "id": "ops-assets",
+   "cat": "daily",
+   "nav": "ops_assets",
+   "level": "advanced",
+   "min": 5,
+   "added": "4.0.0",
+   "updated": "4.0.0",
+   "src": [
+    "js/modules/ops-assets.js",
+    "js/core/opsassets.js"
+   ],
+   "img": "ops-assets"
+  },
+  {
+   "id": "ops-website",
+   "cat": "money",
+   "nav": "ops_website",
+   "level": "advanced",
+   "min": 7,
+   "added": "4.0.0",
+   "updated": "4.0.0",
+   "src": [
+    "js/modules/ops-website.js",
+    "js/core/opssite.js",
+    "website/site/render.js"
+   ],
+   "img": "ops-website"
+  },
+  {
+   "id": "ops-customers",
+   "cat": "daily",
+   "nav": "ops_customers",
+   "level": "daily",
+   "min": 3,
+   "added": "4.0.0",
+   "updated": "4.0.0",
+   "src": [
+    "js/modules/ops-customers.js",
+    "js/core/ops.js"
+   ],
+   "img": "ops-customers"
+  },
+  {
+   "id": "ops-reports",
+   "cat": "money",
+   "nav": "ops_reports",
+   "level": "advanced",
+   "min": 3,
+   "added": "4.0.0",
+   "updated": "4.0.0",
+   "src": [
+    "js/modules/ops-reports.js"
+   ],
+   "img": "ops-reports"
   }
  ],
  "nav_lesson": {
@@ -888,7 +996,14 @@
   "gforms": "gforms",
   "docstudio": "docstudio",
   "faircent": "faircent",
-  "opportunities": "opportunities"
+  "opportunities": "opportunities",
+  "ops_dashboard": "ops-dashboard",
+  "ops_appointments": "ops-appointments",
+  "ops_complaints": "ops-complaints",
+  "ops_assets": "ops-assets",
+  "ops_website": "ops-website",
+  "ops_customers": "ops-customers",
+  "ops_reports": "ops-reports"
  },
  "glossary": [
   "dashboard",
@@ -927,7 +1042,10 @@
   "upiqr",
   "maskedaadhaar",
   "servicerequest",
-  "quotation"
+  "quotation",
+  "jobid",
+  "token",
+  "minisite"
  ],
  "faq": [
   "offline",
@@ -956,7 +1074,10 @@
   "qrprivacy",
   "svcprivacy",
   "svcpayment",
-  "liveupdates"
+  "liveupdates",
+  "opsdata",
+  "opswebsite",
+  "opstv"
  ],
  "tours": {
   "tour-screen": [

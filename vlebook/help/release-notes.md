@@ -2,6 +2,20 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.0.0 — 29 November 2026
+
+- **New menu section VLE OPERATIONS**, built into VLE360 from the Techmin VLE Operations Suite (not a separate app): Operations Dashboard, Job Tracking, Appointments & Tokens, Complaints Manager, Asset Register, Mini Website, Customer Directory, Reports & Analytics.
+- **Job Tracking** replaces Pending Work & Applications (older records kept and given job numbers JOB-YYYYMM-00001): eleven statuses the Owner can switch off or extend, priority, due dates and overdue marks, assignment, document checklist, notes and customer communication log, Kanban board, delivery, printable job receipt, CSV and PDF export. Jobs created from bills get job numbers too.
+- **Appointments & Tokens**: appointments with clash check for the same employee or counter, check-in to a token, daily tokens with your prefix, call / recall / skip / transfer / serving / served / cancel, full-screen queue and a TV / second-screen display that shows token numbers only.
+- **Complaints Manager**: categories, priorities, internal resolution targets (not statutory deadlines), acknowledgement print, escalation and resolution with reasons, internal notes, communication log, history, reports.
+- **Asset Register**: assets with serial numbers, warranty and maintenance dates, assign / transfer / maintenance / repair / disposal history that is never deleted, seven asset reports.
+- **Mini Website**: your centre's public page at tools.complypro.co.in/your-address with profile and service catalogue; visitors can request appointments, send enquiries and check complaint status. Paid plans only; Techmin approves new websites and changes of address or centre name. Visitor requests are deleted from Techmin when VLE360 collects them (at most 30 days).
+- **Customer Directory**: one customer list for billing and operations, duplicate review with manual merge (invoices never changed).
+- **Reports & Analytics**, in-app **reminders** (overdue jobs, appointments, waiting tokens, complaints, maintenance, warranty, website requests) and **import / export** with preview, including backups from the standalone Operations Suite.
+- **Techmin Console → Mini websites**: approve, reject (with reason), pause and restore centre websites; live notice when a website is waiting.
+- Techmin's registry: new VLEBookSites.gs; VLEBook.gs routes vle.site_*, vle.pub_* and admin.vle_site_*. The public pages are drawn by a Cloudflare Pages function (functions/[slug].js) with the 404 page as a fallback.
+- Database schema 14 (new stores ops_appointments, ops_tokens, ops_complaints, ops_assets, ops_inbox); nothing existing is removed. Legal documents version 1.30: Privacy Policy, Terms, Disclaimer and Refund Policy updated for the Mini Website.
+
 ## Version 3.9.0 — 29 November 2026
 
 - **New: Income Opportunities** (menu → Partner Programmes; Owner only; every plan and the free trial). Offer Techmin Wealth Partners' professional services (102 services in 10 categories — GST, income tax and audit, company, LLP, trademark, FSSAI and export, registrations, legal drafting, logo design) to your customers. Select one or more services (search, categories, a short description under each), describe the requirement, tick consent, attach PDF/JPG/PNG documents (10 files, 10 MB each) and submit. Your centre details come from your Techmin registration and cannot be edited; no customer contact fields; Techmin works only with you.

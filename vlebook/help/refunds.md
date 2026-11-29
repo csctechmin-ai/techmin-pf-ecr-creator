@@ -66,6 +66,8 @@ Renewal Reminders, Original Documents & Privacy, Help & Support tickets and the 
 
 **Income Opportunities payments (from version 3.9).** Payments for professional services are made to Techmin Wealth Partners against a payment request in VLE360, in Razorpay's window. (a) Before work starts, if a request is cancelled or declined after payment, Techmin refunds the amount paid in full through Razorpay to the same payment method. (b) After work has started, a refund (full or part) is decided by Techmin according to the work done and any government fees already paid, which cannot be recovered; write to Techmin in the request's conversation. (c) If a payment was charged twice or an amount does not match, Techmin refunds the excess after checking with Razorpay. (d) Refunds started by Techmin are recorded in the request; banks usually credit them within 5–7 working days. (e) If money was taken but no payment reached Techmin, Razorpay usually returns it automatically within 5–7 working days. These terms do not change the refund terms for VLE360 subscriptions above.
 
+**Mini Website (from version 4.0).** The Mini Website has no separate charge; it is part of a paid VLE360 plan and stops 7 days after the plan ends. Refunds of the plan follow the rules above; there is no separate refund for the website.
+
 ## 6. How to ask for a refund
 
 Email **{{email}}** with your centre name, Centre ID and Device Code (Users & Licence), the payment reference / UTR and the reason. You will receive an acknowledgement within 2 working days.
