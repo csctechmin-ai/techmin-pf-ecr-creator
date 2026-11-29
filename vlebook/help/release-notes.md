@@ -10,6 +10,7 @@ Published by {{entity}}. The version you are using is shown in **Settings** and 
 - **Techmin Console → Income Opportunities**: queue with filters, search, sorting and pages; each request with verified centre details, each service as a line with its own status and internal note, documents (every download logged), conversation and internal notes, quotation, payment request, Razorpay check, refund and dispute, status changes only along allowed steps, reopening with a reason, full activity record, and an editable service catalogue.
 - Documents are kept in a private Techmin folder per request and deleted 180 days after the request is closed. Legal documents version 1.28: Privacy Policy, Terms, Disclaimer and Refund Policy updated for Income Opportunities.
 - Techmin's registry was updated (new VLEBookServices.gs; VLEBook.gs routes vle.svc_* and admin.vle_svc_*).
+- **Print Bridge 2.0.0 — now *VLE360 Print Bridge*.** The Windows files are renamed (*Install VLE360 Print Bridge.cmd*). Installing 2.0.0 stops and removes the old *VLEBook Print Bridge* (its Start-up and Start-menu shortcuts and program folder) and copies its settings and paired browsers, so nothing needs to be paired again. VLE360 shows *A newer Print Bridge is available* on computers with an older Bridge. Same-PC recognition keeps working. Download it from Print & printers.
 
 ## Version 3.8.0 — 28 November 2026
 

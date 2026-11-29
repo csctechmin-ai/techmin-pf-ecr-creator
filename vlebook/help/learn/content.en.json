@@ -703,13 +703,13 @@
     "Click any Print button. The print window opens.",
     "Choose Windows print dialog to print through Windows, or Download PDF.",
     "For direct printing, open PDF & Image Studio → Print & printers → Download the Print Bridge.",
-    "Unzip it and double-click Install VLEBook Print Bridge.cmd. It then runs with an icon near the clock and starts with Windows.",
+    "Unzip it and double-click Install VLE360 Print Bridge.cmd. It then runs with an icon near the clock and starts with Windows.",
     "VLE360 connects by itself. Choose the printer, paper, copies, colour, two-sided and size, then Print.",
     "When the paper comes out, click It printed correctly or It did not print."
    ],
    "result": "'Sent to Windows' means Windows accepted the job. Your answer finishes the job record.",
    "careful": "VLE360 shows only the options your printer's driver reports. If Chrome or Edge asks to allow devices on your local network, choose Allow. Print Bridge 1.3 also tells VLE360 which browsers are on the same PC (a hashed Windows machine ID, never the MAC address), so a new browser can take over an idle counter.",
-   "wrong": "If VLE360 says the Bridge is not running, run Install VLEBook Print Bridge.cmd again. If an older Bridge is running, VLE360 shows a notice to download the new one. When you install a new Print Bridge, the installer finds the older one and asks before replacing it (see the lesson Install or update the Print Bridge).",
+   "wrong": "If VLE360 says the Bridge is not running, run Install VLE360 Print Bridge.cmd again. If an older Bridge is running, VLE360 shows a notice to download the new one. When you install a new Print Bridge, the installer finds the older one and asks before replacing it (see the lesson Install or update the Print Bridge).",
    "check": {
     "q": "What does 'Sent to Windows' mean?",
     "a": [
@@ -1311,14 +1311,14 @@
    ],
    "steps": [
     "Unzip the download.",
-    "Double-click Install VLEBook Print Bridge.cmd.",
+    "Double-click Install VLE360 Print Bridge.cmd.",
     "If it says an older version was found, read the two version numbers and press Y to uninstall the old one and install the new one (N changes nothing).",
     "Wait for the message that the Bridge is installed and running; its icon is in the notification area.",
     "In VLE360 open the print window: it shows Print Bridge connected with the new version."
    ],
    "result": "The old Bridge is stopped and removed from start-up, the new one is installed for your Windows user and starts with Windows. Your printer connection settings are kept.",
    "careful": "No administrator rights are needed. If it says a NEWER Bridge is installed, keep it unless Techmin support asked you to go back.",
-   "wrong": "If the Bridge does not start, run Install VLEBook Print Bridge.cmd again or see the Print Bridge entries in Errors & Solutions. Printing on real printers, including PVC card printers, is to be checked by you after going live.",
+   "wrong": "If the Bridge does not start, run Install VLE360 Print Bridge.cmd again or see the Print Bridge entries in Errors & Solutions. Printing on real printers, including PVC card printers, is to be checked by you after going live.",
    "check": {
     "q": "The installer says an older Print Bridge was found. What happens if you press N?",
     "a": [
@@ -1887,7 +1887,7 @@
   },
   "bridge": {
    "q": "VLE360 says the Print Bridge is not running.",
-   "a": "Run Install VLEBook Print Bridge.cmd once from the downloaded folder. It then starts with Windows and VLE360 connects by itself. If a notice says a newer Bridge is available, download it again."
+   "a": "Run Install VLE360 Print Bridge.cmd once from the downloaded folder. It then starts with Windows and VLE360 connects by itself. If a notice says a newer Bridge is available, download it again."
   },
   "backupask": {
    "q": "Chrome asks again for access to the backup folder.",
@@ -1931,7 +1931,7 @@
   },
   "rename360": {
    "q": "Why is VLEBook now called VLE360? Does anything change?",
-   "a": "Another company sells a different product called “VLE Book” to centres like yours; a clearly different name avoids mix-ups when you search for help, recommend the software or pay for your plan. VLE360 belongs only to this software and to Techmin, and “360” stands for the whole centre. Your data, licence, plan and price, web address, backups and sign-in do not change, and you do not need to do anything. A few names such as the sync folder VLEBook-sync and the Print Bridge files are kept so that nothing breaks."
+   "a": "Another company sells a different product called “VLE Book” to centres like yours; a clearly different name avoids mix-ups when you search for help, recommend the software or pay for your plan. VLE360 belongs only to this software and to Techmin, and “360” stands for the whole centre. Your data, licence, plan and price, web address, backups and sign-in do not change, and you do not need to do anything. A few names such as the sync folder VLEBook-sync are kept so that nothing breaks. The Windows Print Bridge became VLE360 Print Bridge in version 3.9.0 (Bridge 2.0.0, which replaces the old one by itself)."
   },
   "qrprivacy": {
    "q": "Can Techmin see the files customers send by QR?",

@@ -450,16 +450,16 @@ Tickets need an internet connection and a computer registered with Techmin. Conn
 Print Bridge 1.1.0 (downloaded on 21 November 2026) could not start in Windows PowerShell. Delete the old folder, download the Print Bridge again from **Print & printers** (version 1.2.0 or later), extract `VLEBook-Print-Bridge-1.2.0.zip` and double-click **Install VLEBook Print Bridge.cmd** in the folder **VLE360 Print Bridge 1.2.0**. Point at the Print Bridge icon in the notification area to see its version; VLE360 warns in Print & printers when an older Bridge is running.
 
 ### "The VLE360 Print Bridge is not running on this computer" / printers are not listed
-Install the Bridge once with **Install VLEBook Print Bridge.cmd** (from the ZIP in **Print & printers**). It then runs in the background with an icon in the notification area and starts with Windows. If the icon is missing, open the Start menu → **VLE360 Print Bridge**. If Chrome or Edge asks to allow access to devices on your local network, choose Allow, then click **Check again** in VLE360. Without the Bridge you can still print with the Windows print dialog or download the PDF.
+Install the Bridge once with **Install VLE360 Print Bridge.cmd** (from the ZIP in **Print & printers**). It then runs in the background with an icon in the notification area and starts with Windows. If the icon is missing, open the Start menu → **VLE360 Print Bridge**. If Chrome or Edge asks to allow access to devices on your local network, choose Allow, then click **Check again** in VLE360. Without the Bridge you can still print with the Windows print dialog or download the PDF.
 
 ### Installer: "An older version of the VLE360 Print Bridge … was found"
-The installer found a Bridge already on this computer. Press **Y** to uninstall the old version and install the new one (printer connection settings are kept), or **N** to keep the old one — nothing is changed. If it says a **newer** version is installed, keep it unless Techmin support asked you to go back. If the window closes with an error, run **Uninstall VLEBook Print Bridge.cmd** from the old folder, then install again.
+The installer found a Bridge already on this computer. Press **Y** to uninstall the old version and install the new one (printer connection settings are kept), or **N** to keep the old one — nothing is changed. If it says a **newer** version is installed, keep it unless Techmin support asked you to go back. If the window closes with an error, run **Uninstall VLE360 Print Bridge.cmd** from the old folder, then install again.
 
 ### VLE360 asks for a pairing code
 VLE360 connects to Print Bridge 1.2 by itself. A code is asked only when an older Bridge is running (VLE360 then shows "A newer Print Bridge is available" — install the new one) or when VLE360 is opened from another address. In that case click **Connect with a code** and type the 6-digit code shown in the Print Bridge notification (bottom right of the screen); it is valid for 3 minutes.
 
 ### The Print Bridge icon is not in the notification area
-Click ^ next to the clock — Windows often keeps new icons in the hidden-icons area; you can drag it onto the taskbar. If it is not there, start **VLE360 Print Bridge** from the Start menu. To see what happened, right-click the icon → **Show log**, or run **Start VLEBook Print Bridge (window).cmd** from %LOCALAPPDATA%\VLE360 Print Bridge to see messages in a window.
+Click ^ next to the clock — Windows often keeps new icons in the hidden-icons area; you can drag it onto the taskbar. If it is not there, start **VLE360 Print Bridge** from the Start menu. To see what happened, right-click the icon → **Show log**, or run **Start VLE360 Print Bridge (window).cmd** from %LOCALAPPDATA%\VLE360 Print Bridge to see messages in a window.
 
 ### The print shows "Sent to Windows" but nothing came out
 *Sent to Windows* means the Windows print queue accepted the job; it does not prove the page or card was printed. Use **Printer status** and **Check Windows queue** in the print window: an offline printer, paper or ribbon out, or a paused queue are shown when the driver reports them. Then mark the job **It did not print** so the record is correct.
@@ -666,4 +666,4 @@ A setting at Techmin's side. Contact Techmin support.
 | *This payment request has expired* | Its due date passed | Ask Techmin for a new payment request. |
 | *Work has started after payment* when cancelling | A paid request cannot be cancelled from VLE360 | Write to Techmin in the conversation. |
 | A document shows *deleted* | 180 days have passed since the request was closed | The history stays; documents cannot be brought back. |
-
+| After installing Print Bridge 2.0.0 the icon is called *VLE360 Print Bridge* and the old *VLEBook Print Bridge* is gone | 2.0.0 renamed the Bridge and removed the old one | Nothing to do — printers and paired browsers are kept. If printing asks for a pairing code, type the code shown by the Bridge once. |
