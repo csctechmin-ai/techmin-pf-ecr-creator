@@ -667,3 +667,4 @@ A setting at Techmin's side. Contact Techmin support.
 | *Work has started after payment* when cancelling | A paid request cannot be cancelled from VLE360 | Write to Techmin in the conversation. |
 | A document shows *deleted* | 180 days have passed since the request was closed | The history stays; documents cannot be brought back. |
 | After installing Print Bridge 2.0.0 the icon is called *VLE360 Print Bridge* and the old *VLEBook Print Bridge* is gone | 2.0.0 renamed the Bridge and removed the old one | Nothing to do — printers and paired browsers are kept. If printing asks for a pairing code, type the code shown by the Bridge once. |
+| *Techmin is taking longer than usual to answer* | Techmin's registry was slow (for example the very first request of the day) | Press Submit again after a moment. The same request is never created twice. |
