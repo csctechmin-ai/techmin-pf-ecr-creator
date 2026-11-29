@@ -642,3 +642,28 @@ A setting at Techmin's side. Contact Techmin support.
 | *Aadhaar — personal copy only* before printing a card | VLE360 follows UIDAI: prints from e-Aadhaar are personal copies, not official Aadhaar PVC cards | Press *Print personal copy* for the customer's own copy, or *Open UIDAI's myAadhaar portal* if the customer wants the official card. |
 | A name *VLEBook* is still shown (sync folder, backup file, Print Bridge on Windows) | These names are kept on purpose so that sync, backups and printing keep working | Nothing to do. |
 
+## Version 3.9.0 — Income Opportunities
+
+| What you see | Why | What to do |
+|---|---|---|
+| *Only the Owner of the centre can send service requests to Techmin* | Signed in as Manager, Operator or Accountant | Ask the Owner to sign in. Requests include customer documents, so only the Owner can send them. |
+| *No connection to Techmin* / *Income Opportunities needs the internet* | The computer is offline or Techmin could not be reached | Connect to the internet and press *Try again*. Nothing is stored on the computer for these requests. |
+| *This computer is not registered with Techmin yet* | The licence has not been checked online on this computer | Open Users & Licence → *Check licence online* once, then open Income Opportunities again. |
+| *Please select at least one service before submitting your request* | No service is ticked | Tick one or more services in the list; nothing was sent. |
+| *Describe the customer's requirement (at least 15 letters)* | The requirement box is empty or too short | Write what the customer needs, with any deadline. |
+| *Tick the box to confirm you are authorised…* | The consent is not ticked | Tick it only if your customer has allowed you to share the details and documents. |
+| *Only PDF, JPG or PNG files* | Word, Excel, ZIP or other files, or a file renamed to .pdf | Save or print the document as PDF, or take a photo (JPG). |
+| *Larger than 10 MB* / *Up to 10 documents at a time* | Limits for each upload | Make the file smaller with *Quick size*; send more documents in the conversation later. |
+| *Some documents were not uploaded* after the reference is shown | The internet dropped during the upload | The request is saved. Open it and attach the missing documents in the conversation. |
+| *A selected service is no longer offered* | Techmin switched that service off | Refresh the list and select again. |
+| *Your centre has sent 20 service requests today* | Daily limit per centre | Send the rest tomorrow, or put several services in one request. |
+| *Techmin is not taking new service requests right now* | Techmin has paused new requests | Follow your existing requests; try again later. |
+| *This request is closed* when writing | Completed, declined or cancelled requests are read-only | Ask Techmin through Help & Support to reopen it, or send a new request. |
+| *This quotation has expired* | Its *valid until* date has passed | Ask Techmin for a new quotation in the conversation. |
+| *Online payment is not available right now* | Razorpay is not set up on Techmin's side | Write to Techmin in the conversation. |
+| *The payment window was closed…* / payment shows *started — not confirmed yet* | The Razorpay window was closed or the internet dropped before confirmation | Press **Check payment**. Techmin also checks every 15 minutes. If money was taken but no payment is found, Razorpay usually returns it in 5–7 working days. |
+| *The amount paid does not match the request* | A different amount reached Razorpay | It is not marked paid; Techmin checks it. Write in the conversation. |
+| *This payment request has expired* | Its due date passed | Ask Techmin for a new payment request. |
+| *Work has started after payment* when cancelling | A paid request cannot be cancelled from VLE360 | Write to Techmin in the conversation. |
+| A document shows *deleted* | 180 days have passed since the request was closed | The history stays; documents cannot be brought back. |
+

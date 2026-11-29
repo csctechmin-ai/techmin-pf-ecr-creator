@@ -1,7 +1,7 @@
 {
- "doc_version": "1.8",
- "vlebook_version": "3.8.0",
- "updated": "2026-11-28",
+ "doc_version": "1.9",
+ "vlebook_version": "3.9.0",
+ "updated": "2026-11-29",
  "languages": [
   "en",
   "hi",
@@ -52,7 +52,8 @@
    "qrsend",
    "upi-dues",
    "aadhaar-uidai",
-   "family"
+   "family",
+   "opportunities"
   ],
   "advanced": [
    "billing-edit",
@@ -143,7 +144,7 @@
    "level": "beginner",
    "min": 2,
    "added": "3.5.0",
-   "updated": "3.8.0",
+   "updated": "3.9.0",
    "src": [
     "js/modules/dashboard.js",
     "js/app.js"
@@ -842,6 +843,20 @@
     "js/modules/ratelist.js",
     "js/core/reminders.js"
    ]
+  },
+  {
+   "id": "opportunities",
+   "cat": "money",
+   "nav": "opportunities",
+   "level": "daily",
+   "min": 6,
+   "added": "3.9.0",
+   "updated": "3.9.0",
+   "src": [
+    "js/modules/opportunities.js",
+    "js/core/opportunities.js"
+   ],
+   "img": "opportunities"
   }
  ],
  "nav_lesson": {
@@ -872,7 +887,8 @@
   "productivity": "productivity",
   "gforms": "gforms",
   "docstudio": "docstudio",
-  "faircent": "faircent"
+  "faircent": "faircent",
+  "opportunities": "opportunities"
  },
  "glossary": [
   "dashboard",
@@ -909,7 +925,9 @@
   "manglish",
   "subdsa",
   "upiqr",
-  "maskedaadhaar"
+  "maskedaadhaar",
+  "servicerequest",
+  "quotation"
  ],
  "faq": [
   "offline",
@@ -935,7 +953,9 @@
   "docstudiosave",
   "faircentdata",
   "rename360",
-  "qrprivacy"
+  "qrprivacy",
+  "svcprivacy",
+  "svcpayment"
  ],
  "tours": {
   "tour-screen": [

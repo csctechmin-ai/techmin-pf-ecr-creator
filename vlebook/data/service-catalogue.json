@@ -1,0 +1,800 @@
+{
+ "version": 1,
+ "updated": "2026-11-28",
+ "categories": [
+  {
+   "id": "gst-indirect-tax",
+   "name": "GST & Indirect Tax",
+   "order": 1,
+   "active": true,
+   "services": [
+    {
+     "id": "gst-annual-package",
+     "name": "GST Annual Package",
+     "description": "Bundled support for recurring GST compliance and annual-period requirements.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "gst-annual-return",
+     "name": "GST Annual Return",
+     "description": "Preparation and filing support for the applicable annual GST return.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "gst-cancellation",
+     "name": "GST Cancellation",
+     "description": "Assistance with GST registration cancellation and related compliance steps.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "gst-change-in-address",
+     "name": "GST Change in Address",
+     "description": "Support for updating the principal or additional place of business in GST records.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "gst-monthly-filing",
+     "name": "GST Monthly Filing",
+     "description": "Monthly or periodic GST return preparation and filing support.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "gst-registration",
+     "name": "GST Registration",
+     "description": "Assistance with new GST registration, application preparation and follow-up.",
+     "order": 6,
+     "active": true
+    },
+    {
+     "id": "lut-registration",
+     "name": "LUT Registration",
+     "description": "Support for Letter of Undertaking application or renewal for eligible exports without payment of IGST.",
+     "order": 7,
+     "active": true
+    },
+    {
+     "id": "respond-to-gst-notice",
+     "name": "Respond to GST Notice",
+     "description": "Review of the notice and preparation support for a response based on documents supplied.",
+     "order": 8,
+     "active": true
+    },
+    {
+     "id": "gst-tds-return",
+     "name": "GST TDS Return",
+     "description": "Preparation and filing support for GST TDS returns, where applicable.",
+     "order": 9,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "trademark-intellectual-property",
+   "name": "Trademark & Intellectual Property",
+   "order": 2,
+   "active": true,
+   "services": [
+    {
+     "id": "trademark-expedit",
+     "name": "Trademark Expedit",
+     "description": "Assistance with expedited processing request for an eligible trademark application.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "trademark-hearing",
+     "name": "Trademark Hearing",
+     "description": "Preparation and representation coordination for a trademark hearing.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "trademark-legal-notice",
+     "name": "Trademark Legal Notice",
+     "description": "Drafting support for a legal notice concerning a trademark matter.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "trademark-opposition",
+     "name": "Trademark Opposition",
+     "description": "Assistance with filing or responding to a trademark opposition.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "trademark-registration",
+     "name": "Trademark Registration",
+     "description": "Trademark search coordination, application preparation and filing support.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "trademark-registration-bundle-package",
+     "name": "Trademark Registration - Bundle Package",
+     "description": "Combined trademark registration service package; exact inclusions to be confirmed in the quotation.",
+     "order": 6,
+     "active": true
+    },
+    {
+     "id": "trademark-renewal",
+     "name": "Trademark Renewal",
+     "description": "Assistance with renewal filing for an existing trademark registration.",
+     "order": 7,
+     "active": true
+    },
+    {
+     "id": "trademark-watch-service",
+     "name": "Trademark Watch Service",
+     "description": "Monitoring support for potentially conflicting trademark applications.",
+     "order": 8,
+     "active": true
+    },
+    {
+     "id": "trademark-withdrawal",
+     "name": "Trademark Withdrawal",
+     "description": "Assistance with withdrawal of a trademark application or proceeding.",
+     "order": 9,
+     "active": true
+    },
+    {
+     "id": "copyright-registration",
+     "name": "Copyright Registration",
+     "description": "Preparation and filing support for copyright registration.",
+     "order": 10,
+     "active": true
+    },
+    {
+     "id": "user-affidavit-preparation-for-trademark",
+     "name": "User Affidavit Preparation for Trademark",
+     "description": "Drafting support for an affidavit required for a trademark matter.",
+     "order": 11,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "company-registration-roc",
+   "name": "Company Registration & ROC",
+   "order": 3,
+   "active": true,
+   "services": [
+    {
+     "id": "allotment-of-shares",
+     "name": "Allotment of Shares",
+     "description": "Documentation and ROC filing support for allotment of company shares.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "auditor-appointment",
+     "name": "Auditor Appointment",
+     "description": "Support for auditor appointment documentation and applicable ROC filing.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "auditor-removal",
+     "name": "Auditor Removal",
+     "description": "Support for auditor removal process and related statutory documentation.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "capital-enhancement",
+     "name": "Capital Enhancement",
+     "description": "Assistance with increasing authorised share capital and related filings.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "change-in-company-name",
+     "name": "Change in Company Name",
+     "description": "Support for company name change approval, documentation and ROC filing.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "change-in-directors-addition",
+     "name": "Change in Directors (Addition)",
+     "description": "Documentation and filing support to appoint/add a company director.",
+     "order": 6,
+     "active": true
+    },
+    {
+     "id": "change-in-directors-removal",
+     "name": "Change in Directors (Removal)",
+     "description": "Documentation and filing support for removal or cessation of a company director.",
+     "order": 7,
+     "active": true
+    },
+    {
+     "id": "charge-creation",
+     "name": "Charge Creation",
+     "description": "Support for recording creation of a charge with the Registrar of Companies.",
+     "order": 8,
+     "active": true
+    },
+    {
+     "id": "commencement-of-business",
+     "name": "Commencement of Business",
+     "description": "Assistance with commencement-of-business declaration and related filing.",
+     "order": 9,
+     "active": true
+    },
+    {
+     "id": "company-annual-filing",
+     "name": "Company Annual Filing",
+     "description": "Annual ROC filing support for company financial statements and annual return.",
+     "order": 10,
+     "active": true
+    },
+    {
+     "id": "company-name-extension",
+     "name": "Company Name Extension",
+     "description": "Support for extending the validity of an approved company name reservation, where permitted.",
+     "order": 11,
+     "active": true
+    },
+    {
+     "id": "company-objective-change",
+     "name": "Company Objective Change",
+     "description": "Assistance with alteration of company objects and related constitutional/ROC filings.",
+     "order": 12,
+     "active": true
+    },
+    {
+     "id": "company-strike-off",
+     "name": "Company Strike Off",
+     "description": "Support for voluntary company name removal/strike-off process, subject to eligibility.",
+     "order": 13,
+     "active": true
+    },
+    {
+     "id": "moa-alteration",
+     "name": "MOA Alteration",
+     "description": "Drafting and filing support for alteration of the Memorandum of Association.",
+     "order": 14,
+     "active": true
+    },
+    {
+     "id": "roc-change-in-business-address",
+     "name": "ROC Change in Business Address",
+     "description": "Support for filing a change in registered office/business address with ROC.",
+     "order": 15,
+     "active": true
+    },
+    {
+     "id": "form-aoc-4",
+     "name": "Form AOC 4",
+     "description": "Preparation and filing support for company financial statement filing in Form AOC-4.",
+     "order": 16,
+     "active": true
+    },
+    {
+     "id": "form-dpt-3-filing",
+     "name": "Form DPT 3 Filing",
+     "description": "Preparation and filing support for the DPT-3 return of deposits or specified transactions.",
+     "order": 17,
+     "active": true
+    },
+    {
+     "id": "form-mgt-7a-mgt-7",
+     "name": "Form MGT 7A / MGT 7",
+     "description": "Preparation and filing support for the applicable company annual return.",
+     "order": 18,
+     "active": true
+    },
+    {
+     "id": "private-limited-company",
+     "name": "Private Limited Company",
+     "description": "End-to-end documentation and incorporation filing support for a private limited company.",
+     "order": 19,
+     "active": true
+    },
+    {
+     "id": "public-limited-company",
+     "name": "Public Limited Company",
+     "description": "Documentation and incorporation filing support for a public limited company.",
+     "order": 20,
+     "active": true
+    },
+    {
+     "id": "one-person-company",
+     "name": "One Person Company",
+     "description": "Incorporation documentation and filing support for a One Person Company.",
+     "order": 21,
+     "active": true
+    },
+    {
+     "id": "section-8-company",
+     "name": "Section 8 company",
+     "description": "Incorporation support for a not-for-profit company under Section 8, subject to eligibility.",
+     "order": 22,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "llp-partnership",
+   "name": "LLP & Partnership",
+   "order": 4,
+   "active": true,
+   "services": [
+    {
+     "id": "alteration-of-partnership-deed",
+     "name": "Alteration of Partnership Deed",
+     "description": "Drafting support for amendments to an existing partnership deed.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "change-in-llp-name",
+     "name": "Change in LLP Name",
+     "description": "Assistance with LLP name change application and related filings.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "closing-llp",
+     "name": "Closing LLP",
+     "description": "Support for LLP closure/strike-off process, subject to statutory eligibility.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "form-11",
+     "name": "Form 11",
+     "description": "Preparation and filing support for the LLP annual return in Form 11.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "form-3-filing",
+     "name": "Form 3 Filing",
+     "description": "Preparation and filing support for LLP agreement details or changes in Form 3.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "form-8",
+     "name": "Form 8",
+     "description": "Preparation and filing support for LLP Statement of Account and Solvency.",
+     "order": 6,
+     "active": true
+    },
+    {
+     "id": "llp-annual-filings",
+     "name": "LLP Annual Filings",
+     "description": "Annual statutory filing support for an LLP, including applicable annual forms.",
+     "order": 7,
+     "active": true
+    },
+    {
+     "id": "llp-objective-change",
+     "name": "LLP Objective Change",
+     "description": "Support for changing the business activity/object clause in the LLP agreement.",
+     "order": 8,
+     "active": true
+    },
+    {
+     "id": "limited-liability-partnership",
+     "name": "Limited Liability Partnership",
+     "description": "Incorporation documentation and filing support for a new LLP.",
+     "order": 9,
+     "active": true
+    },
+    {
+     "id": "partner-addition-llp",
+     "name": "Partner Addition - LLP",
+     "description": "Documentation and filing support to add a partner/designated partner to an LLP.",
+     "order": 10,
+     "active": true
+    },
+    {
+     "id": "partner-removal-llp",
+     "name": "Partner Removal - LLP",
+     "description": "Documentation and filing support for cessation/removal of an LLP partner.",
+     "order": 11,
+     "active": true
+    },
+    {
+     "id": "partnership-firm",
+     "name": "Partnership Firm",
+     "description": "Drafting and registration assistance for a traditional partnership firm.",
+     "order": 12,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "income-tax-tds-audit",
+   "name": "Income Tax, TDS & Audit",
+   "order": 5,
+   "active": true,
+   "services": [
+    {
+     "id": "auditing-services-nil-turnover",
+     "name": "Auditing Services (Nil Turnover)",
+     "description": "Audit service enquiry for entities reporting nil turnover; scope is confirmed after review.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "auditing-services-turnover-above-1-cr",
+     "name": "Auditing Services (Turnover above 1 Cr)",
+     "description": "Audit service enquiry for turnover above ₹1 crore; applicable audit requirement and scope to be verified.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "auditing-services-turnover-upto-1-cr",
+     "name": "Auditing Services (Turnover upto 1 Cr)",
+     "description": "Audit service enquiry for turnover up to ₹1 crore; scope and applicability to be verified.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "auditing-services-turnover-upto-20-lakhs",
+     "name": "Auditing Services (Turnover upto 20 lakhs)",
+     "description": "Audit service enquiry for turnover up to ₹20 lakh; scope and applicability to be verified.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "auditing-services-turnover-upto-5-lakhs",
+     "name": "Auditing Services (Turnover upto 5 lakhs)",
+     "description": "Audit service enquiry for turnover up to ₹5 lakh; scope and applicability to be verified.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "auditing-services-turnover-upto-50-lakhs",
+     "name": "Auditing Services (Turnover upto 50 lakhs)",
+     "description": "Audit service enquiry for turnover up to ₹50 lakh; scope and applicability to be verified.",
+     "order": 6,
+     "active": true
+    },
+    {
+     "id": "ca-certifications",
+     "name": "CA Certifications",
+     "description": "Request for a certificate or attestation; purpose, format and eligibility are reviewed before acceptance.",
+     "order": 7,
+     "active": true
+    },
+    {
+     "id": "income-tax-audit",
+     "name": "Income Tax Audit",
+     "description": "Tax audit support, subject to applicability, records, scope and professional review.",
+     "order": 8,
+     "active": true
+    },
+    {
+     "id": "income-tax-return",
+     "name": "Income Tax Return",
+     "description": "Preparation and filing support for the applicable income tax return.",
+     "order": 9,
+     "active": true
+    },
+    {
+     "id": "tds-return",
+     "name": "TDS Return",
+     "description": "Preparation and filing support for periodic TDS statements.",
+     "order": 10,
+     "active": true
+    },
+    {
+     "id": "tcs-return",
+     "name": "TCS Return",
+     "description": "Preparation and filing support for periodic TCS statements.",
+     "order": 11,
+     "active": true
+    },
+    {
+     "id": "respond-to-income-tax-notice",
+     "name": "Respond to Income Tax Notice",
+     "description": "Review of an income-tax notice and response preparation support based on supplied records.",
+     "order": 12,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "accounting-financial-services",
+   "name": "Accounting & Financial Services",
+   "order": 6,
+   "active": true,
+   "services": [
+    {
+     "id": "accounting-bookkeeping",
+     "name": "Accounting / Bookkeeping",
+     "description": "Periodic recording, classification and reconciliation of business transactions.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "preparation-of-financial-statement",
+     "name": "Preparation of Financial Statement",
+     "description": "Preparation support for financial statements from books and supporting records.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "provisional-fs-preparation",
+     "name": "Provisional FS Preparation",
+     "description": "Preparation of provisional/interim financial statements for a stated period.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "investment-proposal",
+     "name": "Investment Proposal",
+     "description": "Preparation support for a structured investment or funding proposal.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "project-reports",
+     "name": "Project Reports",
+     "description": "Preparation of a project report covering business plan, estimates and financial projections.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "pitch-deck",
+     "name": "Pitch Deck",
+     "description": "Preparation support for a concise business/investor presentation.",
+     "order": 6,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "fssai-food-export-certifications",
+   "name": "FSSAI, Food & Export Certifications",
+   "order": 7,
+   "active": true,
+   "services": [
+    {
+     "id": "apeda-certification-with-5500-govt-fee",
+     "name": "APEDA Certification (With 5500 govt fee)",
+     "description": "Assistance with APEDA registration; the stated service listing includes a ₹5,500 government fee component, to be reconfirmed before billing.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "fssai-annual-return",
+     "name": "FSSAI Annual Return",
+     "description": "Preparation and filing support for the applicable FSSAI annual return.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "fssai-basic-license",
+     "name": "FSSAI Basic License",
+     "description": "Application support for an FSSAI Basic Registration/Licence for eligible food businesses.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "fssai-basic-license-renewal",
+     "name": "FSSAI Basic License Renewal",
+     "description": "Renewal support for an existing FSSAI Basic Registration/Licence.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "fssai-central-license",
+     "name": "FSSAI Central License",
+     "description": "Application support for an FSSAI Central Licence, subject to eligibility.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "fssai-state-license",
+     "name": "FSSAI State License",
+     "description": "Application support for an FSSAI State Licence, subject to eligibility.",
+     "order": 6,
+     "active": true
+    },
+    {
+     "id": "spice-board-registration",
+     "name": "Spice board Registration",
+     "description": "Assistance with applicable registration with the Spices Board.",
+     "order": 7,
+     "active": true
+    },
+    {
+     "id": "gmp-certification",
+     "name": "GMP Certification",
+     "description": "Coordination and documentation support for Good Manufacturing Practices certification.",
+     "order": 8,
+     "active": true
+    },
+    {
+     "id": "haccp-certification",
+     "name": "HACCP Certification",
+     "description": "Coordination and documentation support for HACCP certification.",
+     "order": 9,
+     "active": true
+    },
+    {
+     "id": "halal-certification",
+     "name": "HALAL Certification",
+     "description": "Coordination and documentation support for Halal certification.",
+     "order": 10,
+     "active": true
+    },
+    {
+     "id": "import-export-code-with-dsc",
+     "name": "Import Export Code (With DSC)",
+     "description": "Assistance with IEC application using a Digital Signature Certificate.",
+     "order": 11,
+     "active": true
+    },
+    {
+     "id": "iec-renewal",
+     "name": "IEC Renewal",
+     "description": "Support for IEC profile update/annual confirmation or renewal-related requirements, as applicable.",
+     "order": 12,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "business-registrations-certifications",
+   "name": "Business Registrations & Certifications",
+   "order": 8,
+   "active": true,
+   "services": [
+    {
+     "id": "12a-80g-registration",
+     "name": "12A & 80G Registration",
+     "description": "Application documentation and filing support for eligible charitable/religious institutions.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "barcode-registration",
+     "name": "Barcode Registration",
+     "description": "Assistance with barcode registration and related business/product details.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "digital-signature-certificate",
+     "name": "Digital Signature Certificate",
+     "description": "Assistance with obtaining a DSC from an authorised Certifying Authority.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "din-activation",
+     "name": "DIN Activation",
+     "description": "Support with DIN reactivation/related compliance, subject to current MCA requirements.",
+     "order": 4,
+     "active": true
+    },
+    {
+     "id": "dir3-kyc",
+     "name": "DIR3 KYC",
+     "description": "Preparation and filing support for director KYC in DIR-3 KYC.",
+     "order": 5,
+     "active": true
+    },
+    {
+     "id": "e-groops-registration",
+     "name": "E-Groops Registration",
+     "description": "Assistance with E-Groops registration and related documentation; exact scheme/portal requirement to be confirmed.",
+     "order": 6,
+     "active": true
+    },
+    {
+     "id": "farmer-producer-company-registration",
+     "name": "Farmer Producer Company Registration",
+     "description": "Incorporation documentation and filing support for a Farmer Producer Company.",
+     "order": 7,
+     "active": true
+    },
+    {
+     "id": "gem-registration",
+     "name": "GEM Registration",
+     "description": "Assistance with seller/service-provider registration on the Government e-Marketplace.",
+     "order": 8,
+     "active": true
+    },
+    {
+     "id": "iso-registration",
+     "name": "ISO Registration",
+     "description": "Coordination and documentation support for the selected ISO certification scope.",
+     "order": 9,
+     "active": true
+    },
+    {
+     "id": "legal-entity-identifier-lei",
+     "name": "LEGAL ENTITY IDENTIFIER (LEI)",
+     "description": "Assistance with LEI application or renewal documentation through the relevant issuing entity.",
+     "order": 10,
+     "active": true
+    },
+    {
+     "id": "msme-udyam",
+     "name": "MSME / Udyam",
+     "description": "Assistance with Udyam registration or update for eligible enterprises.",
+     "order": 11,
+     "active": true
+    },
+    {
+     "id": "start-up-india",
+     "name": "Start-Up India",
+     "description": "Assistance with Startup India recognition application and supporting documentation.",
+     "order": 12,
+     "active": true
+    },
+    {
+     "id": "start-up-kerala",
+     "name": "Start-Up Kerala",
+     "description": "Assistance with relevant Startup Kerala registration/application processes.",
+     "order": 13,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "legal-agreements-documentation",
+   "name": "Legal, Agreements & Documentation",
+   "order": 9,
+   "active": true,
+   "services": [
+    {
+     "id": "agreement-drafting",
+     "name": "Agreement Drafting",
+     "description": "Drafting support for business or commercial agreements based on instructions and agreed scope.",
+     "order": 1,
+     "active": true
+    },
+    {
+     "id": "franchisee-agreement",
+     "name": "Franchisee Agreement",
+     "description": "Drafting support for a franchise agreement and its commercial terms.",
+     "order": 2,
+     "active": true
+    },
+    {
+     "id": "legal-drafting",
+     "name": "Legal Drafting",
+     "description": "Drafting support for specified legal documents; scope and professional review to be confirmed.",
+     "order": 3,
+     "active": true
+    },
+    {
+     "id": "trust-deed",
+     "name": "Trust Deed",
+     "description": "Drafting support for a trust deed and associated registration documentation.",
+     "order": 4,
+     "active": true
+    }
+   ]
+  },
+  {
+   "id": "creative-other-professional-services",
+   "name": "Creative & Other Professional Services",
+   "order": 10,
+   "active": true,
+   "services": [
+    {
+     "id": "logo-designing",
+     "name": "Logo Designing",
+     "description": "Custom logo design brief and creative development support.",
+     "order": 1,
+     "active": true
+    }
+   ]
+  }
+ ]
+}
