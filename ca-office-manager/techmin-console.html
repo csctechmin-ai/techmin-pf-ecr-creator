@@ -50,7 +50,7 @@ body.locked header{display:none}body.locked main,body.locked footer{margin-left:
 @media(max-width:980px){header{position:sticky;width:auto;bottom:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 12px}.brand{border:0;padding:4px;margin:0}nav{flex-direction:row;flex-wrap:wrap}nav .ns{display:none}main,footer{margin-left:0}main{padding:16px 12px}.brand small{display:none}dl{grid-template-columns:1fr}#out{margin:0}}
 @media print{header,#pg,.btn,footer{display:none!important}main{margin-left:0}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
-<div id="pg"></div><header><div class="brand"><span class="mk">T</span><span><b>Techmin Console</b><small>CA Office Manager &middot; CMA Report Maker &middot; VLE360</small></span></div><nav id="nav" class="hide"><span class="ns">VLE360</span><a data-t="vle"><span class="ic">🏪</span>Centres</a><a data-t="vles"><span class="ic">🕒</span>Sign-ins</a><a data-t="vlen"><span class="ic">📣</span>Notices &amp; email</a><a data-t="vlet"><span class="ic">🎫</span>Support tickets</a><a data-t="vleo"><span class="ic">💼</span>Income Opportunities</a><a data-t="vled"><span class="ic">🤝</span>Faircent Sub DSA</a><a data-t="vleb"><span class="ic">🧾</span>Billing &amp; invoices</a><a data-t="vlek"><span class="ic">🔑</span>Key &amp; settings</a><span class="ns">All software</span><a data-t="fb"><span class="ic">💬</span>Feedback</a><span class="ns">CA Office Manager</span><a data-t="firms" class="on"><span class="ic">🏢</span>Firms</a><a data-t="cma"><span class="ic">📊</span>CMA users</a><a data-t="notices"><span class="ic">✉️</span>Send a notice</a><a data-t="sent"><span class="ic">📨</span>Notices sent</a><span class="ns">Techmin internal</span><a data-t="gh"><span class="ic">🔭</span>Open-source monitor</a><span class="ns">Console</span><a data-t="settings"><span class="ic">⚙️</span>Settings</a></nav><span class="sp"></span><button class="btn alt hide" id="out" style="color:#fff;border-color:#fff">Lock</button></header>
+<div id="pg"></div><header><div class="brand"><span class="mk">T</span><span><b>Techmin Console</b><small>CA Office Manager &middot; CMA Report Maker &middot; VLE360</small></span></div><nav id="nav" class="hide"><span class="ns">VLE360</span><a data-t="vle"><span class="ic">🏪</span>Centres</a><a data-t="vles"><span class="ic">🕒</span>Sign-ins</a><a data-t="vlen"><span class="ic">📣</span>Notices &amp; email</a><a data-t="vlet"><span class="ic">🎫</span>Support tickets</a><a data-t="vleo"><span class="ic">💼</span>Income Opportunities</a><a data-t="vlew"><span class="ic">🌐</span>Mini websites</a><a data-t="vled"><span class="ic">🤝</span>Faircent Sub DSA</a><a data-t="vleb"><span class="ic">🧾</span>Billing &amp; invoices</a><a data-t="vlek"><span class="ic">🔑</span>Key &amp; settings</a><span class="ns">All software</span><a data-t="fb"><span class="ic">💬</span>Feedback</a><span class="ns">CA Office Manager</span><a data-t="firms" class="on"><span class="ic">🏢</span>Firms</a><a data-t="cma"><span class="ic">📊</span>CMA users</a><a data-t="notices"><span class="ic">✉️</span>Send a notice</a><a data-t="sent"><span class="ic">📨</span>Notices sent</a><span class="ns">Techmin internal</span><a data-t="gh"><span class="ic">🔭</span>Open-source monitor</a><span class="ns">Console</span><a data-t="settings"><span class="ic">⚙️</span>Settings</a></nav><span class="sp"></span><button class="btn alt hide" id="out" style="color:#fff;border-color:#fff">Lock</button></header>
 <main id="m"></main>
 <div class="drawer hide" id="dr" role="dialog" aria-modal="true"></div><footer>Techmin Wealth Partners &middot; GSTIN 32AEQPV4581H1ZZ &middot; Internal administration console &middot; Data shown only after the console key is entered</footer>
 <script>
@@ -82,7 +82,7 @@ const CK = 'tc1';
 function cacheSave() { try { sessionStorage.setItem(CK, JSON.stringify({ at: Date.now(), D, V })); } catch (e) { /* storage full or blocked */ } }
 function cacheLoad() { try { const c = JSON.parse(sessionStorage.getItem(CK) || 'null'); if (c && c.D && Date.now() - c.at < 6 * 3600e3) return c; } catch (e) { /* ignore */ } return null; }
 async function load() { const r = await Promise.all([call('admin.overview'), call('admin.vle_overview').then(x => { VERR = ''; return x; }, e => { VERR = e.message; return null; })]); D = r[0]; V = r[1]; cacheSave(); }
-function show() { document.body.classList.remove('locked'); $('#nav').classList.remove('hide'); $('#out').classList.remove('hide'); document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab)); ({ firms: vFirms, cma: vCma, notices: vNotice, sent: vSent, settings: vSettings, vle: vVle, vles: vVleS, vlen: vVleN, vlek: vVleK, vlet: vSup, vled: vDsa, vleo: vSvc, vleb: vVleB, fb: vFb, gh: vGh })[tab](); }
+function show() { document.body.classList.remove('locked'); $('#nav').classList.remove('hide'); $('#out').classList.remove('hide'); document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab)); ({ firms: vFirms, cma: vCma, notices: vNotice, sent: vSent, settings: vSettings, vle: vVle, vles: vVleS, vlen: vVleN, vlek: vVleK, vlet: vSup, vled: vDsa, vleo: vSvc, vlew: vSites, vleb: vVleB, fb: vFb, gh: vGh })[tab](); }
 document.addEventListener('click', ev => { const a = ev.target.closest('#nav a'); if (a) { tab = a.dataset.t; show(); } });
 $('#out').onclick = () => lock('');
 const FCOLS = [['Firm', f => '<b>' + esc(f.firm_name) + '</b><div class="small mut">' + esc(f.firm_id) + '</div>'], ['Registered', f => dmy(f.registered_at)], ['City', f => esc(f.city)], ['State', f => esc(f.state)], ['GSTIN', f => esc(f.gstin || '-')], ['PAN', f => esc(f.pan)], ['Contact', f => esc(f.contact_person) + '<div class="small mut">' + esc(f.mobile) + '</div>'], ['Status', f => stB(f.status)], ['Payment', f => payB(f.payment_status)], ['Due', f => money(f.amount_due)], ['Paid until', f => dmy(f.paid_until) || '-'], ['Version', f => esc(f.app_version || '-')], ['Users', f => esc(f.users || '-')], ['Last seen', f => dt(f.last_seen)]];
@@ -1094,11 +1094,12 @@ async function liveTick() {
   try {
     if (KEY) {
       const s = await liveCall('admin.vle_svc_updates', {});
-      if (!LIVE) LIVE = { svc: s.svc, tkt: s.tkt };
-      const svc = s.svc && s.svc !== LIVE.svc, tkt = s.tkt && s.tkt !== LIVE.tkt;
-      LIVE = { svc: s.svc || LIVE.svc, tkt: s.tkt || LIVE.tkt };
+      if (!LIVE) LIVE = { svc: s.svc, tkt: s.tkt, ops: s.ops };
+      const svc = s.svc && s.svc !== LIVE.svc, tkt = s.tkt && s.tkt !== LIVE.tkt, ops = s.ops && s.ops !== LIVE.ops;
+      LIVE = { svc: s.svc || LIVE.svc, tkt: s.tkt || LIVE.tkt, ops: s.ops || LIVE.ops };
       if (svc) liveSvc();
       if (tkt) liveTkt();
+      if (ops) { if (tab === 'vlew' && typeof vSites === 'function') vSites(); else liveDot('vlew', true); liveToast('A centre website is waiting for approval.', 'vlew'); } // 4.0.0 mini websites
     }
   } catch (e) { /* registry slow or offline: next round */ }
   setTimeout(liveTick, document.hidden ? 30000 : 7000);
@@ -1106,6 +1107,55 @@ async function liveTick() {
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('#nav a'); if (a) { liveDot(a.dataset.t, false); document.title = document.title.replace(/^\(\d+\) /, ''); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = document.title.replace(/^\(\d+\) /, ''); });
 setTimeout(liveTick, 4000);
+
+// ---------- tab: Mini websites — centre public pages waiting for approval (4.0.0) — needs VLEBookSites.gs ----------
+// Owner decision 29-11-2026: paid plans only; Techmin approves every new website and every change of the web address
+// or centre name. Every decision is written by the registry to the sheet VLE_Site_Audit.
+const SITE_ST = { PENDING: ['Waiting for approval', 'warn'], LIVE: ['Published', 'ok'], DRAFT: ['Draft', ''], REJECTED: ['Not approved', 'bad'], SUSPENDED: ['Paused by Techmin', 'bad'], OFFLINE: ['Taken down by centre', ''] };
+let SITEF = 'PENDING';
+async function vSites() {
+  $('#m').innerHTML = '<h1>Mini websites</h1><div id="flash"></div><div class="card"><div class="bar"><div><label>Show</label><select id="sitf"><option value="PENDING">Waiting for approval</option><option value="">All</option><option value="LIVE">Published</option><option value="SUSPENDED">Paused</option></select></div><div><button class="btn" id="sitgo">Refresh</button></div></div>' +
+    '<p class="small mut">Centres publish at tools.complypro.co.in/&lt;address&gt;. Check that the name matches the centre, the text and charges are honest, there is no customer data, no Government logo or claim to be a Government office, and the contact details are the centre\'s own. Small edits of an approved site go live without approval; a new address or centre name comes back here.</p><div id="sitbody"><div class="skel"></div></div></div>';
+  $('#sitf').value = SITEF;
+  const load = async () => {
+    try {
+      const d = await call('admin.vle_site_list', {});
+      const rows = d.sites.filter(s => !SITEF || s.status === SITEF).sort((a, b) => String(b.submitted_at || b.published_at).localeCompare(String(a.submitted_at || a.published_at)));
+      $('#sitbody').innerHTML = rows.length ? '<table><thead><tr><th>Centre</th><th>Web address</th><th>Name on the site</th><th>Plan</th><th>Status</th><th>Sent</th><th></th></tr></thead><tbody>' + rows.map(s => {
+        const st = SITE_ST[s.status] || [s.status, ''];
+        return '<tr><td>' + esc(s.centre) + '<br><span class="small mut">' + esc(s.centre_id) + ' · ' + esc(s.district) + '</span></td><td>' + esc(s.slug) + (s.approved_slug && s.approved_slug !== s.slug ? '<br><span class="small mut">now: ' + esc(s.approved_slug) + '</span>' : '') + '</td><td>' + esc(s.name) + (s.approved_name && s.approved_name !== s.name ? '<br><span class="small mut">approved: ' + esc(s.approved_name) + '</span>' : '') + '</td><td>' + (s.paid ? 'Paid to ' + esc(s.paid_until) : '<span class="badge b-bad">Not paid</span>') + '</td><td><span class="badge b-' + st[1] + '">' + esc(st[0]) + '</span>' + (s.reason ? '<br><span class="small mut">' + esc(s.reason) + '</span>' : '') + '</td><td class="small">' + esc(String(s.submitted_at || '').slice(0, 16).replace('T', ' ')) + '</td><td><button class="btn alt" data-site="' + esc(s.centre_id) + '">Open</button></td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="mut">Nothing here.</p>';
+      document.querySelectorAll('[data-site]').forEach(b => b.onclick = () => siteOpen(b.dataset.site));
+    } catch (e) { $('#sitbody').innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
+  };
+  $('#sitf').onchange = () => { SITEF = $('#sitf').value; load(); };
+  $('#sitgo').onclick = load;
+  await load();
+}
+async function siteOpen(cid) {
+  $('#m').innerHTML = '<h1>Mini website</h1><div id="flash"></div><div class="card" id="sitd"><div class="skel"></div></div>';
+  try {
+    const d = await call('admin.vle_site_get', { centre_id: cid });
+    const p = d.draft || {};
+    const img = s => (/^data:image\/(png|jpeg);base64,/.test(s || '') ? '<img src="' + esc(s) + '" alt="" style="height:64px;border:1px solid #ddd;border-radius:6px;margin-right:8px">' : '');
+    const st = SITE_ST[d.status] || [d.status, ''];
+    $('#sitd').innerHTML = '<p><button class="btn alt" id="sitback">← Back</button></p><h2>' + esc(p.centreName || '') + ' <span class="badge b-' + st[1] + '">' + esc(st[0]) + '</span></h2>' +
+      '<p>Address requested: <b>tools.complypro.co.in/' + esc(d.slug) + '</b>' + (d.approved_slug ? ' (approved now: ' + esc(d.approved_slug) + ')' : '') + '</p>' + img(d.logo) + img(d.photo) +
+      '<table><tbody>' + [['VLE', p.vleName], ['Tagline', p.tagline], ['About', p.about], ['Address', [p.address, p.district, p.state, p.pincode].filter(Boolean).join(', ')], ['Mobile / WhatsApp', [p.mobile, p.whatsapp].filter(Boolean).join(' / ')], ['Email', p.email], ['Hours', p.hours], ['Map', p.mapUrl], ['Visitors can', [p.allowAppointments && 'request appointments', p.allowEnquiries && 'send enquiries', p.allowTrack && 'check complaint status'].filter(Boolean).join(', ')]].map(r => '<tr><th style="width:170px">' + esc(r[0]) + '</th><td style="white-space:pre-wrap">' + esc(r[1] || '—') + '</td></tr>').join('') + '</tbody></table>' +
+      '<h3>Services (' + (p.services || []).length + ')</h3><table><thead><tr><th>Show</th><th>Service</th><th>Category</th><th>Charge</th><th>Description</th></tr></thead><tbody>' + (p.services || []).map(s => '<tr><td>' + (s.published !== false ? '✔' : '—') + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.category) + '</td><td>' + esc(s.charge) + '</td><td>' + esc(s.description) + '</td></tr>').join('') + '</tbody></table>' +
+      '<div class="bar" style="margin-top:12px"><div style="flex:1"><label>Reason the centre will see (needed to reject or pause)</label><input id="sitr" maxlength="300"></div></div>' +
+      '<p>' + (d.status === 'PENDING' ? '<button class="btn" data-dec="APPROVE">Approve and publish</button> <button class="btn alt" data-dec="REJECT">Do not approve</button> ' : '') + (d.status === 'SUSPENDED' ? '<button class="btn" data-dec="RESTORE">Restore</button> ' : '<button class="btn alt" data-dec="SUSPEND">Pause website</button>') + (d.approved_slug ? ' <a class="btn alt" target="_blank" rel="noopener" href="https://tools.complypro.co.in/' + esc(d.approved_slug) + '">View public page</a>' : '') + '</p>';
+    $('#sitback').onclick = () => vSites();
+    document.querySelectorAll('[data-dec]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const r = await call('admin.vle_site_decide', { centre_id: cid, decision: b.dataset.dec, reason: $('#sitr').value });
+        msg('Done: ' + (SITE_ST[r.status] || [r.status])[0] + '.', 'ok');
+        setTimeout(() => siteOpen(cid), 900);
+      } catch (e) { msg(e.message, 'bad'); b.disabled = false; }
+    });
+  } catch (e) { $('#sitd').innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
+}
 
 const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
 setHH(); window.addEventListener('resize', setHH); new MutationObserver(setHH).observe(document.querySelector('header'), { childList: true, subtree: true, attributes: true });

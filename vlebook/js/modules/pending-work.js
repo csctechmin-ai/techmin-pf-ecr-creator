@@ -1,173 +1,117 @@
-import{getAllRecords as h,getRecord as C,putRecord as $,logAudit as R}from"../core/db.js";import{updateApplicationRefs as _}from"../core/accounting.js";import{getCurrentUser as E,can as L}from"../core/auth.js";import{uid as P,todayISO as g,nowISO as x,formatINR as I,toPaise as N,fromPaise as q,esc as a,buildWhatsAppURL as F}from"../core/utils.js";import{formatWhatsAppTemplate as T,getLang as O}from"../core/i18n.js";const k=["New","Documents pending","Ready for submission","Submitted","Under verification","Under processing","Government approval pending","Approved","Ready for delivery","Delivered","Completed","Rejected","Cancelled"];let u="PENDING_ONLY",S="";async function f(s,i){const[l,p,o,m]=await Promise.all([h("pending_work"),h("customers"),h("services"),C("settings","CENTRE_CONFIG")]),v=[...l].sort((e,t)=>String(e.appDate||"").localeCompare(String(t.appDate||""))),n=S.trim().toLowerCase(),b=v.filter(e=>{const t=["Completed","Delivered","Rejected","Cancelled"].includes(e.status);return u==="PENDING_ONLY"&&t||u!=="ALL"&&u!=="PENDING_ONLY"&&e.status!==u?!1:n?String(e.appRefNo||"").toLowerCase().includes(n)||String(e.ackNo||"").toLowerCase().includes(n)||String(e.trackNo||"").toLowerCase().includes(n)||String(e.customerName||"").toLowerCase().includes(n)||String(e.customerMobile||"").includes(n)||String(e.serviceName||"").toLowerCase().includes(n):!0});s.innerHTML=`
+import{getAllRecords as U,getRecord as $,putRecord as J,logAudit as z}from"../core/db.js";import{updateApplicationRefs as K}from"../core/accounting.js";import{getCurrentUser as B,can as D}from"../core/auth.js";import{uid as X,todayISO as P,nowISO as M,formatINR as h,toPaise as S,fromPaise as N,esc as t,buildWhatsAppURL as Q,printDocumentSheet as Y}from"../core/utils.js";import{formatWhatsAppTemplate as Z,getLang as ee}from"../core/i18n.js";import{opsSettings as T,activeJobStatuses as I,PRIORITIES as te,PORTAL_STAGES as ae,dmy as w}from"../core/ops.js";import{listJobs as oe,upgradeOlderJobs as se,saveJob as le,setJobStatus as j,addJobLog as H,toggleJobDoc as re,deliverJob as ie,deleteJob as ne,filterJobs as ce,jobCsvRows as de,JOB_CSV_HEAD as pe,jobReceiptHtml as ue,assignees as W,isJobClosed as me,isJobOverdue as E,LOG_KINDS as V,asJob as be}from"../core/opsjobs.js";import{modal as O}from"./books-kit.js";import{badge as A,customerFields as ve,wireCustomerFields as fe,exportButtons as ge,EXPORT_BTNS as ye,confirmBox as $e,formData as q}from"./ops-ui.js";import{JOB_STATUSES as Fe}from"../core/ops.js";const v={q:"",view:"OPEN",status:"",service:"",assignee:"",from:"",to:"",mode:"list"};let G=!1;async function he(a,c,d=null){G||(G=!0,await se().catch(()=>0));const[s,e,o,i]=await Promise.all([oe(),$("settings","CENTRE_CONFIG"),T(),W()]),u=I(o),p=P(),y=ce(s,v,p).sort((n,g)=>String(n.dueDate||"9999").localeCompare(String(g.dueDate||"9999"))||String(n.appDate||"").localeCompare(String(g.appDate||""))),b=[...new Set(s.map(n=>n.serviceName).filter(Boolean))].sort(),l=s.filter(n=>!me(n)).length,m=s.filter(n=>E(n,p)).length;a.innerHTML=`
     <div class="module-header">
       <div class="module-title-group">
-        <h1>Application & Pending Work Tracker</h1>
-        <p>Track government & citizen service applications from initiation to delivery (Oldest Pending First)</p>
+        <h1>Job Tracking</h1>
+        <p>Customer service requests and applications from receipt to delivery — VLE Operations</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" id="job-new">+ New job</button>
+        ${ye}
       </div>
     </div>
-
-    <div class="callout">
-      <div>
-        <strong>Manual Status Tracking:</strong> Application statuses reflect your centre's workflow records. VLE360 does not claim automatic real-time scraping of restricted government portals.
-      </div>
-    </div>
-
-    <div class="grid-sidebar-right">
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <select class="form-control" id="pw-status-filter" style="width:210px;">
-                <option value="PENDING_ONLY" ${u==="PENDING_ONLY"?"selected":""}>All Active Pending (${l.filter(e=>!["Completed","Delivered","Rejected","Cancelled"].includes(e.status)).length})</option>
-                <option value="ALL" ${u==="ALL"?"selected":""}>All Applications (${l.length})</option>
-                ${k.map(e=>`<option value="${a(e)}" ${u===e?"selected":""}>Status: ${a(e)}</option>`).join("")}
-              </select>
-              <input type="search" class="form-control" id="pw-search" placeholder="Search by Ref #, Customer or Service..." value="${a(S)}" style="width:260px;">
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Ref # & Dates</th>
-                  <th>Customer</th>
-                  <th>Service & Staff</th>
-                  <th class="num">Fee / Pending</th>
-                  <th>Current Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${b.length===0?'<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--color-text-muted);">No matching applications found.</td></tr>':b.map(e=>{const t=T(O(),["Approved","Ready for delivery","Completed"].includes(e.status)?"doc_ready":"app_status",{customerName:e.customerName,centreName:m?.centreName||"VLE360 Centre",serviceName:e.serviceName,appRef:e.appRefNo,status:e.status},m?.whatsappTemplates);return`
-                        <tr>
-                          <td>
-                            <strong style="font-family:var(--font-mono); color:var(--color-navy);">${a(/^REF-\d+$/.test(e.appRefNo||"")?"No application no. yet":e.appRefNo)}</strong><br>
-                            ${e.ackNo?`<small>Ack: <strong style="font-family:var(--font-mono);">${a(e.ackNo)}</strong></small><br>`:""}${e.trackNo?`<small>Tracking: <strong style="font-family:var(--font-mono);">${a(e.trackNo)}</strong></small><br>`:""}
-                            <button class="btn btn-xs btn-outline" data-edit-refs="${a(e.id)}" title="Record application, acknowledgement or tracking number">Edit numbers</button>
-                            <button class="btn btn-xs btn-outline" data-exam-date="${a(e.id)}" title="Remind the customer of the last date, fee date, admit card or exam date">Exam / job date</button><br>
-                            <small style="color:var(--color-text-muted);">Filed: ${a(e.appDate)} | Exp: ${a(e.expectedDate||"—")}</small>
-                          </td>
-                          <td>
-                            <strong>${a(e.customerName)}</strong><br>
-                            <small style="color:var(--color-text-muted);">${a(e.customerMobile||"")}</small>
-                          </td>
-                          <td>
-                            <strong>${a(e.serviceName)}</strong><br>
-                            <small style="color:var(--color-text-muted);">Staff: ${a(e.assignedStaff||"Operator")} | History: ${(e.statusHistory||[]).length} steps</small>
-                          </td>
-                          <td class="num">
-                            Col: ${I(e.collectedPaise||0)}<br>
-                            <small style="color:${(e.pendingPaise||0)>0?"var(--color-danger)":"var(--color-success)"};">
-                              Due: ${I(e.pendingPaise||0)}
-                            </small>
-                          </td>
-                          <td>
-                            ${e.status==="Cancelled"?`<span class="badge badge-danger">Cancelled</span><br><small style="color:var(--color-text-muted);">${a(e.cancelRemark||"")}${e.cancelledBy?` — ${a(e.cancelledBy)}`:""}${e.cancelledAt?`, ${a(String(e.cancelledAt).slice(0,10))}`:""}</small>`:`<select class="form-control pw-status-change" data-app-id="${a(e.id)}" style="padding:4px 6px; font-size:12px;">
-                              ${k.map(r=>`<option value="${a(r)}" ${e.status===r?"selected":""}>${a(r)}</option>`).join("")}
-                            </select>`}
-                          </td>
-                          <td>
-                            <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                              ${e.billId?`<span class="badge badge-info">Billed</span>${L("view_books")?` <button class="btn btn-xs btn-outline" data-fee-chain="${a(e.billId)}|${a(e.lineId||"")}" title="Government fee: paid to portal, recovered from customer">Fee chain</button>`:""}${L("record_provider_payment")?` <button class="btn btn-xs btn-outline" data-portal-pay="${a(e.billId)}|${a(e.lineId||"")}" title="Record the fee paid to the portal for this application">Record portal payment</button>`:""}`:`<button class="btn btn-xs btn-gold" data-convert-bill="${a(e.id)}">Convert to Bill</button>`}
-                              <a href="${a(F(e.customerMobile,t))}" target="_blank" rel="noopener" class="btn btn-xs btn-success">WA</a>
-                              ${["Cancelled","Completed","Delivered"].includes(e.status)?"":`<button class="btn btn-xs btn-danger" data-cancel-work="${a(e.id)}" title="Cancel this work with a remark">Cancel work</button>`}
-                            </div>
-                          </td>
-                        </tr>`}).join("")}
-              </tbody>
-            </table>
-          </div>
+    <div class="callout"><div><strong>Manual status tracking:</strong> statuses are what your centre records. VLE360 does not read government portals automatically.${m?` <strong style="color:var(--color-danger)">${m} job(s) are past their due date.</strong>`:""}</div></div>
+    <div class="card">
+      <div class="card-header ops-filters" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <select class="form-control" id="pw-status-filter" aria-label="Which jobs" style="width:190px">
+          <option value="OPEN" ${v.view==="OPEN"?"selected":""}>Open jobs (${l})</option>
+          <option value="OVERDUE" ${v.view==="OVERDUE"?"selected":""}>Overdue (${m})</option>
+          <option value="ALL" ${v.view==="ALL"?"selected":""}>All jobs (${s.length})</option>
+        </select>
+        <select class="form-control" id="job-f-status" aria-label="Status" style="width:190px"><option value="">Any status</option>${u.map(n=>`<option value="${t(n)}" ${v.status===n?"selected":""}>${t(n)}</option>`).join("")}</select>
+        <select class="form-control" id="job-f-service" aria-label="Service" style="width:190px"><option value="">Any service</option>${b.map(n=>`<option value="${t(n)}" ${v.service===n?"selected":""}>${t(n)}</option>`).join("")}</select>
+        <select class="form-control" id="job-f-assignee" aria-label="Assigned to" style="width:160px"><option value="">Anyone</option>${i.map(n=>`<option value="${t(n)}" ${v.assignee===n?"selected":""}>${t(n)}</option>`).join("")}</select>
+        <label class="form-label" style="margin:0">From <input type="date" class="form-control" id="job-f-from" value="${t(v.from)}"></label>
+        <label class="form-label" style="margin:0">To <input type="date" class="form-control" id="job-f-to" value="${t(v.to)}"></label>
+        <input type="search" class="form-control" id="pw-search" placeholder="Search job ID, customer, mobile, ref no." value="${t(v.q)}" style="width:250px">
+        <div role="group" aria-label="View" style="display:flex;gap:4px">
+          <button type="button" class="btn btn-sm ${v.mode==="list"?"btn-primary":"btn-outline"}" data-mode="list" aria-pressed="${v.mode==="list"}">List</button>
+          <button type="button" class="btn btn-sm ${v.mode==="kanban"?"btn-primary":"btn-outline"}" data-mode="kanban" aria-pressed="${v.mode==="kanban"}">Kanban board</button>
         </div>
       </div>
-
-      <!-- Right Column: Log New Application -->
-      <div>
-        <div class="card" data-autosave-scope="pending_work_form">
-          <div class="card-header">
-            <div class="card-title">Log New Citizen Application</div>
-          </div>
-          <form id="pw-entry-form" class="form-grid" style="grid-template-columns:1fr;">
-            <div class="form-group">
-              <label class="form-label">Select Registered Customer</label>
-              <select class="form-control" name="customerId" id="pw-cust-sel">
-                <option value="">— Or Type Customer Below —</option>
-                ${p.map(e=>`<option value="${a(e.id)}" data-name="${a(e.name)}" data-mob="${a(e.mobile)}">${a(e.name)} (${a(e.mobile)})</option>`).join("")}
-              </select>
-            </div>
-            <div class="grid-2" style="gap:8px;">
-              <div class="form-group">
-                <label class="form-label">Customer Name <span class="req">*</span></label>
-                <input type="text" class="form-control" name="customerName" id="pw-cust-name" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Mobile <span class="req">*</span></label>
-                <input type="tel" class="form-control" name="customerMobile" id="pw-cust-mob" maxlength="10" required>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Service <span class="req">*</span></label>
-              <select class="form-control" name="serviceId" id="pw-srv-sel">
-                ${o.map(e=>`<option value="${a(e.id)}" data-name="${a(e.name)}" data-govt="${q(e.govtFeePaise)}" data-chg="${q(e.serviceChargePaise)}">${a(e.name)}</option>`).join("")}
-              </select>
-            </div>
-            <div class="grid-2" style="gap:8px;">
-              <div class="form-group">
-                <label class="form-label">Portal Application / Ref # <span class="req">*</span></label>
-                <input type="text" class="form-control" name="appRefNo" required maxlength="60" placeholder="e.g. EDIST-2026-8812">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Acknowledgement No.</label>
-                <input type="text" class="form-control" name="ackNo" maxlength="60" placeholder="e.g. PAN ack 881234567890123">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Tracking No.</label>
-                <input type="text" class="form-control" name="trackNo" maxlength="60" placeholder="e.g. speed post / courier no.">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Current Status</label>
-                <select class="form-control" name="status">
-                  ${k.map(e=>`<option value="${a(e)}" ${e==="Submitted"?"selected":""}>${a(e)}</option>`).join("")}
-                </select>
-              </div>
-            </div>
-            <div class="grid-2" style="gap:8px;">
-              <div class="form-group">
-                <label class="form-label">Application Date</label>
-                <input type="date" class="form-control" name="appDate" value="${g()}">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Expected Completion</label>
-                <input type="date" class="form-control" name="expectedDate" value="${g()}">
-              </div>
-            </div>
-            <div class="grid-3" style="gap:8px;">
-              <div class="form-group">
-                <label class="form-label">Govt Fee (₹)</label>
-                <input type="number" step="0.01" class="form-control" name="govtFee" value="30">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Service Chg (₹)</label>
-                <input type="number" step="0.01" class="form-control" name="serviceCharge" value="60">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Pending (₹)</label>
-                <input type="number" step="0.01" class="form-control" name="pendingAmount" value="0">
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Assigned Staff & Notes</label>
-              <input type="text" class="form-control" name="notes" placeholder="Certificate receipt attachment ref or operator note">
-            </div>
-            <button type="submit" class="btn btn-primary">Save Application Record</button>
-          </form>
-        </div>
+      <div id="job-body">${v.mode==="kanban"?Ne(y,u,p):xe(y,u,p,e)}</div>
+    </div>`;const r=()=>he(a,c),f=(n,g,L="change")=>a.querySelector(n)?.addEventListener(L,x=>{v[g]=x.target.value,r()});f("#pw-status-filter","view"),f("#job-f-status","status"),f("#job-f-service","service"),f("#job-f-assignee","assignee"),f("#job-f-from","from"),f("#job-f-to","to");let k;a.querySelector("#pw-search")?.addEventListener("input",n=>{v.q=n.target.value,clearTimeout(k),k=setTimeout(async()=>{await r();const g=a.querySelector("#pw-search");g?.focus(),g?.setSelectionRange(g.value.length,g.value.length)},250)}),a.querySelectorAll("[data-mode]").forEach(n=>n.addEventListener("click",()=>{v.mode=n.dataset.mode,r()})),a.querySelector("#job-new")?.addEventListener("click",()=>_(null,r)),ge(a,{title:"Job Tracking",head:pe,rows:()=>de(y),file:"jobs"}),a.querySelectorAll("[data-job-open]").forEach(n=>n.addEventListener("click",()=>F(n.dataset.jobOpen,r,c))),a.querySelectorAll(".pw-status-change").forEach(n=>n.addEventListener("change",async()=>{const g=n.getAttribute("data-app-id"),L=s.find(x=>x.id===g);if(n.value==="Cancelled"){n.value=L.status,await C(await $("pending_work",g))&&r();return}try{await j(g,n.value)}catch(x){alert(x.message)}r()})),Se(a,s,r,c),ke(a,r),d==="new"&&_(null,r)}function we(a){return`${h(a.chargePaise)}<br><small style="color:${a.balancePaise>0?"var(--color-danger)":"var(--color-success)"}">Balance ${h(a.balancePaise)}</small>`}function xe(a,c,d,s){return`<div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Job</th><th>Customer</th><th>Service &amp; assigned</th><th class="num">Charge / balance</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${a.length?a.map(e=>{const o=E(e,d),i=Z(ee(),["Completed","Delivered"].includes(e.status)?"doc_ready":"app_status",{customerName:e.customerName,centreName:s?.centreName||"VLE360 Centre",serviceName:e.serviceName,appRef:/^REF-\d+$/.test(e.appRefNo||"")?e.jobNo:e.appRefNo||e.jobNo,status:e.status},s?.whatsappTemplates);return`<tr class="${o?"ops-overdue":""}">
+          <td><button type="button" class="link-btn" data-job-open="${t(e.id)}"><strong style="font-family:var(--font-mono);color:var(--color-navy)">${t(e.jobNo||"Older record")}</strong></button><br>
+            <small>${/^REF-\d+$/.test(e.appRefNo||"")||!e.appRefNo?"No application no. yet":`Ref: ${t(e.appRefNo)}`}</small>${e.ackNo?`<br><small>Ack: ${t(e.ackNo)}</small>`:""}${e.trackNo?`<br><small>Tracking: ${t(e.trackNo)}</small>`:""}<br>
+            <small style="color:var(--color-text-muted)">Received ${w(e.appDate)} · Due ${w(e.dueDate)}</small>${o?' <span class="badge badge-danger">Overdue</span>':""}
+            <div style="margin-top:4px"><button class="btn btn-xs btn-outline" data-edit-refs="${t(e.id)}">Edit numbers</button> <button class="btn btn-xs btn-outline" data-exam-date="${t(e.id)}" title="Remind the customer of the last date, fee date, admit card or exam date">Exam / job date</button></div></td>
+          <td><strong>${t(e.customerName)}</strong><br><small style="color:var(--color-text-muted)">${t(e.customerMobile||"")}</small></td>
+          <td><strong>${t(e.serviceName)}</strong><br><small style="color:var(--color-text-muted)">${t(e.assignedTo||"Not assigned")} · ${A(e.priority)}</small>${e.portalStage?`<br><small>Portal stage: ${t(e.portalStage)}</small>`:""}${e.requiredDocs.length?`<br><small>Documents ${e.requiredDocs.filter(u=>u.received).length}/${e.requiredDocs.length}</small>`:""}</td>
+          <td class="num">${we(e)}</td>
+          <td>${e.status==="Cancelled"?`<span class="badge badge-danger">Cancelled</span><br><small style="color:var(--color-text-muted)">${t(e.cancelRemark||"")}</small>`:`<select class="form-control pw-status-change" data-app-id="${t(e.id)}" aria-label="Status of ${t(e.jobNo||e.id)}" style="padding:4px 6px;font-size:12px">${R(c,e.status)}</select>`}</td>
+          <td><div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn btn-xs btn-primary" data-job-open="${t(e.id)}">Open</button>
+            ${e.billId?`<span class="badge badge-info">Billed</span>${D("view_books")?` <button class="btn btn-xs btn-outline" data-fee-chain="${t(e.billId)}|${t(e.lineId||"")}">Fee chain</button>`:""}${D("record_provider_payment")?` <button class="btn btn-xs btn-outline" data-portal-pay="${t(e.billId)}|${t(e.lineId||"")}">Record portal payment</button>`:""}`:`<button class="btn btn-xs btn-gold" data-convert-bill="${t(e.id)}">Convert to Bill</button>`}
+            ${e.customerMobile?`<a href="${t(Q(e.customerMobile,i))}" target="_blank" rel="noopener" class="btn btn-xs btn-success" data-wa-job="${t(e.id)}">WA</a>`:""}
+            ${["Cancelled","Completed","Delivered"].includes(e.status)?"":`<button class="btn btn-xs btn-danger" data-cancel-work="${t(e.id)}">Cancel work</button>`}
+          </div></td></tr>`}).join(""):'<tr><td colspan="6" style="text-align:center;padding:22px;color:var(--color-text-muted)">No jobs match. Change the filters, or press <b>+ New job</b>.</td></tr>'}</tbody></table></div>`}function R(a,c){return(a.includes(c)?a:[...a,c]).map(s=>`<option value="${t(s)}" ${s===c?"selected":""}>${t(s)}</option>`).join("")}function Ne(a,c,d){return`<p class="form-hint" style="margin:8px 12px">Drag a card to another column to change its status, or use the status menu on the card.</p>
+  <div class="ops-kanban" role="list">${c.map(s=>{const e=a.filter(o=>o.status===s);return`<section class="ops-kcol" data-col="${t(s)}" role="listitem" aria-label="${t(s)}: ${e.length}">
+        <h3>${t(s)} <span class="badge badge-neutral">${e.length}</span></h3>
+        ${e.map(o=>`<article class="ops-kcard ${E(o,d)?"ops-overdue":""}" draggable="true" data-card="${t(o.id)}">
+          <button type="button" class="link-btn" data-job-open="${t(o.id)}"><b>${t(o.jobNo||"Older record")}</b></button> ${A(o.priority)}
+          <div>${t(o.customerName)}</div><div class="form-hint">${t(o.serviceName)}</div>
+          <div class="form-hint">${t(o.assignedTo||"Not assigned")} · due ${w(o.dueDate)}</div>
+          <select class="form-control pw-status-change" data-app-id="${t(o.id)}" aria-label="Status of ${t(o.jobNo||o.id)}" style="padding:2px 4px;font-size:11px;margin-top:4px">${R(c,o.status)}</select>
+        </article>`).join("")||'<div class="form-hint" style="padding:6px">No jobs</div>'}
+      </section>`}).join("")}</div>`}function ke(a,c){let d="";a.querySelectorAll(".ops-kcard").forEach(s=>s.addEventListener("dragstart",e=>{d=s.dataset.card,e.dataTransfer.setData("text/plain",d)})),a.querySelectorAll(".ops-kcol").forEach(s=>{s.addEventListener("dragover",e=>{e.preventDefault(),s.classList.add("drop")}),s.addEventListener("dragleave",()=>s.classList.remove("drop")),s.addEventListener("drop",async e=>{e.preventDefault(),s.classList.remove("drop");const o=e.dataTransfer.getData("text/plain")||d;if(o){try{if(s.dataset.col==="Cancelled"){if(!await C(await $("pending_work",o)))return}else await j(o,s.dataset.col)}catch(i){alert(i.message)}c()}})})}async function _(a,c){const[d,s,e]=await Promise.all([T(),U("services"),W()]),o=I(d,a?.status||""),i=a||{status:"New",priority:"Normal",appDate:P(),dueDate:"",requiredDocs:[]},u=[...new Set(s.map(r=>r.category).filter(Boolean))].sort(),{el:p,close:y}=O(a?`Edit job ${a.jobNo||""}`:"New job",`
+    <form id="job-form" class="form-grid" style="grid-template-columns:1fr" novalidate>
+      ${ve({customerId:i.customerId==="CUST-WALKIN"?"":i.customerId,customerName:i.customerName,mobile:i.customerMobile,email:i.email})}
+      <div class="grid-2" style="gap:8px">
+        <div class="form-group"><label class="form-label">Service category</label><input class="form-control" name="category" list="job-cats" maxlength="60" value="${t(i.category||"")}"><datalist id="job-cats">${u.map(r=>`<option value="${t(r)}">`).join("")}</datalist></div>
+        <div class="form-group"><label class="form-label">Service <span class="req">*</span></label><input class="form-control" name="serviceName" list="job-srv" maxlength="120" required value="${t(i.serviceName||"")}"><datalist id="job-srv">${s.map(r=>`<option value="${t(r.name)}">`).join("")}</datalist></div>
+        <div class="form-group"><label class="form-label">Application / reference no.</label><input class="form-control" name="appRefNo" maxlength="60" value="${t(/^REF-\d+$/.test(i.appRefNo||"")?"":i.appRefNo||"")}"></div>
+        <div class="form-group"><label class="form-label">Date received</label><input type="date" class="form-control" name="dateReceived" value="${t(String(i.appDate||P()).slice(0,10))}"></div>
+        <div class="form-group"><label class="form-label">Assigned to</label><select class="form-control" name="assignedTo"><option value="">Not assigned</option>${[...new Set([...e,i.assignedTo].filter(Boolean))].map(r=>`<option value="${t(r)}" ${r===i.assignedTo?"selected":""}>${t(r)}</option>`).join("")}</select></div>
+        <div class="form-group"><label class="form-label">Priority</label><select class="form-control" name="priority">${te.map(r=>`<option value="${t(r)}" ${r===i.priority?"selected":""}>${r}</option>`).join("")}</select></div>
+        <div class="form-group"><label class="form-label">Due date</label><input type="date" class="form-control" name="dueDate" value="${t(i.dueDate||"")}"></div>
+        <div class="form-group"><label class="form-label">Status</label><select class="form-control" name="status">${R(o,i.status)}</select></div>
+        <div class="form-group"><label class="form-label">Service charge (₹)</label><input type="number" min="0" step="0.01" class="form-control" name="serviceCharge" value="${N(i.serviceChargePaise||0)}"></div>
+        <div class="form-group"><label class="form-label">Government fee (₹)</label><input type="number" min="0" step="0.01" class="form-control" name="govtFee" value="${N(i.govtFeePaise||0)}"></div>
+        <div class="form-group"><label class="form-label">Advance received (₹)</label><input type="number" min="0" step="0.01" class="form-control" name="advance" value="${N(i.collectedPaise||0)}"></div>
+        <div class="form-group"><label class="form-label">Balance (₹)</label><output class="form-control" id="job-balance" style="background:var(--color-bg)">—</output></div>
       </div>
-    </div>
-  `,s.querySelector("#pw-status-filter")?.addEventListener("change",e=>{u=e.target.value,f(s,i)}),s.querySelector("#pw-search")?.addEventListener("input",e=>{S=e.target.value,f(s,i)});const A=s.querySelector("#pw-cust-sel");A?.addEventListener("change",()=>{const e=A.selectedOptions[0];e&&e.value&&(s.querySelector("#pw-cust-name").value=e.getAttribute("data-name")||"",s.querySelector("#pw-cust-mob").value=e.getAttribute("data-mob")||"")}),s.querySelectorAll("[data-fee-chain]").forEach(e=>e.addEventListener("click",async()=>{const[t,r]=e.getAttribute("data-fee-chain").split("|"),{showFeeChain:c}=await import("./books.js");c(t,r||null).catch(d=>alert(d.message))})),s.querySelectorAll("[data-portal-pay]").forEach(e=>e.addEventListener("click",async()=>{const[t,r]=e.getAttribute("data-portal-pay").split("|"),c=await C("bills",t),d=(c?.items||[]).find(w=>w.id===r)||{},{recordPortalPaymentDialog:y}=await import("./books-ops.js");y({billId:t,lineId:r,feeType:"GOVT",amountPaise:d.lineGovtFeePaise||0,customerId:c?.customerId,customerName:c?.customerName,appRef:d.appRefNo||"",serviceName:d.serviceName},()=>{})})),s.querySelectorAll("[data-exam-date]").forEach(e=>e.addEventListener("click",async()=>{const t=(await h("pending_work")).find(d=>d.id===e.getAttribute("data-exam-date"));if(!t)return;const{addReminderFor:r}=await import("./reminders.js"),c=/^REF-\d+$/.test(t.appRefNo||"")?"":t.appRefNo||"";r({customerId:t.customerId||"",customerName:t.customerName||"",mobile:t.customerMobile||"",category:"EXAM",itemRef:[t.serviceName,c].filter(Boolean).join(" · ").slice(0,80),notes:"Last date / fee date / admit card / exam date — write which one"})})),s.querySelectorAll("[data-edit-refs]").forEach(e=>e.addEventListener("click",async()=>{const t=l.find(r=>r.id===e.getAttribute("data-edit-refs"));t&&await j({appId:t.id},t,`${t.serviceName} — ${t.customerName}${t.invoiceNo?` (Invoice ${t.invoiceNo})`:""}`)&&f(s,i)})),s.querySelectorAll(".pw-status-change").forEach(e=>{e.addEventListener("change",async()=>{const t=e.getAttribute("data-app-id"),r=l.find(d=>d.id===t);if(!r)return;if(e.value==="Cancelled"){e.value=r.status,await D(r),await f(s,i);return}const c=Array.isArray(r.statusHistory)?[...r.statusHistory]:[];c.push({status:e.value,timestamp:x(),by:E()?.username||""}),await $("pending_work",{...r,status:e.value,statusHistory:c},{notifyAutosave:!0,audit:!1}),await R("WORK_STATUS_CHANGED","pending_work",r.id,`${r.appRefNo||r.id} (${r.serviceName}, ${r.customerName}): ${r.status} → ${e.value}`,{from:r.status,to:e.value}),await f(s,i)})}),s.querySelectorAll("[data-cancel-work]").forEach(e=>{e.addEventListener("click",async()=>{const t=l.find(r=>r.id===e.getAttribute("data-cancel-work"));t&&await D(t)&&await f(s,i)})}),s.querySelectorAll("[data-convert-bill]").forEach(e=>{e.addEventListener("click",()=>{const t=l.find(r=>r.id===e.getAttribute("data-convert-bill"));t&&(t.customerId&&sessionStorage.setItem("vlebook_preselect_customer",t.customerId),sessionStorage.setItem("vlebook_workbench_bill_item",JSON.stringify({id:P("LN"),serviceId:t.serviceId||"SRV-CUSTOM",serviceName:`${t.serviceName} (${t.appRefNo})`,category:"Government & Citizen Services",qty:1,ratePaise:(t.govtFeePaise||0)+(t.serviceChargePaise||N(60)),govtFeePaise:t.govtFeePaise||0,thirdPartyPaise:0,commissionPaise:0,discountPaise:0,createPendingTask:!1})),i("billing"))})}),s.querySelector("#pw-entry-form")?.addEventListener("submit",async e=>{e.preventDefault();const t=new FormData(e.target),c=s.querySelector("#pw-srv-sel")?.selectedOptions[0]?.getAttribute("data-name")||"Citizen Service",d=N(t.get("govtFee")),y=N(t.get("serviceCharge")),w=N(t.get("pendingAmount"));await $("pending_work",{id:P("APP"),customerId:t.get("customerId")||"CUST-WALKIN",customerName:t.get("customerName").trim(),customerMobile:t.get("customerMobile").trim(),serviceId:t.get("serviceId"),serviceName:c,appRefNo:t.get("appRefNo").trim().slice(0,60),ackNo:String(t.get("ackNo")||"").trim().slice(0,60),trackNo:String(t.get("trackNo")||"").trim().slice(0,60),appDate:t.get("appDate")||g(),submissionDate:t.get("appDate")||g(),expectedDate:t.get("expectedDate")||g(),status:t.get("status")||"Submitted",assignedStaff:m?.ownerName||"Operator",govtFeePaise:d,serviceChargePaise:y,collectedPaise:Math.max(0,d+y-w),pendingPaise:w,statusHistory:[{status:t.get("status")||"Submitted",timestamp:x()}],notes:t.get("notes")||""}),await f(s,i)})}function M(s){return new Promise(i=>{const l=document.createElement("div");l.className="modal-backdrop pw-cancel-modal",l.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;",l.innerHTML=`
+      <div class="form-group"><label class="form-label">Required documents (one per line)</label><textarea class="form-control" name="docs" rows="3" maxlength="2400" placeholder="Aadhaar card&#10;Ration card&#10;Photo">${t((i.requiredDocs||[]).map(r=>r.name).join(`
+`))}</textarea></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" name="notes" rows="2" maxlength="1000">${t(i.notes||"")}</textarea></div>
+      <div id="job-err" role="alert" style="color:var(--color-danger);min-height:18px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn btn-outline" data-cancel>Close</button><button type="submit" class="btn btn-primary">${a?"Save changes":"Create job"}</button></div>
+    </form>`,{wide:!0}),b=p.querySelector("#job-form");fe(b);const l=()=>{const r=q(b),f=S(r.serviceCharge||0)+S(r.govtFee||0)-S(r.advance||0);p.querySelector("#job-balance").textContent=h(Math.max(0,f))};["serviceCharge","govtFee","advance"].forEach(r=>b.querySelector(`[name=${r}]`).addEventListener("input",l)),l();const m=b.querySelector("[name=serviceName]");m.addEventListener("change",()=>{const r=s.find(f=>f.name===m.value);!r||a||(b.querySelector("[name=serviceCharge]").value=N(r.serviceChargePaise||0),b.querySelector("[name=govtFee]").value=N(r.govtFeePaise||0),r.category&&!b.querySelector("[name=category]").value&&(b.querySelector("[name=category]").value=r.category),l())}),p.querySelector("[data-cancel]").onclick=y,b.addEventListener("submit",async r=>{r.preventDefault();const f=q(b),k=s.find(n=>n.name===f.serviceName);try{const n=await le({...f,serviceId:k?.id||""},a?.id||"");y(),await c(),a||F(n.id,c)}catch(n){p.querySelector("#job-err").textContent=n.message}})}async function F(a,c=()=>{},d=null){const s=await $("pending_work",a);if(!s)return;const e=be(s),o=await $("settings","CENTRE_CONFIG")||{},i=await T(),u=I(i,e.status),{el:p,close:y}=O(`Job ${e.jobNo||""}`,`
+    <div class="ops-detail">
+      <div class="grid-2" style="gap:6px 18px">
+        <div><b>${t(e.customerName)}</b> · ${t(e.customerMobile||"")}${e.email?` · ${t(e.email)}`:""}</div>
+        <div>${A(e.status)} ${A(e.priority)} ${E(e)?'<span class="badge badge-danger">Overdue</span>':""}</div>
+        <div>Service: <b>${t(e.serviceName)}</b>${e.category?` (${t(e.category)})`:""}</div>
+        <div>Assigned to: <b>${t(e.assignedTo||"Not assigned")}</b></div>
+        <div>Received ${w(e.appDate)} · Due ${w(e.dueDate)}</div>
+        <div>Charge ${h(e.chargePaise)} · Advance ${h(e.advancePaise)} · <b>Balance ${h(e.balancePaise)}</b></div>
+        ${e.appRefNo&&!/^REF-\d+$/.test(e.appRefNo)?`<div>Application / ref no.: ${t(e.appRefNo)}</div>`:""}
+        ${e.invoiceNo?`<div>Invoice: ${t(e.invoiceNo)}</div>`:""}
+        ${e.deliveredAt?`<div>Delivered ${w(e.deliveredAt)} to ${t(e.deliveredTo||"")}</div>`:""}
+      </div>
+      ${e.notes?`<p class="form-hint">${t(e.notes)}</p>`:""}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
+        <label class="form-label" style="margin:0">Status <select class="form-control" id="jd-status" style="display:inline-block;width:auto">${R(u,e.status)}</select></label>
+        <label class="form-label" style="margin:0">Portal stage <select class="form-control" id="jd-stage" style="display:inline-block;width:auto">${ae.map(l=>`<option value="${t(l)}" ${l===e.portalStage?"selected":""}>${t(l||"—")}</option>`).join("")}</select></label>
+        <button class="btn btn-sm btn-outline" id="jd-edit">Edit job</button>
+        <button class="btn btn-sm btn-outline" id="jd-print">Print job receipt</button>
+        ${["Delivered","Cancelled"].includes(e.status)?"":'<button class="btn btn-sm btn-success" id="jd-deliver">Deliver to customer</button>'}
+        ${D("delete_ops_records")&&!e.billId?'<button class="btn btn-sm btn-danger" id="jd-delete">Delete job</button>':""}
+      </div>
+      <h3 class="ops-h3">Document checklist</h3>
+      ${e.requiredDocs.length?`<ul class="ops-check">${e.requiredDocs.map((l,m)=>`<li><label><input type="checkbox" data-doc="${m}" ${l.received?"checked":""}> ${t(l.name)}</label>${l.received&&l.at?` <small class="form-hint">received ${w(l.at)}${l.by?` by ${t(l.by)}`:""}</small>`:""}</li>`).join("")}</ul>`:'<p class="form-hint">No documents listed. Add them with <b>Edit job</b>.</p>'}
+      <h3 class="ops-h3">Notes and customer communication</h3>
+      <form id="jd-log" style="display:flex;gap:6px;flex-wrap:wrap"><select class="form-control" name="kind" style="width:auto">${Object.entries(V).map(([l,m])=>`<option value="${l}">${t(m)}</option>`).join("")}</select><input class="form-control" name="text" maxlength="500" placeholder="What was said or done" style="flex:1;min-width:200px"><button class="btn btn-sm btn-primary">Add</button></form>
+      <div id="jd-log-err" role="alert" style="color:var(--color-danger);min-height:16px"></div>
+      <ul class="ops-timeline">${[...e.log].reverse().map(l=>`<li><small>${t(String(l.at).slice(0,16).replace("T"," "))} · ${t(l.by||"")} · ${t(V[l.kind]||l.kind)}</small><div>${t(l.text)}</div></li>`).join("")||'<li class="form-hint">Nothing yet.</li>'}</ul>
+      <h3 class="ops-h3">History</h3>
+      <ul class="ops-timeline">${[...s.statusHistory||[]].reverse().map(l=>`<li><small>${t(String(l.timestamp||"").slice(0,16).replace("T"," "))}${l.by?` · ${t(l.by)}`:""}</small><div>${t(l.status)}${l.note?` — ${t(l.note)}`:""}${l.remark?` — ${t(l.remark)}`:""}</div></li>`).join("")}</ul>
+    </div>`,{wide:!0}),b=async()=>{y(),await c(),F(a,c,d)};p.querySelector("#jd-status").addEventListener("change",async l=>{try{if(l.target.value==="Cancelled"){if(!await C(s))return void(l.target.value=e.status)}else await j(a,l.target.value);b()}catch(m){alert(m.message)}}),p.querySelector("#jd-stage").addEventListener("change",async l=>{const m=await $("pending_work",a);await J("pending_work",{...m,portalStage:l.target.value,log:[...Array.isArray(m.log)?m.log:[],{at:M(),by:B()?.username||"",kind:"NOTE",text:`Portal stage: ${l.target.value||"—"}`}]},{notifyAutosave:!0}),b()}),p.querySelector("#jd-edit").onclick=()=>{y(),_(e,c)},p.querySelector("#jd-print").onclick=()=>Y(ue(e,o),{title:`Job receipt ${e.jobNo||""}`}),p.querySelector("#jd-deliver")?.addEventListener("click",async()=>{const l=O("Deliver to customer",`<form id="jd-dlv"><label class="form-label">Handed over to</label><input class="form-control" name="to" maxlength="80" value="${t(e.customerName)}">
+      ${e.balancePaise>0?`<label style="display:block;margin-top:8px"><input type="checkbox" name="bal"> Balance of ${h(e.balancePaise)} collected now</label>`:""}
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="submit" class="btn btn-success">Mark delivered</button></div></form>`);l.el.querySelector("#jd-dlv").addEventListener("submit",async m=>{m.preventDefault();const r=q(m.target);await ie(a,{to:r.to,balanceCollected:!!r.bal}),l.close(),b()})}),p.querySelector("#jd-delete")?.addEventListener("click",async()=>{if(await $e("Delete job",`Delete ${e.jobNo||"this job"} for ${e.customerName}? The deletion is written in the audit log. This cannot be undone.`))try{await ne(a),y(),c()}catch(l){alert(l.message)}}),p.querySelectorAll("[data-doc]").forEach(l=>l.addEventListener("change",async()=>{await re(a,Number(l.dataset.doc)),b()})),p.querySelector("#jd-log").addEventListener("submit",async l=>{l.preventDefault();const m=q(l.target);try{await H(a,m.kind,m.text),b()}catch(r){p.querySelector("#jd-log-err").textContent=r.message}})}function Se(a,c,d,s){a.querySelectorAll("[data-fee-chain]").forEach(e=>e.addEventListener("click",async()=>{const[o,i]=e.getAttribute("data-fee-chain").split("|"),{showFeeChain:u}=await import("./books.js");u(o,i||null).catch(p=>alert(p.message))})),a.querySelectorAll("[data-portal-pay]").forEach(e=>e.addEventListener("click",async()=>{const[o,i]=e.getAttribute("data-portal-pay").split("|"),u=await $("bills",o),p=(u?.items||[]).find(b=>b.id===i)||{},{recordPortalPaymentDialog:y}=await import("./books-ops.js");y({billId:o,lineId:i,feeType:"GOVT",amountPaise:p.lineGovtFeePaise||0,customerId:u?.customerId,customerName:u?.customerName,appRef:p.appRefNo||"",serviceName:p.serviceName},()=>{})})),a.querySelectorAll("[data-exam-date]").forEach(e=>e.addEventListener("click",async()=>{const o=c.find(p=>p.id===e.getAttribute("data-exam-date"));if(!o)return;const{addReminderFor:i}=await import("./reminders.js"),u=/^REF-\d+$/.test(o.appRefNo||"")?"":o.appRefNo||"";i({customerId:o.customerId||"",customerName:o.customerName||"",mobile:o.customerMobile||"",category:"EXAM",itemRef:[o.serviceName,u].filter(Boolean).join(" · ").slice(0,80),notes:"Last date / fee date / admit card / exam date — write which one"})})),a.querySelectorAll("[data-edit-refs]").forEach(e=>e.addEventListener("click",async()=>{const o=c.find(i=>i.id===e.getAttribute("data-edit-refs"));o&&await Ae({appId:o.id},o,`${o.serviceName} — ${o.customerName}${o.invoiceNo?` (Invoice ${o.invoiceNo})`:""}`)&&d()})),a.querySelectorAll("[data-wa-job]").forEach(e=>e.addEventListener("click",()=>H(e.dataset.waJob,"WHATSAPP","Status message opened in WhatsApp (sending is done by the operator in WhatsApp)").catch(()=>{}))),a.querySelectorAll("[data-cancel-work]").forEach(e=>e.addEventListener("click",async()=>{const o=await $("pending_work",e.getAttribute("data-cancel-work"));o&&await C(o)&&d()})),a.querySelectorAll("[data-convert-bill]").forEach(e=>e.addEventListener("click",()=>{const o=c.find(i=>i.id===e.getAttribute("data-convert-bill"));o&&(o.customerId&&sessionStorage.setItem("vlebook_preselect_customer",o.customerId),sessionStorage.setItem("vlebook_workbench_bill_item",JSON.stringify({id:X("LN"),serviceId:o.serviceId||"SRV-CUSTOM",serviceName:`${o.serviceName} (${o.jobNo||o.appRefNo})`,category:"Government & Citizen Services",qty:1,ratePaise:(o.govtFeePaise||0)+(o.serviceChargePaise||S(60)),govtFeePaise:o.govtFeePaise||0,thirdPartyPaise:0,commissionPaise:0,discountPaise:0,createPendingTask:!1})),s("billing"))}))}function Ee(a){return new Promise(c=>{const d=document.createElement("div");d.className="modal-backdrop pw-cancel-modal",d.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;",d.innerHTML=`
       <form class="card" style="max-width:480px;width:100%;margin:0;" role="dialog" aria-modal="true" aria-labelledby="pw-cancel-title">
         <div class="card-header"><div class="card-title" id="pw-cancel-title">Cancel work</div></div>
-        <p style="margin:0 0 8px;"><strong>${a(s.appRefNo||"")}</strong> — ${a(s.serviceName||"")}, ${a(s.customerName||"")}</p>
+        <p style="margin:0 0 8px;"><strong>${t(a.appRefNo||"")}</strong> — ${t(a.serviceName||"")}, ${t(a.customerName||"")}</p>
         <label class="form-label" for="pw-cancel-remark">Reason for cancelling <span class="req">*</span></label>
         <textarea id="pw-cancel-remark" class="form-control" rows="3" maxlength="300" required placeholder="e.g. Customer withdrew the application / documents not available"></textarea>
         <div class="form-hint">The reason is saved with the work and in the audit log. This cannot be undone.</div>
@@ -176,14 +120,14 @@ import{getAllRecords as h,getRecord as C,putRecord as $,logAudit as R}from"../co
           <button type="button" class="btn btn-teal" data-close>Keep work</button>
           <button type="submit" class="btn btn-danger">Cancel work</button>
         </div>
-      </form>`;const p=o=>{l.remove(),i(o)};l.querySelector("[data-close]").addEventListener("click",()=>p(null)),l.addEventListener("keydown",o=>{o.key==="Escape"&&p(null)}),l.querySelector("form").addEventListener("submit",o=>{o.preventDefault();const m=l.querySelector("#pw-cancel-remark").value.trim();if(m.length<5){l.querySelector("#pw-cancel-err").textContent="Please write the reason (at least 5 characters).";return}p(m)}),document.body.appendChild(l),l.querySelector("#pw-cancel-remark").focus()})}async function D(s){const i=await M(s);if(!i)return!1;const l=E()?.username||"",p=x(),o=Array.isArray(s.statusHistory)?[...s.statusHistory]:[];return o.push({status:"Cancelled",timestamp:p,by:l,remark:i}),await $("pending_work",{...s,status:"Cancelled",cancelRemark:i,cancelledAt:p,cancelledBy:l,statusHistory:o},{notifyAutosave:!0,audit:!1}),await R("WORK_CANCELLED","pending_work",s.id,`Cancelled ${s.appRefNo||s.id} (${s.serviceName}, ${s.customerName}). Reason: ${i}`,{previousStatus:s.status,remark:i}),!0}function j(s,i={},l=""){return new Promise(p=>{const o=document.createElement("div");o.className="modal-backdrop pw-refs-modal",o.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";const m=n=>a(/^REF-\d+$/.test(n||"")?"":n||"");o.innerHTML=`
+      </form>`;const s=e=>{d.remove(),c(e)};d.querySelector("[data-close]").addEventListener("click",()=>s(null)),d.addEventListener("keydown",e=>{e.key==="Escape"&&s(null)}),d.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const o=d.querySelector("#pw-cancel-remark").value.trim();if(o.length<5){d.querySelector("#pw-cancel-err").textContent="Please write the reason (at least 5 characters).";return}s(o)}),document.body.appendChild(d),d.querySelector("#pw-cancel-remark").focus()})}async function C(a){const c=await Ee(a);if(!c)return!1;const d=B()?.username||"",s=M(),e=Array.isArray(a.statusHistory)?[...a.statusHistory]:[];return e.push({status:"Cancelled",timestamp:s,by:d,remark:c}),await J("pending_work",{...a,status:"Cancelled",cancelRemark:c,cancelledAt:s,cancelledBy:d,statusHistory:e},{notifyAutosave:!0,audit:!1}),await z("WORK_CANCELLED","pending_work",a.id,`Cancelled ${a.appRefNo||a.id} (${a.serviceName}, ${a.customerName}). Reason: ${c}`,{previousStatus:a.status,remark:c}),!0}function Ae(a,c={},d=""){return new Promise(s=>{const e=document.createElement("div");e.className="modal-backdrop pw-refs-modal",e.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";const o=u=>t(/^REF-\d+$/.test(u||"")?"":u||"");e.innerHTML=`
       <form class="card" style="max-width:480px;width:100%;margin:0;" role="dialog" aria-modal="true" aria-labelledby="pw-refs-title">
         <div class="card-header"><div class="card-title" id="pw-refs-title">Reference numbers</div></div>
-        ${l?`<p style="margin:0 0 8px;" data-no-i18n>${a(l)}</p>`:""}
-        <label class="form-label" for="pw-ref-app">Application No.</label><input id="pw-ref-app" class="form-control" maxlength="60" value="${m(i.appRefNo)}">
-        <label class="form-label" for="pw-ref-ack">Acknowledgement No.</label><input id="pw-ref-ack" class="form-control" maxlength="60" value="${m(i.ackNo)}">
-        <label class="form-label" for="pw-ref-trk">Tracking No.</label><input id="pw-ref-trk" class="form-control" maxlength="60" value="${m(i.trackNo)}">
+        ${d?`<p style="margin:0 0 8px;" data-no-i18n>${t(d)}</p>`:""}
+        <label class="form-label" for="pw-ref-app">Application No.</label><input id="pw-ref-app" class="form-control" maxlength="60" value="${o(c.appRefNo)}">
+        <label class="form-label" for="pw-ref-ack">Acknowledgement No.</label><input id="pw-ref-ack" class="form-control" maxlength="60" value="${o(c.ackNo)}">
+        <label class="form-label" for="pw-ref-trk">Tracking No.</label><input id="pw-ref-trk" class="form-control" maxlength="60" value="${o(c.trackNo)}">
         <div class="form-hint">Saved with the application and on its invoice (a reprint shows them), and written in the audit log.</div>
         <div id="pw-refs-err" style="color:var(--color-danger);font-size:13px;min-height:18px;"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-outline" data-close>Close</button><button type="submit" class="btn btn-primary">Save numbers</button></div>
-      </form>`;const v=n=>{o.remove(),p(n)};o.querySelector("[data-close]").addEventListener("click",()=>v(!1)),o.addEventListener("keydown",n=>n.key==="Escape"&&v(!1)),o.querySelector("form").addEventListener("submit",async n=>{n.preventDefault();try{await _(s,{appRefNo:o.querySelector("#pw-ref-app").value,ackNo:o.querySelector("#pw-ref-ack").value,trackNo:o.querySelector("#pw-ref-trk").value}),v(!0)}catch(b){o.querySelector("#pw-refs-err").textContent=b.message}}),document.body.appendChild(o),o.querySelector("#pw-ref-app").focus()})}export{k as APPLICATION_STATUSES,j as editReferenceNumbers,f as renderPendingWorkModule};
+      </form>`;const i=u=>{e.remove(),s(u)};e.querySelector("[data-close]").addEventListener("click",()=>i(!1)),e.addEventListener("keydown",u=>u.key==="Escape"&&i(!1)),e.querySelector("form").addEventListener("submit",async u=>{u.preventDefault();try{await K(a,{appRefNo:e.querySelector("#pw-ref-app").value,ackNo:e.querySelector("#pw-ref-ack").value,trackNo:e.querySelector("#pw-ref-trk").value}),i(!0)}catch(p){e.querySelector("#pw-refs-err").textContent=p.message}}),document.body.appendChild(e),e.querySelector("#pw-ref-app").focus()})}export{Fe as APPLICATION_STATUSES,Ae as editReferenceNumbers,F as openJobDetail,he as renderPendingWorkModule};

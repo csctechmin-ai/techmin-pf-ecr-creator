@@ -308,30 +308,32 @@
    }
   },
   "pending": {
-   "title": "Pending Work & Applications",
-   "summary": "Track every application from Received to Delivered.",
-   "what": "A list of the applications you are working on for customers, with their status, portal reference numbers and expected dates.",
-   "why": "You can tell a customer the status at once, and nothing is forgotten. Overdue applications are highlighted.",
+   "title": "Job Tracking (VLE Operations)",
+   "summary": "Track every customer job from receipt to delivery, as a list or a Kanban board.",
+   "what": "Menu → VLE Operations → Job Tracking (it replaces Pending Work & Applications; older records are kept). Each job has a Job ID like JOB-202611-00001, a customer, service, reference numbers, priority, due date, charges, required documents, notes and a history.",
+   "why": "You always know what is waiting, for whom and since when; overdue jobs stand out, and the customer gets a printed job receipt.",
    "before": [
-    "A bill or a customer with an application."
+    "A customer (or type a new name and mobile).",
+    "Optional: the documents the service needs."
    ],
    "steps": [
-    "Open Pending Work & Apps.",
-    "Find the application in the list (search or filter by status).",
-    "Change the status in its status box when work moves forward (for example Submitted, Approved, Completed, Delivered).",
-    "Use Edit numbers to add portal application, acknowledgement or tracking numbers received later.",
-    "Use the WhatsApp button to send the customer a status update."
+    "Press + New job. Find the customer by name or mobile, or type a new one.",
+    "Choose the service, add the reference number, priority, due date, charges and advance (the balance is worked out), and the required documents one per line.",
+    "Create job. The job opens: tick documents as they arrive and add notes or calls in the communication log.",
+    "Change the status in the list, in the job, or drag the card on the Kanban board.",
+    "When ready, press Deliver to customer and print the job receipt if needed."
    ],
-   "result": "The status and numbers are saved, the menu count of pending work updates at once, and the history is kept.",
-   "careful": "Cancel work needs a reason (at least 5 characters) and cannot be reopened — enter the work again if needed.",
-   "wrong": "If an application is missing, check the filter, or open the customer's 360° ledger.",
+   "result": "The job, its numbers, documents, log and history are saved, counted on the Operations Dashboard and shared with your other computers.",
+   "careful": "A job made from a bill cannot be deleted — cancel it with a reason. Statuses you switch off in Settings are hidden.",
+   "wrong": "If a job is missing, choose All jobs and clear the filters, or search by job ID or mobile.",
    "check": {
-    "q": "Can a cancelled work be reopened?",
+    "q": "What is the Job ID format?",
     "a": [
-     "Yes",
-     "No — enter it again if needed"
+     "JOB-YYYYMM-00001",
+     "REF-123",
+     "The invoice number"
     ],
-    "right": 1
+    "right": 0
    }
   },
   "reminders": {
@@ -1660,6 +1662,196 @@
     ],
     "right": 0
    }
+  },
+  "ops-dashboard": {
+   "title": "Operations Dashboard",
+   "summary": "All your jobs, appointments, queue, complaints and assets at a glance.",
+   "what": "Menu → VLE Operations → Operations Dashboard. Tiles count your records (total, new, in-progress, awaiting-documents, completed and overdue jobs; today's appointments; customers waiting; open and overdue complaints; assets and maintenance due), with lists and quick buttons. Tabs: Reminders, Import / export, Settings.",
+   "why": "Start the day here: you see what is late and what is coming, and you jump straight to it.",
+   "before": [
+    "Some jobs, appointments, complaints or assets entered."
+   ],
+   "steps": [
+    "Open Operations Dashboard and choose the period (today, last 7 days, this month, all time or dates).",
+    "Click a tile or a list item to open that screen.",
+    "Use Quick actions for a new job, appointment, token, complaint or asset.",
+    "Open Reminders to see everything due now; allow desktop alerts if you want them outside VLE360.",
+    "Owner: open Settings for token prefix, counters, appointment length, complaint targets and job statuses."
+   ],
+   "result": "Figures always come from the records on this computer.",
+   "careful": "Reminders appear only while VLE360 is open; nothing is sent by SMS or WhatsApp by itself.",
+   "wrong": "If a figure looks wrong, check the period — job figures count jobs received in the chosen period.",
+   "check": {
+    "q": "Where do the dashboard figures come from?",
+    "a": [
+     "Your own records in VLE360",
+     "Techmin's server",
+     "Estimates"
+    ],
+    "right": 0
+   }
+  },
+  "ops-appointments": {
+   "title": "Appointments & Tokens (queue)",
+   "summary": "Book appointments, give daily tokens and call customers to the counter — with a TV display.",
+   "what": "Menu → VLE Operations → Appointments & Tokens. Today's queue: walk-in tokens (T001…), call next, recall, skip, transfer, serving, served. Appointments: book a time for a customer with an employee or counter; check-in gives a token.",
+   "why": "Customers wait calmly, the counter knows who is next, and appointments never overlap for the same employee or counter.",
+   "before": [
+    "Counters and token prefix set in Operations Dashboard → Settings (Counter 1 and T by default)."
+   ],
+   "steps": [
+    "Choose My counter.",
+    "Walk-in: type the service (name and mobile are optional) and press Give token.",
+    "Press Call next token; then Serving, and Served when finished. Use Recall, Skip, Back to queue or Transfer when needed.",
+    "For the TV: press Open TV / second-screen display, drag that window to the TV and double-click for full screen.",
+    "Appointments tab: + New appointment; on the day press Check in to give a token."
+   ],
+   "result": "Tokens restart every day; serving an appointment's token completes the appointment.",
+   "careful": "The TV shows token numbers and counters only, never names. A clash with another appointment of the same employee or counter is refused.",
+   "wrong": "If Call next says no one is waiting, check whether the tokens are for another counter.",
+   "check": {
+    "q": "What does the TV display show?",
+    "a": [
+     "Token numbers and counters only",
+     "Customer names and mobiles",
+     "Bills"
+    ],
+    "right": 0
+   }
+  },
+  "ops-complaints": {
+   "title": "Complaints Manager",
+   "summary": "Register, acknowledge, resolve and close customer complaints with a full record.",
+   "what": "Menu → VLE Operations → Complaints Manager. Each complaint has an ID like CMP-202611-00001, a category, priority, internal target date, assigned person, notes, communication log and history.",
+   "why": "Complaints are not forgotten, the customer gets a printed acknowledgement, and you can show how each one was handled.",
+   "before": [
+    "The customer's name and mobile."
+   ],
+   "steps": [
+    "Press + Register complaint, choose the category and priority, write the subject and description.",
+    "Open it and press Print acknowledgement (the status becomes Acknowledged).",
+    "Add internal notes and record calls or visits with the customer.",
+    "Escalate (with a reason) if the Owner must decide.",
+    "Press Resolved, write how it was resolved, then Closed."
+   ],
+   "result": "The complaint, every step and the resolution are kept; overdue complaints are marked.",
+   "careful": "The target date is your centre's internal target — not a legal or statutory deadline. Escalating, resolving and closing need permission.",
+   "wrong": "If a button is missing, the move is not allowed from the current status (for example Closed can only go back to Under Review).",
+   "check": {
+    "q": "Is the complaint target date a legal deadline?",
+    "a": [
+     "No, it is the centre's internal target",
+     "Yes"
+    ],
+    "right": 0
+   }
+  },
+  "ops-assets": {
+   "title": "Asset Register",
+   "summary": "Keep a register of your computers, printers and other equipment, with maintenance and warranty.",
+   "what": "Menu → VLE Operations → Asset Register. Each asset has an ID like AST-2026-00001, serial number, purchase details, warranty, location, assigned person, condition and a history of every assignment, maintenance, repair and disposal.",
+   "why": "You know what you own, where it is, when it needs service and when its warranty ends.",
+   "before": [
+    "Owner or Manager (permission to add and change assets)."
+   ],
+   "steps": [
+    "Press + Add asset and fill in the details (serial numbers must not repeat).",
+    "Open it: Assign or Transfer to a person or location.",
+    "After servicing, press Maintenance, write what was done, the cost and the next date.",
+    "Send for repair / Repair finished when it goes to a shop.",
+    "When sold or scrapped, press Dispose and write how and why."
+   ],
+   "result": "Every action is in the history; reports show assets by category and location, under repair, warranty and maintenance due.",
+   "careful": "A disposed asset stays in the register with its history. Delete only an asset added by mistake.",
+   "wrong": "If you cannot add assets, ask the Owner for the permission.",
+   "check": {
+    "q": "What happens to an asset's history when it is disposed?",
+    "a": [
+     "It is kept",
+     "It is deleted"
+    ],
+    "right": 0
+   }
+  },
+  "ops-website": {
+   "title": "Mini Website for your centre",
+   "summary": "Publish your centre's own page with your services; visitors can request appointments and send enquiries.",
+   "what": "Menu → VLE Operations → Mini Website (Owner). Your page at tools.complypro.co.in/your-address shows your profile, contact buttons and service list. Techmin approves new pages and changes of address or name.",
+   "why": "Customers find you, see your services and contact you without phoning first.",
+   "before": [
+    "A paid VLE360 plan to publish (you can prepare and preview during the trial).",
+    "Internet."
+   ],
+   "steps": [
+    "Choose your web address (small letters, numbers, hyphens).",
+    "Fill in the profile, contact details, hours and map link; add a logo and photo.",
+    "Build the service list (Add from my service list helps); write charges only if you will honour them.",
+    "Tick what visitors can do, press Preview, then Save.",
+    "Press Send to Techmin to publish. After approval, later changes go live with Publish changes. Requests appear in Requests from the website and Appointments & Tokens."
+   ],
+   "result": "A public page that never shows your customers or business records; visitor requests come into VLE360 and are deleted from Techmin.",
+   "careful": "Do not claim to be a government office or put customer details on the page. Always confirm requested appointments by phone or WhatsApp.",
+   "wrong": "If publishing is refused, read Techmin's reason on the screen, correct the page and send it again.",
+   "check": {
+    "q": "Who approves a new website?",
+    "a": [
+     "Techmin",
+     "Nobody",
+     "The visitor"
+    ],
+    "right": 0
+   }
+  },
+  "ops-customers": {
+   "title": "Customer Directory and duplicates",
+   "summary": "One customer list for billing and operations, and a safe way to merge duplicates.",
+   "what": "Menu → VLE Operations → Customer Directory opens the same customer list used by billing; jobs, appointments, complaints and website requests use it. Review possible duplicates lists customers with the same mobile and the same or nearly the same name.",
+   "why": "The same customer is not entered again and again, and their history stays together.",
+   "before": [
+    "Owner, or a user allowed to merge customers (to merge)."
+   ],
+   "steps": [
+    "Open Customer Directory and press Review possible duplicates.",
+    "Look at each group — family members often share one mobile.",
+    "If they are the same person, choose the record to keep and press Merge, then confirm.",
+    "If they are different people, press Not duplicates."
+   ],
+   "result": "Operations records move to the kept customer; the other record is kept and marked merged. Invoices are not changed.",
+   "careful": "Nothing is merged automatically. A merge cannot be undone.",
+   "wrong": "If the button to merge is missing, ask the Owner.",
+   "check": {
+    "q": "Does VLE360 merge duplicate customers by itself?",
+    "a": [
+     "No, only when you choose",
+     "Yes, every night"
+    ],
+    "right": 0
+   }
+  },
+  "ops-reports": {
+   "title": "Reports & Analytics (operations)",
+   "summary": "See how jobs, appointments, the queue and complaints went in any period.",
+   "what": "Menu → VLE Operations → Reports & Analytics: jobs by status, service and employee; appointments; tokens per day with average wait; complaints by category and status; a summary.",
+   "why": "You see which services take long, who has the most work, and how quickly complaints are solved.",
+   "before": [
+    "Some operations records."
+   ],
+   "steps": [
+    "Open Reports & Analytics.",
+    "Choose the dates (or This month, Last 30 days, All).",
+    "Read each table; press CSV or PDF to save it."
+   ],
+   "result": "Tables worked out from your records on this computer.",
+   "careful": "Average days and wait times need completed jobs and called tokens; empty tables mean no records in the period.",
+   "wrong": "If a table is empty, widen the dates.",
+   "check": {
+    "q": "Can you save a report table?",
+    "a": [
+     "Yes, as CSV or PDF",
+     "No"
+    ],
+    "right": 0
+   }
   }
  },
  "tours": {
@@ -1838,6 +2030,18 @@
   "quotation": {
    "term": "Quotation",
    "def": "Techmin's price for a service request: each line with the taxable value, GST and total. You accept or reject it before a payment request is sent."
+  },
+  "jobid": {
+   "term": "Job ID",
+   "def": "The number of a job in Job Tracking, like JOB-202611-00001 (year and month, then a running number). On centres with several computers each computer adds its letter, like JOB-B-202611-00001."
+  },
+  "token": {
+   "term": "Token",
+   "def": "A queue number given to a customer for today, like T001. Tokens start again every day and are called to a counter."
+  },
+  "minisite": {
+   "term": "Mini Website",
+   "def": "A centre's own public page at tools.complypro.co.in/<address> with its profile and services, published from VLE360 after Techmin's approval."
   }
  },
  "faq": {
@@ -1948,6 +2152,18 @@
   "liveupdates": {
    "q": "Do I have to keep going back to see Techmin's reply?",
    "a": "No. While VLE360 is open it checks with Techmin every few seconds. A reply in Income Opportunities or Help & Support appears on the open screen by itself, and a notice appears in the corner on other screens. Press Turn on desktop alerts once to also get Windows notifications when VLE360 is behind other windows. The Techmin console updates the same way for Techmin."
+  },
+  "opsdata": {
+   "q": "Is my VLE Operations data sent to Techmin?",
+   "a": "No. Jobs, appointments, tokens, complaints and assets stay in VLE360 on your computers (and in your backups and your own Google Drive sync folder). Only the Mini Website profile and service list are published through Techmin, and website requests pass through Techmin until VLE360 collects them."
+  },
+  "opswebsite": {
+   "q": "Why can't I publish my Mini Website?",
+   "a": "Publishing needs a paid VLE360 plan, and the first publication or a change of web address or centre name waits for Techmin's approval (usually one working day). During the trial you can prepare and preview the page."
+  },
+  "opstv": {
+   "q": "How do I show the token queue on a TV?",
+   "a": "Connect the TV as a second screen. In Appointments & Tokens press Open TV / second-screen display, drag that window to the TV and double-click it for full screen. It shows token numbers and counters only and refreshes every 2 seconds."
   }
  }
 }

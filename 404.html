@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <script src="/frameguard.js"></script>
 <meta name="robots" content="noindex,follow">
 <title>Page not found | ComplyPro Tools</title>
@@ -15,5 +15,8 @@
 <p>The page you asked for is not on tools.complypro.co.in. It may have moved.</p>
 <p><a href="/">Go to all GST, payroll, tax, MSME and CSC tools</a></p>
 <p><a href="/vlebook/">Open VLE360</a> &middot; <a href="/vlebook/help.html">VLE360 help</a></p>
-</main></body>
+</main>
+<!-- VLE360 4.0.0: if this address is a centre's mini website, site.js shows it (used only when the server page function is not running) -->
+<script type="module" src="/site/site.js"></script>
+</body>
 </html>

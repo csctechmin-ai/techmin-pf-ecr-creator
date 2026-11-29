@@ -1,0 +1,93 @@
+/**
+ * VLE360 4.0.0 — public centre page script: service search, appointment / enquiry forms, complaint status check.
+ * Also the fallback renderer when the page is served by the 404 page (if the server function is not running):
+ * it asks the registry for the published copy and draws the same page.
+ * A form shows "Sent" only when Techmin's registry answers that the request was saved.
+ */
+import { REGISTRY, isSlug, headHtml, bodyHtml, notFoundBody } from './render.js';
+
+async function registry(action, payload) {
+  const r = await fetch(REGISTRY, { method: 'POST', body: JSON.stringify({ action, ...payload }), redirect: 'follow' });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error?.message || 'Please try again.');
+  return j.data;
+}
+
+async function sha256(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+const digits = (s) => String(s || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+
+function wire() {
+  const root = document.getElementById('vle-site');
+  if (!root) return;
+  const slug = root.dataset.slug;
+  const T = JSON.parse(document.getElementById('vle-site-lang')?.textContent || '{}');
+  const q = document.getElementById('svc-q');
+  q?.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    root.querySelectorAll('.svc li').forEach((li) => (li.hidden = Boolean(v) && !li.dataset.n.includes(v)));
+  });
+  const today = new Date();
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  root.querySelectorAll('input[type=date]').forEach((i) => {
+    i.min = iso(today);
+    i.max = iso(new Date(today.getTime() + 90 * 864e5));
+  });
+  root.querySelectorAll('form[data-kind]').forEach((f) =>
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = f.querySelector('.out');
+      const btn = f.querySelector('button[type=submit]');
+      const d = Object.fromEntries(new FormData(f).entries());
+      out.className = 'out';
+      out.textContent = T.sending || 'Sending…';
+      btn.disabled = true;
+      try {
+        if (f.dataset.kind === 'TRACK') {
+          const no = String(d.complaint_no || '').trim().toUpperCase();
+          const mob = digits(d.mobile);
+          if (!no || mob.length !== 10) throw new Error('Enter the complaint number and the 10-digit mobile number.');
+          const r = await registry('vle.pub_track', { slug, complaint_no: no, code: await sha256(`${no}|${mob}`) });
+          out.className = 'out ok';
+          out.textContent = `${r.complaint_no}: ${T.status || 'Status'} — ${r.status}${r.updated ? ` (${T.updated || 'updated'} ${r.updated.split('-').reverse().join('-')})` : ''}`;
+        } else {
+          if (!f.querySelector('[name=consent]').checked) throw new Error('Please tick the consent box.');
+          const r = await registry('vle.pub_request', { slug, kind: f.dataset.kind, name: d.name, mobile: d.mobile, service: d.service, date: d.date, time: d.time, message: d.message, consent: true, website: d.website || '' });
+          out.className = 'out ok';
+          out.textContent = `${T.sent || 'Sent. Reference'} ${r.ref}`;
+          f.reset();
+        }
+      } catch (er) {
+        out.className = 'out err';
+        out.textContent = `${T.notSent || 'Not sent'}: ${er.message === 'Failed to fetch' ? 'No connection. Please try again.' : er.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    })
+  );
+}
+
+/** On the 404 page: draw the centre page if this address is a centre website. */
+async function fallback() {
+  const slug = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!isSlug(slug)) return;
+  const main = document.body;
+  try {
+    const d = await registry('vle.pub_site', { slug });
+    const head = document.createElement('template');
+    head.innerHTML = headHtml(d).replace(/<script[\s\S]*?<\/script>/g, '');
+    document.head.querySelectorAll('title,meta[name=description],meta[name=robots],style').forEach((n) => n.remove());
+    document.head.append(...head.content.childNodes);
+    if (!document.querySelector('link[href="/site/site.css"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/site/site.css">');
+    document.documentElement.lang = d.profile?.lang || 'en';
+    main.innerHTML = bodyHtml(d);
+    wire();
+  } catch (e) {
+    if (/no published/i.test(e.message)) main.insertAdjacentHTML('afterbegin', notFoundBody());
+  }
+}
+
+if (document.getElementById('vle-site')) wire();
+else fallback();
