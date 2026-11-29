@@ -955,7 +955,8 @@
   "rename360",
   "qrprivacy",
   "svcprivacy",
-  "svcpayment"
+  "svcpayment",
+  "liveupdates"
  ],
  "tours": {
   "tour-screen": [

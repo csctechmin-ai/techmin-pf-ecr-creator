@@ -1646,7 +1646,7 @@
     "Describe what the customer needs, add a date if there is a deadline and attach the documents.",
     "Tick the consent and press Submit Service Request. Note the reference (V360-SR-…).",
     "Open My Service Requests to follow it: reply to Techmin, add documents, accept or reject the quotation and pay the payment request with Razorpay.",
-    "Download the receipt after payment. Techmin marks each service completed when the work is done."
+    "Download the PDF receipt after payment. Techmin marks each service completed when the work is done."
    ],
    "result": "A request with a reference, a status you can follow, a conversation with Techmin and a receipt for every verified payment.",
    "careful": "Techmin never contacts your customer — you pass on questions and results. Never write passwords or OTPs. A payment counts only after Techmin's registry has checked it with Razorpay; paying does not complete the service by itself. Documents are deleted 180 days after the request is closed.",
@@ -1939,11 +1939,15 @@
   },
   "svcprivacy": {
    "q": "What happens to the documents I send in Income Opportunities?",
-   "a": "They go to Techmin only after you tick the consent, are kept in Techmin's private storage in a separate folder for that request, are used only for that service, and are deleted 180 days after the request is closed. Emails to Techmin carry only the reference, centre details and service names. Nothing is stored on your computer except the dashboard counts."
+   "a": "They go to Techmin only after you tick the consent, are kept in Techmin's private storage in a separate folder for that request, are used only for that service, and are deleted 180 days after the request is closed. Emails to Techmin carry only the reference, centre details and service names. Only the service list, your registered details, a short summary of your requests (reference, status, service names, dates) and the dashboard counts are kept on your computer so the screen opens at once — never the requirement text, messages or documents."
   },
   "svcpayment": {
    "q": "I paid but the request still shows payment pending. What now?",
    "a": "Press Check payment on the request. VLE360 marks a payment as paid only after Techmin's registry confirms it with Razorpay; Techmin also checks pending payments every 15 minutes. If money was taken but no payment is found, Razorpay usually returns it within 5–7 working days. You can also write to Techmin in the request's conversation."
+  },
+  "liveupdates": {
+   "q": "Do I have to keep going back to see Techmin's reply?",
+   "a": "No. While VLE360 is open it checks with Techmin every few seconds. A reply in Income Opportunities or Help & Support appears on the open screen by itself, and a notice appears in the corner on other screens. Press Turn on desktop alerts once to also get Windows notifications when VLE360 is behind other windows. The Techmin console updates the same way for Techmin."
   }
  }
 }

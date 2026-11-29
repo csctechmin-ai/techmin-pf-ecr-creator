@@ -11,6 +11,8 @@ Published by {{entity}}. The version you are using is shown in **Settings** and 
 - Documents are kept in a private Techmin folder per request and deleted 180 days after the request is closed. Legal documents version 1.28: Privacy Policy, Terms, Disclaimer and Refund Policy updated for Income Opportunities.
 - Techmin's registry was updated (new VLEBookServices.gs; VLEBook.gs routes vle.svc_* and admin.vle_svc_*).
 - **Print Bridge 2.0.0 — now *VLE360 Print Bridge*.** The Windows files are renamed (*Install VLE360 Print Bridge.cmd*). Installing 2.0.0 stops and removes the old *VLEBook Print Bridge* (its Start-up and Start-menu shortcuts and program folder) and copies its settings and paired browsers, so nothing needs to be paired again. VLE360 shows *A newer Print Bridge is available* on computers with an older Bridge. Same-PC recognition keeps working. Download it from Print & printers.
+- **Faster screen and PDF receipt:** Income Opportunities opens at once with the last copy and updates from Techmin in the background; Techmin's registry answers faster. The payment receipt downloads as an A4 PDF. Privacy Policy updated for what is kept on the computer (legal version 1.29).
+- **Live updates in VLE360 and the Techmin console** for Income Opportunities and support tickets: a reply or change from the other side appears on the open screen within seconds, with a corner notice and optional desktop alerts; your own messages show at once. VLE360 checks every 8 s on these screens (30 s elsewhere, about 1 min in a background tab), sending only the device code and centre ID.
 
 ## Version 3.8.0 — 28 November 2026
 
