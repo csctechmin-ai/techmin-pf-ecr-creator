@@ -112,9 +112,9 @@
   function guard(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) { toast("Something went wrong: " + (e && e.message ? e.message : e), "error", "EP-APP-001"); } }; }
 
   /* ================= navigation ================= */
-  var PAGES = [["dashboard", "Dashboard"], ["add", "Add Member"], ["register", "Member Register"], ["excel", "Excel Import"], ["json", "JSON Import"], ["txt", "TXT Import"], ["validation", "Validation Centre"], ["generate", "Generate EPFO TXT"], ["templates", "Templates"], ["backup", "Backup & Restore"], ["account", "My Account"], ["settings", "Settings"], ["help", "Help & Instructions"]];
+  var PAGES = [["home", "Home"], ["dashboard", "Dashboard"], ["add", "Add Member"], ["register", "Member Register"], ["excel", "Excel Import"], ["json", "JSON Import"], ["txt", "TXT Import"], ["validation", "Validation Centre"], ["generate", "Generate EPFO TXT"], ["templates", "Templates"], ["backup", "Backup & Restore"], ["account", "My Account"], ["settings", "Settings"], ["help", "Help & Instructions"]];
   function go(page, opts) { opts = opts || {}; if (page === "add") { S.editId = opts.id || null; S.focusField = opts.field || null; if (!opts.keepDraft) { if (S.draft && S.draft.editId !== S.editId) S.draft = null; } } S.page = page; au("page_view", page); render(); window.scrollTo(0, 0); }
-  function pageFn(p) { return { dashboard: pageDashboard, add: pageAdd, register: pageRegister, excel: pageExcel, json: pageJson, txt: pageTxt, validation: pageValidation, generate: pageGenerate, templates: pageTemplates, backup: pageBackup, account: function (m) { if (window.EPACC) window.EPACC.pageAccount(m); }, settings: pageSettings, help: pageHelp }[p]; }
+  function pageFn(p) { return { home: function (m) { if (window.EPHOME) window.EPHOME.page(m); else pageDashboard(m); }, dashboard: pageDashboard, add: pageAdd, register: pageRegister, excel: pageExcel, json: pageJson, txt: pageTxt, validation: pageValidation, generate: pageGenerate, templates: pageTemplates, backup: pageBackup, account: function (m) { if (window.EPACC) window.EPACC.pageAccount(m); }, settings: pageSettings, help: pageHelp }[p]; }
   function statPill(st) { return h("span", { class: "pill " + (st === "green" ? "ok" : st === "amber" ? "warn" : "err"), text: st === "green" ? "Valid" : st === "amber" ? "Warning" : "Error" }); }
   function notice(kind, html) { return h("div", { class: "banner " + kind, html: html }); }
   function epfoNotice() { return h("div", { class: "banner warn", role: "note" }, h("strong", { text: "IMPORTANT EPFO INSTRUCTION" }), h("p", { style: "margin:6px 0 0", text: "As per the supplied EPFO portal notice, UAN generation through the member registration module is restricted except for International Workers and citizens of Nepal and Bhutan. Other new employees should be guided to generate UAN through face authentication using the UMANG mobile application." }), h("p", { class: "small", style: "margin:6px 0 0", text: "Member registration cases must be completed within the stated 60-day period. KYC seeded must be digitally approved within the stated 60-day period. DSC/eSign is not required in cases of verified Aadhaar, as indicated in the supplied reference. This software prepares registration data files only. It does not submit registrations to EPFO or approve member KYC." })); }
@@ -592,16 +592,18 @@
     document.body.innerHTML = "";
     document.body.appendChild(h("a", { class: "skip", href: "#main" }, "Skip to content"));
     document.body.appendChild(h("header", { class: "top" },
-      h("div", { class: "row1" }, h("div", { class: "brand" }, h("img", { class: "tlogo", src: "logo.png", alt: "Techmin HR Solutions", width: "190", height: "38" }), h("div", null, h("span", { class: "app", text: "EPFO Member Registration File Generator" }), h("span", { class: "ver", text: "Version " + VERSION }))),
+      h("div", { class: "row1" }, h("a", { class: "brand", href: "#", title: "Home", onclick: function (e) { e.preventDefault(); go("home"); } }, h("img", { class: "tlogo", src: "logo.png", alt: "Techmin HR Solutions", width: "190", height: "38" }), h("div", null, h("span", { class: "app", text: "EPFO Member Registration File Generator" }), h("span", { class: "ver", text: "Version " + VERSION }))),
         h("div", { class: "topright" }, h("div", { id: "accwrap", class: "accwrap" }), h("div", { class: "savebox" }, h("span", { id: "savedot", class: "dot init" }), h("span", { id: "savestatus", "aria-live": "polite" }, "Starting\u2026"), h("span", { id: "lastsaved", class: "small" }), btn("SAVE", function () { saveAll(); }, "gold", { id: "savebtn", title: "Save everything in this browser" }), btn("Settings", function () { go("settings"); }, "small", { id: "settingsbtn" }))))));
     if (window.EPACC) window.EPACC.mountHeader();
     document.body.appendChild(h("div", { id: "banners", class: "banners" }));
     document.body.appendChild(h("nav", { id: "tabs", class: "tabs", role: "tablist", "aria-label": "Sections" }));
     document.body.appendChild(h("main", { id: "main", tabindex: "-1" }));
-    document.body.appendChild(h("footer", { class: "foot" }, h("p", { text: PRIVACY }), h("p", { text: DISCLAIMER }), h("p", { text: "EPFO Member Registration Bulk File Generator v" + VERSION + " · Works offline · Free · Techmin HR Solutions, Aluva, Kerala" })));
+    document.body.appendChild(h("footer", { class: "foot" }, h("p", { text: PRIVACY }), h("p", { text: DISCLAIMER }), h("p", { text: "EPFO Member Registration Bulk File Generator v" + VERSION + " · Works offline · Free tools, TXT download by monthly subscription · Techmin HR Solutions, Aluva, Kerala" })));
     document.body.appendChild(h("div", { id: "toasts", class: "toasts", "aria-live": "polite" }));
   }
   function render() {
+    document.body.classList.toggle("is-home", S.page === "home");
+    if (window.EPACC) window.EPACC.mountHeader();
     var nav = $("#tabs"); nav.innerHTML = "";
     PAGES.forEach(function (t) { if (t[0] === "settings") return; if (t[0] === "account" && !(window.EPACC && window.EPACC.enabled())) return; nav.appendChild(h("button", { class: "tab" + (S.page === t[0] ? " on" : ""), type: "button", role: "tab", "data-tab": t[0], "aria-selected": S.page === t[0] ? "true" : "false", onclick: function () { go(t[0]); } }, t[1])); });
     nav.appendChild(h("div", { class: "sidehelp" }, h("div", { class: "sh-t", text: "Help" }), [["User guide", "guide"], ["Error codes", "errors"], ["Release notes", "release"], ["Terms of service", "terms"], ["Refund & cancellation", "refund"], ["Privacy policy", "privacy"], ["Security", "security"], ["Support & grievance", "support"]].map(function (x) { return h("button", { class: "sh-l", type: "button", onclick: function () { openDoc(x[1]); } }, x[0]); }), h("button", { class: "sh-l", type: "button", onclick: function () { if (/^https:/.test(FEEDBACK_URL)) { window.open(FEEDBACK_URL, "_blank", "noopener"); toast("The Techmin feedback form opened in a new tab.", "ok"); } else toast("The feedback form is not linked yet.", "info"); } }, "Feedback"), h("a", { class: "sh-l", href: "../" }, "All ComplyPro tools")));
@@ -617,7 +619,7 @@
     openDB().then(function () { return Promise.all([readAll("members"), readAll("kv")]); }).then(function (all) {
       all[0].forEach(function (m) { S.members.set(m.id, m); }); all[1].forEach(function (x) { S.kv[x.key] = x.value; }); S.val = null;
       if (S.kv.draft && S.kv.draft.d) { S.draft = S.kv.draft; S.draft.dirty = true; if (S.draft.editId && !S.members.has(S.draft.editId)) S.draft = null; }
-      S.ready = true; setStatus(S.members.size ? "saved" : "clean", S.members.size ? "Loaded " + S.members.size + " saved member(s)" : null); render();
+      S.ready = true; if (window.EPHOME && !(window.EPACC && window.EPACC.signedIn()) && !window.EPHOME.entered() && S.page === "dashboard") S.page = "home"; setStatus(S.members.size ? "saved" : "clean", S.members.size ? "Loaded " + S.members.size + " saved member(s)" : null); render();
       if (S.draft) toast("An unfinished member entry was found. Open Add Member to continue it.", "info");
       document.documentElement.setAttribute("data-ready", "1");
       if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () {});

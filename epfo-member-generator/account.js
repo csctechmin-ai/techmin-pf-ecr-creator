@@ -270,7 +270,7 @@
       var rows = r.rows.map(function (x) { return h("tr", null, h("td", { class: "nw", text: new Date(x.time).toLocaleString("en-IN") }), h("td", { text: x.event.replace(/_/g, " ") }), h("td", { text: x.detail })); });
       box.appendChild(h("div", { class: "tablewrap", style: "max-height:320px;overflow:auto" }, h("table", { class: "grid" }, h("thead", null, h("tr", null, h("th", { text: "When" }), h("th", { text: "Activity" }), h("th", { text: "Detail" }))), h("tbody", null, rows.length ? rows : h("tr", null, h("td", { colspan: 3, text: "Nothing recorded yet." }))))));
     }, function (e) { var box = document.getElementById("actlog"); if (box) box.textContent = (e && e.message) || "The log could not be loaded."; });
-    main.appendChild(h("div", { class: "card" }, h("h3", { text: "Session" }), h("p", { class: "small muted", text: "Signed in as " + a.email + ". Your member data stays only in this browser." }), h("div", { class: "toolbar" }, btn("Sign out", function () { signOut(); A.go("dashboard"); }, "danger"))));
+    main.appendChild(h("div", { class: "card" }, h("h3", { text: "Session" }), h("p", { class: "small muted", text: "Signed in as " + a.email + ". Your member data stays only in this browser." }), h("div", { class: "toolbar" }, btn("Sign out", function () { signOut(); try { sessionStorage.removeItem("ep-entered"); } catch (e) {} A.go("home"); }, "danger"))));
   }
 
   /* ---------- header ---------- */
@@ -280,6 +280,7 @@
     if (!signedIn()) { w.appendChild(btn("Sign in", function () { openAuth("login"); }, "small")); w.appendChild(btn("Register", function () { openAuth("register"); }, "small primary")); return; }
     var init = (st.account.name || "?").trim().charAt(0).toUpperCase();
     w.appendChild(h("button", { type: "button", class: "acc-chip", onclick: function () { A.go("account"); }, title: "My Account" }, h("span", { class: "acc-av", text: init }), h("span", { class: "acc-nm" }, h("b", { text: st.account.name }), h("small", { text: paid() ? "Subscription active" : (st.account.ever_paid ? "Subscription ended" : "No subscription") }))));
+    w.appendChild(h("button", { type: "button", class: "btn small signout", title: "Sign out of your account", onclick: function () { signOut(); try { sessionStorage.removeItem("ep-entered"); } catch (e) {} A.go("home"); } }, "Sign out"));
   }
   function mountHeader() { refreshHeader(); }
 
