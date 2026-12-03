@@ -2,6 +2,14 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.1.0 — 3 December 2026
+
+- **New look — VLE360 Modern** (the new default colour theme): cleaner page headings, one button shape and height, larger form boxes with a clear focus outline, lighter tables with a highlighted row under the mouse, rounded cards, figure tiles with a coloured top line, pill-shaped status badges, softer dialogs, and amounts in the normal font with lined-up digits. No screen, button or step has moved.
+- **Top bar fits laptop screens:** the bell, your account and Save stay in view; less important labels hide first (the plan and days left remain on Users & Licence; *Backup needed* waits while *Choose backup folder* is shown).
+- **Your choice is kept:** every computer moves once to VLE360 Modern; a centre that had chosen ERPNext style keeps it. To return to the earlier look choose *Zoho Books style (classic)* in Settings → Appearance. Night mode works with every theme.
+- **What's New** on the Dashboard now lists the 4.0 and 4.1 changes, with a new animation in English, Hindi and Malayalam.
+- No change to data, the database, printing or the legal documents (version 1.30).
+
 ## Version 4.0.1 — 3 December 2026
 
 - **Split payment:** a customer can pay one bill part in cash and part by UPI, bank transfer or card (Payment Mode → *Split*), and a balance can be collected the same way from the customer's page. Each part is its own receipt in its own account — the cash counter, day close and books stay correct; the invoice prints each part; cancelling returns each part to its account.

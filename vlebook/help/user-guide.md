@@ -4,6 +4,8 @@ VLE360 is office software for CSC, Akshaya, E-Seva and Jan Seva centres: billing
 
 **Early access.** VLE360 is in early access: it is still being developed, features and screens may change, and some errors may remain. Keep regular backups, check important figures before you rely on them, and report problems to {{email}}.
 
+**Version 4.1.0 (3 December 2026):** a **new modern look** (VLE360 Modern) across every screen — same screens and steps, clearer buttons, forms and tables; switch back in Settings → Appearance. See *7. Languages, appearance and logo*.
+
 **Version 4.0.1 (3 December 2026):** **Split payment** (part cash, part UPI / bank on one bill), **counter management** (any number of counters, staff, open / close, switch off), **balances shown while you make entries** (vouchers, payments, expenses, Accounts & Smart Counter), a **new ledger and report print layout** (centre letterhead, Dr / Cr balances, opening and closing balance, page numbers), a **redesigned Mini Website** and a Mini Website screen that opens at once. *Send files to the counter by QR* works again. See *Counters (version 4.0.1)* in section 4 and *Balances while you enter, and printing reports* in section 4A.
 
 **Version 4.0.0 (29 November 2026): VLE Operations** — a new menu section with an Operations Dashboard, **Job Tracking** (the upgraded Pending Work, with Kanban board, checklist and job receipt), **Appointments & Tokens** with a TV queue display, a **Complaints Manager**, an **Asset Register**, your centre's own **Mini Website** (paid plans, approved by Techmin), a shared **Customer Directory** with duplicate review, and **Reports & Analytics**. See *VLE Operations (version 4.0.0)* in section 4.
@@ -519,6 +521,8 @@ VLE360 records **every activity from sign-in onwards** with the user name, date 
 ## 7. Languages, appearance and logo
 
 Switch between English, हिन्दी and മലയാളം from the language box at the top. The Help & Legal documents are also available in all three languages (use the language buttons above the document). Your own entries (names, service names) stay as typed. Settings → Appearance offers Zoho-Books-style and ERPNext-style colours and Night mode.
+
+**New look (version 4.1.0).** VLE360 now opens in the **VLE360 Modern** colour theme: clearer headings, one shape and height for buttons, larger form boxes with a blue outline when you type, tables with soft row lines and a highlighted row under the mouse, rounded cards with a coloured line on the figure tiles, and amounts shown in the normal font with digits lined up. Every screen, button and step is where it was. On laptop screens the top bar keeps the bell, your account and the Save button in view and hides less important labels (the plan and days left stay on Users & Licence; *Backup needed* waits while *Choose backup folder* is shown). To go back to the earlier look, open **Settings → Appearance → Colour Theme** and choose **Zoho Books style (classic)**; ERPNext style and Night mode work as before. The choice is kept for each browser.
 
 ## 8. Good practices
 
