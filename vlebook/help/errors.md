@@ -700,3 +700,12 @@ A setting at Techmin's side. Contact Techmin support.
 | *Split payment: the parts add up to ₹… but the amount paid now is ₹…* / *The parts add up to ₹…, more than the bill* | The parts entered are more than the bill (after any advance) | Correct one of the amounts; the parts must not be more than the bill. Anything less is left as balance due. |
 | *Split payment: enter the amount received in cash, UPI, bank or card.* | Split was chosen but every part is empty | Type at least one amount, or choose a single payment mode. |
 | *The cash part and the other part must add up to the amount* (customer page) | When collecting a balance, the two parts differ from the amount | Make Cash part + Other part equal to the Amount. |
+
+## Version 4.1.0 — new look
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| The screens look different after the update | Version 4.1.0 opens in the new VLE360 Modern look; the screens and steps are the same | Nothing to do. To use the earlier look: Settings → Appearance → Colour Theme → *Zoho Books style (classic)*. |
+| The plan / days-left chip or the *Backup needed* button is not in the top bar | On laptop-size screens less important items are hidden so the bell, your account and Save stay visible | The plan and days left are on Users & Licence. *Backup needed* returns once the backup folder is chosen; or widen the window. |
+| The old look comes back on another computer or browser | The colour theme is kept for each browser | Choose the theme again in Settings → Appearance on that computer. |
+| The screen still shows the old look right after the update | The browser is still using the previous files | Close every VLE360 tab and open VLE360 again (or press Ctrl + F5 once). |

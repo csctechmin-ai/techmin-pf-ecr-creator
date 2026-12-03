@@ -1,6 +1,6 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.0.1",
+ "vlebook_version": "4.1.0",
  "updated": "2026-12-03",
  "languages": [
   "en",
@@ -1048,6 +1048,7 @@
   "minisite"
  ],
  "faq": [
+  "newlook",
   "offline",
   "no-signin-box",
   "datawhere",

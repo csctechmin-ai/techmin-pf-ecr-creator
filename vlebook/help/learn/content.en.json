@@ -2176,6 +2176,10 @@
   "splitpay": {
    "q": "Can a customer pay part in cash and part by UPI?",
    "a": "Yes (version 4.0.1). On the bill choose Payment Mode → Split and type the cash, UPI, bank or card amounts. Each part is saved in its own account, so the cash counter and the books stay correct. For a balance collected later, choose Split on the customer's page."
+  },
+  "newlook": {
+   "q": "Why does VLE360 look different?",
+   "a": "Version 4.1.0 has a new modern look (VLE360 Modern). Every screen, button and step is where it was. To use the earlier look, open Settings → Appearance → Colour Theme and choose Zoho Books style (classic)."
   }
  }
 }
