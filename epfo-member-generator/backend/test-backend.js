@@ -1,11 +1,11 @@
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto');
 const mails=[];const props={ADMIN_KEY:'adm1n',RAZORPAY_KEY_ID:'rzp_test_x',RAZORPAY_KEY_SECRET:'sekret'};
 const store={};let sheetSeq=0;
-function mkSheet(name){const rows=[];return{name,rows,appendRow(r){rows.push(r.slice())},getDataRange(){return{getValues:()=>rows.map(r=>r.slice())}},getRange(r,c){return{setValue(v){while(rows.length<r)rows.push([]);rows[r-1][c-1]=v}}},deleteRow(n){rows.splice(n-1,1)},setFrozenRows(){}}}
+function mkSheet(name){const rows=[];return{name,rows,appendRow(r){rows.push(r.slice())},getDataRange(){return{getValues:()=>rows.map(r=>r.slice())}},getLastColumn(){return Math.max(0,...rows.map(r=>r.length))},getRange(r,c,nr,nc){return{setValue(v){while(rows.length<r)rows.push([]);rows[r-1][c-1]=v},getValues(){return[(rows[r-1]||[]).slice(c-1,c-1+nc)]}}},deleteRow(n){rows.splice(n-1,1)},setFrozenRows(){}}}
 const ss={sheets:{},getSheetByName(n){return this.sheets[n]||null},insertSheet(n){return this.sheets[n]=mkSheet(n)},getId:()=>'sid',getUrl:()=>'u'};
 let fetchLog=[];let payStatus='captured',payAmount=17600,payOrder=null;
 const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encodeURIComponent,parseInt,
- Logger:{log(){}},
+ Logger:{log(){}},ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyDays:()=>({atHour:()=>({create(){}})})})})},
  SpreadsheetApp:{create:()=>ss,openById:()=>ss},
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]===undefined?null:props[k],setProperty:(k,v)=>{props[k]=v}})},
  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
@@ -44,8 +44,8 @@ payAmount=100;let sig=crypto.createHmac('sha256','sekret').update(oid+'|pay_1').
 r=call({action:'epfo.pay_confirm',token:tok2,order_id:oid,payment_id:'pay_1',signature:sig});t('amount mismatch',!r.ok&&r.error.code==='EP-PAY-006');
 payAmount=17600;
 r=call({action:'epfo.pay_confirm',token:tok2,order_id:oid,payment_id:'pay_1',signature:sig});t('pay confirm',r.ok&&r.data.paid===true);
-const rec=mails.filter(m=>/receipt EPFO/.test(m.subject));t('receipts mailed to both',rec.length>=1&&mails.some(m=>m.to==='vinodnkunni@gmail.com'&&/payment received/.test(m.subject)&&/KRKCH0012345000/.test(m.body))&&/Total paid:  Rs 176.00/.test(rec[0].body)&&/Round off:   Rs 0.18/.test(rec[0].body)&&/EPFO\/2026-27\/0001/.test(rec[0].body));
-r=call({action:'epfo.order',token:tok2});t('no second order',!r.ok&&r.error.code==='EP-PAY-002');
+const rec=mails.filter(m=>/receipt EPFO/.test(m.subject));t('receipts mailed to both',rec.length>=1&&mails.some(m=>m.to==='vinodnkunni@gmail.com'&&/payment received/.test(m.subject)&&/KRKCH0012345000/.test(m.body))&&/Total paid:     Rs 176.00/.test(rec[0].body)&&/Round off:     Rs 0.18/.test(rec[0].body)&&/EPFO\/2026-27\/0001/.test(rec[0].body));t('receipt has CGST/SGST for Kerala GSTIN and the period',/CGST @9%: Rs 13.41/.test(rec[0].body)&&/Service period:/.test(rec[0].body)&&/TAX INVOICE/.test(rec[0].body));
+r=call({action:'epfo.order',token:tok2});t('no early second order',!r.ok&&r.error.code==='EP-PAY-002');
 r=call({action:'epfo.profile_save',token:tok2,...prof,gstin:''});t('gstin locked after payment',!r.ok&&r.error.code==='EP-ACC-014');
 // forgot / reset
 r=call({action:'epfo.forgot',email:'nobody@example.com'});t('forgot unknown -> same reply',r.ok);
@@ -53,10 +53,21 @@ r=call({action:'epfo.forgot',email:'owner@example.com'});t('forgot',r.ok);
 const rc=/is (\d{6})/.exec(mails.filter(m=>m.to==='owner@example.com').pop().body)[1];
 r=call({action:'epfo.reset',email:'owner@example.com',code:rc,password:'newpass99'});t('reset',r.ok);
 r=call({action:'epfo.me',token:tok2});t('old sessions dropped',!r.ok);
-r=call({action:'epfo.login',email:'owner@example.com',password:'newpass99'});t('login new pw',r.ok);
+r=call({action:'epfo.login',email:'owner@example.com',password:'newpass99'});t('login new pw',r.ok);const tokR=r.data&&r.data.token;
 // admin
 r=call({action:'admin.epfo_list',key:'nope'});t('admin key',!r.ok&&r.error.code==='EP-ACC-020');
-r=call({action:'admin.epfo_list',key:'adm1n'});t('admin list',r.ok&&r.data.summary.registered===1&&r.data.summary.paid===1&&r.data.summary.revenue===176&&r.data.payments.length===1&&!('pw_hash' in r.data.accounts[0]));
+{const acc=ss.sheets.Accounts,hd=acc.rows[0],iu=hd.indexOf('paid_until'),row=acc.rows.findIndex((x,i)=>i&&x[0]==='owner@example.com');
+ const until=new Date(acc.rows[row][iu]);const days=(until-Date.now())/864e5;t('period is one month',days>27&&days<32);
+ acc.rows[row][iu]=new Date(Date.now()+3*864e5).toISOString();   // 3 days left: renewal window open, reminder due
+ const n0=mails.length;ctx.dailyReminders();t('reminder mailed',mails.length===n0+1&&/ends on/.test(mails[n0].subject));ctx.dailyReminders();t('reminder only once',mails.length===n0+1);
+ r=call({action:'epfo.order',token:tokR});t('renewal order allowed',r.ok);
+ const oid2=r.data.order_id;const sig2=crypto.createHmac('sha256','sekret').update(oid2+'|pay_2').digest('hex');payOrder=oid2;
+ const before=new Date(acc.rows[row][iu]);r=call({action:'epfo.pay_confirm',token:tokR,order_id:oid2,payment_id:'pay_2',signature:sig2});
+ const after=new Date(acc.rows[row][iu]);t('renewal extends from old expiry',r.ok&&after>before&&(after-before)/864e5>27&&(after-before)/864e5<32);
+ r=call({action:'epfo.pay_confirm',token:tokR,order_id:oid2,payment_id:'pay_2',signature:sig2});t('same payment not counted twice',r.ok&&new Date(acc.rows[row][iu]).getTime()===after.getTime());
+ acc.rows[row][iu]=new Date(Date.now()-864e5).toISOString();r=call({action:'epfo.me',token:tokR});t('expired -> not paid',r.ok&&r.data.paid===false&&r.data.ever_paid===true);
+ acc.rows[row][iu]=after.toISOString();}
+r=call({action:'admin.epfo_list',key:'adm1n'});t('admin list',r.ok&&r.data.summary.registered===1&&r.data.summary.paid===1&&r.data.summary.revenue===352&&r.data.payments.length===2&&!('pw_hash' in r.data.accounts[0]));
 r=call({action:'epfo.register',...prof,email:'b@example.com',name:'Beta Stores'});const c2=/is (\d{6})/.exec(mails.filter(m=>m.to==='b@example.com').pop().body)[1];
 call({action:'epfo.verify',email:'b@example.com',code:c2,password:'passw0rd1'});
 r=call({action:'admin.epfo_mark_paid',key:'adm1n',email:'b@example.com',reference:''});t('manual needs ref',!r.ok);

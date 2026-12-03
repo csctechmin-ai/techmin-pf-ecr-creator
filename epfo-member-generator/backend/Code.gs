@@ -19,7 +19,10 @@
  */
 
 var PRODUCT = 'EPFO_MEMBER_GENERATOR';
-var BASE_RUPEES = 149;
+var BASE_RUPEES = 149;          // per month, before GST
+var PERIOD_MONTHS = 1;          // each payment buys this many months
+var RENEW_WINDOW_DAYS = 7;      // renewal opens this many days before expiry
+var REMIND_DAYS = 5;            // renewal reminder e-mail this many days before expiry
 var GST_PERCENT = 18;
 var CODE_MINUTES = 15;
 var CODE_MAX_TRIES = 5;
@@ -27,8 +30,8 @@ var SESSION_DAYS = 30;
 var HASH_ROUNDS = 1500;
 var SHEETS = {
   Accounts: ['email', 'status', 'name', 'address', 'gstin', 'mobile', 'est_code', 'salt', 'pw_hash', 'code_hash', 'code_expires', 'code_tries', 'code_purpose',
-    'created', 'verified', 'last_login', 'paid', 'paid_on', 'payment_id', 'order_id', 'notes'],
-  Payments: ['receipt_no', 'date', 'email', 'name', 'gstin', 'order_id', 'payment_id', 'base', 'gst', 'round_off', 'total', 'method', 'status'],
+    'created', 'verified', 'last_login', 'paid', 'paid_on', 'payment_id', 'order_id', 'notes', 'paid_until', 'reminded_for'],
+  Payments: ['receipt_no', 'date', 'email', 'name', 'gstin', 'order_id', 'payment_id', 'base', 'gst', 'round_off', 'total', 'method', 'status', 'period_from', 'period_to'],
   Sessions: ['token_hash', 'email', 'expires'],
   Log: ['time', 'email', 'event', 'detail']
 };
@@ -127,7 +130,7 @@ function verify_(b) {
   mail_(ownerEmail_(), 'EPFO tool registration verified: ' + row.name,
     'The employer verified the e-mail and created a password.\n\n' + profileText_(row) + '\nTime: ' + stamp_(new Date()) + '\n');
   mail_(email, 'Welcome to the EPFO Member Registration File Generator',
-    'Hello ' + row.name + ',\n\nYour account is ready. Sign in at https://tools.complypro.co.in/epfo-member-generator/ any time.\n\nGenerate EPFO TXT is activated with a one-time payment of Rs ' + price_().total + ' (Rs ' + BASE_RUPEES + ' + GST ' + GST_PERCENT + '%, rounded to the nearest rupee).\n\nTechmin HR Solutions');
+    'Hello ' + row.name + ',\n\nYour account is ready. Sign in at https://tools.complypro.co.in/epfo-member-generator/ any time.\n\nGenerate EPFO TXT is available on a monthly subscription of Rs ' + price_().total + ' per month (Rs ' + BASE_RUPEES + ' + GST ' + GST_PERCENT + '%, rounded to the nearest rupee).\n\nTechmin HR Solutions');
   return session_(email);
 }
 
@@ -222,10 +225,12 @@ function dropSessions_(email) {
   for (var i = rows.length - 1; i >= 1; i--) if (rows[i][1] === email) sh.deleteRow(i + 1);
 }
 
+function isActive_(a) { return !!a.paid_until && new Date(a.paid_until).getTime() > Date.now(); }
+function addMonths_(d, n) { var x = new Date(d.getTime()), day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + n); var last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(day, last)); return x; }
 function accountView_(a) {
   return {
     email: a.email, name: a.name, address: a.address, gstin: a.gstin, mobile: a.mobile, est_code: a.est_code,
-    paid: a.paid === 'YES', paid_on: a.paid_on || '', payment_id: a.payment_id || '', price: price_(), registered: a.created
+    paid: isActive_(a), paid_until: a.paid_until || '', ever_paid: a.paid === 'YES', paid_on: a.paid_on || '', payment_id: a.payment_id || '', price: price_(), registered: a.created, server_time: new Date().toISOString()
   };
 }
 
@@ -233,7 +238,7 @@ function accountView_(a) {
 function order_(b) {
   var email = sessionEmail_(b.token);
   var a = findAccount_(email);
-  if (a.paid === 'YES') throw err_('EP-PAY-002', 'Generate EPFO TXT is already activated for this account.');
+  if (a.paid_until && new Date(a.paid_until).getTime() - Date.now() > RENEW_WINDOW_DAYS * 86400000) throw err_('EP-PAY-002', 'Your subscription is active until ' + String(a.paid_until).slice(0, 10) + '. Renewal opens ' + RENEW_WINDOW_DAYS + ' days before that date.');
   var p = price_();
   var keyId = prop_('RAZORPAY_KEY_ID'), secret = prop_('RAZORPAY_KEY_SECRET');
   if (!keyId || !secret) throw err_('EP-PAY-001', 'Online payment is not set up yet. Please contact Techmin.');
@@ -254,7 +259,7 @@ function payConfirm_(b) {
   var email = sessionEmail_(b.token);
   var a = findAccount_(email);
   var orderId = String(b.order_id || ''), payId = String(b.payment_id || ''), sig = String(b.signature || '');
-  if (a.paid === 'YES') return accountView_(a);
+  if (paymentSeen_(payId)) return accountView_(a);
   if (!orderId || !payId || !sig || orderId !== String(a.order_id)) throw err_('EP-PAY-004', 'The payment details do not match. If money was deducted, write to Techmin with the payment ID.');
   var secret = prop_('RAZORPAY_KEY_SECRET');
   var expect = hex_(Utilities.computeHmacSha256Signature(orderId + '|' + payId, secret));
@@ -271,24 +276,33 @@ function payConfirm_(b) {
   return markPaid_(a, orderId, payId, method);
 }
 
+function paymentSeen_(payId) { return !!payId && readAll_('Payments').some(function (x) { return String(x.payment_id) === payId; }); }
 function markPaid_(a, orderId, payId, method) {
   var p = price_();
   var no = nextReceiptNo_();
   var now = new Date();
-  updateAccount_(a.row, { paid: 'YES', paid_on: now.toISOString(), payment_id: payId, order_id: orderId });
-  sheet_('Payments').appendRow([no, now.toISOString(), a.email, a.name, a.gstin || '', orderId, payId, p.base, p.gst, p.round_off, p.total, method || '', 'PAID']);
+  var from = isActive_(a) ? new Date(a.paid_until) : now;
+  var until = addMonths_(from, PERIOD_MONTHS);
+  updateAccount_(a.row, { paid: 'YES', paid_on: now.toISOString(), payment_id: payId, order_id: orderId, paid_until: until.toISOString() });
+  sheet_('Payments').appendRow([no, now.toISOString(), a.email, a.name, a.gstin || '', orderId, payId, p.base, p.gst, p.round_off, p.total, method || '', 'PAID', from.toISOString().slice(0, 10), until.toISOString().slice(0, 10)]);
   log_(a.email, 'paid', payId);
-  var text = receiptText_(no, a, p, payId, now);
+  var text = receiptText_(no, a, p, payId, now, from, until);
   mail_(a.email, 'Payment received - receipt ' + no, text);
   mail_(ownerEmail_(), 'EPFO tool payment received: ' + a.name + ' (Rs ' + p.total + ')', text + '\nEstablishment code: ' + (a.est_code || '') + '\nMobile: ' + (a.mobile || '') + '\n');
   return accountView_(findAccount_(a.email));
 }
 
-function receiptText_(no, a, p, payId, when) {
-  var seller = [prop_('SELLER_NAME') || 'Techmin HR Solutions', prop_('SELLER_ADDRESS'), prop_('SELLER_GSTIN') ? 'GSTIN: ' + prop_('SELLER_GSTIN') : ''].filter(String).join('\n');
-  return 'RECEIPT ' + no + '\nDate: ' + stamp_(when) + '\n\n' + seller + '\n\nBilled to: ' + a.name + '\n' + (a.address || '') + '\n' + (a.gstin ? 'GSTIN: ' + a.gstin + '\n' : '') +
-    '\nEPFO Member Registration File Generator - activation of Generate EPFO TXT (one time)\n' +
-    'Charge:      Rs ' + p.base.toFixed(2) + '\nGST @' + p.gst_percent + '%:    Rs ' + p.gst.toFixed(2) + '\nRound off:   Rs ' + p.round_off.toFixed(2) + '\nTotal paid:  Rs ' + p.total.toFixed(2) + '\n\nPayment ID: ' + payId + '\n\nThank you.\nTechmin HR Solutions\n';
+function receiptText_(no, a, p, payId, when, from, until) {
+  var sellerName = prop_('SELLER_NAME') || 'Techmin HR Solutions (a brand of Techmin Wealth Partners)';
+  var sellerAddr = prop_('SELLER_ADDRESS') || '1/676D AK Building, Marampally, Aluva, Kerala 683105';
+  var sellerGstin = prop_('SELLER_GSTIN') || '32AEQPV4581H1ZZ';
+  var sac = prop_('SELLER_SAC');
+  var sc = a.gstin ? String(a.gstin).slice(0, 2) : '';
+  var split = sc === '32' ? 'CGST @' + (p.gst_percent / 2) + '%: Rs ' + (p.gst / 2).toFixed(2) + '\nSGST @' + (p.gst_percent / 2) + '%: Rs ' + (p.gst / 2).toFixed(2) : (sc ? 'IGST @' + p.gst_percent + '%: Rs ' + p.gst.toFixed(2) : 'GST @' + p.gst_percent + '%:    Rs ' + p.gst.toFixed(2));
+  return 'TAX INVOICE / RECEIPT ' + no + '\nDate: ' + stamp_(when) + '\n\nSupplier: ' + sellerName + '\n' + sellerAddr + '\nGSTIN: ' + sellerGstin + '\n\nBilled to: ' + a.name + '\n' + (a.address || '') + '\n' + (a.gstin ? 'GSTIN: ' + a.gstin + '\n' : 'GSTIN: not provided (unregistered / no input tax credit)\n') +
+    '\nService: EPFO Member Registration File Generator - subscription to Generate EPFO TXT, ' + PERIOD_MONTHS + ' month' + (PERIOD_MONTHS > 1 ? 's' : '') + (sac ? '\nSAC: ' + sac : '') + (from && until ? '\nService period: ' + from.toISOString().slice(0, 10) + ' to ' + until.toISOString().slice(0, 10) : '') + '\n\n' +
+    'Taxable value: Rs ' + p.base.toFixed(2) + '\n' + split + '\nRound off:     Rs ' + p.round_off.toFixed(2) + '\nTotal paid:     Rs ' + p.total.toFixed(2) + '\n\nPayment ID: ' + payId + '\nPayment method: online through Razorpay\n\n' +
+    'This is a computer-generated invoice and needs no signature. The subscription is prepaid for the period shown, does not renew automatically, and is covered by the Terms of Service, Refund and Cancellation Policy and Privacy Policy available in the Help menu of the tool (https://tools.complypro.co.in/epfo-member-generator/).\n\nThank you.\nTechmin HR Solutions\n';
 }
 
 function nextReceiptNo_() {
@@ -297,6 +311,22 @@ function nextReceiptNo_() {
   props.setProperty('RECEIPT_SEQ', String(n));
   var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1, fy = m >= 4 ? y : y - 1;
   return 'EPFO/' + fy + '-' + String((fy + 1) % 100).padStart(2, '0') + '/' + String(n).padStart(4, '0');
+}
+
+/* ------------------------------------------------------------------ renewal reminders (daily trigger) */
+function dailyReminders() {
+  var now = Date.now();
+  readAll_('Accounts').forEach(function (a) {
+    if (!a.paid_until || a.status !== 'ACTIVE' || String(a.reminded_for) === String(a.paid_until)) return;
+    var left = (new Date(a.paid_until).getTime() - now) / 86400000;
+    if (left > REMIND_DAYS) return;
+    var p = price_(), d = String(a.paid_until).slice(0, 10);
+    mail_(a.email, left > 0 ? 'Your Generate EPFO TXT subscription ends on ' + d : 'Your Generate EPFO TXT subscription has ended',
+      'Hello ' + a.name + ',\n\n' + (left > 0 ? 'Your monthly subscription to Generate EPFO TXT ends on ' + d + '.' : 'Your monthly subscription to Generate EPFO TXT ended on ' + d + '.') +
+      ' To keep downloading the EPFO file, sign in at https://tools.complypro.co.in/epfo-member-generator/ and renew for Rs ' + p.total + ' (Rs ' + p.base + ' + GST ' + p.gst_percent + '%).\n\nThe subscription does not renew automatically and nothing is charged unless you pay. Your employee data stays in your browser either way.\n\nTechmin HR Solutions');
+    updateAccount_(a.row, { reminded_for: a.paid_until });
+    log_(a.email, 'reminder', d);
+  });
 }
 
 /* ------------------------------------------------------------------ admin (Techmin console) */
@@ -308,7 +338,7 @@ function admin_(b, fn) {
 
 function adminList_() {
   var accs = readAll_('Accounts').map(function (a) {
-    return { email: a.email, status: a.status, name: a.name, address: a.address, gstin: a.gstin, mobile: a.mobile, est_code: a.est_code, created: a.created, verified: a.verified, last_login: a.last_login, paid: a.paid === 'YES', paid_on: a.paid_on, payment_id: a.payment_id, notes: a.notes };
+    return { email: a.email, status: a.status, name: a.name, address: a.address, gstin: a.gstin, mobile: a.mobile, est_code: a.est_code, created: a.created, verified: a.verified, last_login: a.last_login, paid: isActive_(a), paid_until: a.paid_until, ever_paid: a.paid === 'YES', paid_on: a.paid_on, payment_id: a.payment_id, notes: a.notes };
   });
   var pays = readAll_('Payments');
   return { accounts: accs, payments: pays, summary: { registered: accs.length, active: accs.filter(function (x) { return x.status === 'ACTIVE'; }).length, paid: accs.filter(function (x) { return x.paid; }).length, revenue: pays.reduce(function (s, x) { return s + Number(x.total || 0); }, 0), price: price_() } };
@@ -317,7 +347,6 @@ function adminList_() {
 function adminMarkPaid_(b) {
   var a = findAccount_(cleanEmail_(b.email));
   if (!a) throw err_('EP-ACC-012', 'No such account.');
-  if (a.paid === 'YES') throw err_('EP-PAY-002', 'Already activated.');
   var ref = String(b.reference || '').trim().slice(0, 60);
   if (!ref) throw err_('EP-ACC-013', 'Enter the payment reference (UTR / receipt).');
   return { account: markPaid_(a, a.order_id || 'MANUAL', 'MANUAL-' + ref, 'manual') };
@@ -336,10 +365,10 @@ function adminStatus_(b) {
 function adminResend_(b) {
   var a = findAccount_(cleanEmail_(b.email));
   if (!a || a.paid !== 'YES') throw err_('EP-ACC-012', 'No paid account found.');
-  var rec = readAll_('Payments').filter(function (x) { return String(x.email) === a.email; })[0];
+  var recs = readAll_('Payments').filter(function (x) { return String(x.email) === a.email; }), rec = recs[recs.length - 1];
   if (!rec) throw err_('EP-ACC-012', 'No payment record found.');
   var p = price_();
-  mail_(a.email, 'Payment receipt ' + rec.receipt_no, receiptText_(rec.receipt_no, a, p, rec.payment_id, new Date(rec.date)));
+  mail_(a.email, 'Payment receipt ' + rec.receipt_no, receiptText_(rec.receipt_no, a, p, rec.payment_id, new Date(rec.date), rec.period_from ? new Date(rec.period_from) : null, rec.period_to ? new Date(rec.period_to) : null));
   return { sent: true };
 }
 
@@ -415,6 +444,9 @@ function sheet_(name) {
     sh = ss.insertSheet(name);
     sh.appendRow(SHEETS[name]);
     sh.setFrozenRows(1);
+  } else {
+    var have = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];   // add columns introduced by later versions
+    SHEETS[name].forEach(function (c) { if (have.indexOf(c) < 0) { sh.getRange(1, sh.getLastColumn() + 1).setValue(c); have.push(c); } });
   }
   return sh;
 }
@@ -465,6 +497,8 @@ function setup() {
   ss_();
   ['Accounts', 'Payments', 'Sessions', 'Log'].forEach(sheet_);
   var missing = ['ADMIN_KEY', 'RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'].filter(function (k) { return !prop_(k); });
+  var hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyReminders'; });
+  if (!hasTrigger) ScriptApp.newTrigger('dailyReminders').timeBased().everyDays(1).atHour(9).create();
   Logger.log(missing.length ? 'Set these script properties: ' + missing.join(', ') : 'Setup complete. Deploy as a web app (Execute as: Me, Who has access: Anyone).');
   Logger.log('Sheet: ' + ss_().getUrl());
 }

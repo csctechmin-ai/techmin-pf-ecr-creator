@@ -7,7 +7,11 @@
   function save() { try { if (st.token) localStorage.setItem(LS, JSON.stringify({ token: st.token, account: st.account })); else localStorage.removeItem(LS); } catch (e) {} }
   function enabled() { return !!CFG.api; }
   function signedIn() { return !!(st.token && st.account); }
-  function paid() { return !!(st.account && st.account.paid); }
+  function until() { return st.account && st.account.paid_until ? Date.parse(st.account.paid_until) : 0; }
+  function paid() { var a = st.account; return !!(a && a.paid && (!a.paid_until || until() > Date.now())); }
+  function fdate(v) { return new Date(v).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
+  function daysLeft() { return Math.ceil((until() - Date.now()) / 86400000); }
+  function payLabel() { return (st.account && st.account.ever_paid ? "Renew for 1 month: " : "Subscribe: ") + inr(price().total); }
   function allowed() { return !enabled() || (signedIn() && paid()); }
   function inr(n) { return "₹" + Number(n).toFixed(2); }
   function price() { var a = st.account && st.account.price; if (a) return a; var g = CFG.base * CFG.gstPercent / 100, t = Math.round(CFG.base + g); return { base: CFG.base, gst_percent: CFG.gstPercent, gst: Math.round(g * 100) / 100, round_off: Math.round((t - CFG.base - g) * 100) / 100, total: t }; }
@@ -87,7 +91,7 @@
     box.appendChild(tabs(box, "login"));
     box.appendChild(h("div", { class: "form one" }, field("l_email", "E-mail", { type: "email", ac: "username", value: d.email || "" }), field("l_pw", "Password", { type: "password", ac: "current-password", max: 64 })));
     box.appendChild(h("div", { class: "toolbar" }, go, h("button", { type: "button", class: "link", onclick: function () { view(box, "forgot", { email: val("l_email") }); } }, "Forgot password?")));
-    box.appendChild(h("p", { class: "small muted", text: "New here? Choose Register above. You can use the tool without an account; an account is needed only to activate Generate EPFO TXT." }));
+    box.appendChild(h("p", { class: "small muted", text: "New here? Choose Register above. You can use the tool without an account; an account and a monthly subscription are needed only for Generate EPFO TXT." }));
     box.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") go.click(); });
   }
   function registerView(box, d) {
@@ -102,11 +106,11 @@
     box.appendChild(h("div", { class: "form" },
       field("r_name", "Employer / establishment name", { wide: true, ac: "organization" }),
       field("r_address", "Address", { wide: true, area: true, ac: "street-address" }),
-      field("r_gstin", "GSTIN", { opt: true, upper: true, max: 15, hint: "Leave blank if the establishment is not GST registered. Enter it if you want to claim input tax credit on the activation fee; it cannot be changed after payment." }),
+      field("r_gstin", "GSTIN", { opt: true, upper: true, max: 15, hint: "Leave blank if the establishment is not GST registered. Enter it if you want to claim input tax credit on the subscription fee; it cannot be changed after the first payment." }),
       field("r_est", "EPF establishment code", { upper: true, max: 20, ph: "e.g. KRKCH0012345000" }),
       field("r_mobile", "Mobile number", { type: "tel", mode: "numeric", max: 14, ac: "tel" }),
       field("r_email", "E-mail", { type: "email", ac: "email", hint: "The verification code is sent here." })));
-    box.appendChild(h("div", { class: "fld chk", id: "f_r_agree" }, h("label", null, agree, " I agree that Techmin HR Solutions may store these details to run my account and contact me about it (see Privacy in the help menu)."), h("div", { class: "ferr", id: "e_r_agree" })));
+    box.appendChild(h("div", { class: "fld chk", id: "f_r_agree" }, h("label", null, agree, " I have read and agree to the ", docLink("terms", "Terms of service"), ", ", docLink("refund", "Refund and cancellation policy"), " and ", docLink("privacy", "Privacy policy"), ", and agree that Techmin HR Solutions may store these details to run my account and contact me about it."), h("div", { class: "ferr", id: "e_r_agree" })));
     box.appendChild(h("div", { class: "toolbar" }, go));
   }
   function verifyView(box, d) {
@@ -141,7 +145,7 @@
   /* ---------- payment ---------- */
   function priceTable(p) {
     return h("table", { class: "grid pricetbl" }, h("tbody", null,
-      h("tr", null, h("td", { text: "Activation of Generate EPFO TXT (one time)" }), h("td", { class: "n", text: inr(p.base) })),
+      h("tr", null, h("td", { text: "Generate EPFO TXT subscription (1 month)" }), h("td", { class: "n", text: inr(p.base) })),
       h("tr", null, h("td", { text: "GST @ " + p.gst_percent + "%" }), h("td", { class: "n", text: inr(p.gst) })),
       h("tr", null, h("td", { text: "Round off" }), h("td", { class: "n", text: (p.round_off >= 0 ? "+" : "-") + inr(Math.abs(p.round_off)) })),
       h("tr", { class: "tot" }, h("td", { text: "Total to pay" }), h("td", { class: "n", text: inr(p.total) }))));
@@ -153,7 +157,7 @@
     call("epfo.order", { token: st.token }).then(function (o) {
       return rzp().then(function () {
         return new Promise(function (resolve, reject) {
-          var r = new window.Razorpay({ key: o.key_id, amount: o.amount, currency: o.currency, order_id: o.order_id, name: "Techmin HR Solutions", description: "EPFO Member Registration File Generator - activation", prefill: { name: o.name, email: o.email, contact: o.contact }, theme: { color: "#0f8a8c" },
+          var r = new window.Razorpay({ key: o.key_id, amount: o.amount, currency: o.currency, order_id: o.order_id, name: "Techmin HR Solutions", description: "EPFO Member Registration File Generator - 1 month subscription", prefill: { name: o.name, email: o.email, contact: o.contact }, theme: { color: "#0f8a8c" },
             handler: function (resp) { resolve({ resp: resp, o: o }); }, modal: { ondismiss: function () { reject({ code: "", message: "" }); } } });
           r.on("payment.failed", function (x) { reject({ code: "EP-PAY-009", message: (x && x.error && x.error.description) || "The payment did not go through. You have not been charged, or the bank will refund it." }); });
           r.open();
@@ -162,34 +166,35 @@
     }).then(function (x) {
       A.toast("Payment received. Confirming...", "info");
       return call("epfo.pay_confirm", { token: st.token, order_id: x.resp.razorpay_order_id, payment_id: x.resp.razorpay_payment_id, signature: x.resp.razorpay_signature });
-    }).then(function (acc) { st.account = acc; save(); refreshHeader(); A.render(); A.toast("Generate EPFO TXT is now activated. Receipt sent to your e-mail.", "ok"); },
-      function (e) { busy(button, false, "Pay " + inr(price().total) + " and activate"); if (e && e.message) fail(e); });
+    }).then(function (acc) { st.account = acc; save(); refreshHeader(); A.render(); A.toast("Subscription active until " + fdate(st.account.paid_until) + ". Receipt sent to your e-mail.", "ok"); },
+      function (e) { busy(button, false, payLabel()); if (e && e.message) fail(e); });
   }
 
   /* ---------- gate shown on the Generate page ---------- */
   function gateCard() {
     var p = price(), c = h("div", { class: "card gate" });
-    c.appendChild(h("h2", { text: "Activate Generate EPFO TXT" }));
-    c.appendChild(h("p", { text: "Adding members, importing, checking and the employee PDF are free. Downloading the EPFO file needs a one-time activation." }));
+    c.appendChild(h("h2", { text: st.account && st.account.ever_paid ? "Your subscription has ended" : "Subscribe to Generate EPFO TXT" }));
+    c.appendChild(h("p", { text: "Adding members, importing, checking and the employee PDF are free. Downloading the EPFO file needs an active monthly subscription. It is prepaid and does not renew by itself." }));
     c.appendChild(priceTable(p));
     if (!signedIn()) {
-      c.appendChild(h("p", { class: "muted small", text: "Register your establishment or sign in, then pay once. Your activation stays with your account." }));
+      c.appendChild(h("p", { class: "muted small", text: "Register your establishment or sign in, then pay for a month. Renew only when you need another file." }));
       c.appendChild(h("div", { class: "toolbar" }, btn("Register", function () { openAuth("register"); }, "primary"), btn("Sign in", function () { openAuth("login"); })));
     } else {
       if (!st.account.gstin) c.appendChild(A.notice("warn", "<strong>No GSTIN on your account.</strong> If you want to claim input tax credit, add your GSTIN in My Account before you pay. It cannot be changed afterwards."));
-      var pb = btn("Pay " + inr(p.total) + " and activate", function () { pay(pb); }, "gold");
+      var pb = btn(payLabel(), function () { pay(pb); }, "gold");
       c.appendChild(h("div", { class: "toolbar" }, pb, btn("My account", function () { A.go("account"); })));
-      c.appendChild(h("p", { class: "small muted", text: "Secure payment by Razorpay (UPI, cards, net banking). A receipt is e-mailed to you." }));
+      c.appendChild(h("p", { class: "small muted", text: "Secure payment by Razorpay (UPI, cards, net banking). A receipt is e-mailed to you. Prepaid, no automatic renewal. See Terms and Refund policy in Help." }));
     }
     return c;
   }
 
   /* ---------- My Account page ---------- */
+  function docLink(k, t) { return h("a", { href: "#", onclick: function (e) { e.preventDefault(); A.openDoc(k); } }, t); }
   function pageAccount(main) {
     main.appendChild(h("h2", { text: "My Account" }));
     if (!enabled()) { main.appendChild(h("div", { class: "card" }, h("p", { text: "Accounts are not switched on in this copy of the tool. Everything, including Generate EPFO TXT, is available without signing in." }))); return; }
     if (!signedIn()) {
-      main.appendChild(h("div", { class: "card hero" }, h("h3", { text: "Create your free account" }), h("p", { text: "Register your establishment once, sign in whenever you need, and activate Generate EPFO TXT with a one-time payment of " + inr(price().total) + " (" + inr(price().base) + " + GST " + price().gst_percent + "%, rounded to the nearest rupee)." }),
+      main.appendChild(h("div", { class: "card hero" }, h("h3", { text: "Create your free account" }), h("p", { text: "Register your establishment, sign in whenever you need, and subscribe to Generate EPFO TXT for " + inr(price().total) + " (" + inr(price().base) + " + GST " + price().gst_percent + "%, rounded to the nearest rupee)." }),
         h("div", { class: "toolbar" }, btn("Register", function () { openAuth("register"); }, "primary"), btn("Sign in", function () { openAuth("login"); }))));
       return;
     }
@@ -201,14 +206,17 @@
     }, "primary");
     main.appendChild(h("div", { class: "card" }, h("h3", { text: "Establishment details" }), h("div", { class: "form" },
       field("a_name", "Employer / establishment name", { wide: true, value: a.name }), field("a_address", "Address", { wide: true, area: true, value: a.address }),
-      field("a_gstin", "GSTIN", { opt: true, upper: true, max: 15, value: a.gstin, hint: a.paid ? "Locked after payment because the receipt has been issued." : "Needed only to claim input tax credit. It cannot be changed after payment.", readonly: a.paid }),
+      field("a_gstin", "GSTIN", { opt: true, upper: true, max: 15, value: a.gstin, hint: a.ever_paid ? "Locked after the first payment because receipts have been issued." : "Needed only to claim input tax credit. It cannot be changed after payment.", readonly: a.ever_paid }),
       field("a_est", "EPF establishment code", { upper: true, max: 20, value: a.est_code }), field("a_mobile", "Mobile number", { type: "tel", max: 14, value: a.mobile }),
       field("a_email", "E-mail (sign-in ID)", { type: "email", value: a.email, readonly: true })), h("div", { class: "toolbar" }, saveBtn)));
     var act = h("div", { class: "card" }, h("h3", { text: "Generate EPFO TXT" }));
     if (a.paid) {
-      act.appendChild(h("div", { class: "banner ok" }, h("strong", { text: "Activated. " }), "Paid on " + new Date(a.paid_on).toLocaleDateString("en-IN") + (a.payment_id ? ". Payment ID: " + a.payment_id : "") + ". Your receipt was e-mailed to " + a.email + "."));
-      act.appendChild(h("div", { class: "toolbar" }, btn("Go to Generate EPFO TXT", function () { A.go("generate"); }, "gold")));
-    } else { act.appendChild(h("p", { text: "Not activated yet." })); act.appendChild(priceTable(price())); var pb = btn("Pay " + inr(price().total) + " and activate", function () { pay(pb); }, "gold"); act.appendChild(h("div", { class: "toolbar" }, pb)); act.appendChild(h("p", { class: "small muted", text: "Secure payment by Razorpay. If money is deducted but the tool is not activated, write to info@techmincsc.in with the payment ID." })); }
+      act.appendChild(h("div", { class: "banner ok" }, h("strong", { text: "Active until " + fdate(a.paid_until) + " (" + Math.max(daysLeft(), 0) + " day" + (daysLeft() === 1 ? "" : "s") + " left). " }), "Last payment " + new Date(a.paid_on).toLocaleDateString("en-IN") + (a.payment_id ? ", payment ID " + a.payment_id : "") + ". Receipts are e-mailed to " + a.email + "."));
+      var tb = h("div", { class: "toolbar" }, btn("Go to Generate EPFO TXT", function () { A.go("generate"); }, "gold"));
+      if (daysLeft() <= 7) { var rb = btn(payLabel(), function () { pay(rb); }); tb.appendChild(rb); }
+      act.appendChild(tb);
+      act.appendChild(h("p", { class: "small muted", text: "The subscription is prepaid for one month and does not renew automatically. Renewal opens 7 days before the end date. A new payment adds a month after the current end date." }));
+    } else { act.appendChild(h("p", { text: a.ever_paid ? "Your subscription ended on " + fdate(a.paid_until) + ". Your employee data on this device is untouched." : "No active subscription." })); act.appendChild(priceTable(price())); var pb = btn(payLabel(), function () { pay(pb); }, "gold"); act.appendChild(h("div", { class: "toolbar" }, pb)); act.appendChild(h("p", { class: "small muted", text: "Secure payment by Razorpay. If money is deducted but the subscription does not start, write to info@techmincsc.in with the payment ID. See Refund and cancellation in the Help menu." })); }
     main.appendChild(act);
     main.appendChild(h("div", { class: "card" }, h("h3", { text: "Session" }), h("p", { class: "small muted", text: "Signed in as " + a.email + ". Your member data stays only in this browser." }), h("div", { class: "toolbar" }, btn("Sign out", function () { signOut(); A.go("dashboard"); }, "danger"))));
   }
@@ -219,11 +227,11 @@
     if (!enabled()) return;
     if (!signedIn()) { w.appendChild(btn("Sign in", function () { openAuth("login"); }, "small")); w.appendChild(btn("Register", function () { openAuth("register"); }, "small primary")); return; }
     var init = (st.account.name || "?").trim().charAt(0).toUpperCase();
-    w.appendChild(h("button", { type: "button", class: "acc-chip", onclick: function () { A.go("account"); }, title: "My Account" }, h("span", { class: "acc-av", text: init }), h("span", { class: "acc-nm" }, h("b", { text: st.account.name }), h("small", { text: st.account.paid ? "TXT generation activated" : "Not activated" }))));
+    w.appendChild(h("button", { type: "button", class: "acc-chip", onclick: function () { A.go("account"); }, title: "My Account" }, h("span", { class: "acc-av", text: init }), h("span", { class: "acc-nm" }, h("b", { text: st.account.name }), h("small", { text: paid() ? "Subscription active" : (st.account.ever_paid ? "Subscription ended" : "No subscription") }))));
   }
   function mountHeader() { refreshHeader(); }
 
   load();
-  window.EPACC = { enabled: enabled, signedIn: signedIn, allowed: allowed, gateCard: gateCard, pageAccount: pageAccount, mountHeader: mountHeader, refresh: refresh, openAuth: openAuth, account: function () { return st.account; }, price: price };
+  window.EPACC = { enabled: enabled, signedIn: signedIn, allowed: allowed, until: until, daysLeft: daysLeft, fdate: fdate, gateCard: gateCard, pageAccount: pageAccount, mountHeader: mountHeader, refresh: refresh, openAuth: openAuth, account: function () { return st.account; }, price: price };
   if (enabled() && st.token) setTimeout(refresh, 800);
 })();
