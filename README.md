@@ -32,3 +32,7 @@ See [SECURITY.md](SECURITY.md). Report a vulnerability through the contact in `.
 All 11 tools: several establishments, clients or companies; a JSON backup of one record and of everything; auto-save with a chosen save folder (Chrome or Edge on a computer) and browser storage; an audit log on the device with activity counts sent to the Techmin Console; the data-loss notice; and one shared look for the screens after sign-in (`shared/workspace.css` and `shared/workspace-b.css`). Shared code: `shared/ws.js`. Apps Script: new `tool.activity` and `admin.tool_activity` actions and a `Tool_Activity` sheet (run `setup` once after deploying).
 
 Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.
+
+### 4 December 2026: Partnership Deed Maker 1.1.0
+
+Register and sign in, several firms in one account, auto-save, backup of all firms or of one firm, the backup notice, and a new look. The price of Rs 599 (plus GST) is for ONE partnership deed. The workspace bar on EPFO Member Registration and GSTR-2B Reconciliation is now hidden until you are signed in.

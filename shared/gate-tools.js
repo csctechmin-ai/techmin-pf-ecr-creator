@@ -1,5 +1,29 @@
 /* Per-tool text for the home page of each Techmin tool. */
 window.TGTOOLS = {
+ "PARTNERSHIP_DEED_MAKER": {
+  "name": "Partnership Deed Maker",
+  "v": "1.1.0",
+  "date": "4 December 2026",
+  "head": "Draft a deed of partnership for each of your firms",
+  "lead": "Answer the questions and get a checked deed under the Indian Partnership Act, 1932, with schedules, signature blocks, a bank account letter and a GST letter. Keep several firms in one account. Your firm data stays in your browser. Each deed costs Rs 599 (plus GST), paid when you download it.",
+  "feats": [
+   ["Several firms", "Keep a separate deed for every firm and switch between them in one click."],
+   ["Checks before you pay", "Every clause is checked and the full preview is free. You pay only to download."],
+   ["Word and PDF", "The deed, the bank letter and the GST letter, ready to print on stamp paper."],
+   ["Auto-save and backup", "Work is saved as you type. Download a backup of one firm or of all firms."]
+  ],
+  "steps": [
+   ["Register and sign in", "Give your details once, confirm your e-mail with a code."],
+   ["Add your firm", "Enter the firm, the partners, capital and shares."],
+   ["Validate and confirm", "Fix flagged points and read the preview."],
+   ["Pay and download", "Rs 599 (plus GST) for one deed, then download the Word files."]
+  ],
+  "faq": [
+   ["Is the price for each firm?", "Yes. Rs 599 (plus GST) is for ONE partnership deed. Another firm or a new deed needs its own payment."],
+   ["Is my firm data uploaded?", "No. The firm and partner details stay in your browser. Techmin keeps your registration details and payment records only."],
+   ["Is this legal advice?", "No. It is a drafting aid. Have the deed read by your chartered accountant or advocate before you sign."]
+  ]
+ },
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
   "v": "1.5.0",

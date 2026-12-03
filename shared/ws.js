@@ -436,6 +436,7 @@
       ensure();
       if (cfg.own === false) { S.on = true; S.mode = "full"; } else if (cfg.audit) { S.on = true; S.mode = "audit"; }
       render();
+      if (cfg.hold) { var gt = function () { try { root.style.display = cfg.hold() ? "none" : ""; } catch (e) {} }; gt(); setInterval(gt, 500); }
       timer = setInterval(function () { if (!document.hidden) watchName(); }, 1500);
       if (S.mode === "full") setTimeout(function () { bootStandalone().then(function () { render(); status(); }); }, cfg.delay || 400);
       else if (S.mode === "audit") bootAudit();

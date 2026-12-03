@@ -79,3 +79,7 @@ The same web app serves two products that are free to register for and paid per 
 ## Version 11: activity counts
 
 Deploy a new version of the web app. Run `setup` once so the `Tool_Activity` sheet is created. The tools send counts only (date, category, number) with `tool.activity`; the Techmin Console reads totals with `admin.tool_activity`.
+
+## Version 12: Partnership Deed Maker sign-in
+
+Adds the product `PARTNERSHIP_DEED_MAKER` to the tool list, so the Partnership Deed Maker uses the same register and sign-in service as the other tools. It has no price here: the Rs 599 per deed is taken by the tool's own payment flow. Deploy a new version of the web app; no new sheet is needed.

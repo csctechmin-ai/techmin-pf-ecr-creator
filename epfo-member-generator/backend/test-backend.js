@@ -146,7 +146,7 @@ x=pt('admin.tool_activity',{key:'wrong'});t('activity: console key required',!x.
 x=pt('tool.activity',{token:'x'.repeat(10),counts:{'2026-12-03|Backup':1}});t('activity: sign-in required',!x.ok);
 
 x=pt('tool.register',{...gp,accept:true,product:'NOPE'});t('tool: unknown product refused',!x.ok);
-x=g({action:'admin.tool_list',key:'adm1n'});t('tool: console lists all tools',x.ok&&x.data.users.some(u=>u.product==='PF_ECR_CREATOR'&&u.tool==='PF ECR File Creator')&&x.data.users.some(u=>u.product==='GSTR2B_RECONCILIATION')&&x.data.tools.length===10);
+x=g({action:'admin.tool_list',key:'adm1n'});t('tool: console lists all tools',x.ok&&x.data.users.some(u=>u.product==='PF_ECR_CREATOR'&&u.tool==='PF ECR File Creator')&&x.data.users.some(u=>u.product==='GSTR2B_RECONCILIATION')&&x.data.tools.length===11);
 delete props.SIGN_PRIVATE_KEY;g({action:'admin.gstr2b_status',key:'adm1n',email:'anil@example.com',status:'ACTIVE'});
 x=g({action:'gstr2b.login_start',email:'anil@example.com'});const c3=/is (\d{6})/.exec(mails.filter(m=>m.to==='anil@example.com').pop().body)[1];
 x=g({action:'gstr2b.login',email:'anil@example.com',code:c3});t('g2b: fails closed without a signing key',!x.ok&&x.error.code==='EP-SEC-001');

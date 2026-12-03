@@ -715,6 +715,7 @@ var TOOLS = {
   GOVT_TAX_CALCULATOR: { label: 'Income Tax Calculator for Government Employees', url: 'https://tools.complypro.co.in/govt-tax-calculator/', k: 'GOVT_TAX_CALCULATOR' },
   FS_STUDIO: { label: 'Indian Financial Statements Studio', url: 'https://tools.complypro.co.in/fs-studio/', k: 'FS_STUDIO' },
   PAYROLL_MANAGER: { label: 'Techmin Payroll Manager', url: 'https://tools.complypro.co.in/payroll-manager/', k: 'PAYROLL_MANAGER' },
+  PARTNERSHIP_DEED_MAKER: { label: 'Partnership Deed Maker', url: 'https://tools.complypro.co.in/partnership-deed-maker/', k: 'PARTNERSHIP_DEED_MAKER' },
   GSTR7_PREPARER: { label: 'GSTR-7 Return Preparer', url: 'https://tools.complypro.co.in/gstr7-utility/', k: 'GSTR7_PREPARER' },
   CMA_REPORT_MAKER: { label: 'CMA Report Maker', url: 'https://tools.complypro.co.in/cma-report-maker/', k: 'CMA_REPORT_MAKER', price: 399, code: 'CMA' },
   PROJECT_REPORT_GENERATOR: { label: 'Project Report Generator', url: 'https://tools.complypro.co.in/project-report/', k: 'PROJECT_REPORT_GENERATOR', price: 499, code: 'PRJ' }

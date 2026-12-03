@@ -624,7 +624,7 @@
       if (S.draft) toast("An unfinished member entry was found. Open Add Member to continue it.", "info");
       document.documentElement.setAttribute("data-ready", "1");
       try {
-        if (window.TWS) TWS.init({ id: "epfo-member-generator", app: "techmin-epfo-member-generator", own: false, noun: "establishment", nouns: "establishments", mount: "#main", delay: 700,
+        if (window.TWS) TWS.init({ id: "epfo-member-generator", app: "techmin-epfo-member-generator", own: false, hold: function () { var a = window.EPACC; return !!(a && a.enabled && a.enabled() && !(a.account && a.account())); }, noun: "establishment", nouns: "establishments", mount: "#main", delay: 700,
           getState: function () { return { members: Array.from(S.members.values()), codeLists: S.kv.codeLists || null }; },
           setState: function (o) {
             var ms = (o && Array.isArray(o.members)) ? o.members.filter(function (m) { return m && m.id && m.d; }) : [];

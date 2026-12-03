@@ -1038,7 +1038,7 @@
       S.clientId = S.clients.has(saved) ? saved : (Array.from(S.clients.keys())[0] || null);
       S.ready = true; setStatus("clean"); var back = restoreSession(); lastSig = sig(); render();
       try {
-        if (window.TWS) TWS.init({ id: "gstr2b-reco", app: "techmin-gstr2b-reco", own: false, single: true, noun: "workspace", nouns: "workspaces", mount: "#main", delay: 700,
+        if (window.TWS) TWS.init({ id: "gstr2b-reco", app: "techmin-gstr2b-reco", own: false, single: true, hold: function () { return !!(window.GRACC && window.GRACC.enabled() && !window.GRACC.signedIn()); }, noun: "workspace", nouns: "workspaces", mount: "#main", delay: 700,
           getState: function () { return JSON.parse(backupData()).data; },
           setState: function (d) {
             return new Promise(function (res) {
