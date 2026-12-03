@@ -128,6 +128,18 @@ x=g({action:'admin.gstr2b_list',key:'adm1n'});t('g2b: console list',x.ok&&x.data
 x=g({action:'admin.gstr2b_status',key:'adm1n',email:'anil@example.com',status:'DISABLED'});t('g2b: disable',x.ok);
 x=g({action:'gstr2b.login_start',email:'anil@example.com'});t('g2b: disabled cannot sign in',!x.ok&&x.error.code==='GR-ACC-011');
 t('g2b: EPFO accounts untouched',call({action:'admin.epfo_list',key:'adm1n'}).data.summary.registered===2);
+
+// ---- other free tools share the same registration service
+const pt=(a,o)=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(Object.assign({action:a,product:'PF_ECR_CREATOR'},o))}}).getContent());
+x=pt('tool.login_start',{email:'anil@example.com'});t('tool: PF ECR user not registered although registered for GSTR-2B',!x.ok&&x.error.code==='GR-ACC-003');
+x=pt('tool.register',{...gp,accept:true});t('tool: register PF ECR',x.ok);
+const cp=/is (\d{6})/.exec(mails.filter(m=>m.to==='anil@example.com').pop().body)[1];
+t('tool: mail names the tool',/PF ECR File Creator/.test(mails.filter(m=>m.to==='anil@example.com').pop().subject+mails.filter(m=>m.to==='anil@example.com').pop().body));
+x=pt('tool.verify',{email:'anil@example.com',code:cp});const ptok=x.data&&x.data.token;t('tool: verify PF ECR',x.ok&&JSON.parse(x.data.pass.payload).k==='PF_ECR_CREATOR');
+x=JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({action:'tool.me',product:'GSTR7_PREPARER',token:ptok})}}).getContent());t('tool: PF ECR token rejected by another tool',!x.ok);
+x=pt('tool.me',{token:ptok});t('tool: me',x.ok&&x.data.account.email==='anil@example.com');
+x=pt('tool.register',{...gp,accept:true,product:'NOPE'});t('tool: unknown product refused',!x.ok);
+x=g({action:'admin.tool_list',key:'adm1n'});t('tool: console lists all tools',x.ok&&x.data.users.some(u=>u.product==='PF_ECR_CREATOR'&&u.tool==='PF ECR File Creator')&&x.data.users.some(u=>u.product==='GSTR2B_RECONCILIATION')&&x.data.tools.length===8);
 delete props.SIGN_PRIVATE_KEY;g({action:'admin.gstr2b_status',key:'adm1n',email:'anil@example.com',status:'ACTIVE'});
 x=g({action:'gstr2b.login_start',email:'anil@example.com'});const c3=/is (\d{6})/.exec(mails.filter(m=>m.to==='anil@example.com').pop().body)[1];
 x=g({action:'gstr2b.login',email:'anil@example.com',code:c3});t('g2b: fails closed without a signing key',!x.ok&&x.error.code==='EP-SEC-001');

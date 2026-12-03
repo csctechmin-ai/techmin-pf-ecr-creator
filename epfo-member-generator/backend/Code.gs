@@ -49,7 +49,7 @@ function doPost(e) {
   var out;
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (body.product && body.product !== PRODUCT && body.product !== G2B_PRODUCT) throw err_('EP-ACC-000', 'Unknown product.');
+    if (body.product && body.product !== PRODUCT && !TOOLS[body.product]) throw err_('EP-ACC-000', 'Unknown product.');
     out = { ok: true, data: handle_(String(body.action || ''), body) };
   } catch (x) {
     out = { ok: false, error: { code: x.code || 'EP-ACC-999', message: x.userMessage || (x.code ? x.message : 'Something went wrong. Please try again.') } };
@@ -81,15 +81,15 @@ function handle_(action, b) {
     case 'admin.epfo_status': return admin_(b, function (x) { return lock_(function () { return adminStatus_(x); }); });
     case 'admin.epfo_audit': return admin_(b, adminAudit_);
     case 'admin.epfo_resend': return admin_(b, function (x) { return lock_(function () { return adminResend_(x); }); });
-    case 'gstr2b.register': return lock_(function () { return g2bRegister_(b); });
-    case 'gstr2b.resend': return lock_(function () { return g2bResend_(b); });
-    case 'gstr2b.verify': return lock_(function () { return g2bVerify_(b); });
-    case 'gstr2b.login_start': return lock_(function () { return g2bLoginStart_(b); });
-    case 'gstr2b.login': return lock_(function () { return g2bLogin_(b); });
-    case 'gstr2b.me': return g2bMe_(b);
-    case 'gstr2b.logout': return lock_(function () { return g2bLogout_(b); });
-    case 'admin.gstr2b_list': return admin_(b, g2bAdminList_);
-    case 'admin.gstr2b_status': return admin_(b, function (x) { return lock_(function () { return g2bAdminStatus_(x); }); });
+    case 'gstr2b.register': case 'tool.register': toolSet_(b); return lock_(function () { return g2bRegister_(b); });
+    case 'gstr2b.resend': case 'tool.resend': toolSet_(b); return lock_(function () { return g2bResend_(b); });
+    case 'gstr2b.verify': case 'tool.verify': toolSet_(b); return lock_(function () { return g2bVerify_(b); });
+    case 'gstr2b.login_start': case 'tool.login_start': toolSet_(b); return lock_(function () { return g2bLoginStart_(b); });
+    case 'gstr2b.login': case 'tool.login': toolSet_(b); return lock_(function () { return g2bLogin_(b); });
+    case 'gstr2b.me': case 'tool.me': toolSet_(b); return g2bMe_(b);
+    case 'gstr2b.logout': case 'tool.logout': toolSet_(b); return lock_(function () { return g2bLogout_(b); });
+    case 'admin.tool_list': case 'admin.gstr2b_list': return admin_(b, g2bAdminList_);
+    case 'admin.tool_status': case 'admin.gstr2b_status': return admin_(b, function (x) { toolSet_(x); return lock_(function () { return g2bAdminStatus_(x); }); });
     default: throw err_('EP-ACC-001', 'Unknown request.');
   }
 }
@@ -642,7 +642,7 @@ function lock_(fn) {
 /** Run once from the editor after setting the script properties: creates the sheet and checks the settings. */
 function setup() {
   ss_();
-  ['Accounts', 'Payments', 'Sessions', 'Log', 'Audit', 'G2B_Users'].forEach(sheet_);
+  ['Accounts', 'Payments', 'Sessions', 'Log', 'Audit', 'Tool_Users'].forEach(sheet_);
   var missing = ['ADMIN_KEY', 'RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'SIGN_PRIVATE_KEY'].filter(function (k) { return !prop_(k); });
   var hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyReminders'; });
   if (!hasTrigger) ScriptApp.newTrigger('dailyReminders').timeBased().everyDays(1).atHour(9).create();
@@ -653,20 +653,34 @@ function setup() {
 
 /* ------------------------------------------------------------------ GSTR-2B Reconciliation: free registration and sign-in by e-mailed code (no payment, no password) */
 var G2B_PRODUCT = 'GSTR2B_RECONCILIATION';
+// Free tools that use registration and sign-in by e-mailed code. k = value of "k" in the signed pass; url = where the tool lives.
+var TOOLS = {
+  GSTR2B_RECONCILIATION: { label: 'GSTR-2B Reconciliation', url: 'https://tools.complypro.co.in/gstr2b-reco/', k: 'g2b' },
+  PF_ECR_CREATOR: { label: 'PF ECR File Creator', url: 'https://tools.complypro.co.in/pf-ecr-creator/', k: 'PF_ECR_CREATOR' },
+  ESIC_MC_CREATOR: { label: 'ESIC Monthly Contribution Creator', url: 'https://tools.complypro.co.in/esic-mc-creator/', k: 'ESIC_MC_CREATOR' },
+  PAYROLL_PLANNER: { label: 'Statutory Payroll Planner', url: 'https://tools.complypro.co.in/payroll-planner/', k: 'PAYROLL_PLANNER' },
+  GOVT_TAX_CALCULATOR: { label: 'Income Tax Calculator for Government Employees', url: 'https://tools.complypro.co.in/govt-tax-calculator/', k: 'GOVT_TAX_CALCULATOR' },
+  FS_STUDIO: { label: 'Indian Financial Statements Studio', url: 'https://tools.complypro.co.in/fs-studio/', k: 'FS_STUDIO' },
+  PAYROLL_MANAGER: { label: 'Techmin Payroll Manager', url: 'https://tools.complypro.co.in/payroll-manager/', k: 'PAYROLL_MANAGER' },
+  GSTR7_PREPARER: { label: 'GSTR-7 Return Preparer', url: 'https://tools.complypro.co.in/gstr7-utility/', k: 'GSTR7_PREPARER' }
+};
+var TP = G2B_PRODUCT;            // the tool of the request being served (set by toolSet_)
+function toolSet_(b) { var p = String((b && b.product) || G2B_PRODUCT); if (!TOOLS[p]) throw err_('EP-ACC-000', 'Unknown product.'); TP = p; return TOOLS[p]; }
+function toolLabel_() { return TOOLS[TP].label; }
 var G2B_PASS_DAYS = 30;          // the signed sign-in pass stays valid this long on the device
-SHEETS.G2B_Users = ['email', 'status', 'name', 'firm', 'gstin', 'mobile', 'role', 'code_hash', 'code_expires', 'code_tries', 'code_purpose', 'created', 'verified', 'last_login', 'logins', 'last_activity', 'notes'];
+SHEETS.Tool_Users = ['product', 'email', 'status', 'name', 'firm', 'gstin', 'mobile', 'role', 'code_hash', 'code_expires', 'code_tries', 'code_purpose', 'created', 'verified', 'last_login', 'logins', 'last_activity', 'notes'];
 
 function g2bFind_(email) {
-  var all = readAll_('G2B_Users');
-  for (var i = 0; i < all.length; i++) if (String(all[i].email).toLowerCase() === email) return all[i];
+  var all = readAll_('Tool_Users');
+  for (var i = 0; i < all.length; i++) if (String(all[i].email).toLowerCase() === email && String(all[i].product) === TP) return all[i];
   return null;
 }
 function g2bUpdate_(rowNo, patch) {
-  var sh = sheet_('G2B_Users'), cols = SHEETS.G2B_Users;
+  var sh = sheet_('Tool_Users'), cols = SHEETS.Tool_Users;
   Object.keys(patch).forEach(function (k) { var c = cols.indexOf(k); if (c >= 0) sh.getRange(rowNo, c + 1).setValue(patch[k]); });
 }
-function g2bAppend_(rec) { sheet_('G2B_Users').appendRow(SHEETS.G2B_Users.map(function (k) { return rec[k] === undefined ? '' : rec[k]; })); }
-function g2bHash_(s, salt) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + '|' + String(s) + '|' + G2B_PRODUCT)); }
+function g2bAppend_(rec) { rec.product = TP; sheet_('Tool_Users').appendRow(SHEETS.Tool_Users.map(function (k) { return rec[k] === undefined ? '' : rec[k]; })); }
+function g2bHash_(s, salt) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + '|' + String(s) + '|' + TP)); }
 
 function g2bClean_(b) {
   var f = {
@@ -684,7 +698,7 @@ function g2bClean_(b) {
   return f;
 }
 function g2bProfileText_(f) {
-  return 'Name: ' + f.name + '\nFirm / organisation: ' + f.firm + '\nGSTIN: ' + (f.gstin || '(not given)') + '\nMobile: ' + f.mobile + '\nE-mail: ' + f.email + '\nUsing the tool as: ' + (f.role || '(not given)') + '\n';
+  return 'Tool: ' + toolLabel_() + '\nName: ' + f.name + '\nFirm / organisation: ' + f.firm + '\nGSTIN: ' + (f.gstin || '(not given)') + '\nMobile: ' + f.mobile + '\nE-mail: ' + f.email + '\nUsing the tool as: ' + (f.role || '(not given)') + '\n';
 }
 function g2bTooSoon_(row) {
   if (row.code_expires) {
@@ -718,8 +732,8 @@ function g2bRegister_(b) {
   row = g2bFind_(f.email);
   var code = g2bIssueCode_(row, f.email, 'REGISTER');
   mail_(f.email, 'Your Techmin verification code: ' + code,
-    'Hello ' + f.name + ',\n\nYour verification code for GSTR-2B Reconciliation is ' + code + '.\nIt is valid for ' + CODE_MINUTES + ' minutes. Enter it on the registration page to finish registering. It is free.\n\nIf you did not ask for this, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
-  mail_(ownerEmail_(), 'New GSTR-2B Reconciliation registration: ' + f.name, 'A new user started registration (e-mail not yet verified).\n\n' + g2bProfileText_(f) + 'Time: ' + stamp_(now) + '\n');
+    'Hello ' + f.name + ',\n\nYour verification code for ' + toolLabel_() + ' is ' + code + '.\nIt is valid for ' + CODE_MINUTES + ' minutes. Enter it on the registration page to finish registering. It is free.\n\nIf you did not ask for this, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+  mail_(ownerEmail_(), 'New ' + toolLabel_() + ' registration: ' + f.name, 'A new user started registration (e-mail not yet verified).\n\n' + g2bProfileText_(f) + 'Time: ' + stamp_(now) + '\n');
   log_(f.email, 'g2b_register', 'registration started', b);
   return { email_masked: maskEmail_(f.email), code_minutes: CODE_MINUTES };
 }
@@ -741,9 +755,9 @@ function g2bVerify_(b) {
   g2bUpdate_(row.row, { status: 'ACTIVE', code_hash: '', code_expires: '', code_tries: 0, code_purpose: '', verified: now, last_login: now, last_activity: now, logins: 1 });
   row = g2bFind_(email);
   log_(email, 'g2b_verified', 'e-mail verified', b);
-  mail_(ownerEmail_(), 'GSTR-2B Reconciliation registration completed: ' + row.name, 'The user verified the e-mail. Registration is complete.\n\n' + g2bProfileText_(row) + 'Time: ' + stamp_(new Date()) + '\n');
-  mail_(email, 'Welcome to GSTR-2B Reconciliation',
-    'Hello ' + row.name + ',\n\nYour registration is complete. The tool is free.\n\nTo sign in at any time, open https://tools.complypro.co.in/gstr2b-reco/ and press Sign in. A 6-digit code will be sent to this e-mail address.\n\nYour GSTR-2B and purchase files are read in your own browser and are not uploaded.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+  mail_(ownerEmail_(), toolLabel_() + ' registration completed: ' + row.name, 'The user verified the e-mail. Registration is complete.\n\n' + g2bProfileText_(row) + 'Time: ' + stamp_(new Date()) + '\n');
+  mail_(email, 'Welcome to ' + toolLabel_(),
+    'Hello ' + row.name + ',\n\nYour registration is complete. The tool is free.\n\nTo sign in at any time, open ' + TOOLS[TP].url + ' and press Sign in. A 6-digit code will be sent to this e-mail address.\n\nYour own data stays in your browser; the registration details above are all we keep.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   return g2bSession_(row);
 }
 
@@ -753,7 +767,7 @@ function g2bLoginStart_(b) {
   if (row.status !== 'ACTIVE') throw err_('GR-ACC-011', 'This account is not active. Please contact Techmin.');
   g2bTooSoon_(row);
   var code = g2bIssueCode_(row, email, 'LOGIN');
-  mail_(email, 'Your GSTR-2B Reconciliation sign-in code: ' + code, 'Your sign-in code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes. If you did not try to sign in, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+  mail_(email, 'Your ' + toolLabel_() + ' sign-in code: ' + code, 'Your sign-in code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes. If you did not try to sign in, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   log_(email, 'g2b_login_code', 'sign-in code sent', b);
   return { email_masked: maskEmail_(email), code_minutes: CODE_MINUTES };
 }
@@ -773,8 +787,8 @@ function g2bView_(row) { return { email: row.email, name: row.name, firm: row.fi
 // A session token (kept on the server, 30 days) and a signed pass that the page checks with the public key in config.js.
 function g2bSession_(row) {
   var token = Utilities.getUuid() + Utilities.getUuid();
-  sheet_('Sessions').appendRow([g2bHash_(token, 'session'), 'g2b:' + row.email, new Date(Date.now() + G2B_PASS_DAYS * 86400000).toISOString()]);
-  var payload = JSON.stringify({ v: 1, k: 'g2b', email: row.email, until: new Date(Date.now() + G2B_PASS_DAYS * 86400000).toISOString(), iat: Date.now() });
+  sheet_('Sessions').appendRow([g2bHash_(token, 'session'), TP + ':' + row.email, new Date(Date.now() + G2B_PASS_DAYS * 86400000).toISOString()]);
+  var payload = JSON.stringify({ v: 1, k: TOOLS[TP].k, email: row.email, until: new Date(Date.now() + G2B_PASS_DAYS * 86400000).toISOString(), iat: Date.now() });
   return { token: token, account: g2bView_(row), pass: { payload: payload, sig: sign_(payload) } };
 }
 function g2bSessionRow_(token) {
@@ -784,7 +798,7 @@ function g2bSessionRow_(token) {
   for (var i = 1; i < rows.length; i++) {
     if (rows[i][0] === h) {
       if (new Date(rows[i][2]).getTime() < Date.now()) throw err_('GR-ACC-010', 'Your session has ended. Please sign in again.');
-      var row = g2bFind_(String(rows[i][1]).replace(/^g2b:/, ''));
+      var row = g2bFind_(String(rows[i][1]).replace(/^[A-Z0-9_]+:/, ''));
       if (!row || row.status !== 'ACTIVE') throw err_('GR-ACC-011', 'This account is not active. Please contact Techmin.');
       return row;
     }
@@ -794,7 +808,7 @@ function g2bSessionRow_(token) {
 function g2bMe_(b) {
   var row = g2bSessionRow_(b.token);
   g2bUpdate_(row.row, { last_activity: new Date().toISOString() });
-  return { account: g2bView_(row), pass: (function () { var payload = JSON.stringify({ v: 1, k: 'g2b', email: row.email, until: new Date(Date.now() + G2B_PASS_DAYS * 86400000).toISOString(), iat: Date.now() }); return { payload: payload, sig: sign_(payload) }; })() };
+  return { account: g2bView_(row), pass: (function () { var payload = JSON.stringify({ v: 1, k: TOOLS[TP].k, email: row.email, until: new Date(Date.now() + G2B_PASS_DAYS * 86400000).toISOString(), iat: Date.now() }); return { payload: payload, sig: sign_(payload) }; })() };
 }
 function g2bLogout_(b) {
   try {
@@ -806,15 +820,16 @@ function g2bLogout_(b) {
 }
 
 function g2bAdminList_() {
-  var users = readAll_('G2B_Users').map(function (u) { return { email: u.email, status: u.status, name: u.name, firm: u.firm, gstin: u.gstin, mobile: u.mobile, role: u.role, created: u.created, verified: u.verified, last_login: u.last_login, last_activity: u.last_activity, logins: Number(u.logins || 0) }; });
-  return { users: users, summary: { registered: users.length, active: users.filter(function (x) { return x.status === 'ACTIVE'; }).length, pending: users.filter(function (x) { return x.status === 'PENDING'; }).length, disabled: users.filter(function (x) { return x.status === 'DISABLED'; }).length } };
+  var users = readAll_('Tool_Users').map(function (u) { var t = TOOLS[u.product]; return { product: u.product, tool: t ? t.label : u.product, email: u.email, status: u.status, name: u.name, firm: u.firm, gstin: u.gstin, mobile: u.mobile, role: u.role, created: u.created, verified: u.verified, last_login: u.last_login, last_activity: u.last_activity, logins: Number(u.logins || 0) }; });
+  var by = {}; users.forEach(function (x) { by[x.tool] = (by[x.tool] || 0) + 1; });
+  return { users: users, by_tool: by, tools: Object.keys(TOOLS).map(function (k) { return { product: k, label: TOOLS[k].label }; }), summary: { registered: users.length, active: users.filter(function (x) { return x.status === 'ACTIVE'; }).length, pending: users.filter(function (x) { return x.status === 'PENDING'; }).length, disabled: users.filter(function (x) { return x.status === 'DISABLED'; }).length } };
 }
 function g2bAdminStatus_(b) {
   var row = g2bFind_(cleanEmail_(b.email));
   if (!row) throw err_('GR-ACC-012', 'No such user.');
   var st = b.status === 'DISABLED' ? 'DISABLED' : 'ACTIVE';
   g2bUpdate_(row.row, { status: st });
-  if (st === 'DISABLED') { var sh = sheet_('Sessions'), rows = sh.getDataRange().getValues(); for (var i = rows.length - 1; i >= 1; i--) if (rows[i][1] === 'g2b:' + row.email) sh.deleteRow(i + 1); }
+  if (st === 'DISABLED') { var sh = sheet_('Sessions'), rows = sh.getDataRange().getValues(); for (var i = rows.length - 1; i >= 1; i--) if (rows[i][1] === TP + ':' + row.email) sh.deleteRow(i + 1); }
   log_(row.email, 'g2b_admin_status', st, null, 'admin');
   return { status: st };
 }
