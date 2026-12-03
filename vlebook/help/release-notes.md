@@ -2,6 +2,16 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.0.1 — 3 December 2026
+
+- **Split payment:** a customer can pay one bill part in cash and part by UPI, bank transfer or card (Payment Mode → *Split*), and a balance can be collected the same way from the customer's page. Each part is its own receipt in its own account — the cash counter, day close and books stay correct; the invoice prints each part; cancelling returns each part to its account.
+- **Counter management** (Appointments & Tokens → Counters): add any number of counters (up to 500; earlier at most 20), assign the staff member who usually sits there, open or close a counter (a closed counter cannot call tokens or receive transfers; its waiting tokens go to any counter), switch a counter off while keeping its history, rename it (today's tokens and upcoming appointments follow), change the order, and see today's figures per counter without customer names. The TV display shows open counters only.
+- **Balances while you make entries:** New voucher shows each ledger's balance (Dr / Cr) and the balance after the entry; tax payments, portal payments, expenses and supplier payments show the *Paid from* account balance and the balance after the payment; Accounts & Smart Counter shows the account balance in the new transaction form.
+- **Ledger and report print:** centre letterhead (name, address, phone, GSTIN), report name and period, header repeated on each page, blank cells instead of ₹0.00, Dr / Cr balances, totals, opening and closing balance and signature lines on ledgers, page numbers, empty columns left out. Balances on the ledger screen also show Dr / Cr.
+- **Mini Website:** new professional design (top bar, large heading with Book a visit / WhatsApp / Call, address, hours and contact cards, service cards with category buttons, one Get in touch box with tabs, WhatsApp button on phones). The Mini Website screen in VLE360 opens at once from the last copy on this computer and checks Techmin in the background, instead of waiting 30–40 seconds.
+- **Send files to the counter by QR fixed:** after the 29 November size fix, sending stopped with *Specified permissions are not sufficient to call DriveApp.createFolder*. Techmin's registry now has the Google Drive permission it needs (registry Version 27). The same fix applies to Income Opportunities documents.
+- Hindi and Malayalam screen texts added for the new and some earlier screens. Technical: counter list kept in CENTRE_CONFIG.opsConfig.counterList (older settings converted automatically); no database change. Legal documents reviewed — no change (version 1.30).
+
 ## Version 4.0.0 — 29 November 2026
 
 - **New menu section VLE OPERATIONS**, built into VLE360 from the Techmin VLE Operations Suite (not a separate app): Operations Dashboard, Job Tracking, Appointments & Tokens, Complaints Manager, Asset Register, Mini Website, Customer Directory, Reports & Analytics.

@@ -264,6 +264,7 @@
     "Choose a service in the service list. Add more services if needed. Under a service you can type the Application, Acknowledgement or Tracking number.",
     "Choose who handled the bill, the payment mode (cash, UPI …) and the amount received. A part payment leaves a balance due.",
     "Click Generate Invoice & Post to Ledger.",
+    "Customer paying part in cash and part by UPI or bank? Choose Payment Mode → Split and type each amount; each part goes into its own account.",
     "Print (A4 or 80 mm), download the PDF, or share it on WhatsApp."
    ],
    "result": "The invoice gets the next number, the money goes to the right account, and the customer's ledger is updated. The total is rounded to the nearest rupee.",
@@ -460,6 +461,8 @@
     "Use Wallets & portal fees to record portal payments and reconcile wallet balances.",
     "Use Expenses for supplier bills, with GST and TDS when they apply.",
     "Open Books & reports for trial balance, profit & loss, balance sheet, day book and others — each has Excel, CSV and Print.",
+    "While you make a voucher or a payment, the balance of each ledger or Paid from account shows under it (Dr / Cr), with the balance after the entry.",
+    "Print a ledger or report: it has your centre's letterhead, Dr / Cr balances, opening and closing balance, signature lines and page numbers.",
     "Close the day in Day close; corrections need the Owner's approval."
    ],
    "result": "When the customer pays, the fee clearing becomes zero and only your service charge counts as income.",
@@ -1697,17 +1700,18 @@
    "what": "Menu → VLE Operations → Appointments & Tokens. Today's queue: walk-in tokens (T001…), call next, recall, skip, transfer, serving, served. Appointments: book a time for a customer with an employee or counter; check-in gives a token.",
    "why": "Customers wait calmly, the counter knows who is next, and appointments never overlap for the same employee or counter.",
    "before": [
-    "Counters and token prefix set in Operations Dashboard → Settings (Counter 1 and T by default)."
+    "Counters are added and managed on the Counters tab (Owner): any number, with staff, open / closed and switched off; the token prefix is in Operations Dashboard → Settings (Counter 1 and T by default)."
    ],
    "steps": [
     "Choose My counter.",
     "Walk-in: type the service (name and mobile are optional) and press Give token.",
     "Press Call next token; then Serving, and Served when finished. Use Recall, Skip, Back to queue or Transfer when needed.",
     "For the TV: press Open TV / second-screen display, drag that window to the TV and double-click for full screen.",
-    "Appointments tab: + New appointment; on the day press Check in to give a token."
+    "Appointments tab: + New appointment; on the day press Check in to give a token.",
+    "Counters tab (Owner): + Add counter, choose who usually sits there, Close a counter for the day or Switch off one you no longer use; Rename and ↑ / ↓ change name and order."
    ],
    "result": "Tokens restart every day; serving an appointment's token completes the appointment.",
-   "careful": "The TV shows token numbers and counters only, never names. A clash with another appointment of the same employee or counter is refused.",
+   "careful": "The TV shows token numbers and counters only, never names. A clash with another appointment of the same employee or counter is refused. A closed counter cannot call tokens or get transfers; its waiting tokens wait for any counter.",
    "wrong": "If Call next says no one is waiting, check whether the tokens are for another counter.",
    "check": {
     "q": "What does the TV display show?",
@@ -1789,7 +1793,7 @@
     "Tick what visitors can do, press Preview, then Save.",
     "Press Send to Techmin to publish. After approval, later changes go live with Publish changes. Requests appear in Requests from the website and Appointments & Tokens."
    ],
-   "result": "A public page that never shows your customers or business records; visitor requests come into VLE360 and are deleted from Techmin.",
+   "result": "A public page that never shows your customers or business records; visitor requests come into VLE360 and are deleted from Techmin. The Mini Website screen opens at once with the last copy on this computer and checks Techmin in the background.",
    "careful": "Do not claim to be a government office or put customer details on the page. Always confirm requested appointments by phone or WhatsApp.",
    "wrong": "If publishing is refused, read Techmin's reason on the screen, correct the page and send it again.",
    "check": {
@@ -2164,6 +2168,14 @@
   "opstv": {
    "q": "How do I show the token queue on a TV?",
    "a": "Connect the TV as a second screen. In Appointments & Tokens press Open TV / second-screen display, drag that window to the TV and double-click it for full screen. It shows token numbers and counters only and refreshes every 2 seconds."
+  },
+  "opscounters": {
+   "q": "How many counters can my centre have?",
+   "a": "Any number up to 500. Add them on Appointments & Tokens → Counters; close a counter for the day, or switch off one you no longer use — its history stays."
+  },
+  "splitpay": {
+   "q": "Can a customer pay part in cash and part by UPI?",
+   "a": "Yes (version 4.0.1). On the bill choose Payment Mode → Split and type the cash, UPI, bank or card amounts. Each part is saved in its own account, so the cash counter and the books stay correct. For a balance collected later, choose Split on the customer's page."
   }
  }
 }

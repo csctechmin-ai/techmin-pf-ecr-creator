@@ -25,10 +25,27 @@ function wire() {
   const slug = root.dataset.slug;
   const T = JSON.parse(document.getElementById('vle-site-lang')?.textContent || '{}');
   const q = document.getElementById('svc-q');
-  q?.addEventListener('input', () => {
-    const v = q.value.trim().toLowerCase();
-    root.querySelectorAll('.svc li').forEach((li) => (li.hidden = Boolean(v) && !li.dataset.n.includes(v)));
-  });
+  // 4.0.1: search and category chips work together; empty groups are hidden
+  let cat = '';
+  const filter = () => {
+    const v = (q?.value || '').trim().toLowerCase();
+    root.querySelectorAll('.cat').forEach((g) => {
+      let shown = 0;
+      g.querySelectorAll('.svc li').forEach((li) => {
+        li.hidden = (Boolean(v) && !li.dataset.n.includes(v)) || (Boolean(cat) && g.dataset.cat !== cat);
+        if (!li.hidden) shown++;
+      });
+      g.hidden = shown === 0;
+    });
+  };
+  q?.addEventListener('input', filter);
+  root.querySelectorAll('.chip').forEach((b) =>
+    b.addEventListener('click', () => {
+      cat = b.dataset.cat;
+      root.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b));
+      filter();
+    })
+  );
   const today = new Date();
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   root.querySelectorAll('input[type=date]').forEach((i) => {

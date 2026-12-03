@@ -682,3 +682,21 @@ A setting at Techmin's side. Contact Techmin support.
 | Visitor says the page shows *Page not found* | The website is not approved, was taken down or paused, or the plan ended more than 7 days ago | Check the status on the Mini Website screen; renew the plan or publish again. |
 | Website requests do not arrive | VLE360 collects them while it is open and online | Open VLE360 (any computer of the centre) with the internet; open Mini Website → Requests from the website. Requests wait at Techmin for up to 30 days. |
 | TV display shows *VLE360 is not set up on this computer* | The queue display was opened on a computer without this centre's VLE360 | Open it from Appointments & Tokens on the computer that runs the queue. |
+
+## Version 4.0.1 — counters, balances, printing, Mini Website, Send by QR
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *Not sent: Registry error: Specified permissions are not sufficient to call DriveApp.createFolder* (Send files to the counter, or an Income Opportunities upload) | From 29 November to 3 December 2026 Techmin's registry did not have the Google Drive permission it needs | Fixed by Techmin on 3 December 2026 (registry Version 27). Send the file again. If it still appears, raise a ticket in Help & Support with a screenshot. |
+| *Not sent: Request is too large* (Send files to the counter) | Before 29 November 2026 Techmin's registry refused file pieces | Fixed on 29 November 2026 (registry Version 25). Send again. |
+| *… is closed. Open it on the Counters tab, or choose another counter.* | Your *My counter* or the counter you chose is closed | Choose an open counter, or ask the Owner to open it on Appointments & Tokens → Counters. |
+| *Finish or transfer token … at … first.* | A counter that is calling or serving a token cannot be closed | Mark the token served, or transfer it, then close the counter. |
+| *… still has tokens today. Serve, transfer or cancel them first.* / *… has … upcoming appointment(s). Move them to another counter first.* | A counter in use cannot be switched off | Finish or move today's tokens, edit the appointments to another counter, then switch it off. Use **Close** to stop it for today only. |
+| *There is already a counter called …* / *Keep at least one counter switched on.* / *Keep at least one counter open.* | Counter names must be different, and the queue needs a counter | Choose another name; open or switch on another counter first. |
+| The cash ledger or *Paid from* shows a balance with **Cr**, or the hint is red | More cash is entered as paid out than received (or the payment would take the account below zero) | Check for a receipt, transfer or opening balance that was not entered. VLE360 still lets you save — it only warns. |
+| No balance appears under a ledger in New voucher | No ledger chosen yet, or the books could not be read | Choose the ledger; if it stays empty, close and open the voucher again. Drafts are not counted in balances. |
+| The ledger print has no *Party* column / no page numbers | A column that is empty on every row is left out; some older browsers do not print page numbers | Normal. Use a current Chrome or Edge for page numbers, or export to Excel. |
+| Mini Website shows *Checking with Techmin…* | The screen opens at once and checks Techmin in the background (a few seconds) | Wait a moment. If a warning about the internet appears, check the connection; your draft on this computer is safe. |
+| *Split payment: the parts add up to ₹… but the amount paid now is ₹…* / *The parts add up to ₹…, more than the bill* | The parts entered are more than the bill (after any advance) | Correct one of the amounts; the parts must not be more than the bill. Anything less is left as balance due. |
+| *Split payment: enter the amount received in cash, UPI, bank or card.* | Split was chosen but every part is empty | Type at least one amount, or choose a single payment mode. |
+| *The cash part and the other part must add up to the amount* (customer page) | When collecting a balance, the two parts differ from the amount | Make Cash part + Other part equal to the Amount. |

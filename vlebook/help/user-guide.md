@@ -4,6 +4,8 @@ VLE360 is office software for CSC, Akshaya, E-Seva and Jan Seva centres: billing
 
 **Early access.** VLE360 is in early access: it is still being developed, features and screens may change, and some errors may remain. Keep regular backups, check important figures before you rely on them, and report problems to {{email}}.
 
+**Version 4.0.1 (3 December 2026):** **Split payment** (part cash, part UPI / bank on one bill), **counter management** (any number of counters, staff, open / close, switch off), **balances shown while you make entries** (vouchers, payments, expenses, Accounts & Smart Counter), a **new ledger and report print layout** (centre letterhead, Dr / Cr balances, opening and closing balance, page numbers), a **redesigned Mini Website** and a Mini Website screen that opens at once. *Send files to the counter by QR* works again. See *Counters (version 4.0.1)* in section 4 and *Balances while you enter, and printing reports* in section 4A.
+
 **Version 4.0.0 (29 November 2026): VLE Operations** — a new menu section with an Operations Dashboard, **Job Tracking** (the upgraded Pending Work, with Kanban board, checklist and job receipt), **Appointments & Tokens** with a TV queue display, a **Complaints Manager**, an **Asset Register**, your centre's own **Mini Website** (paid plans, approved by Techmin), a shared **Customer Directory** with duplicate review, and **Reports & Analytics**. See *VLE Operations (version 4.0.0)* in section 4.
 
 **Version 3.9.0 (29 November 2026): Income Opportunities** — offer Techmin's professional tax, accounting, registration and compliance services to your customers, and follow every request, message, quotation and payment in VLE360. See *Income Opportunities (version 3.9.0)* below.
@@ -116,6 +118,8 @@ Add each citizen once with mobile number and name. The **360° view** shows all 
 
 **Reference numbers.** Under each service line you can type the **Application No.**, **Acknowledgement No.** and **Tracking No.** given by the portal or department (for example a PAN acknowledgement number or a certificate application number). They are printed on the invoice and shown in the customer's 360° ledger. Numbers received later can be added from **Customers → 360° Ledger → Applications & reference numbers → Edit numbers** or from **Pending Work → Edit numbers**; a reprint of the invoice then shows them.
 
+**Split payment (version 4.0.1).** When a customer pays part in cash and part by UPI, bank transfer or card, choose **Split — part cash, part UPI / bank** as the Payment Mode and type each amount (Cash, UPI QR, Bank Transfer / NEFT, Card / POS). *Amount Paid Now* becomes the total of the parts; anything left is the balance due. Each part is saved as its own receipt into its own account, so the day's counter, the day close and the books show the cash and the UPI / bank money separately. The invoice prints each part (for example *Paid (CASH) ₹60*, *Paid (UPI) ₹40*). When you collect a balance later from the customer's page, choose **Split** and enter the cash part and the other part. If you cancel the bill or issue a credit note, each part goes back out of the account it came into.
+
 ### Pending Work & Applications
 *From version 4.0.0 this screen is **Job Tracking** in the VLE OPERATIONS menu — see* VLE Operations (version 4.0.0) *below. Older records are kept.*
 Track each application from *Received* to *Delivered*, with portal reference numbers and expected dates. Overdue applications are highlighted. Send status updates on WhatsApp.
@@ -175,7 +179,17 @@ Menu → **VLE OPERATIONS**: Operations Dashboard · Job Tracking · Appointment
 - **Complaint status check:** only for complaints where you ticked *Allow the customer to check the status*. VLE360 sends Techmin the complaint number, the status, the date and a one-way code made from the number and the customer's mobile — not the mobile itself. The visitor enters the complaint number and mobile; only the status and date are shown.
 - Your website never shows your customers, staff, accounts or any other VLE360 record.
 
-**Settings** (Operations Dashboard → Settings): token prefix (1–3 letters), counters, appointment length, complaint targets per priority, job statuses switched off and your own extra statuses. They are shared with your other computers.
+**Settings** (Operations Dashboard → Settings): token prefix (1–3 letters), counters, appointment length, complaint targets per priority, job statuses switched off and your own extra statuses. They are shared with your other computers. From version 4.0.1 counters are managed on Appointments & Tokens → Counters.
+
+**Counters (version 4.0.1).** Appointments & Tokens → **Counters**. The Owner (or a role with *VLE Operations settings*) can add **any number of counters** (up to 500), for example *Counter 1*, *Aadhaar desk*, *Cash*.
+- **Usually staffed by:** choose a VLE360 user or a person from the Staff register for each counter. This is for information; any signed-in user can still pick the counter as *My counter*.
+- **Open / Close:** a closed counter cannot call tokens and receives no transfers or new tokens. When you close it, its waiting tokens wait for any counter. A counter that is calling or serving a token cannot be closed until that token is served or transferred. At least one counter stays open.
+- **Switch off / Switch on:** a counter you no longer use is switched off and disappears from the queue, the TV display and new appointments; its history stays. A counter with tokens today or upcoming appointments cannot be switched off until they are moved.
+- **Rename:** today's tokens and upcoming appointments at that counter move to the new name. **↑ / ↓** change the order shown everywhere.
+- The table shows, for today, the token being served, tokens waiting, tokens served and the average minutes per customer. Customer names are never shown there or on the TV display. With more than 12 open counters, the TV display lists only the counters that are calling or serving a token.
+- Counters were earlier typed in Operations Dashboard → Settings (at most 20). Your existing counters are kept and appear on the Counters tab.
+
+**Mini Website in version 4.0.1.** The public page has a new design: a bar with your name and a Call button, a large heading with *Book a visit*, *WhatsApp* and *Call*, cards for address (with map link), working hours and contact, service cards with category buttons and search, one *Get in touch* box with tabs (*Book a visit*, *Ask a question*, *Check complaint status*), and a WhatsApp button on phones. Your information, settings and approval are unchanged. The Mini Website screen in VLE360 now opens at once with the last copy on this computer and checks Techmin in the background (each check takes a few seconds); the requests list also opens at once and new requests appear when they arrive.
 
 **Permissions.** Mini Website: Owner only. Reports & Analytics: not for Operators. Appointments and Complaints: not for Accountants. Deleting jobs, appointments, complaints and assets: Owner and Manager (permission *Delete jobs, appointments, complaints and assets*). These are VLE360's sign-in roles on this computer; anyone who can open Windows and VLE360 here can use what their role allows.
 
@@ -430,6 +444,13 @@ Set this when you register, or in **Books & GST → GST → GST profile** (GSTIN
 - **Expenses** — enter supplier bills with GST, approve, pay in full or in parts. Add **recurring expenses** such as rent or internet: on each due date VLE360 prepares a draft for you to check and approve.
 - **Day close** — count the cash by denomination. If it differs from the expected cash, give the reason. After closing, the day is locked; ask for a **correction** if something must change — the Owner approves it. Records changed on two computers at once are listed here for the Owner.
 - **Books settings** — lock the books, close a financial year, choose how part payments are split, permissions for each role, the Google review QR on receipts, and **Review and convert** to bring earlier records into the books.
+
+### Balances while you enter, and printing reports (version 4.0.1)
+- **New voucher:** under each ledger you choose, VLE360 shows its balance on the voucher date (**Dr** or **Cr**) and, once you type an amount, the balance after this entry. When you edit a posted voucher, the balance is shown without that voucher.
+- **Paid from** (tax payments, portal payments, expenses and paying a supplier bill): the account's balance from the books and the balance after the payment, in red when it would go below zero.
+- **Accounts & Smart Counter → new transaction:** the balance of the chosen account (and of the *Transfer to* account) and what it becomes after the entry.
+- Balances are read from the posted entries on this computer; drafts are not counted. A cash balance shown as **Cr** means more cash has been entered as paid out than received — check for a missing receipt or opening balance.
+- **Printing a ledger or any Books & GST report:** the print has your centre's name, address, phone and GSTIN at the top, the report name and period, a header repeated on every page, blank cells instead of ₹0.00, balances with **Dr / Cr**, totals, and for a ledger the opening and closing balance and *Prepared by / Checked by / Authorised signatory* lines. Each page is numbered (*Page 1 of 3*; some older browsers do not print page numbers). A column that is empty on every row (for example *Party* on a cash ledger) is left out of the print.
 
 ### Who can do what
 The Owner can do everything. **Manager**, **Operator** and the new **Accountant** role have sensible defaults (for example, an Operator can record portal payments, enter expenses and close the day but cannot see the books; an Accountant can see the books and save draft vouchers but cannot post them). The Owner can change them in **Books settings → Who may do what**. The checks are made in the data itself, not only on screen.
