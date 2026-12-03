@@ -9,7 +9,7 @@ Published at https://tools.complypro.co.in/
 | Statutory Payroll Planner | `payroll-planner/` | 1.2.0 |
 | Income Tax Calculator for Government Employees | `govt-tax-calculator/` | 1.2.0 |
 | Indian Financial Statements Studio | `fs-studio/` | 3.9 |
-| Techmin Payroll Manager | `payroll-manager/` | 1.2.0 |
+| Techmin Payroll Manager | `payroll-manager/` | 1.4.0 |
 | GSTR-7 Return Preparer | `gstr7-utility/` | 1.0.0 |
 | Project Report Generator | `project-report/` | 2.0.0 |
 | GST Refund Preparer (inverted tax structure) | `gst-refund/` | 1.0.18 |

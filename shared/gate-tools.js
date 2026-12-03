@@ -267,7 +267,7 @@ window.TGTOOLS = {
  },
  "PAYROLL_MANAGER": {
   "name": "Techmin Payroll Manager",
-  "v": "1.3.0",
+  "v": "1.4.0",
   "date": "3 December 2026",
   "head": "Run monthly payroll for one or many establishments",
   "lead": "Employees, salary components, attendance, EPF, ESI, professional tax and payslips, saved in your browser. Back up and restore your data any time.",
