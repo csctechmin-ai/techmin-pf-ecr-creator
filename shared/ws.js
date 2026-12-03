@@ -106,7 +106,7 @@
   function safe(s) { return String(s).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 60) || "record"; }
   function downloadOne() {
     snapshotCurrent(); var r = find(cur);
-    download("Techmin_" + safe(cfg.id) + "_" + safe(r.name) + "_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ app: cfg.app, kind: "record", name: r.name, savedAt: new Date().toISOString(), state: r.state }, null, 1));
+    download("Techmin_" + safe(cfg.id) + "_" + safe(r.name) + "_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ app: cfg.app, kind: "record", name: r.name, savedAt: new Date().toISOString(), state: cfg.forFile ? cfg.forFile(clone(r.state)) : r.state }, null, 1));
     log("Backup", Noun() + " backup downloaded", r.name);
   }
   function importOne(file) {
