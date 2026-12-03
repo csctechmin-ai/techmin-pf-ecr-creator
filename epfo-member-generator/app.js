@@ -347,7 +347,7 @@
 
   /* ---- TXT ---- */
   function pageTxt(main) {
-    main.appendChild(h("h2", { text: "TXT Import" })); main.appendChild(h("p", { text: "Import an EPFO 30-field TXT file with the #~# delimiter. The header line is skipped, blank fields keep their place, and lines with the wrong number of fields are rejected and listed." }));
+    main.appendChild(h("h2", { text: "TXT Import" })); main.appendChild(h("p", { text: "Import an EPFO 30-field TXT file with the #~# delimiter. A header line, if present, is skipped. Blank fields keep their place, nationality written as text (for example Indian) is converted to its code, and lines with the wrong number of fields are rejected and listed." }));
     var box = h("div", { id: "impbox" });
     main.appendChild(dropArea("Choose an EPFO .txt file", ".txt,text/plain", function (file) {
       readFile(file, true).then(function (t) {
@@ -518,7 +518,7 @@
       ["How to add employees individually", "Open Add Member, fill sections A to F and press Save member. Fields marked * are required by the EPFO form. Errors and warnings show beside each field."],
       ["How to import Excel data", "Download the Excel template from Templates, fill it, then use Excel Import. Check the column mapping and the preview, then press Import into register."],
       ["How to import JSON", "Use the JSON template. Choose the file in JSON Import, check the preview and import."],
-      ["How to import TXT", "Choose an EPFO 30-field #~# file in TXT Import. The header line is skipped. Lines with the wrong number of fields are rejected and listed."],
+      ["How to import TXT", "Choose an EPFO 30-field #~# file in TXT Import. A header line, if present, is skipped, and nationality written as text is converted to its code. Lines with the wrong number of fields are rejected and listed."],
       ["How auto-save works", "Records are saved to this browser (IndexedDB) the moment you save, import or delete. The unfinished member form is saved while you type. The indicator at the top shows Saving, Saved, Unsaved changes or Save failed."],
       ["How to save manually", "Press the gold SAVE button at the top at any time. It writes everything again and shows the time."],
       ["How to generate the EPFO TXT file", "Open Generate EPFO TXT. Fix errors, choose the records, press Generate TXT preview and then Download TXT. The file is EPFO_Member_Registration_Bulk_YYYYMMDD.txt."],

@@ -8,6 +8,6 @@ A free, browser-only tool that prepares the `#~#` delimited text file for the EP
 
 Folders: `templates/` (import templates in xlsx, json, txt) and `samples/` (invented sample data).
 
-Verify before uploading: the Yes/No convention in the bulk file (default follows the portal form: Y / Yes / blank). Change it in Settings if the portal needs another form.
+File layout (version 1.0.3): by default the file follows the layout of a file the EPFO portal accepted (no header line, CRLF line endings, nationality as text, qualification, bank and PAN blank, Y / N). Settings > File format > File layout also offers a full layout with all 30 fields filled. Check one line against a file your EPFO office accepted before uploading.
 
 This is an independent working aid. It is not an EPFO product. Check the current EPFO instructions before uploading. Always keep a copy of your source data.
