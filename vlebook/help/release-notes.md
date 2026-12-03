@@ -2,6 +2,10 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.1.2 — 3 December 2026
+
+- **Split payment is easier to find:** a **＋ Split payment (cash + UPI / bank)** button now sits under *Payment Mode* on the billing screen. It does the same as choosing *Split* in the list; press **✕ Single payment mode** to go back.
+
 ## Version 4.1.1 — 3 December 2026
 
 - **Mini Website preview opens in a new tab** with exactly the page visitors will see (same design, header, cards, service categories and forms), built from what is on the screen, saved or not. A yellow bar says it is not published, and the forms do not send from the preview. Earlier the preview was a plain box inside VLE360.
