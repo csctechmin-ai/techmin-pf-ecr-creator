@@ -94,4 +94,42 @@ r=call({action:'admin.epfo_mark_paid',key:'adm1n',email:'b@example.com',referenc
 r=call({action:'admin.epfo_status',key:'adm1n',email:'b@example.com',status:'DISABLED'});t('disable',r.ok);
 r=call({action:'epfo.login',email:'b@example.com',password:'passw0rd1'});t('disabled cannot login',!r.ok);
 r=call({action:'nope'});t('unknown action',!r.ok);
+
+/* ---------- GSTR-2B Reconciliation: free registration and sign-in by e-mailed code ---------- */
+{
+const g=(b)=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(Object.assign({product:'GSTR2B_RECONCILIATION'},b))}}).getContent());
+const gp={name:'Anil Kumar',firm:'Kumar and Associates',gstin:'32ABCDE1234F1Z5',mobile:'9847012345',email:'Anil@Example.com',role:'Chartered Accountant',accept:true};
+let x=g({action:'gstr2b.register',...gp,accept:false});t('g2b: terms must be accepted',!x.ok&&x.error.code==='GR-ACC-012');
+x=g({action:'gstr2b.register',...gp,mobile:'123'});t('g2b: bad mobile rejected',!x.ok&&x.error.code==='GR-ACC-002');
+x=g({action:'gstr2b.register',...gp,gstin:'BAD'});t('g2b: bad gstin rejected',!x.ok&&x.error.code==='GR-ACC-002');
+x=g({action:'gstr2b.login_start',email:'anil@example.com'});t('g2b: unregistered cannot sign in',!x.ok&&x.error.code==='GR-ACC-003');
+const m0=mails.length;x=g({action:'gstr2b.register',...gp});t('g2b: register',x.ok&&x.data.email_masked==='an***@example.com');
+const own=mails.slice(m0).filter(m=>m.to==='vinodnkunni@gmail.com').pop();t('g2b: details e-mailed to owner on registration',own&&/Anil Kumar/.test(own.body)&&/Kumar and Associates/.test(own.body)&&/32ABCDE1234F1Z5/.test(own.body)&&/9847012345/.test(own.body)&&/anil@example.com/.test(own.body));
+x=g({action:'gstr2b.login_start',email:'anil@example.com'});t('g2b: pending cannot sign in',!x.ok&&x.error.code==='GR-ACC-003');
+const c1=/is (\d{6})/.exec(mails.filter(m=>m.to==='anil@example.com').pop().body)[1];
+x=g({action:'gstr2b.verify',email:'anil@example.com',code:'000000'});t('g2b: wrong code',!x.ok&&x.error.code==='GR-ACC-009');
+x=g({action:'gstr2b.verify',email:'anil@example.com',code:c1});t('g2b: verify gives token, account and signed pass',x.ok&&x.data.token.length>=64&&x.data.account.firm==='Kumar and Associates'&&x.data.pass.sig.length>100);
+const tok=x.data.token,pass=x.data.pass;
+t('g2b: pass signature verifies with the public key',require('crypto').verify('sha256',Buffer.from(pass.payload),KP.publicKey,Buffer.from(pass.sig,'base64'))&&JSON.parse(pass.payload).k==='g2b');
+t('g2b: owner told when registration completes',mails.some(m=>m.to==='vinodnkunni@gmail.com'&&/registration completed/.test(m.subject)));
+t('g2b: welcome mail has no payment wording',(()=>{const w=mails.filter(m=>m.to==='anil@example.com'&&/Welcome/.test(m.subject)).pop();return w&&/free/i.test(w.body)&&!/Razorpay|Rs 1/.test(w.body)})());
+x=g({action:'gstr2b.register',...gp});t('g2b: already registered',!x.ok&&x.error.code==='GR-ACC-004');
+x=g({action:'gstr2b.me',token:tok});t('g2b: me',x.ok&&x.data.account.email==='anil@example.com');
+x=g({action:'epfo.me',token:tok});t('g2b token does not work on the EPFO account',!x.ok);
+x=g({action:'gstr2b.logout',token:tok});x=g({action:'gstr2b.me',token:tok});t('g2b: signed out token is dead',!x.ok&&x.error.code==='GR-ACC-010');
+x=g({action:'gstr2b.login_start',email:'anil@example.com'});t('g2b: sign in sends a code',x.ok);
+const c2=/is (\d{6})/.exec(mails.filter(m=>m.to==='anil@example.com').pop().body)[1];
+x=g({action:'gstr2b.login_start',email:'anil@example.com'});t('g2b: code requests are spaced out',!x.ok&&x.error.code==='GR-ACC-005');
+x=g({action:'gstr2b.login',email:'anil@example.com',code:'111111'});t('g2b: wrong sign-in code',!x.ok&&x.error.code==='GR-ACC-009');
+x=g({action:'gstr2b.login',email:'anil@example.com',code:c2});t('g2b: sign in',x.ok&&x.data.account.name==='Anil Kumar');
+x=g({action:'gstr2b.login',email:'anil@example.com',code:c2});t('g2b: a code works only once',!x.ok);
+x=g({action:'admin.gstr2b_list',key:'wrong'});t('g2b: console needs the key',!x.ok&&x.error.code==='EP-ACC-020');
+x=g({action:'admin.gstr2b_list',key:'adm1n'});t('g2b: console list',x.ok&&x.data.summary.active===1&&x.data.users[0].firm==='Kumar and Associates'&&x.data.users[0].logins===2&&!('code_hash' in x.data.users[0]));
+x=g({action:'admin.gstr2b_status',key:'adm1n',email:'anil@example.com',status:'DISABLED'});t('g2b: disable',x.ok);
+x=g({action:'gstr2b.login_start',email:'anil@example.com'});t('g2b: disabled cannot sign in',!x.ok&&x.error.code==='GR-ACC-011');
+t('g2b: EPFO accounts untouched',call({action:'admin.epfo_list',key:'adm1n'}).data.summary.registered===2);
+delete props.SIGN_PRIVATE_KEY;g({action:'admin.gstr2b_status',key:'adm1n',email:'anil@example.com',status:'ACTIVE'});
+x=g({action:'gstr2b.login_start',email:'anil@example.com'});const c3=/is (\d{6})/.exec(mails.filter(m=>m.to==='anil@example.com').pop().body)[1];
+x=g({action:'gstr2b.login',email:'anil@example.com',code:c3});t('g2b: fails closed without a signing key',!x.ok&&x.error.code==='EP-SEC-001');
+}
 console.log(mails.filter(m=>/receipt EPFO/.test(m.subject)).map(m=>m.to+' '+m.subject));console.log('passed',ok,'failed',bad);

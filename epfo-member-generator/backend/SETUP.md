@@ -55,3 +55,8 @@ Use the Razorpay test key: register with a test e-mail, pay with a Razorpay test
 - Security model: the subscription is a signed statement (RSA-SHA256) checked in the browser, and each TXT build needs a signed single-use ticket from the service, which also counts and logs the download. Because the file is built in the browser from local data, a person who rewrites the page code on their own device could still skip the checks; the Terms forbid it and the activity log helps detect it.
 - The Audit sheet is the activity log (kept 3 years per the Privacy policy). Archive old rows from time to time.
 - Mail quota: a consumer Google account can send about 100 e-mails a day (Workspace about 1,500).
+
+## GSTR-2B Reconciliation (same service)
+The same Apps Script web app also serves the free GSTR-2B Reconciliation tool (product `GSTR2B_RECONCILIATION`). After pasting the new `Code.gs`, run `setup` once so the **G2B_Users** sheet is created, then Deploy → Manage deployments → Edit → New version. No new script properties are needed: the signing key and `ADMIN_KEY` are shared.
+- Registration is free; sign-in is by a 6-digit e-mailed code (15 minutes, 5 tries, 45 s between codes). Each completed registration is e-mailed to the owner address (vinodnkunni@gmail.com) and listed in the console under **GSTR-2B users** (enable or disable a user there).
+- Error codes start with GR-ACC (account), GR-NET (network) and GR-SEC (sign-in security); they are listed in the tool's Error Codes page.

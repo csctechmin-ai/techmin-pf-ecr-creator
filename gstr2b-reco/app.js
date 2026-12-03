@@ -454,7 +454,7 @@
     var R = S.result, st = settings(), c = client() || {}, rv = reviewNow(), vs = GR.vendorSummary(R, S.asOf), hide = st.hideNames;
     function nm(x) { return hide ? "(hidden)" : x; }
     function line(r) { var a = r.b2[0], b = r.bk[0]; return [r.status, nm(r.name), hide ? r.gstin.slice(0, 2) + "XXXXXXXXXX" + r.gstin.slice(12) : r.gstin, a ? a.inum : "", b ? b.inum : "", GR.fmtDMY((b || a).dt), a ? r.tax2 : null, b ? r.taxBk : null, a && b ? r.taxBk - r.tax2 : null, r.reasons.join("; ")]; }
-    return { title: st.title, client: c.name || "", gstin: c.gstin || "", period: periodLabel(), prepared: st.preparedBy, st: R.statement, blocked: rv.blockedTax, review: rv.reviewTax, byStatus: R.byStatus, rows: R.rows.map(line), rv: rv, vs: vs, nm: nm, clauses: st.clauses, asOf: S.asOf, deadlines: GR.deadlines(atRiskDocs(R).map(function (x) { return x.doc; }), S.asOf, { soonDays: 45 }), r37: GR.rule37(R.docsBooks, S.asOf, !!S.hasPayCol) };
+    return { hide: hide, title: st.title, client: c.name || "", gstin: c.gstin || "", period: periodLabel(), prepared: st.preparedBy, st: R.statement, blocked: rv.blockedTax, review: rv.reviewTax, byStatus: R.byStatus, rows: R.rows.map(line), rv: rv, vs: vs, nm: nm, clauses: st.clauses, asOf: S.asOf, deadlines: GR.deadlines(atRiskDocs(R).map(function (x) { return x.doc; }), S.asOf, { soonDays: 45 }), r37: GR.rule37(R.docsBooks, S.asOf, !!S.hasPayCol) };
   }
   var HEAD = ["Status", "Supplier", "GSTIN", "Doc no (2B)", "Doc no (books)", "Date", "Tax per 2B", "Tax per books", "Difference", "What to check"];
   function rupee(p) { return p === null || p === undefined ? "" : p / 100; }
@@ -463,6 +463,13 @@
     function sheet(name, aoa, widths) { var ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = (widths || []).map(function (w) { return { wch: w }; }); Object.keys(ws).forEach(function (k) { if (k[0] !== "!" && ws[k].t === "n") ws[k].z = "#,##0.00"; }); XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31)); }
     var st = m.st;
     sheet("Summary", [[m.title], ["Client", m.client], ["GSTIN", m.gstin], ["Period", m.period], ["Prepared by", m.prepared], [""], ["ITC reconciliation statement", "Rs"], ["A. ITC as per GSTR-2B", st.A / 100], ["B. Less: in 2B, not in books", -st.B / 100], ["C. Add: in books, not in 2B", st.C / 100], ["D. Add/(less): difference on matched and mismatched", st.D / 100], ["E. ITC as per books", st.E / 100], ["Check A-B+C+D", st.check / 100], ["Of A: 2B marks ITC not available", st.notAvl2B / 100], ["Of E: marked blocked under 17(5)", m.blocked / 100], ["Of E: flagged under 17(5), still to review", m.review / 100], [""], ["Status", "Count", "Tax per 2B", "Tax per books"]].concat(STATUSES.filter(function (s) { return m.byStatus[s]; }).map(function (s) { return [s, m.byStatus[s].n, m.byStatus[s].tax2 / 100, m.byStatus[s].taxBk / 100]; })).concat([[""], ["Notes"]]).concat(m.clauses.split("\n").map(function (x) { return [x]; })), [52, 20, 18, 18]);
+    var an = AN.dashboard(S.result, analysisCtx()), sa = AN.supplierAnalysis(S.result, m.vs), hs = an.heads;
+    sheet("Dashboard", [["Dashboard figures", "Value"], ["ITC as per GSTR-2B", an.itc2b / 100], ["ITC as per books", an.itcBooks / 100], ["Books minus 2B", an.itcDiff / 100], ["ITC available to claim (2B less not available)", an.eligible2B / 100], ["ITC at risk", an.atRisk / 100], ["Blocked under 17(5)", an.blocked / 100], ["Match rate by documents (%)", an.matchRateCount], ["Match rate by value (%)", an.matchRateValue], ["Suppliers", an.suppliers], ["Suppliers with something to fix", an.suppliersWithIssues], ["Duplicate entries in books", an.duplicates], ["Statement balanced", an.balanced ? "Yes" : "No"]], [48, 18]);
+    sheet("Supplier analysis", [["Supplier", "GSTIN", "Documents", "Matched", "Mismatch", "Probable match", "Amended in 2B", "In 2B only", "In books only", "Taxable per 2B", "Taxable per books", "IGST 2B", "IGST books", "CGST 2B", "CGST books", "SGST 2B", "SGST books", "Cess 2B", "Cess books", "Tax per 2B", "Tax per books", "Difference", "ITC at risk", "Match %", "Action"]].concat(sa.map(function (s) { return [m.nm(s.name), m.hide ? s.gstin.slice(0, 2) + "XXXXXXXXXX" + s.gstin.slice(12) : s.gstin, s.docs, s.by["Matched"], s.by["Mismatch"], s.by["Probable match"], s.by["Amended in 2B"], s.by["Not in Books"], s.by["Not in 2B"], s.b2.taxable / 100, s.bk.taxable / 100, s.b2.igst / 100, s.bk.igst / 100, s.b2.cgst / 100, s.bk.cgst / 100, s.b2.sgst / 100, s.bk.sgst / 100, s.b2.cess / 100, s.bk.cess / 100, s.b2.tax / 100, s.bk.tax / 100, s.diff / 100, s.atRisk / 100, s.matchRate, s.grade]; })), [28, 18, 10, 9, 9, 9, 9, 9, 9, 14, 14, 12, 12, 12, 12, 12, 12, 10, 10, 14, 14, 14, 14, 9, 11]);
+    function hrow(l, o) { return [l, o.taxable / 100, o.igst / 100, o.cgst / 100, o.sgst / 100, o.cess / 100, o.tax / 100]; }
+    var hbs = AN.headByStatus(S.result), hsRows = [["ITC statement by tax head", "Taxable value", "IGST", "CGST", "SGST / UTGST", "Cess", "Total tax"], hrow("A. As per GSTR-2B", hs.A), hrow("B. Less: in 2B, not in books", { taxable: -hs.B.taxable, igst: -hs.B.igst, cgst: -hs.B.cgst, sgst: -hs.B.sgst, cess: -hs.B.cess, tax: -hs.B.tax }), hrow("C. Add: in books, not in 2B", hs.C), hrow("D. Add / (less): paired difference", hs.D), hrow("E. As per books", hs.E), hrow("Of A: 2B marks ITC not available", hs.notAvl2B), [""], ["By status", "Documents", "Basis", "IGST", "CGST", "SGST / UTGST", "Cess", "Total tax"]];
+    STATUSES.forEach(function (s) { var o = hbs[s]; if (!o.n) return; hsRows.push([s, o.n, "Per 2B", o.b2.igst / 100, o.b2.cgst / 100, o.b2.sgst / 100, o.b2.cess / 100, o.b2.tax / 100], ["", "", "Per books", o.bk.igst / 100, o.bk.cgst / 100, o.bk.sgst / 100, o.bk.cess / 100, o.bk.tax / 100], ["", "", "Difference", (o.bk.igst - o.b2.igst) / 100, (o.bk.cgst - o.b2.cgst) / 100, (o.bk.sgst - o.b2.sgst) / 100, (o.bk.cess - o.b2.cess) / 100, (o.bk.tax - o.b2.tax) / 100]); });
+    sheet("Tax-head analysis", hsRows, [36, 14, 12, 14, 14, 14, 10, 14]);
     STATUSES.forEach(function (s) { var rows = m.rows.filter(function (r) { return r[0] === s; }); if (!rows.length) return; sheet(s, [HEAD].concat(rows.map(function (r) { var o = r.slice(); o[6] = rupee(o[6]); o[7] = rupee(o[7]); o[8] = rupee(o[8]); return o; })), [14, 28, 18, 16, 16, 12, 14, 14, 14, 70]); });
     sheet("17(5) review", [["Clause", "Supplier", "GSTIN", "Invoice", "Date", "GST", "Why flagged", "Decision"]].concat(m.rv.items.map(function (it) { return [it.flags.map(function (x) { return x.clause; }).join(", "), m.nm(it.doc.name), it.doc.gstin, it.doc.inum, GR.fmtDMY(it.doc.dt), it.doc.tax / 100, it.flags.map(function (x) { return x.matchedOn; }).join("; "), it.state]; })), [16, 28, 18, 16, 12, 14, 40, 12]);
     var fol = follow();
@@ -475,6 +482,11 @@
     var st = m.st, body = (window.GR_LOGO && !forWord ? "<img src=\"" + window.GR_LOGO + "\" style=\"height:36px\" alt=\"Techmin Wealth Partners\">" : "") + "<h1>" + esc(m.title) + "</h1><p><b>Client:</b> " + esc(m.client) + " &nbsp; <b>GSTIN:</b> " + esc(m.gstin) + " &nbsp; <b>Period:</b> " + esc(m.period) + (m.prepared ? " &nbsp; <b>Prepared by:</b> " + esc(m.prepared) : "") + "</p>";
     body += "<h2>ITC reconciliation statement</h2>" + t([["A. ITC as per GSTR-2B", inr(st.A)], ["B. Less: in 2B, not in books", inr(-st.B)], ["C. Add: in books, not in 2B", inr(st.C)], ["D. Add / (less): difference on matched and mismatched", inr(st.D)], ["E. ITC as per books", inr(st.E)], ["Of A: 2B marks ITC not available", inr(st.notAvl2B)], ["Of E: marked blocked under section 17(5)", inr(m.blocked)], ["Of E: flagged under 17(5), still to review", inr(m.review)]], ["Item", "Rs"], [1]);
     body += "<h2>Summary by status</h2>" + t(STATUSES.filter(function (s) { return m.byStatus[s]; }).map(function (s) { return [s, m.byStatus[s].n, inr(m.byStatus[s].tax2), inr(m.byStatus[s].taxBk)]; }), ["Status", "Documents", "Tax per 2B", "Tax per books"], [1, 2, 3]);
+    var an = AN.dashboard(S.result, analysisCtx()), sa = AN.supplierAnalysis(S.result, m.vs), hs = an.heads, HD = AN.HEADS;
+    body += "<h2>Dashboard figures</h2>" + t([["ITC as per GSTR-2B", inr(an.itc2b)], ["ITC as per books", inr(an.itcBooks)], ["Books minus 2B", inr(an.itcDiff)], ["ITC available to claim (2B less not available)", inr(an.eligible2B)], ["ITC at risk", inr(an.atRisk)], ["Match rate", an.matchRateCount + "% by documents, " + an.matchRateValue + "% by value"], ["Suppliers with something to fix", an.suppliersWithIssues + " of " + an.suppliers]], ["Measure", "Value"], [1]);
+    function hr(l, o) { return [l, inr(o.taxable), inr(o.igst), inr(o.cgst), inr(o.sgst), inr(o.cess), inr(o.tax)]; }
+    body += "<h2>ITC statement by tax head</h2>" + t([hr("A. As per GSTR-2B", hs.A), hr("B. Less: in 2B, not in books", { taxable: -hs.B.taxable, igst: -hs.B.igst, cgst: -hs.B.cgst, sgst: -hs.B.sgst, cess: -hs.B.cess, tax: -hs.B.tax }), hr("C. Add: in books, not in 2B", hs.C), hr("D. Add / (less): paired difference", hs.D), hr("E. As per books", hs.E)], ["Item", "Taxable value", "IGST", "CGST", "SGST / UTGST", "Cess", "Total tax"], [1, 2, 3, 4, 5, 6]);
+    body += "<h2>Supplier-wise analysis (" + sa.length + ")</h2>" + t(sa.slice(0, forWord ? 150 : 600).map(function (s) { return [m.nm(s.name), s.docs, s.by["Matched"], s.issues, inr(s.b2.tax), inr(s.bk.tax), inr(s.diff), inr(s.atRisk), s.grade]; }), ["Supplier", "Docs", "Matched", "To fix", "Tax per 2B", "Tax per books", "Difference", "ITC at risk", "Action"], [1, 2, 3, 4, 5, 6, 7]);
     var issues = m.rows.filter(function (r) { return r[0] !== "Matched"; });
     body += "<h2>Items to act on (" + issues.length + ")</h2>" + t(issues.slice(0, forWord ? 400 : 1500).map(function (r) { return [r[0], r[1], r[3] + " | " + r[4], r[5], r[6] === null ? "" : inr(r[6]), r[7] === null ? "" : inr(r[7]), r[9]]; }), ["Status", "Supplier", "Doc no (2B | books)", "Date", "2B", "Books", "What to check"], [4, 5]);
     if (m.rv.items.length) body += "<h2>Section 17(5) items</h2><p>Flags are for review; only items marked Blocked are deducted.</p>" + t(m.rv.items.map(function (it) { return [it.flags.map(function (x) { return x.clause; }).join(", "), m.nm(it.doc.name), it.doc.inum, inr(it.doc.tax), it.state]; }), ["Clause", "Supplier", "Invoice", "GST", "Decision"], [3]);
@@ -589,7 +601,7 @@
 
   /* ---------- Help / docs ---------- */
   function openDoc(which, anchor) {
-    var pages = [["guide", "User guide"], ["errors", "Error codes"], ["rules", "Rules and sources"], ["release", "Release notes"], ["privacy", "Privacy"]];
+    var pages = [["guide", "User guide"], ["errors", "Error codes"], ["rules", "Rules and sources"], ["release", "Release notes"], ["terms", "Terms of use"], ["privacy", "Privacy"], ["support", "Support"]];
     var body = h("div", null), cur = which;
     function paint() {
       body.innerHTML = ""; body.appendChild(h("div", { class: "docnav" }, pages.map(function (p) { return h("button", { class: "btn small" + (p[0] === cur ? " primary" : ""), type: "button", onclick: function () { cur = p[0]; paint(); } }, p[1]); })));
@@ -602,13 +614,28 @@
     paint(); modal("Help", body, [{ label: "Close" }], { wide: true });
   }
   function errorsHTML() {
-    var keys = Object.keys(GR.ERRORS).concat(["MT-GR-009", "MT-GR-010", "MT-GR-011", "MT-DBS-001", "MT-DBS-002", "MT-DBS-003"]);
+    var keys = Object.keys(GR.ERRORS).concat(Object.keys(EXTRA_ERR));
     var o = DOCMETA("Error Codes and Resolutions") + "<p>Every message that carries a code is listed below with its meaning, likely cause and the action to take. Click a code in any message to come to its entry.</p><table><thead><tr><th>Code</th><th>Meaning</th><th>Possible cause</th><th>Action</th></tr></thead><tbody>";
     keys.forEach(function (k) { var e = GR.ERRORS[k] || EXTRA_ERR[k]; if (!e) return; o += "<tr id=\"" + k + "\"><td class=\"cd\">" + k + "</td><td>" + esc(e.title) + "</td><td>" + esc(e.cause) + "</td><td>" + esc(e.action) + "</td></tr>"; });
     return o + "</tbody></table>";
   }
-  function DOCMETA(t) { return "<h1>" + esc(t) + "</h1><p class=\"meta\">GSTR-2B Reconciliation &middot; Version " + VERSION + " &middot; 12 November 2026 &middot; Techmin Wealth Partners</p>"; }
+  function DOCMETA(t) { return "<h1>" + esc(t) + "</h1><p class=\"meta\">GSTR-2B Reconciliation &middot; Version " + VERSION + " &middot; 3 December 2026 &middot; Techmin Wealth Partners</p>"; }
   var EXTRA_ERR = {
+    "GR-ACC-002": { title: "A registration detail is not valid", cause: "A field is empty or in the wrong format (name, firm, GSTIN, mobile or e-mail).", action: "Correct the field shown in red and press Register again." },
+    "GR-ACC-003": { title: "E-mail not registered", cause: "No completed registration exists for this e-mail address, or the registration was never verified.", action: "Press Register and complete the e-mail code step, or use the e-mail you registered with." },
+    "GR-ACC-004": { title: "Already registered", cause: "This e-mail address is already registered.", action: "Press Sign in; a code is sent to this e-mail address." },
+    "GR-ACC-005": { title: "Please wait before asking for another code", cause: "A code was sent less than a minute ago.", action: "Wait a minute, check your inbox and spam folder, then ask again if needed." },
+    "GR-ACC-006": { title: "No pending registration", cause: "There is no unfinished registration for this e-mail address.", action: "Register again from the start." },
+    "GR-ACC-008": { title: "Too many wrong codes", cause: "Five wrong codes were entered for the current code.", action: "Press Send a new code and use the newest e-mail." },
+    "GR-ACC-009": { title: "Code not correct or expired", cause: "The code is wrong, was used already, or is older than 15 minutes.", action: "Use the newest e-mail, or press Send a new code." },
+    "GR-ACC-010": { title: "Please sign in again", cause: "Your sign-in has ended or was signed out on another device.", action: "Press Sign in and enter the code sent to your e-mail." },
+    "GR-ACC-011": { title: "Account not active", cause: "This account has been switched off.", action: "Write to info@techmincsc.in." },
+    "GR-ACC-012": { title: "Terms not accepted", cause: "The box for the Terms of use and Privacy policy was not ticked.", action: "Tick the box and register again." },
+    "GR-NET-001": { title: "Could not reach the Techmin service", cause: "No internet connection, or the service is busy.", action: "Check your connection and try again. If you are already signed in, you can keep working offline until your sign-in ends (up to 30 days)." },
+    "GR-NET-002": { title: "Account service not set up", cause: "This copy of the tool has no service address.", action: "Contact Techmin." },
+    "GR-NET-003": { title: "Unexpected reply from the service", cause: "The service sent something the page could not read.", action: "Try again in a minute. If it continues, write to info@techmincsc.in." },
+    "GR-SEC-001": { title: "Security key not set up", cause: "This copy of the tool has no public key, or the browser cannot check signatures.", action: "Use a current Chrome, Edge or Firefox over https, or contact Techmin." },
+    "GR-SEC-002": { title: "Sign-in could not be verified", cause: "The sign-in pass is missing, edited, from another account or past its date.", action: "Sign in again with the e-mail code." },
     "MT-GR-009": { title: "File is too large", cause: "The file is over 40 MB.", action: "Split the period into smaller files (for example one month each) and add them one by one." },
     "MT-GR-010": { title: "Pop-up blocked", cause: "The browser blocked the print window.", action: "Allow pop-ups for this page, or use the Word report." },
     "MT-GR-011": { title: "Setting out of range", cause: "Tolerance must be 0 to 100 rupees and the date window 0 to 60 days.", action: "Enter a value inside the range." },
@@ -772,7 +799,165 @@
     }
     rows();
   }
-  var TABS = [["upload", "Upload", tabUpload], ["results", "Results", tabResults], ["s175", "17(5) review", tab175], ["vendors", "Vendor follow-up", tabVendors], ["sales", "Sales vs GSTR-1", tabSales], ["deadlines", "Deadlines", tabDeadlines], ["reports", "Download", tabReports], ["history", "Saved runs", tabHistory], ["master", "Master edit", tabMaster], ["backup", "Backup", tabBackup]];
+  /* ================= analysis: dashboard, supplier-wise, tax-head-wise ================= */
+  var AN = window.GRAN, SVGNS = "http://www.w3.org/2000/svg";
+  var STCOL = { "Matched": "#2e9e6b", "Mismatch": "#d64545", "Probable match": "#e0a526", "Amended in 2B": "#8a6fd1", "Not in Books": "#3b82c4", "Not in 2B": "#e07b39" };
+  function sv(tag, attrs) { var el = document.createElementNS(SVGNS, tag); if (attrs) for (var k in attrs) { if (k === "text") el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); } for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c) { if (Array.isArray(c)) c.forEach(function (x) { if (x) el.appendChild(x); }); else el.appendChild(c); } } return el; }
+  function rs(p) { return inr(p); }
+  function short(p) { var v = Math.abs(p) / 100, s = p < 0 ? "-" : ""; if (v >= 1e7) return s + (v / 1e7).toFixed(2) + " Cr"; if (v >= 1e5) return s + (v / 1e5).toFixed(2) + " L"; if (v >= 1e3) return s + (v / 1e3).toFixed(1) + " K"; return s + v.toFixed(0); }
+  function clip(s, n) { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  function analysisCtx() { var rv = reviewNow(); return { vendorSummary: GR.vendorSummary(S.result, S.asOf), blocked: rv.blockedTax, review: rv.reviewTax, deadlinesSoon: GR.deadlines(atRiskDocs(S.result).map(function (x) { return x.doc; }), S.asOf, { soonDays: 45 }).filter(function (x) { return x.state === "Passed" || x.state === "Due soon"; }).length }; }
+  function chartCard(title, note, svgEl, legend, tableNote) { return h("div", { class: "card chart" }, h("h3", { text: title }), note ? h("p", { class: "small muted", text: note }) : null, svgEl, legend || null, tableNote ? h("p", { class: "small muted", text: tableNote }) : null); }
+
+  function donut(data, total) {
+    var size = 190, r = 74, cx = 95, cy = 95, w = 28, C = 2 * Math.PI * r, off = 0;
+    var parts = data.filter(function (d) { return d.v > 0; }).map(function (d) { var len = C * d.v / total, el = sv("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: d.c, "stroke-width": w, "stroke-dasharray": len + " " + (C - len), "stroke-dashoffset": -off, transform: "rotate(-90 " + cx + " " + cy + ")" }); off += len; return el; });
+    return sv("svg", { viewBox: "0 0 " + size + " " + size, width: size, height: size, role: "img", "aria-label": "Documents by status. " + data.map(function (d) { return d.l + " " + d.v; }).join(", ") }, parts, sv("text", { x: cx, y: cy - 2, "text-anchor": "middle", class: "ch-big", text: String(total) }), sv("text", { x: cx, y: cy + 16, "text-anchor": "middle", class: "ch-sm", text: "documents" }));
+  }
+  function legendList(items) { return h("ul", { class: "legend" }, items.map(function (i) { return h("li", null, h("span", { class: "sw", style: "background:" + i.c }), h("span", { class: "lg-l", text: i.l }), h("span", { class: "lg-v", text: i.t })); })); }
+
+  function groupedBars(cats, series, h0) {
+    var W = 520, H = 240, L = 54, B = 34, T = 14, R = 10, pw = W - L - R, ph = H - T - B, max = 0;
+    cats.forEach(function (c, i) { series.forEach(function (s) { max = Math.max(max, Math.abs(s.v[i])); }); }); if (!max) max = 1;
+    var step = niceStep(max), top = Math.ceil(max / step) * step, els = [];
+    for (var g = 0; g <= top; g += step) { var y = T + ph - ph * g / top; els.push(sv("line", { x1: L, x2: W - R, y1: y, y2: y, class: "ch-grid" }), sv("text", { x: L - 6, y: y + 4, "text-anchor": "end", class: "ch-ax", text: short(g) })); }
+    var gw = pw / cats.length, bw = Math.min(34, gw / (series.length + 1));
+    cats.forEach(function (c, i) {
+      series.forEach(function (s, j) { var hh = ph * Math.abs(s.v[i]) / top, x = L + gw * i + (gw - bw * series.length) / 2 + bw * j; els.push(sv("rect", { x: x, y: T + ph - hh, width: bw - 2, height: Math.max(hh, s.v[i] ? 1 : 0), fill: s.c, rx: 2 }, sv("title", { text: s.l + " " + c + ": " + rs(s.v[i]) })));
+        if (hh > 0) els.push(sv("text", { x: x + (bw - 2) / 2, y: T + ph - hh - 4, "text-anchor": "middle", class: "ch-val", text: short(s.v[i]) })); });
+      els.push(sv("text", { x: L + gw * i + gw / 2, y: H - 12, "text-anchor": "middle", class: "ch-ax", text: c }));
+    });
+    return sv("svg", { viewBox: "0 0 " + W + " " + H, class: "svgfit", role: "img", "aria-label": h0 }, els);
+  }
+  function niceStep(max) { var p = Math.pow(10, Math.floor(Math.log10(max / 4))), n = max / 4 / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+
+  function hbars(rows, label) {
+    var W = 560, rowH = 26, L = 170, R = 90, T = 8, H = T + rows.length * rowH + 22, pw = W - L - R, max = 0;
+    rows.forEach(function (r) { max = Math.max(max, Math.abs(r.v)); }); if (!max) max = 1;
+    var neg = rows.some(function (r) { return r.v < 0; }), zero = neg ? L + pw * 0.35 : L, scale = neg ? { p: pw * 0.65, n: pw * 0.35 } : { p: pw, n: 0 };
+    var els = [sv("line", { x1: zero, x2: zero, y1: T, y2: H - 20, class: "ch-axis" })];
+    rows.forEach(function (r, i) {
+      var y = T + i * rowH, len = Math.abs(r.v) / max * (r.v >= 0 ? scale.p : scale.n), x = r.v >= 0 ? zero : zero - len;
+      els.push(sv("text", { x: L - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "ch-ax", text: clip(r.l, 26) }), sv("rect", { x: x, y: y + 4, width: Math.max(len, 1), height: rowH - 9, fill: r.c || (r.v >= 0 ? "#e07b39" : "#3b82c4"), rx: 2 }, sv("title", { text: r.l + ": " + rs(r.v) })),
+        sv("text", { x: r.v >= 0 ? x + len + 5 : x - 5, y: y + rowH / 2 + 4, "text-anchor": r.v >= 0 ? "start" : "end", class: "ch-val", text: short(r.v) }));
+    });
+    return sv("svg", { viewBox: "0 0 " + W + " " + H, class: "svgfit", role: "img", "aria-label": label }, els);
+  }
+
+  function bridge(st) {
+    var items = [["A  ITC per 2B", st.A, "tot"], ["B  In 2B only", -st.B, "d"], ["C  In books only", st.C, "d"], ["D  Paired difference", st.D, "d"], ["E  ITC per books", st.E, "tot"]];
+    var W = 560, H = 230, L = 10, T = 22, B = 46, pw = W - L - 10, ph = H - T - B, run = 0, lo = 0, hi = 0, pos = [];
+    items.forEach(function (it) { if (it[2] === "tot") { pos.push([0, it[1]]); run = it[1]; } else { pos.push([run, run + it[1]]); run += it[1]; } });
+    pos.forEach(function (p) { lo = Math.min(lo, p[0], p[1]); hi = Math.max(hi, p[0], p[1]); }); var span = (hi - lo) || 1;
+    function y(v) { return T + ph - ph * (v - lo) / span; }
+    var bw = pw / items.length * 0.6, els = [sv("line", { x1: L, x2: W - 10, y1: y(0), y2: y(0), class: "ch-axis" })];
+    items.forEach(function (it, i) { var p = pos[i], x = L + pw / items.length * i + (pw / items.length - bw) / 2, y1 = y(Math.max(p[0], p[1])), y2 = y(Math.min(p[0], p[1])), col = it[2] === "tot" ? "#12345A" : (it[1] >= 0 ? "#e07b39" : "#3b82c4");
+      els.push(sv("rect", { x: x, y: y1, width: bw, height: Math.max(y2 - y1, 1), fill: col, rx: 2 }, sv("title", { text: it[0] + ": " + rs(it[1]) })), sv("text", { x: x + bw / 2, y: y1 - 5, "text-anchor": "middle", class: "ch-val", text: short(it[1]) }), sv("text", { x: x + bw / 2, y: H - 26, "text-anchor": "middle", class: "ch-ax", text: it[0].slice(0, 1) }), sv("text", { x: x + bw / 2, y: H - 12, "text-anchor": "middle", class: "ch-sm", text: it[0].slice(3) })); });
+    return sv("svg", { viewBox: "0 0 " + W + " " + H, class: "svgfit", role: "img", "aria-label": "ITC bridge from GSTR-2B to purchase books" }, els);
+  }
+
+  function tabDashboard(main) {
+    if (needResult(main)) return;
+    var R = S.result, d = AN.dashboard(R, analysisCtx()), sup = AN.supplierAnalysis(R, GR.vendorSummary(R, S.asOf));
+    main.appendChild(h("h2", { text: "Dashboard - " + periodLabel() }));
+    if (!d.balanced) main.appendChild(h("div", { class: "banner err", text: "The ITC statement does not balance. Check the files before relying on the figures." }));
+    function kpi(k, v, sub, cls) { return h("div", { class: "kpi " + (cls || "") }, h("div", { class: "k", text: k }), h("div", { class: "v", text: v }), sub ? h("div", { class: "s", text: sub }) : null); }
+    main.appendChild(h("div", { class: "kpis" },
+      kpi("ITC as per GSTR-2B", "Rs " + rs(d.itc2b), d.docs2b + " live documents"),
+      kpi("ITC as per books", "Rs " + rs(d.itcBooks), d.docsBooks + " entries"),
+      kpi("Books minus 2B", (d.itcDiff > 0 ? "+" : "") + "Rs " + rs(d.itcDiff), d.itcDiff > 0 ? "Books claim more than 2B shows" : "2B shows more than the books", d.itcDiff !== 0 ? "warn" : ""),
+      kpi("ITC available to claim", "Rs " + rs(d.eligible2B), "2B less ITC marked not available (Rs " + rs(d.notAvl2B) + ")", "ok"),
+      kpi("ITC at risk", "Rs " + rs(d.atRisk), "In books, not in 2B, or booked above 2B", d.atRisk > 0 ? "err" : ""),
+      kpi("Match rate", d.matchRateCount + "%", d.matchRateValue + "% by value"),
+      kpi("Suppliers to follow up", d.suppliersWithIssues + " of " + d.suppliers, "with at least one document to fix", d.suppliersWithIssues ? "warn" : ""),
+      kpi("Section 17(5)", "Rs " + rs(d.blocked), "blocked; Rs " + rs(d.reviewing) + " still to review")
+    ));
+    if (d.duplicates || d.deadlinesSoon) main.appendChild(h("div", { class: "banner warn" }, d.duplicates ? h("span", { text: d.duplicates + " duplicate entr" + (d.duplicates > 1 ? "ies" : "y") + " in your books. " }) : null, d.deadlinesSoon ? h("span", { text: d.deadlinesSoon + " document(s) near or past the section 16(4) date - see the Deadlines tab." }) : null));
+    var by = AN.headByStatus(R), sdata = AN.STATUSES.map(function (s) { return { l: s, v: R.byStatus[s] ? R.byStatus[s].n : 0, c: STCOL[s], t: (R.byStatus[s] ? R.byStatus[s].n : 0) + " | Rs " + rs(s === "Not in Books" ? (R.byStatus[s] ? R.byStatus[s].tax2 : 0) : (R.byStatus[s] ? R.byStatus[s].taxBk : 0)) }; });
+    var grid = h("div", { class: "chartgrid" });
+    grid.appendChild(chartCard("Documents by status", "How many documents landed in each status.", h("div", { class: "donutwrap" }, donut(sdata, R.rows.length), legendList(sdata))));
+    var hs = d.heads;
+    grid.appendChild(chartCard("Tax by head: 2B against books", "Total tax in each head (IGST, CGST, SGST / UTGST, Cess).", groupedBars(AN.HEADS.map(function (k) { return AN.HEAD_LABEL[k]; }), [{ l: "GSTR-2B", c: "#12345A", v: AN.HEADS.map(function (k) { return hs.A[k]; }) }, { l: "Books", c: "#087E8B", v: AN.HEADS.map(function (k) { return hs.E[k]; }) }], "Tax by head, GSTR-2B against books"), legendList([{ l: "GSTR-2B", c: "#12345A", t: "Rs " + rs(hs.A.tax) }, { l: "Purchase books", c: "#087E8B", t: "Rs " + rs(hs.E.tax) }])));
+    grid.appendChild(chartCard("From 2B to your books", "A less B plus C plus D equals E.", bridge(R.statement), null, "B = in 2B, not in books. C = in books, not in 2B. D = difference on paired documents."));
+    var top = AN.topSuppliers(sup, 10);
+    grid.appendChild(chartCard("Top suppliers by difference", "Books minus 2B, in rupees. Orange: books higher. Blue: 2B higher.", top.length ? hbars(top.map(function (s) { return { l: pName(s.name) || s.gstin, v: s.diff }; }), "Top suppliers by difference between books and 2B") : h("p", { class: "muted", text: "No supplier has a difference. Everything agrees." })));
+    var mo = AN.monthly(R);
+    grid.appendChild(chartCard("By invoice month", "ITC by the month of the invoice date.", mo.length > 1 ? groupedBars(mo.map(function (m) { return m.month; }), [{ l: "GSTR-2B", c: "#12345A", v: mo.map(function (m) { return m.b2; }) }, { l: "Books", c: "#087E8B", v: mo.map(function (m) { return m.bk; }) }], "ITC by invoice month") : h("p", { class: "muted", text: "All documents fall in " + (mo[0] ? mo[0].month : "one month") + ". Add a longer period to see a month-wise view." })));
+    main.appendChild(grid);
+    main.appendChild(h("p", { class: "small muted", text: "Charts are drawn in your browser from this run. Every figure is also in a table on the Supplier analysis and Tax-head analysis tabs and in the Excel download." }));
+  }
+
+  /* ---- supplier-wise ---- */
+  var SUPQ = { q: "", grade: "", sort: "diff", dir: -1 };
+  function supRows(R) { return AN.supplierAnalysis(R, GR.vendorSummary(R, S.asOf)); }
+  function tabSuppliers(main) {
+    if (needResult(main)) return;
+    var R = S.result, all = supRows(R);
+    main.appendChild(h("h2", { text: "Supplier analysis - " + periodLabel() }));
+    main.appendChild(h("p", { class: "small muted", text: "One line for every supplier: how many documents, how they matched, the tax in 2B and in your books, and the ITC at risk. Press a supplier to see the tax-head split and to open its documents." }));
+    var summ = { n: all.length, clean: all.filter(function (s) { return s.grade === "Clean"; }).length, fu: all.filter(function (s) { return s.grade === "Follow up"; }).length, rv: all.filter(function (s) { return s.grade === "Review"; }).length };
+    main.appendChild(h("div", { class: "grid3" }, stat("Suppliers", String(summ.n)), stat("Clean", String(summ.clean)), stat("Review", String(summ.rv), summ.rv ? "warn" : ""), stat("Follow up", String(summ.fu), summ.fu ? "err" : ""), stat("Top 5 share of 2B ITC", AN.pct(all.slice().sort(function (a, b) { return Math.abs(b.b2.tax) - Math.abs(a.b2.tax); }).slice(0, 5).reduce(function (t, s) { return t + Math.abs(s.b2.tax); }, 0), all.reduce(function (t, s) { return t + Math.abs(s.b2.tax); }, 0)) + "%")));
+    var q = h("input", { type: "search", id: "supq", placeholder: "Search supplier or GSTIN", value: SUPQ.q, "aria-label": "Search suppliers", oninput: function (e) { SUPQ.q = e.target.value; clearTimeout(q._t); q._t = setTimeout(paint, 180); } });
+    var chips = [["", "All"], ["Follow up", "Follow up"], ["Review", "Review"], ["Clean", "Clean"]].map(function (g) { return h("button", { class: "btn small" + (SUPQ.grade === g[0] ? " primary" : ""), type: "button", onclick: function () { SUPQ.grade = g[0]; render(); } }, g[1]); });
+    main.appendChild(h("div", { class: "toolbar" }, chips, q, btn("Download Excel", exportXlsx, "small")));
+    var holder = h("div", { id: "supbox" }); main.appendChild(holder);
+    var COLS = [["name", "Supplier"], ["docs", "Docs", 1], ["by.Matched", "Matched", 1], ["by.Mismatch", "Mismatch", 1], ["by.Probable match", "Probable", 1], ["by.Amended in 2B", "Amended", 1], ["by.Not in Books", "In 2B only", 1], ["by.Not in 2B", "In books only", 1], ["b2", "Tax per 2B", 1], ["bk", "Tax per books", 1], ["diff", "Difference", 1], ["atRisk", "ITC at risk", 1], ["matchRate", "Match %", 1], ["grade", "Action"]];
+    function val(s, k) { if (k.indexOf("by.") === 0) return s.by[k.slice(3)]; if (k === "b2") return s.b2.tax; if (k === "bk") return s.bk.tax; if (k === "name") return (s.name || s.gstin || "").toLowerCase(); return s[k]; }
+    function paint() {
+      var rows = all.filter(function (s) { if (SUPQ.grade && s.grade !== SUPQ.grade) return false; if (SUPQ.q) { var t = (s.name + " " + s.gstin).toLowerCase(); if (t.indexOf(SUPQ.q.toLowerCase()) < 0) return false; } return true; });
+      rows.sort(function (a, b) { var x = val(a, SUPQ.sort), y = val(b, SUPQ.sort); if (SUPQ.sort === "diff") { x = Math.abs(x); y = Math.abs(y); } return (x < y ? -1 : x > y ? 1 : 0) * SUPQ.dir; });
+      holder.innerHTML = "";
+      var tot = { docs: 0, b2: 0, bk: 0, diff: 0, atRisk: 0 }; rows.forEach(function (s) { tot.docs += s.docs; tot.b2 += s.b2.tax; tot.bk += s.bk.tax; tot.diff += s.diff; tot.atRisk += s.atRisk; });
+      holder.appendChild(h("p", { class: "small", id: "supcount", text: rows.length + " supplier(s)" }));
+      holder.appendChild(h("div", { class: "tablewrap" }, h("table", { class: "grid", id: "suptable" },
+        h("thead", null, h("tr", null, COLS.map(function (c) { return h("th", { class: c[2] ? "n" : "", "aria-sort": SUPQ.sort === c[0] ? (SUPQ.dir > 0 ? "ascending" : "descending") : "none" }, h("button", { class: "thbtn", type: "button", onclick: function () { if (SUPQ.sort === c[0]) SUPQ.dir = -SUPQ.dir; else { SUPQ.sort = c[0]; SUPQ.dir = c[0] === "name" || c[0] === "grade" ? 1 : -1; } paint(); } }, c[1] + (SUPQ.sort === c[0] ? (SUPQ.dir > 0 ? " ▲" : " ▼") : ""))); }))),
+        h("tbody", null, rows.map(function (s) {
+          return h("tr", { class: "click", tabindex: "0", onclick: function () { supDetail(s); }, onkeydown: function (e) { if (e.key === "Enter") supDetail(s); } },
+            h("td", null, h("div", { text: pName(s.name) || "-" }), h("div", { class: "small mono", text: s.gstin || "no GSTIN" })),
+            h("td", { class: "n", text: s.docs }), h("td", { class: "n", text: s.by["Matched"] || "" }), h("td", { class: "n", text: s.by["Mismatch"] || "" }), h("td", { class: "n", text: s.by["Probable match"] || "" }), h("td", { class: "n", text: s.by["Amended in 2B"] || "" }), h("td", { class: "n", text: s.by["Not in Books"] || "" }), h("td", { class: "n", text: s.by["Not in 2B"] || "" }),
+            h("td", { class: "n", text: rs(s.b2.tax) }), h("td", { class: "n", text: rs(s.bk.tax) }), h("td", { class: "n " + (s.diff ? "neg" : ""), text: rs(s.diff) }), h("td", { class: "n", text: s.atRisk ? rs(s.atRisk) : "" }), h("td", { class: "n", text: s.matchRate + "%" }),
+            h("td", null, h("span", { class: "pill " + (s.grade === "Clean" ? "ok" : s.grade === "Review" ? "warn" : "err"), text: s.grade })));
+        }), h("tr", { class: "total" }, h("td", { text: "Total (" + rows.length + ")" }), h("td", { class: "n", text: tot.docs }), h("td", { colspan: "6" }), h("td", { class: "n", text: rs(tot.b2) }), h("td", { class: "n", text: rs(tot.bk) }), h("td", { class: "n", text: rs(tot.diff) }), h("td", { class: "n", text: rs(tot.atRisk) }), h("td"), h("td"))))));
+    }
+    paint();
+  }
+  function supDetail(s) {
+    var HD = AN.HEADS;
+    var body = h("div", null, h("p", { class: "small mono", text: s.gstin || "no GSTIN" }),
+      h("div", { class: "tablewrap" }, h("table", { class: "grid" }, h("thead", null, h("tr", null, ["Tax head", "Per 2B", "Per books", "Difference"].map(function (x, i) { return h("th", { class: i ? "n" : "", text: x }); }))),
+        h("tbody", null, [["Taxable value", "taxable"]].concat(HD.map(function (k) { return [AN.HEAD_LABEL[k], k]; }), [["Total tax", "tax"]]).map(function (r) { return h("tr", { class: r[1] === "tax" ? "total" : "" }, h("td", { text: r[0] }), h("td", { class: "n", text: rs(s.b2[r[1]]) }), h("td", { class: "n", text: rs(s.bk[r[1]]) }), h("td", { class: "n", text: rs(s.bk[r[1]] - s.b2[r[1]]) })); })))),
+      h("p", { class: "small", text: "Documents: " + AN.STATUSES.filter(function (k) { return s.by[k]; }).map(function (k) { return s.by[k] + " " + k.toLowerCase(); }).join(", ") + (s.dup ? ", " + s.dup + " duplicate in books" : "") + "." }));
+    modal(pName(s.name) || s.gstin || "Supplier", body, [{ label: "Close" }, { label: "Open documents", cls: "primary", onclick: function () { S.filters.q = s.gstin || s.name; S.filters.status = ""; S.tab = "results"; render(); } }]);
+  }
+
+  /* ---- tax-head-wise ---- */
+  function tabHeads(main) {
+    if (needResult(main)) return;
+    var R = S.result, hs = AN.headStatement(R), by = AN.headByStatus(R), HD = AN.HEADS;
+    main.appendChild(h("h2", { text: "Tax-head analysis - " + periodLabel() }));
+    main.appendChild(h("p", { class: "small muted", text: "The ITC statement split into IGST, CGST, SGST / UTGST and Cess. The same rule holds in every head: A less B plus C plus D equals E." }));
+    function row(l, o, cls, note) { return h("tr", { class: cls || "" }, h("td", { text: l }), ["taxable"].concat(HD, ["tax"]).map(function (k) { return h("td", { class: "n", text: rs(o[k]) }); }), h("td", { class: "small", text: note || "" })); }
+    function neg(o) { var n = {}; Object.keys(o).forEach(function (k) { n[k] = -o[k]; }); return n; }
+    var head = ["Item", "Taxable value", "IGST", "CGST", "SGST / UTGST", "Cess", "Total tax", ""];
+    main.appendChild(h("div", { class: "card" }, h("h3", { text: "ITC statement by tax head (Rs)" }), h("div", { class: "tablewrap" }, h("table", { class: "grid stmt", id: "headstmt" }, h("thead", null, h("tr", null, head.map(function (x, i) { return h("th", { class: i && i < 7 ? "n" : "", text: x }); }))),
+      h("tbody", null, row("A. As per GSTR-2B", hs.A), row("B. Less: in 2B, not in books", neg(hs.B)), row("C. Add: in books, not in 2B", hs.C), row("D. Add / (less): paired difference", hs.D), row("E. As per books", hs.E, "total", hs.ok ? "Balanced in every head" : "DOES NOT BALANCE"),
+        row("Of A: 2B marks ITC not available", hs.notAvl2B, "sub"), row("ITC in 2B available to claim", (function () { var o = {}; Object.keys(hs.A).forEach(function (k) { o[k] = hs.A[k] - hs.notAvl2B[k]; }); return o; })(), "sub"))))));
+    var diff = {}; ["taxable"].concat(HD, ["tax"]).forEach(function (k) { diff[k] = hs.E[k] - hs.A[k]; });
+    var big = HD.slice().sort(function (a, b) { return Math.abs(diff[b]) - Math.abs(diff[a]); })[0];
+    var notes = [];
+    if (diff.igst !== 0 && (diff.cgst !== 0 || diff.sgst !== 0) && Math.sign(diff.igst) !== Math.sign(diff.cgst)) notes.push("IGST and CGST / SGST move in opposite directions. This usually means the supplier charged IGST where your books show CGST and SGST (or the other way round). Check the place of supply on those documents.");
+    if (diff.cgst !== diff.sgst) notes.push("CGST and SGST differ by Rs " + rs(Math.abs(diff.cgst - diff.sgst)) + ". They normally move together, so look for a document booked with only one of them.");
+    if (diff.cess !== 0) notes.push("Cess differs by Rs " + rs(diff.cess) + ". Check whether Cess was booked in your ledger.");
+    main.appendChild(h("div", { class: "card" }, h("h3", { text: "Books minus 2B, by tax head" }),
+      h("div", { class: "kpis small" }, HD.map(function (k) { return h("div", { class: "kpi" + (diff[k] ? " warn" : "") }, h("div", { class: "k", text: AN.HEAD_LABEL[k] }), h("div", { class: "v", text: (diff[k] > 0 ? "+" : "") + rs(diff[k]) })); })),
+      notes.length ? h("ul", { class: "small" }, notes.map(function (n) { return h("li", { text: n }); })) : h("p", { class: "small muted", text: diff.tax === 0 ? "Books and 2B agree in every head." : "The largest difference is in " + AN.HEAD_LABEL[big] + "." })));
+    var rows = AN.STATUSES.filter(function (s) { return by[s].n; });
+    var hd2 = ["Status", "Docs", "Basis", "IGST", "CGST", "SGST / UTGST", "Cess", "Total tax"];
+    var trs = []; rows.forEach(function (s) { var o = by[s]; trs.push(h("tr", null, h("td", { rowspan: "3" }, statusPill(s)), h("td", { class: "n", rowspan: "3", text: o.n }), h("td", { text: "Per 2B" }), HD.map(function (k) { return h("td", { class: "n", text: rs(o.b2[k]) }); }), h("td", { class: "n", text: rs(o.b2.tax) })), h("tr", null, h("td", { text: "Per books" }), HD.map(function (k) { return h("td", { class: "n", text: rs(o.bk[k]) }); }), h("td", { class: "n", text: rs(o.bk.tax) })), h("tr", { class: "sub" }, h("td", { text: "Difference" }), HD.map(function (k) { return h("td", { class: "n", text: rs(o.bk[k] - o.b2[k]) }); }), h("td", { class: "n", text: rs(o.bk.tax - o.b2.tax) }))); });
+    main.appendChild(h("div", { class: "card" }, h("h3", { text: "Tax head by status (Rs)" }), h("div", { class: "tablewrap" }, h("table", { class: "grid", id: "headstatus" }, h("thead", null, h("tr", null, hd2.map(function (x, i) { return h("th", { class: i > 2 ? "n" : "", text: x }); }))), h("tbody", null, trs))), h("div", { class: "toolbar" }, btn("Download Excel", exportXlsx, "small"))));
+  }
+
+  var TABS = [["upload", "Upload", tabUpload], ["dashboard", "Dashboard", tabDashboard], ["results", "Results", tabResults], ["suppliers", "Supplier analysis", tabSuppliers], ["heads", "Tax-head analysis", tabHeads], ["s175", "17(5) review", tab175], ["vendors", "Vendor follow-up", tabVendors], ["sales", "Sales vs GSTR-1", tabSales], ["deadlines", "Deadlines", tabDeadlines], ["reports", "Download", tabReports], ["history", "Saved runs", tabHistory], ["master", "Master edit", tabMaster], ["backup", "Backup", tabBackup]];
   function feedbackForm() {
     var kind = h("select", { id: "fb_kind" }, [["Suggestion", "Suggestion or new feature"], ["Problem", "Something is not working"], ["Legal", "A legal rule or match looks wrong"], ["Other", "Other"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); }));
     var code = h("input", { id: "fb_code", maxlength: "20", placeholder: "e.g. MT-GR-003" }), name = h("input", { id: "fb_name", maxlength: "80" }), contact = h("input", { id: "fb_contact", maxlength: "80" }), msg = h("textarea", { id: "fb_msg", rows: "6" }), err = h("div", { class: "ferr" });
@@ -787,15 +972,19 @@
     document.body.appendChild(h("header", { class: "top" },
       h("div", { class: "row1" }, h("div", { class: "brand" }, window.GR_LOGO ? h("img", { class: "tlogo", src: window.GR_LOGO, alt: "Techmin Wealth Partners" }) : h("span", { class: "logo" }, "T"), h("div", null, h("strong", { text: "GSTR-2B Reconciliation" }), h("span", { class: "app", text: "ComplyPro tools by Techmin" }), h("span", { class: "ver", text: "v" + VERSION }))),
         h("div", { class: "co" }, h("label", { class: "sr", for: "clientsel" }, "Client"), h("select", { id: "clientsel", onchange: function (e) { flushAutosave(); S.clientId = e.target.value; restoreSession(); lastSig = sig(); try { localStorage.setItem("gr-client", S.clientId); } catch (x) {} render(); } }), btn("+ Client", function () { clientForm(null); }, "small", { id: "addclient" }), btn("Edit", function () { clientForm(client()); }, "small", { id: "editclient" }), btn("Delete", deleteClient, "small danger", { id: "delclient" })),
-        h("div", { class: "savebox" }, h("span", { id: "savedot", class: "dot init" }), h("span", { id: "savestatus", "aria-live": "polite" }, "Starting…"), h("label", { class: "autosw", title: "Keep your files, period and results in this browser so they are still here after a refresh or restart" }, h("input", { type: "checkbox", id: "autosave", onchange: function (e) { setKV("autosave", e.target.checked); if (e.target.checked) scheduleAutosave(); else { var k = "draft:" + S.clientId; if (S.kv[k]) { delete S.kv[k]; unpersist("kv", k); } setStatus("saved", "Auto-save off"); } } }), " Auto-save"), btn("SAVE", function () { if (pending === 0 && saveState !== "failed") { setStatus("saved", "Everything is already saved " + new Date().toLocaleTimeString("en-IN")); toast("All changes are saved in this browser.", "ok"); } else toast("Saving is still in progress.", "warn"); }, "gold", { id: "savebtn" }))),
-      h("nav", { class: "row2", "aria-label": "Help links" }, [["Help / User Guide", "guide"], ["Error Codes", "errors"], ["Rules and sources", "rules"], ["Release Notes", "release"], ["Privacy", "privacy"]].map(function (x) { return h("button", { class: "link", type: "button", onclick: function () { openDoc(x[1]); } }, x[0]); }), h("button", { class: "link", type: "button", onclick: feedbackForm }, "Feedback"), h("a", { class: "link", href: "../" }, "All ComplyPro tools"), h("button", { class: "link", type: "button", onclick: function () { var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", cur); try { localStorage.setItem("mt-theme", cur); } catch (e) {} } }, "Dark / Light"))));
+        h("div", { id: "accwrap", class: "accwrap" }), h("div", { class: "savebox" }, h("span", { id: "savedot", class: "dot init" }), h("span", { id: "savestatus", "aria-live": "polite" }, "Starting…"), h("label", { class: "autosw", title: "Keep your files, period and results in this browser so they are still here after a refresh or restart" }, h("input", { type: "checkbox", id: "autosave", onchange: function (e) { setKV("autosave", e.target.checked); if (e.target.checked) scheduleAutosave(); else { var k = "draft:" + S.clientId; if (S.kv[k]) { delete S.kv[k]; unpersist("kv", k); } setStatus("saved", "Auto-save off"); } } }), " Auto-save"), btn("SAVE", function () { if (pending === 0 && saveState !== "failed") { setStatus("saved", "Everything is already saved " + new Date().toLocaleTimeString("en-IN")); toast("All changes are saved in this browser.", "ok"); } else toast("Saving is still in progress.", "warn"); }, "gold", { id: "savebtn" }))),
+      h("nav", { class: "row2", "aria-label": "Help links" }, [["Help / User Guide", "guide"], ["Error Codes", "errors"], ["Rules and sources", "rules"], ["Release Notes", "release"], ["Terms", "terms"], ["Privacy", "privacy"], ["Support", "support"]].map(function (x) { return h("button", { class: "link", type: "button", onclick: function () { openDoc(x[1]); } }, x[0]); }), h("button", { class: "link", type: "button", onclick: feedbackForm }, "Feedback"), h("a", { class: "link", href: "../" }, "All ComplyPro tools"), h("button", { class: "link", type: "button", onclick: function () { var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", cur); try { localStorage.setItem("mt-theme", cur); } catch (e) {} } }, "Dark / Light"))));
     document.body.appendChild(h("div", { id: "banners", class: "banners" }));
     document.body.appendChild(h("nav", { id: "tabs", class: "tabs", role: "tablist" }));
     document.body.appendChild(h("main", { id: "main", tabindex: "-1" }));
     document.body.appendChild(h("footer", { class: "foot" }, "GSTR-2B Reconciliation v" + VERSION + " · Works offline · Your files are read in this browser and never uploaded · Demonstration data is invented · A working aid, not legal or tax advice."));
     document.body.appendChild(h("div", { id: "toasts", class: "toasts", "aria-live": "polite" }));
   }
+  function gated() { return !!(window.GRACC && window.GRACC.enabled() && !window.GRACC.signedIn()); }
   function render() {
+    document.body.classList.toggle("is-home", gated());
+    if (window.GRACC) window.GRACC.mountHeader();
+    if (gated()) { var hm = $("#main"), tb = $("#tabs"); if (tb) tb.innerHTML = ""; if (hm) { hm.innerHTML = ""; if (window.GRHOME) window.GRHOME.page(hm); } window.scrollTo(0, 0); return; }
     var sel = $("#clientsel");
     if (sel) { sel.innerHTML = ""; if (!S.clients.size) sel.appendChild(h("option", { value: "", text: "No client yet" })); S.clients.forEach(function (c) { sel.appendChild(h("option", { value: c.id, text: c.name, selected: c.id === S.clientId })); }); }
     ["editclient", "delclient"].forEach(function (id) { var b = $("#" + id); if (b) b.disabled = !client(); });
@@ -816,14 +1005,14 @@
     try { var th = localStorage.getItem("mt-theme"); if (th) document.documentElement.setAttribute("data-theme", th); } catch (e) {}
     if (typeof XLSX === "undefined") return fatal("MT-DBS-002");
     shell();
-    openDB().then(function () { return Promise.all([readAll("clients"), readAll("runs"), readAll("kv")]); }).then(function (all) {
+    openDB().then(function () { return Promise.all([readAll("clients"), readAll("runs"), readAll("kv"), window.GRACC ? window.GRACC.ready() : null]); }).then(function (all) {
       all[0].forEach(function (c) { S.clients.set(c.id, c); }); all[1].forEach(function (r) { S.runs.set(r.id, r); }); all[2].forEach(function (x) { S.kv[x.key] = x.value; });
       var saved = null; try { saved = localStorage.getItem("gr-client"); } catch (e) {}
       S.clientId = S.clients.has(saved) ? saved : (Array.from(S.clients.keys())[0] || null);
-      S.ready = true; setStatus("clean"); var back = restoreSession(); lastSig = sig(); render(); if (back) toast("Your last session was restored (auto-saved " + new Date(S.restoredAt).toLocaleString("en-IN") + ").", "ok"); document.documentElement.setAttribute("data-ready", "1");
+      S.ready = true; setStatus("clean"); var back = restoreSession(); lastSig = sig(); render(); if (back) toast("Your last session was restored (auto-saved " + new Date(S.restoredAt).toLocaleString("en-IN") + ").", "ok"); document.documentElement.setAttribute("data-ready", "1"); if (window.GRACC) window.GRACC.refresh();
       if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () {});
     }).catch(function (e) { fatal((e && e.code) || "MT-DBS-002"); });
   }
-  window.GRAPP = { errorsHTML: errorsHTML, rulesHTML: rulesHTML, S: S, render: render, runRecon: runRecon };
+  window.GRAPP = { errorsHTML: errorsHTML, rulesHTML: rulesHTML, S: S, render: render, runRecon: runRecon, h: h, btn: btn, modal: modal, toast: toast, openDoc: openDoc, afterSignIn: function () { S.tab = "upload"; render(); } };
   start();
 })();
