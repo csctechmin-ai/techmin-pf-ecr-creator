@@ -81,7 +81,16 @@ function lock(note) { document.body.classList.add('locked'); KEY = ''; D = null;
 const CK = 'tc1';
 function cacheSave() { try { sessionStorage.setItem(CK, JSON.stringify({ at: Date.now(), D, V })); } catch (e) { /* storage full or blocked */ } }
 function cacheLoad() { try { const c = JSON.parse(sessionStorage.getItem(CK) || 'null'); if (c && c.D && Date.now() - c.at < 6 * 3600e3) return c; } catch (e) { /* ignore */ } return null; }
-async function load() { const r = await Promise.all([call('admin.overview'), call('admin.vle_overview').then(x => { VERR = ''; return x; }, e => { VERR = e.message; return null; })]); D = r[0]; V = r[1]; cacheSave(); }
+let VPEND = false;
+/* Opening the console waits only for the firms overview. The VLE360 overview (the slower call) loads in the background and fills in when ready. */
+async function load() {
+  const o = await call('admin.overview'); D = o;
+  if (!VPEND) {
+    VPEND = true; if (!V) VERR = 'The VLE360 data is still loading. Wait a few seconds, then press Refresh.';
+    call('admin.vle_overview').then(x => { V = x; VERR = ''; }, e => { V = null; VERR = e.message; }).then(() => { VPEND = false; cacheSave(); if (/^vle/.test(tab) && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { try { show(); } catch (e) { /* ignore */ } } });
+  }
+  cacheSave();
+}
 function show() { document.body.classList.remove('locked'); $('#nav').classList.remove('hide'); $('#out').classList.remove('hide'); document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab)); ({ firms: vFirms, cma: vCma, notices: vNotice, sent: vSent, settings: vSettings, vle: vVle, vles: vVleS, vlen: vVleN, vlek: vVleK, vlet: vSup, vled: vDsa, vleo: vSvc, vlew: vSites, vleb: vVleB, fb: vFb, gh: vGh, epfo: vEpfo, g2b: vG2b, prt: vPrt })[tab](); }
 document.addEventListener('click', ev => { const a = ev.target.closest('#nav a'); if (a) { tab = a.dataset.t; show(); } });
 $('#out').onclick = () => lock('');
