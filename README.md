@@ -12,7 +12,7 @@ Published at https://tools.complypro.co.in/
 | Techmin Payroll Manager | `payroll-manager/` | 1.4.0 |
 | GSTR-7 Return Preparer | `gstr7-utility/` | 1.2.0 |
 | Project Report Generator | `project-report/` | 2.0.0 |
-| GST Refund Preparer (inverted tax structure) | `gst-refund/` | 1.0.18 |
+| GST Refund Preparer (inverted tax structure) | `gst-refund/` | 1.0.19 |
 | VLEBook (CSC, Akshaya and e-Seva centres) | `vlebook/` | 2.10.3 (multi-file app; early access; 14-day trial then paid licence; help, release notes, terms, privacy, refund policy and disclaimer at `vlebook/help.html`) |
 
 Each folder holds a single self-contained `index.html` and the release notes and error codes PDF for that version.
