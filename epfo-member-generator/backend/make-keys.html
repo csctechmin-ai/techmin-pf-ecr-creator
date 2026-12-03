@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="robots" content="noindex"><title>EPFO service key maker</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#16282c}h1{font-size:22px}textarea{width:100%;min-height:150px;font:12px/1.4 ui-monospace,monospace;padding:8px;box-sizing:border-box}button{padding:9px 16px;border:0;border-radius:6px;background:#0a7a85;color:#fff;font-size:15px;cursor:pointer;margin:4px 6px 4px 0}button.alt{background:#fff;color:#0a7a85;border:1px solid #0a7a85}.card{border:1px solid #cfdcdf;border-radius:10px;padding:14px 16px;margin:14px 0}.warn{background:#fff6e0;border-color:#e6c36a}small{color:#566}</style></head>
+<body><h1>EPFO service key maker</h1>
+<p>This page makes the pair of keys that stops anyone from faking a paid subscription. It runs only in your browser and sends nothing anywhere. Close the page when you are done.</p>
+<button id="go">Make a new key pair</button>
+<div class="card warn" id="p" hidden><b>1. Private key: keep secret.</b> Copy it into the Apps Script property <code>SIGN_PRIVATE_KEY</code>. Do not e-mail it, post it or save it in the website folder.<br><textarea id="priv" readonly></textarea><button id="cp1" class="alt">Copy private key</button></div>
+<div class="card" id="q" hidden><b>2. Public key: safe to share.</b> It goes into <code>pub</code> in <code>config.js</code>. You can send this one to the developer.<br><textarea id="pub" readonly style="min-height:90px"></textarea><button id="cp2" class="alt">Copy public key</button></div>
+<small>Make the pair once. If you make a new pair later, replace both keys; accounts will pick up the new statement the next time they sign in.</small>
+<script>
+function b64(buf){var s="",a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+function pem(buf,label){var b=b64(buf).match(/.{1,64}/g).join("\n");return "-----BEGIN "+label+"-----\n"+b+"\n-----END "+label+"-----\n"}
+document.getElementById("go").onclick=function(){
+  crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]).then(function(k){
+    return Promise.all([crypto.subtle.exportKey("pkcs8",k.privateKey),crypto.subtle.exportKey("spki",k.publicKey)]);
+  }).then(function(r){
+    document.getElementById("priv").value=pem(r[0],"PRIVATE KEY");document.getElementById("pub").value=b64(r[1]);
+    document.getElementById("p").hidden=false;document.getElementById("q").hidden=false;
+  });
+};
+function cp(id,btn){var t=document.getElementById(id);t.select();navigator.clipboard.writeText(t.value).then(function(){btn.textContent="Copied"},function(){document.execCommand("copy");btn.textContent="Copied"})}
+document.getElementById("cp1").onclick=function(){cp("priv",this)};document.getElementById("cp2").onclick=function(){cp("pub",this)};
+</script></body></html>

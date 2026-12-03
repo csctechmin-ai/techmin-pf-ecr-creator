@@ -17,7 +17,11 @@ The service (`Code.gs`) is a Google Apps Script web app. It stores employer acco
 4. Run the `setup` function once and accept the permissions (Sheets, Mail, external requests, triggers). It creates the sheet with the tabs Accounts, Payments, Sessions and Log, and a daily trigger (`dailyReminders`, about 9 am) that e-mails renewal reminders 5 days before a subscription ends. Running `setup` again after updating `Code.gs` adds any new columns.
 
 ## 1A. Make the signing keys (once)
-The service signs each subscription statement and download ticket; the tool checks them with the matching public key. On any computer with OpenSSL:
+The service signs each subscription statement and download ticket; the tool checks them with the matching public key.
+
+**Easiest way:** open `make-keys.html` (in this folder, or at https://tools.complypro.co.in/epfo-member-generator/backend/make-keys.html), press **Make a new key pair**, copy the private key into the script property `SIGN_PRIVATE_KEY`, and keep the public key for `config.js`. It runs only in your browser.
+
+**Alternative, with OpenSSL:**
 
 ```
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out epfo_sign_private.pem
