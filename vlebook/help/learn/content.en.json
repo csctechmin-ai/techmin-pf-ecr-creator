@@ -1793,7 +1793,7 @@
     "Tick what visitors can do, press Preview, then Save.",
     "Press Send to Techmin to publish. After approval, later changes go live with Publish changes. Requests appear in Requests from the website and Appointments & Tokens."
    ],
-   "result": "A public page that never shows your customers or business records; visitor requests come into VLE360 and are deleted from Techmin. The Mini Website screen opens at once with the last copy on this computer and checks Techmin in the background.",
+   "result": "A public page that never shows your customers or business records; visitor requests come into VLE360 and are deleted from Techmin. The Mini Website screen opens at once with the last copy on this computer and checks Techmin in the background. Preview opens a new tab with exactly the page visitors will see.",
    "careful": "Do not claim to be a government office or put customer details on the page. Always confirm requested appointments by phone or WhatsApp.",
    "wrong": "If publishing is refused, read Techmin's reason on the screen, correct the page and send it again.",
    "check": {

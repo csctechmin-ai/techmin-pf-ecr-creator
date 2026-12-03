@@ -2,6 +2,10 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.1.1 — 3 December 2026
+
+- **Mini Website preview opens in a new tab** with exactly the page visitors will see (same design, header, cards, service categories and forms), built from what is on the screen, saved or not. A yellow bar says it is not published, and the forms do not send from the preview. Earlier the preview was a plain box inside VLE360.
+
 ## Version 4.1.0 — 3 December 2026
 
 - **New look — VLE360 Modern** (the new default colour theme): cleaner page headings, one button shape and height, larger form boxes with a clear focus outline, lighter tables with a highlighted row under the mouse, rounded cards, figure tiles with a coloured top line, pill-shaped status badges, softer dialogs, and amounts in the normal font with lined-up digits. No screen, button or step has moved.
