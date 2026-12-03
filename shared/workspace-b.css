@@ -1,0 +1,8 @@
+/* Techmin working screens (MSME Tools, GSTR-2B Reconciliation, EPFO Member Registration): brand palette. Light mode only. */
+:root:not([data-theme="dark"]){--navy:#10304F;--teal:#0B7A83;--gold:#D9A441;--brass:#8A5E0B;--bg2:#F3F7FA;--bd:#DAE4EC;--tx:#14283C;--mut:#51677C;--ring:#0B7A83}
+@media screen{
+ .top{background:radial-gradient(760px 240px at 92% -40%,rgba(217,164,65,.22),transparent 62%),linear-gradient(135deg,#10304F 0%,#0A1F35 100%)!important;box-shadow:0 3px 0 #D9A441}
+ :root:not([data-theme="dark"]) .card{border-radius:12px;border:1px solid var(--bd);border-top:3px solid var(--gold);box-shadow:0 1px 2px rgba(16,48,79,.05),0 10px 26px -16px rgba(16,48,79,.28)}
+ .tab.on{border-bottom-color:var(--gold)}
+ .tws{border-radius:12px;border-top:3px solid var(--gold)}
+}

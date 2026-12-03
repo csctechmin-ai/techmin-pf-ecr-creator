@@ -1,0 +1,21 @@
+/* Techmin working screens: one look for every tool after sign-in.
+   Navy and gold from the home page, teal for actions, a serif heading face, softer cards.
+   Loaded last, so it only overrides the tool's own colours; dark mode and printing are left alone. */
+@media (prefers-color-scheme:light){
+ :root:not([data-theme="dark"]){--hdr:#0A1F35;--bg:#F3F7FA;--ink:#14283C;--muted:#51677C;--line:#DAE4EC;--soft:#E8F0F5;--accent:#0B7A83;--accent-soft:#D6EEF0;--gold:#D9A441}
+}
+:root[data-theme="light"]{--hdr:#0A1F35;--bg:#F3F7FA;--ink:#14283C;--muted:#51677C;--line:#DAE4EC;--soft:#E8F0F5;--accent:#0B7A83;--accent-soft:#D6EEF0;--gold:#D9A441}
+:root[data-theme="dark"]{--gold:#E3B35A}
+@media screen{
+ .band{background:radial-gradient(760px 260px at 92% -30%,rgba(217,164,65,.20),transparent 62%),linear-gradient(135deg,#10304F 0%,#0A1F35 100%);border-bottom:3px solid var(--gold)}
+ header.top h1,.band h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:25px;font-weight:700;letter-spacing:-.005em}
+ nav.tabsbar{box-shadow:0 1px 0 var(--line),0 6px 14px -12px rgba(16,48,79,.45)}
+ div.tabs button[aria-selected="true"],.tabs.sub button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--gold)}
+ .panel{border-radius:12px;border-top:3px solid var(--gold);box-shadow:0 1px 2px rgba(16,48,79,.05),0 10px 26px -16px rgba(16,48,79,.28)}
+ .panel h2,.panel h3{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;color:var(--ink)}
+ .panel h2{font-size:19px;font-weight:700}
+ .panel .panel{box-shadow:none;border-top-width:1px;border-radius:8px}
+ thead th{background:var(--soft);color:var(--ink)}
+ :focus-visible{outline-color:var(--gold)}
+ .tws{border-radius:12px;border-top:3px solid var(--gold)}
+}
