@@ -59,7 +59,7 @@
     });
   }
   function readAll(store) { return new Promise(function (res, rej) { var rq = DB.transaction(store, "readonly").objectStore(store).getAll(); rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { rej(rq.error); }; }); }
-  function done(ok) { if (ok) { S.kv.lastSaved = Date.now(); if (--pending <= 0) { pending = 0; setStatus("saved"); } } else { pending = Math.max(0, pending - 1); setStatus("failed"); toast("Could not save to this browser's storage. Download a backup now.", "error", "EP-DB-003"); } }
+  function done(ok) { if (ok) { S.kv.lastSaved = Date.now(); if (--pending <= 0) { pending = 0; setStatus("saved"); try { if (window.TWS) TWS.changed(); } catch (e) {} } } else { pending = Math.max(0, pending - 1); setStatus("failed"); toast("Could not save to this browser's storage. Download a backup now.", "error", "EP-DB-003"); } }
   function persistKV(key, value) { S.kv[key] = value; if (!DB) return Promise.resolve(); pending++; setStatus("saving"); return tx("kv", "readwrite", function (t) { t.objectStore("kv").put({ key: key, value: value }); }).then(function () { done(true); }, function () { done(false); }); }
   function persistMember(m) { au(S.members.has(m.id) ? "member_edit" : "member_add", "1 record"); m.updated = Date.now(); S.members.set(m.id, m); S.val = null; if (!DB) return Promise.resolve(); pending++; setStatus("saving"); return tx("members", "readwrite", function (t) { t.objectStore("members").put(m); }).then(function () { return persistKV("lastSavedAt", Date.now()); }).then(function () { done(true); }, function () { done(false); }); }
   function persistMany(arr, deleteIds) {
@@ -517,6 +517,7 @@
   function pageBackup(main) {
     main.appendChild(h("h2", { text: "Backup & Restore" }));
     main.appendChild(h("p", { text: "Your data lives only in this browser. Browser data can be cleared, so keep a backup file." }));
+    main.appendChild(h("p", null, h("strong", { text: "Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data." })));
     var prev = S.kv.prevSnapshot;
     main.appendChild(h("div", { class: "card" }, h("h2", { text: "Backup" }), h("div", { class: "toolbar" }, btn("Export Complete Backup", function () { download("Techmin_EPFO_Backup_" + localStamp() + ".json", "application/json", JSON.stringify(backupDoc(), null, 2)); toast("Backup downloaded.", "ok"); }, "primary"), btn("Export Encrypted Backup", function () {
       var p1 = h("input", { type: "password", id: "bp1", autocomplete: "new-password" }), p2 = h("input", { type: "password", id: "bp2", autocomplete: "new-password" }), er = h("div", { class: "ferr" });
@@ -622,6 +623,16 @@
       S.ready = true; if (window.EPHOME && !(window.EPACC && window.EPACC.signedIn()) && !window.EPHOME.entered() && S.page === "dashboard") S.page = "home"; setStatus(S.members.size ? "saved" : "clean", S.members.size ? "Loaded " + S.members.size + " saved member(s)" : null); render();
       if (S.draft) toast("An unfinished member entry was found. Open Add Member to continue it.", "info");
       document.documentElement.setAttribute("data-ready", "1");
+      try {
+        if (window.TWS) TWS.init({ id: "epfo-member-generator", app: "techmin-epfo-member-generator", own: false, noun: "establishment", nouns: "establishments", mount: "#main", delay: 700,
+          getState: function () { return { members: Array.from(S.members.values()), codeLists: S.kv.codeLists || null }; },
+          setState: function (o) {
+            var ms = (o && Array.isArray(o.members)) ? o.members.filter(function (m) { return m && m.id && m.d; }) : [];
+            S.members.clear(); S.val = null; pending++; setStatus("saving");
+            return tx("members", "readwrite", function (t) { t.objectStore("members").clear(); }).then(function () { done(true); return persistMany(ms); }).then(function () { if (o && o.codeLists) return persistKV("codeLists", o.codeLists); }).then(function () { render(); }, function () { done(false); });
+          },
+          blank: function () { return { members: [], codeLists: null }; }, nameOf: function () { return ""; }, toast: function (m) { toast(m, "ok"); } });
+      } catch (x) { console.error(x); }
       if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () {});
     }).catch(function (e) { fatal((e && e.code) || "EP-DB-002"); });
   }
