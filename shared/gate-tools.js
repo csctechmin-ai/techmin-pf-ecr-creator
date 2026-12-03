@@ -214,7 +214,7 @@ window.TGTOOLS = {
  },
  "FS_STUDIO": {
   "name": "Indian Financial Statements Studio",
-  "v": "3.8",
+  "v": "3.9",
   "date": "3 December 2026",
   "head": "Schedule III financial statements from a trial balance",
   "lead": "Import a trial balance, map ledgers, and prepare the balance sheet, profit and loss, cash flow, notes and ratios with a clear list of checks. Your data stays in your browser.",

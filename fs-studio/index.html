@@ -2084,7 +2084,7 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const STATES=['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Outside India'];
 const PRECISION=['Rupees','Hundreds','Thousands','Lakhs','Millions','Crores'];
 const FRAMEWORKS=['Not yet confirmed','Indian Accounting Standards (Ind AS)','Accounting Standards for companies','ICAI Accounting Standards for non-company entities','Special purpose framework','Management reporting','Other'];
-const VERSION='3.7';
+const VERSION='3.9';
 let S=FSE.blankState(), VIEW='dash', EDIT=null, saveState='idle', lastSaved=null, TBF={q:'',nz:false}, COAF={q:'',f:''}, IMP=null;
 const ent=()=>S.entities.find(e=>e.id===S.prefs.entity)||null;
 const ents=()=>S.entities;
@@ -2162,7 +2162,7 @@ function backupBanner(){
  if(!S.entities.length)return '';if(FS.state==='ok')return '';
  const lb=S.prefs.lastBackup,d=lb?Math.floor((Date.now()-new Date(lb))/864e5):null;
  if(d!==null&&d<S.prefs.remindDays)return '';
- return `<div class="note warn noprint">${d===null?'You have not downloaded a backup yet.':'Your last backup was '+d+' days ago.'} Data kept in a browser can be lost if the browser data is cleared, the profile is deleted or the device changes. <button class="btn sm" data-act="backup">Download backup now</button></div>`}
+ return `<div class="note warn noprint">${d===null?'You have not downloaded a backup yet.':'Your last backup was '+d+' days ago.'} Data kept in a browser can be lost if the browser data is cleared, the profile is deleted or the device changes. Keeping backups is your responsibility; Techmin is not responsible for any loss of data. <button class="btn sm" data-act="backup">Download backup now</button></div>`}
 /* ---------- dashboard ---------- */
 function ledStats(e){const L=ledOf(e.id);return {n:L.length,unm:L.filter(l=>!l.fsLine).length,iss:L.filter(l=>FSE.mappingIssues(l).length).length}}
 function tbRowsOf(fyId,eid){const m=S.tb[fyId]||{};return ledOf(eid).map(l=>Object.assign({},m[l.id]||{ob:0,dr:0,cr:0}))}
@@ -2350,6 +2350,7 @@ function viewData(){
  const lb=S.prefs.lastBackup;
  return `<div class="panel"><h2>Where your data is stored</h2><p class="hint">Your figures are kept in this browser (IndexedDB) and saved automatically. Nothing is sent to any server. Browser storage is <b>not encrypted</b>: anyone who can use this browser profile can read it, so protect your device and your backups.</p>
  <div class="kv"><span>Browser storage</span><b>${idbOK?'Working':'Blocked - changes are not being saved'}</b><span>Last saved</span><b>${lastSaved?lastSaved.toLocaleString('en-IN'):'-'}</b><span>Data file on this computer</span><b>${FS.h?E(FS.h.name)+(FS.state==='ok'?' (connected)':' (needs reconnecting)'):'Not set'}</b><span>Last backup download</span><b>${lb?new Date(lb).toLocaleString('en-IN'):'Never'}</b><span>Contents</span><b>${counts(S)}</b><span id="persistRow">Protected from automatic clearing</span><b id="persistVal">checking...</b></div>
+ <p class="hint"><b>Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.</b></p>
  <div class="row"><button class="btn pri" data-act="backup">Download full backup</button><label class="btn" style="cursor:pointer">Restore from backup<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></div></div>
  <div class="panel"><h2>Save automatically to a file</h2><p class="hint">In Chrome or Edge on a computer you can choose a file that is updated on every change, in addition to the browser copy. This is the same method used by the other Techmin tools.</p>
  <div class="row">${FS.state==='perm'?'<button class="btn pri" data-act="fsReconnect">Reconnect saved file</button>':''}<button class="btn${FS.h?'':' pri'}" data-act="fsChoose">Choose save location</button><button class="btn" data-act="fsExisting">Use an existing data file</button>${FS.h?'<button class="btn" data-act="fsForget">Stop saving to file</button>':''}</div>
@@ -2404,7 +2405,7 @@ async function boot(){
  if(FS.supported){try{const h=await idbGet('h','file');if(h){FS.h=h;const p=await h.queryPermission({mode:'readwrite'});if(p==='granted'){FS.state='ok';await fsRead()}else FS.state='perm'}}catch(e){}}
  applyTheme();render();
  try{if(navigator.storage&&navigator.storage.persist){const p=await navigator.storage.persist();const v=$('#persistVal');window.__persist=p;if(v)v.textContent=p?'Yes':'Not granted by the browser - keep backups'}}catch(e){}
- if(!FS.h&&!S.prefs.fileAsked&&FS.supported){modal(`<h2>Where should your data be saved?</h2><p>Your data is saved automatically in this browser. You can also choose a file on your computer that is updated on every change. Chrome or Edge will ask for permission once.</p><div class="row"><button class="btn pri" data-act="fsChoose">Choose save location</button><button class="btn" data-act="fsExisting">Use an existing data file</button><button class="btn" id="skipFirst">Not now</button></div>`);$('#skipFirst').onclick=()=>{S.prefs.fileAsked=true;touch();closeModal()}}
+ if(!FS.h&&!S.prefs.fileAsked&&FS.supported){modal(`<h2>Where should your data be saved?</h2><p>Your data is saved automatically in this browser. You can also choose a file on your computer that is updated on every change. Chrome or Edge will ask for permission once.</p><p><b>Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.</b></p><div class="row"><button class="btn pri" data-act="fsChoose">Choose save location</button><button class="btn" data-act="fsExisting">Use an existing data file</button><button class="btn" id="skipFirst">Not now</button></div>`);$('#skipFirst').onclick=()=>{S.prefs.fileAsked=true;touch();closeModal()}}
 }
 VIEWS.dash=viewDash;VIEWS.ent=viewEnt;VIEWS.fy=viewFY;VIEWS.coa=viewCOA;VIEWS.tb=viewTB;VIEWS.data=viewData;VIEWS.audit=viewAudit;
 
@@ -3398,6 +3399,9 @@ VIEWS.help=function(){const q=HELPQ.toLowerCase();const rows=FSE.ERR.map(FSE.err
 document.addEventListener('input',ev=>{if(ev.target.id==='helpQ'){HELPQ=ev.target.value;const p=ev.target.selectionStart;render();const n=$('#helpQ');if(n){n.focus();n.setSelectionRange(p,p)}}});
 /* ---------- release notes ---------- */
 const RELEASES=[
+ {v:'3.9',d:'3 December 2026',t:'Clear data-loss notice and release documentation',s:{
+  'New':['A notice that keeping backups is your responsibility and that Techmin is not responsible for any loss of data now appears in the first-run save-location window, the backup reminder and the Data tab.'],
+  'Improved':['Version number and documents brought in line (User Guide v3.9).']}},
 {v:'3.7',d:'2 November 2026',t:'Editable schedules, Tally import, Manufacturing Account and a full User Guide',s:{
  'New':['Schedules tab: every schedule behind the Balance Sheet and Profit and Loss with each ledger shown. The schedule figure can be changed; the statements do not change, the difference is shown, the change is written to the audit log and the warning FS-E711 appears (also in Notes, PDF and Excel). Each row and the whole set can be reset.','Tally Import: read a Tally XML export (masters and vouchers). Ledgers are created with a suggested statement line from the Tally group, opening balances are brought in, vouchers become Voucher Entry vouchers, and files imported twice are not doubled. A preview shows what will be done and what will be left out.','Manufacturing Account with raw material, work-in-progress and finished goods stock kinds, cost of production and a cross-check to the Trading Account (FS-E716).','User Guide tab, and User_Guide document, written in simple words with a worked example.'],
  'Improved':['Interest on capital and interest on drawings in the Appropriation Account now use months (capital introduced part-way, drawings for part of the year).','A trial balance CSV import after vouchers now keeps the voucher amounts, so FS-E615 appears only after manual edits. A Tally Particulars column is accepted in CSV.','Trial balance edits write the old and new value in the audit log.','New error codes: FS-E711 to FS-E716.'],

@@ -8,7 +8,7 @@ Published at https://tools.complypro.co.in/
 | ESIC Monthly Contribution Creator | `esic-mc-creator/` | 2.0.0 |
 | Statutory Payroll Planner | `payroll-planner/` | 1.2.0 |
 | Income Tax Calculator for Government Employees | `govt-tax-calculator/` | 1.2.0 |
-| Indian Financial Statements Studio | `fs-studio/` | 3.7 |
+| Indian Financial Statements Studio | `fs-studio/` | 3.9 |
 | Techmin Payroll Manager | `payroll-manager/` | 1.2.0 |
 | GSTR-7 Return Preparer | `gstr7-utility/` | 1.0.0 |
 | Project Report Generator | `project-report/` | 2.0.0 |

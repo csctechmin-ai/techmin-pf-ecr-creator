@@ -7,7 +7,7 @@
 - [ESIC Monthly Contribution Creator](https://tools.complypro.co.in/esic-mc-creator/) (v2.2.0): ESIC contribution file and report
 - [Statutory Payroll Planner](https://tools.complypro.co.in/payroll-planner/) (v1.4.0): salary structure comparison with EPF, ESI, gratuity, bonus, PT
 - [Income Tax Calculator for Government Employees](https://tools.complypro.co.in/govt-tax-calculator/) (v1.4.0): old vs new regime, Form 16 Part B, Form 12BB
-- [Indian Financial Statements Studio](https://tools.complypro.co.in/fs-studio/) (v3.8): Schedule III statements from a trial balance
+- [Indian Financial Statements Studio](https://tools.complypro.co.in/fs-studio/) (v3.9): Schedule III statements from a trial balance
 - [Techmin Payroll Manager](https://tools.complypro.co.in/payroll-manager/) (v1.3.0): monthly payroll and payslips
 - [GSTR-7 Return Preparer](https://tools.complypro.co.in/gstr7-utility/) (v1.1.0): GST TDS return JSON
 - [Partnership Deed Maker](https://tools.complypro.co.in/partnership-deed-maker/) (v1.0.0): partnership deed and bank/GST letters
