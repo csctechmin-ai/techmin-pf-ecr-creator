@@ -30,16 +30,23 @@ Most tools run entirely in the browser and send no employee or payroll data to a
 - Limit: hiding the unpaid parts of a report is done in the browser. It deters casual use but cannot stop a technically skilled person from reading code that runs on their own device. The server-side payment record, name lock, counts and audit log are what is enforced.
 - Backup is the user's responsibility; users can export and restore JSON.
 
+## Added in the December 2026 hardening (VLE360 4.1.3)
+- Every page of the site now also gets a server header Content-Security-Policy that forbids plug-ins (`object-src 'none'`), foreign `<base>` tags and being framed by other sites (`frame-ancestors 'self'`), on top of each page's own policy.
+- The VLE360 *Send to counter by QR* and *Free tools* pages now carry their own strict Content-Security-Policy, like the rest of the app.
+- Centre mini-website pages (`tools.complypro.co.in/<centre>`) are sent with HSTS, a cross-origin opener and resource policy and a fuller permissions policy, in addition to their strict policy that blocks framing.
+- The repository's `main` branch cannot be deleted or force-pushed and existing tags cannot be moved or deleted (GitHub rulesets). Dependabot alerts and private vulnerability reporting are on.
+- The site is served by Cloudflare Pages, which provides HTTPS and absorbs network-level (DDoS) attacks for the `pages.dev` service.
+
 ## Reporting a vulnerability
 Email info@techmincsc.in with the page, steps to reproduce and the effect. Please do not test with real personal data.
 
 ## What a static site cannot do
-GitHub Pages cannot send HTTP response headers (HSTS, X-Frame-Options, a strict header CSP) and cannot absorb a network-level (DDoS) attack. For those, place the domain behind a CDN or proxy such as Cloudflare (recommended before wide promotion of the paid tools) and enable: Always use HTTPS, HSTS, bot and rate limiting, and a WAF. Add header rules there: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options or frame-ancestors, Referrer-Policy and Permissions-Policy.
+(Historical note: the site has since moved to Cloudflare Pages, which sends the headers in `_headers`.) GitHub Pages cannot send HTTP response headers (HSTS, X-Frame-Options, a strict header CSP) and cannot absorb a network-level (DDoS) attack. For those, place the domain behind a CDN or proxy such as Cloudflare (recommended before wide promotion of the paid tools) and enable: Always use HTTPS, HSTS, bot and rate limiting, and a WAF. Add header rules there: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options or frame-ancestors, Referrer-Policy and Permissions-Policy.
 
 The step-by-step Cloudflare set-up (HSTS, response headers, WAF, bot protection, rate limits, DNSSEC, account hardening) is in `docs/CLOUDFLARE_SECURITY.md`; the `_headers` file carries the same header values.
 
 ## Known limitation
-The Excel library is loaded from cdnjs.cloudflare.com without a Subresource Integrity hash. Pin one when the file bytes can be verified.
+Resolved: the Excel and PDF libraries are now served from this site itself (no third-party script CDN). The only outside script is Razorpay's checkout on payment pages, which Razorpay updates in place, so it cannot carry a fixed integrity hash; the page policies limit it to checkout.razorpay.com.
 
 ## Reporting
 Use the contact in `.well-known/security.txt`.
