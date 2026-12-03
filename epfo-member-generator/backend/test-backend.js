@@ -138,6 +138,13 @@ t('tool: mail names the tool',/PF ECR File Creator/.test(mails.filter(m=>m.to===
 x=pt('tool.verify',{email:'anil@example.com',code:cp});const ptok=x.data&&x.data.token;t('tool: verify PF ECR',x.ok&&JSON.parse(x.data.pass.payload).k==='PF_ECR_CREATOR');
 x=JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({action:'tool.me',product:'GSTR7_PREPARER',token:ptok})}}).getContent());t('tool: PF ECR token rejected by another tool',!x.ok);
 x=pt('tool.me',{token:ptok});t('tool: me',x.ok&&x.data.account.email==='anil@example.com');
+// activity counts from the tools' audit logs (counts only)
+x=pt('tool.activity',{token:ptok,counts:{'2026-12-03|Backup':2,'2026-12-03|Records':3,'bad key':5,'2026-12-03|<script>':1,'2026-12-03|Backup ':0}});t('activity: valid counts saved, bad keys dropped',x.ok&&x.data.saved===2);
+x=pt('tool.activity',{token:ptok,counts:{'2026-12-03|Backup':1}});t('activity: counts add up',x.ok);
+x=pt('admin.tool_activity',{key:'adm1n'});t('activity: console total for the tool is 6',x.ok&&Object.keys(x.data.by_tool).length===1&&Object.values(x.data.by_tool)[0]===6&&x.data.users[0].actions===6);
+x=pt('admin.tool_activity',{key:'wrong'});t('activity: console key required',!x.ok&&x.error.code==='EP-ACC-020');
+x=pt('tool.activity',{token:'x'.repeat(10),counts:{'2026-12-03|Backup':1}});t('activity: sign-in required',!x.ok);
+
 x=pt('tool.register',{...gp,accept:true,product:'NOPE'});t('tool: unknown product refused',!x.ok);
 x=g({action:'admin.tool_list',key:'adm1n'});t('tool: console lists all tools',x.ok&&x.data.users.some(u=>u.product==='PF_ECR_CREATOR'&&u.tool==='PF ECR File Creator')&&x.data.users.some(u=>u.product==='GSTR2B_RECONCILIATION')&&x.data.tools.length===10);
 delete props.SIGN_PRIVATE_KEY;g({action:'admin.gstr2b_status',key:'adm1n',email:'anil@example.com',status:'ACTIVE'});

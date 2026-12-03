@@ -194,3 +194,7 @@ Engine tests (125) run in Node; browser tests (63) run in headless Chromium with
 | U061 | Feedback | Feedback form: empty message refused (MT-INP-014); Save as file downloads text with tool, version and message; no invoice data included; present in all four apps | PASS |
 | U062 | Feedback | Send by e-mail builds a mailto link to Techmin with subject and message | PASS |
 | U063 | Docs | Release notes, user guide and FAQ mention the logo/identity, left menu and feedback; error table includes MT-INP-014 | PASS |
+
+## Version 1.0.2 (3 December 2026)
+
+Checked in a browser for all four tools: the page loads without script errors, the workspace panel and the first-run save window appear, and for the Interest Calculator a company was created, downloaded as a company file and imported again as a new company. Calculation tests are unchanged.

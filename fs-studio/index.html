@@ -1498,6 +1498,7 @@ F.ERR=[
 ['FS-E805','Warning','Logo file could not be read','The logo you chose was not saved.','The file is not a PNG or JPEG image, or it is damaged.','Choose a PNG or JPEG file. Very large images are reduced automatically.','Report settings'],
 ['FS-E801','Warning','Backup is old','The data has not been backed up for the number of days set in preferences.','The browser is the only copy of the data.','Use Backup now, or save to a file on your computer.','Home'],
 ['FS-E808','Warning','Feedback form cannot be opened','The feedback form did not open.','The device is offline.','Connect to the internet and select the feedback link again.','Footer'],
+['FS-E813','Warning','Entity already present','The entity file was not imported.','An entity with the same internal ID is already in this browser, so importing it again would duplicate or overwrite figures.','To return to an older copy, use Restore from backup with a full backup. To bring in a different entity, choose a file made with Download this entity only.','Backup and storage'],
 ['FS-E806','Error','Backup file refused','The backup file was not loaded.','The file is larger than 100 MB, is not from this software, or does not have the expected structure.','Use a backup created by this software with Backup now. Do not edit it by hand.','Backup and storage'],
 ['FS-E807','Warning','Import file too large','The file chosen for import was not read.','The file is larger than 20 MB.','Split the file into smaller parts and import them one at a time.','Trial balance'],
 ['FS-E802','Error','Data file problem','A backup or save file could not be read.','The file is damaged, not from this software, or from a newer version.','Use an earlier backup. Do not edit the file by hand.','Home']
@@ -2096,7 +2097,7 @@ const dmy=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d.slice(8)+'-'+d.slice(5,7)+'-'+d.
 const todayISO=()=>new Date().toISOString().slice(0,10);
 const nowStr=()=>new Date().toISOString();
 function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4200)}
-function log(action,detail){S.audit.push({t:nowStr(),entity:S.prefs.entity||'',action,detail:detail||''});if(S.audit.length>1500)S.audit.splice(0,S.audit.length-1500)}
+function log(action,detail){try{TWS.tick('Action')}catch(e){}S.audit.push({t:nowStr(),entity:S.prefs.entity||'',action,detail:detail||''});if(S.audit.length>1500)S.audit.splice(0,S.audit.length-1500)}
 /* ---------- storage: IndexedDB (primary) + optional file on disk ---------- */
 const DBN='techmin-fs-studio';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('h')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
@@ -2336,6 +2337,18 @@ function cfApply(){
  log('Opening balances carried forward',prev.label+' to '+fy.label);touch();closeModal();render();toast('Opening balances carried forward from '+prev.label)}
 /* ---------- backup and storage ---------- */
 function counts(s){return `${s.entities.length} entities, ${s.fys.length} financial years, ${s.ledgers.length} ledgers`}
+function entPack(e){const fy=new Set(S.fys.filter(f=>f.entityId===e.id).map(f=>f.id)),own=k=>k===e.id||fy.has(k)||[...fy].some(f=>String(k).indexOf(f)>=0)||String(k).indexOf(e.id)>=0;
+ const o={};['fys','ledgers','journals','assets','taxRates','pending','scenarios','profiles','reports','rules','groups'].forEach(k=>{o[k]=S[k].filter(x=>x.entityId===e.id||fy.has(x.fyId)||(x.entityId===undefined&&x.fyId===undefined&&k!=='ledgers'&&k!=='journals'&&k!=='assets'&&k!=='fys'))});
+ ['tb','taxOpen','taxCeased','taxCalc','dtCalc','disclosures','notes','opts'].forEach(k=>{o[k]={};Object.keys(S[k]).forEach(x=>{if(own(x))o[k][x]=S[k][x]})});
+ o.audit=S.audit.filter(a=>a.entity===e.id);return o}
+function entBak(){const e=ent();if(!e){toast('Choose an entity first');return}const o={fsEntityBackup:1,app:'Financial Statements Studio',version:VERSION,created:nowStr(),entity:e,data:entPack(e)};
+ download('FS_Studio_entity_'+e.legalName.replace(/\W+/g,'_').slice(0,30)+'_'+todayISO()+'.json',JSON.stringify(o,null,1),'application/json');log('Entity backup downloaded',e.legalName);touch();toast('Entity file downloaded. It holds this entity only.')}
+function entImport(f){if(!f)return;if(f.size>100*1024*1024){toast('That file is too large (FS-E806)');return}const r=new FileReader();r.onerror=()=>toast('Could not read that file');r.onload=()=>{let o;try{o=JSON.parse(String(r.result))}catch(x){toast('That is not an entity file (FS-E802)');return}
+ if(!o||!o.fsEntityBackup||!o.entity||!o.entity.id||!o.data){toast('That is not an entity file (FS-E802)');return}
+ if(S.entities.some(x=>x.id===o.entity.id)){toast('This entity is already here. To go back to an older copy, restore a full backup (FS-E813)');return}
+ const d=o.data;S.entities.push(o.entity);['fys','ledgers','journals','assets','taxRates','pending','scenarios','profiles','reports','rules','groups'].forEach(k=>{(d[k]||[]).forEach(x=>{if(x&&!(S[k]||[]).some(y=>y.id&&y.id===x.id))S[k].push(x)})});
+ ['tb','taxOpen','taxCeased','taxCalc','dtCalc','disclosures','notes','opts'].forEach(k=>Object.assign(S[k],d[k]||{}));(d.audit||[]).forEach(a=>S.audit.push(a));
+ S.prefs.entity=o.entity.id;log('Entity imported',o.entity.legalName);touch();flush();render();toast('Entity imported')};r.readAsText(f)}
 function backup(){S.prefs.lastBackup=nowStr();const o=Object.assign({},S,{backupMeta:{app:'Financial Statements Studio',version:VERSION,created:nowStr()}});
  const nm=(ent()?ent().legalName.replace(/\W+/g,'_').slice(0,24):'all')+'_'+todayISO();
  download('FS_Studio_backup_'+nm+'.json',JSON.stringify(o,null,1),'application/json');S.prefs.lastBackup=nowStr();log('Backup downloaded','');touch();render();toast('Backup downloaded. Keep it somewhere safe.')}
@@ -2351,6 +2364,7 @@ function viewData(){
  return `<div class="panel"><h2>Where your data is stored</h2><p class="hint">Your figures are kept in this browser (IndexedDB) and saved automatically. Nothing is sent to any server. Browser storage is <b>not encrypted</b>: anyone who can use this browser profile can read it, so protect your device and your backups.</p>
  <div class="kv"><span>Browser storage</span><b>${idbOK?'Working':'Blocked - changes are not being saved'}</b><span>Last saved</span><b>${lastSaved?lastSaved.toLocaleString('en-IN'):'-'}</b><span>Data file on this computer</span><b>${FS.h?E(FS.h.name)+(FS.state==='ok'?' (connected)':' (needs reconnecting)'):'Not set'}</b><span>Last backup download</span><b>${lb?new Date(lb).toLocaleString('en-IN'):'Never'}</b><span>Contents</span><b>${counts(S)}</b><span id="persistRow">Protected from automatic clearing</span><b id="persistVal">checking...</b></div>
  <p class="hint"><b>Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.</b></p>
+ <div class="row"><button class="btn" data-act="entBak">Download this entity only</button><label class="btn" style="cursor:pointer">Import one entity<input type="file" id="entFile" accept=".json,application/json" hidden></label></div>
  <div class="row"><button class="btn pri" data-act="backup">Download full backup</button><label class="btn" style="cursor:pointer">Restore from backup<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></div></div>
  <div class="panel"><h2>Save automatically to a file</h2><p class="hint">In Chrome or Edge on a computer you can choose a file that is updated on every change, in addition to the browser copy. This is the same method used by the other Techmin tools.</p>
  <div class="row">${FS.state==='perm'?'<button class="btn pri" data-act="fsReconnect">Reconnect saved file</button>':''}<button class="btn${FS.h?'':' pri'}" data-act="fsChoose">Choose save location</button><button class="btn" data-act="fsExisting">Use an existing data file</button>${FS.h?'<button class="btn" data-act="fsForget">Stop saving to file</button>':''}</div>
@@ -2367,7 +2381,7 @@ document.addEventListener('click',ev=>{
  const A={
   tab:()=>{VIEW=b.dataset.k;EDIT=null;render()},goEnt:()=>{VIEW='ent';render()},goFY:()=>{VIEW='fy';render()},goCOA:()=>{VIEW='coa';render()},
   closeModal,askOk:()=>{const c=ASKCB;if(c.typed&&($('#askType').value||'').trim()!==c.typed){toast('Type '+c.typed+' to confirm');return}c.cb()},
-  entNew:()=>{EDIT={k:'ent',o:{}};render()},entEdit:()=>{EDIT={k:'ent',o:S.entities.find(x=>x.id===id)};render()},entCancel:()=>{EDIT=null;render()},entSave,
+  entNew:()=>{EDIT={k:'ent',o:{}};render()},entBak,entEdit:()=>{EDIT={k:'ent',o:S.entities.find(x=>x.id===id)};render()},entCancel:()=>{EDIT=null;render()},entSave,
   entUse:()=>{S.prefs.entity=id;const f=fysOf(id);S.prefs.fy=f.length?f[f.length-1].id:'';touch();render()},
   entDel:()=>{const x=S.entities.find(y=>y.id===id);ask('Delete entity?',`<p>This permanently deletes <b>${E(x.legalName)}</b> with its ${fysOf(id).length} financial years, ${ledOf(id).length} ledgers and all trial balance figures.</p>`,'Delete entity',()=>{fysOf(id).forEach(f=>delete S.tb[f.id]);S.fys=S.fys.filter(f=>f.entityId!==id);S.ledgers=S.ledgers.filter(l=>l.entityId!==id);S.entities=S.entities.filter(y=>y.id!==id);if(S.prefs.entity===id){S.prefs.entity=S.entities[0]?S.entities[0].id:'';S.prefs.fy=''}log('Entity deleted',x.legalName);touch();closeModal();render()},'DELETE')},
   fyAdd,fyUse:()=>{S.prefs.fy=id;touch();render();toast('Active year changed')},
@@ -2389,6 +2403,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
  else if(t.id==='tbNZ'){TBF.nz=t.checked;render()}
  else if(t.id==='remDays'){S.prefs.remindDays=Math.max(1,Math.min(90,+t.value||7));touch()}
  else if(t.id==='restoreFile'){restoreFile(t.files[0]);t.value=''}
+ else if(t.id==='entFile'){entImport(t.files[0]);t.value=''}
  else if(t.id==='impFile'&&t.files[0]){if(t.files[0].size>20*1024*1024){toast('That file is too large to import (FS-E807). Split it into smaller files.');t.value='';return}const r=new FileReader();r.onload=()=>{$('#impText').value=String(r.result);impPreview()};r.readAsText(t.files[0])}
  else if(t.id==='f_type'&&$('#f_regNo')){const l=FSE.idLabel(t.value);$('label[for=f_regNo]').textContent=(l||'CIN / LLPIN')+' (companies / LLP)'}});
 let qT;document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='coaQ'||t.id==='tbQ'){clearTimeout(qT);qT=setTimeout(()=>{const p=t.selectionStart;if(t.id==='coaQ')COAF.q=t.value;else TBF.q=t.value;render();const n=$('#'+t.id);if(n){n.focus();n.setSelectionRange(p,p)}},250)}
@@ -3401,7 +3416,7 @@ document.addEventListener('input',ev=>{if(ev.target.id==='helpQ'){HELPQ=ev.targe
 const RELEASES=[
  {v:'3.9',d:'3 December 2026',t:'Clear data-loss notice and release documentation',s:{
   'New':['A notice that keeping backups is your responsibility and that Techmin is not responsible for any loss of data now appears in the first-run save-location window, the backup reminder and the Data tab.'],
-  'Improved':['Version number and documents brought in line (User Guide v3.9).']}},
+  'Improved':['Download this entity only and Import one entity on the Data tab (new error FS-E813).','Version number and documents brought in line (User Guide v3.9).']}},
 {v:'3.7',d:'2 November 2026',t:'Editable schedules, Tally import, Manufacturing Account and a full User Guide',s:{
  'New':['Schedules tab: every schedule behind the Balance Sheet and Profit and Loss with each ledger shown. The schedule figure can be changed; the statements do not change, the difference is shown, the change is written to the audit log and the warning FS-E711 appears (also in Notes, PDF and Excel). Each row and the whole set can be reset.','Tally Import: read a Tally XML export (masters and vouchers). Ledgers are created with a suggested statement line from the Tally group, opening balances are brought in, vouchers become Voucher Entry vouchers, and files imported twice are not doubled. A preview shows what will be done and what will be left out.','Manufacturing Account with raw material, work-in-progress and finished goods stock kinds, cost of production and a cross-check to the Trading Account (FS-E716).','User Guide tab, and User_Guide document, written in simple words with a worked example.'],
  'Improved':['Interest on capital and interest on drawings in the Appropriation Account now use months (capital introduced part-way, drawings for part of the year).','A trial balance CSV import after vouchers now keeps the voucher amounts, so FS-E615 appears only after manual edits. A Tally Particulars column is accepted in CSV.','Trial balance edits write the old and new value in the audit log.','New error codes: FS-E711 to FS-E716.'],
@@ -4088,6 +4103,7 @@ const GUIDE=[
 ['p','Each entry is locked to the one before it with a check number. If someone changes or removes an entry in the backup file, the software says <b>FS-E812</b>. This guards against accidents and casual changes. It is not a legal seal.']
 ]},
 {id:'backup',t:'25. Backup, restore and moving to another computer',b:[
+['h','One entity at a time'],['p','On the Data tab, <b>Download this entity only</b> saves the open entity with its financial years, ledgers, trial balances, journals and audit entries in one file. <b>Import one entity</b> adds such a file back. It is added only if that entity is not already in the browser (otherwise you see FS-E813); it never overwrites. Use the full backup for the settings shared by all entities.'],['warn','Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.'],
 ['steps',['Click <b>Backup and Storage</b>. Press <b>Download backup now</b>. A file is saved. Keep it in two places.','To move to another computer or to recover, open the software there, go to Backup and Storage and choose the backup file to restore. The software checks the file before it replaces anything and also saves a copy of what was there before.','In Chrome or Edge, choose a <b>save location</b> so that every change also goes into a file you control.']],
 ['warn','The software reminds you if your last backup is old. Please listen to it.'],
 ['p','<b>Delete all data from this browser</b> removes everything. Download a backup first.']

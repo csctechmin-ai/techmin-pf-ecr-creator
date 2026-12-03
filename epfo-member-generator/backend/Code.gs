@@ -104,6 +104,8 @@ function handle_(action, b) {
     case 'admin.rpt_audit': return admin_(b, function (x) { return rptAdminAudit_(x); });
     case 'admin.rpt_resend': return admin_(b, function (x) { return rptAdminResend_(x); });
     case 'admin.rpt_import': return admin_(b, function (x) { return lock_(function () { return rptAdminImport_(x); }); });
+    case 'tool.activity': toolSet_(b); return lock_(function () { return toolActivity_(b); });
+    case 'admin.tool_activity': return admin_(b, toolActivityAdmin_);
     case 'admin.tool_list': case 'admin.gstr2b_list': return admin_(b, g2bAdminList_);
     case 'admin.tool_status': case 'admin.gstr2b_status': return admin_(b, function (x) { toolSet_(x); return lock_(function () { return g2bAdminStatus_(x); }); });
     default: throw err_('EP-ACC-001', 'Unknown request.');
@@ -690,7 +692,7 @@ function lock_(fn) {
 /** Run once from the editor after setting the script properties: creates the sheet and checks the settings. */
 function setup() {
   ss_();
-  ['Accounts', 'Payments', 'Sessions', 'Log', 'Audit', 'Tool_Users', 'Reports', 'ReportData', 'RPayments'].forEach(sheet_);
+  ['Accounts', 'Payments', 'Sessions', 'Log', 'Audit', 'Tool_Users', 'Tool_Activity', 'Reports', 'ReportData', 'RPayments'].forEach(sheet_);
   var missing = ['ADMIN_KEY', 'RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'SIGN_PRIVATE_KEY'].filter(function (k) { return !prop_(k); });
   var hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyReminders'; });
   if (!hasTrigger) ScriptApp.newTrigger('dailyReminders').timeBased().everyDays(1).atHour(9).create();
@@ -721,6 +723,7 @@ var TP = G2B_PRODUCT;            // the tool of the request being served (set by
 function toolSet_(b) { var p = String((b && b.product) || G2B_PRODUCT); if (!TOOLS[p]) throw err_('EP-ACC-000', 'Unknown product.'); TP = p; return TOOLS[p]; }
 function toolLabel_() { return TOOLS[TP].label; }
 var G2B_PASS_DAYS = 30;          // the signed sign-in pass stays valid this long on the device
+SHEETS.Tool_Activity = ['date', 'product', 'email', 'category', 'count', 'updated'];
 SHEETS.Tool_Users = ['product', 'email', 'status', 'name', 'firm', 'gstin', 'mobile', 'role', 'code_hash', 'code_expires', 'code_tries', 'code_purpose', 'created', 'verified', 'last_login', 'logins', 'last_activity', 'notes'];
 
 function g2bFind_(email) {
@@ -870,6 +873,39 @@ function g2bLogout_(b) {
     log_(row.email, 'g2b_logout', 'signed out', b);
   } catch (x) { /* already signed out */ }
   return { signed_out: true };
+}
+
+/* ---- activity counts from the tools' audit logs: a date, a category and a number only; never any business data ---- */
+function toolActivityClean_(counts) {
+  var out = [], keys = Object.keys(counts && typeof counts === 'object' ? counts : {}).slice(0, 60);
+  keys.forEach(function (k) {
+    var m = /^(\d{4}-\d{2}-\d{2})\|([A-Za-z0-9 ]{1,30})$/.exec(k), n = Number(counts[k]);
+    if (m && isFinite(n) && n >= 1 && n <= 100000) out.push({ date: m[1], category: m[2], count: Math.floor(n) });
+  });
+  return out;
+}
+function toolActivity_(b) {
+  var row = g2bSessionRow_(b.token), items = toolActivityClean_(b.counts);
+  if (!items.length) return { saved: 0 };
+  var sh = sheet_('Tool_Activity'), rows = sh.getDataRange().getValues(), idx = {}, now = new Date().toISOString();
+  for (var i = 1; i < rows.length; i++) idx[String(rows[i][0]).slice(0, 10) + '|' + rows[i][1] + '|' + String(rows[i][2]).toLowerCase() + '|' + rows[i][3]] = i + 1;
+  items.forEach(function (it) {
+    var k = it.date + '|' + TP + '|' + row.email + '|' + it.category;
+    if (idx[k]) { var r = idx[k], cur = Number(sh.getRange(r, 5).getValue()) || 0; sh.getRange(r, 5, 1, 2).setValues([[cur + it.count, now]]); }
+    else { sh.appendRow([it.date, TP, row.email, it.category, it.count, now]); idx[k] = sh.getLastRow(); }
+  });
+  return { saved: items.length };
+}
+function toolActivityAdmin_() {
+  var rows = readAll_('Tool_Activity'), cut = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10), by = {}, users = {};
+  rows.forEach(function (r) {
+    var d = String(r.date).slice(0, 10); if (d < cut) return;
+    var t = TOOLS[r.product] ? TOOLS[r.product].label : r.product;
+    by[t] = (by[t] || 0) + (Number(r.count) || 0);
+    var u = r.email + '|' + t; users[u] = users[u] || { email: r.email, tool: t, actions: 0, last: '' };
+    users[u].actions += Number(r.count) || 0; if (d > users[u].last) users[u].last = d;
+  });
+  return { since: cut, by_tool: by, users: Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { return b.actions - a.actions; }).slice(0, 200) };
 }
 
 function g2bAdminList_() {

@@ -157,5 +157,6 @@
     ready = verifyPass(x.pass, x.account.email).then(function () { st.token = x.token; st.account = x.account; st.pass = x.pass; st.ok = true; }, function () { try { localStorage.removeItem(LS); } catch (e) {} });
   })();
 
+  window.TGSYNC = function (toolId, counts) { if (!st.ok || !st.token) return Promise.resolve(); return call("tool.activity", { token: st.token, counts: counts }); };
   window.GRACC = { enabled: enabled, signedIn: signedIn, account: account, openAuth: openAuth, signOut: signOut, mountHeader: mountHeader, refresh: refresh, ready: function () { return ready; } };
 })();

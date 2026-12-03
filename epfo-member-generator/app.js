@@ -102,7 +102,7 @@
     document.body.appendChild(back); var f = m.querySelector("input,select,textarea,.modal-foot .btn"); if (f) f.focus(); return close;
   }
   function confirmBox(title, text, okLabel, onOk, danger) { modal(title, h("p", { text: text }), [{ label: "Cancel" }, { label: okLabel, cls: danger ? "danger" : "primary", onclick: function () { onOk(); } }]); }
-  function au(e, d) { try { if (window.EPACC) window.EPACC.audit(e, d); } catch (x) { /* the activity log must never stop work */ } }
+  function au(e, d) { try { if (window.TWS) TWS.tick('Member action'); } catch (x) {} try { if (window.EPACC) window.EPACC.audit(e, d); } catch (x) { /* the activity log must never stop work */ } }
   function auditDownload(name, size) {
     var n = String(name), kind = /Backup/i.test(n) ? "backup_download" : /EPFO_Employees.*\.pdf$/i.test(n) ? "pdf_download" : /form.*\.pdf$/i.test(n) ? "form_pdf_download" : /Validation_Report/i.test(n) ? "report_download" : /sample/i.test(n) ? "sample_download" : /template/i.test(n) ? "template_download" : /\.json$/i.test(n) ? "json_download" : /\.xlsx$/i.test(n) ? "xlsx_download" : "";
     if (kind) au(kind, n + (size ? ", " + size + " bytes" : ""));

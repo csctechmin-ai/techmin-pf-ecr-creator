@@ -13,3 +13,6 @@
 | Report window does not open | Allow pop-ups, or use *Download report (HTML)*. |
 | Import skipped rows | Read the list of row numbers and codes; correct the file; import again. |
 | Offline copy not working | Open the tool once online from an http(s) address; do not use `file://`. |
+| The first-run window asks where to save | Choose a folder (Chrome or Edge on a computer) or press Not now. Without a folder the tool keeps your data in the browser; download a JSON backup after each session. |
+| I want to move one company to another computer | Backup tab, Download this company (JSON); on the other computer use Import one company. The full backup holds every company. |
+| Where is the audit log? | On the Backup tab (workspace panel). It lists buttons used, files chosen and downloads with date and time, on this device only. |

@@ -45,6 +45,12 @@ Email info@techmincsc.in with the page, steps to reproduce and the effect. Pleas
 
 The step-by-step Cloudflare set-up (HSTS, response headers, WAF, bot protection, rate limits, DNSSEC, account hardening) is in `docs/CLOUDFLARE_SECURITY.md`; the `_headers` file carries the same header values.
 
+## Data safety and activity counts (3 December 2026)
+- Every tool keeps its data on the user's computer or browser, offers a chosen save folder, auto-save and JSON backups of one record or of everything, and a local audit log of the user's actions (button used, file chosen, download, with date and time; typed text is not recorded).
+- While a user is signed in, the tools send the Techmin service only counts from that log (date, category, number) through the `tool.activity` action. The service validates the keys (date and a short plain category), caps the number of keys and values, stores them in the `Tool_Activity` sheet and shows totals in the Techmin Console. No business data is sent.
+- Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.
+- The privacy policy shown in the tools was changed to describe this. It has not been reviewed by a lawyer and should be re-reviewed.
+
 ## Known limitation
 Resolved: the Excel and PDF libraries are now served from this site itself (no third-party script CDN). The only outside script is Razorpay's checkout on payment pages, which Razorpay updates in place, so it cannot carry a fixed integrity hash; the page policies limit it to checkout.razorpay.com.
 

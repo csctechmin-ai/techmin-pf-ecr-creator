@@ -342,7 +342,7 @@ function mergeAudit(inc){inc=cleanAudit(inc);if(!inc.length)return;const seen=ne
 try{const r=JSON.parse(localStorage.getItem(AUKEY)||'null');if(r&&Array.isArray(r.l)){audit=cleanAudit(r.l);auSeq=Math.max(Number(r.s)||0,...audit.map(x=>x.n),0)}}catch(e){}
 try{autoOn=localStorage.getItem(KEY+'-auto')!=='0'}catch(e){}
 function auSave(){try{localStorage.setItem(AUKEY,JSON.stringify({s:auSeq,l:audit}))}catch(e){toast('[ECR-E601] The audit log could not be saved in this browser')}}
-function log(c,a,d){auSeq++;audit.push({n:auSeq,t:new Date().toISOString(),c:c,a:cap(a,80),d:cap(d,300)});if(audit.length>AUMAX)audit=audit.slice(-AUMAX);auSave();if(!$('view')||!document.querySelector('[data-view="audit"]').hidden)renderAudit();if(FS.h&&FS.state==='ok'&&autoOn){clearTimeout(saveT);saveT=setTimeout(fsWrite,600)}}
+function log(c,a,d){try{TWS.tick(c)}catch(e){}auSeq++;audit.push({n:auSeq,t:new Date().toISOString(),c:c,a:cap(a,80),d:cap(d,300)});if(audit.length>AUMAX)audit=audit.slice(-AUMAX);auSave();if(!$('view')||!document.querySelector('[data-view="audit"]').hidden)renderAudit();if(FS.h&&FS.state==='ok'&&autoOn){clearTimeout(saveT);saveT=setTimeout(fsWrite,600)}}
 function bar(){const b=$('saveBar'),st=$('saveSt');if(!b||!st)return;b.classList.toggle('dirty',dirty&&!saveErr);b.classList.toggle('err',saveErr);let t;
  if(saveErr)t='Not saved: browser storage is unavailable [ECR-E501]';
  else if(dirty)t='Unsaved changes'+(autoOn?' - saving':' - auto save is off');

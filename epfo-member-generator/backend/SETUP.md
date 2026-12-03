@@ -74,3 +74,8 @@ The same web app serves two products that are free to register for and paid per 
 - Honest limit: the preview that hides the figure sections is applied in the browser, so it is a sign-in and payment step, not a vault. What the server enforces is the payment record, the name lock, the download counts and the audit log. The Terms forbid circumventing the checks.
 - Backup is the user's responsibility (Backup and saving, JSON export and restore). Techmin gives no data-recovery assurance.
 - Public policies are in `legal/` (terms, privacy, refund, contact). They have been reviewed by the owner's lawyer; re-review them when prices or practices change.
+
+
+## Version 11: activity counts
+
+Deploy a new version of the web app. Run `setup` once so the `Tool_Activity` sheet is created. The tools send counts only (date, category, number) with `tool.activity`; the Techmin Console reads totals with `admin.tool_activity`.

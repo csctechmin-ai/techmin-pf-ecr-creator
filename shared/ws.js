@@ -391,7 +391,14 @@
     setInterval(function () { sync(); }, 60000);
   }
   /* counts only (never text) go to the Techmin service when the shared sign-in provides TGSYNC */
+  var TICK = {}, tickCfg = null;
+  function tick(cat) {
+    cat = String(cat || "Other").replace(/[^A-Za-z0-9 ]/g, "").slice(0, 30) || "Other";
+    var k = new Date().toISOString().slice(0, 10) + "|" + cat; TICK[k] = (TICK[k] || 0) + 1;
+    if (!tickCfg) { tickCfg = true; setInterval(function () { sync(); }, 60000); try { window.addEventListener("pagehide", function () { sync(); }); } catch (e) {} }
+  }
   function sync() {
+    var kk = Object.keys(TICK); if (kk.length) { kk.forEach(function (k) { S.pend[k] = (S.pend[k] || 0) + TICK[k]; }); TICK = {}; }
     if (typeof window.TGSYNC !== "function" || !Object.keys(S.pend).length) return;
     var b = S.pend; S.pend = {};
     try { Promise.resolve(window.TGSYNC(cfg.id, b)).catch(function () { Object.keys(b).forEach(function (k) { S.pend[k] = (S.pend[k] || 0) + b[k]; }); }); } catch (e) { S.pend = b; }
@@ -418,6 +425,7 @@
     "@media(max-width:640px){.tws-n{margin-left:0;width:100%}.tws-l{width:100%}.tws-l select{flex:1;max-width:none}}";
 
   window.TWS = {
+    tick: tick,
     NOTICE: NOTICE,
     init: function (c) {
       cfg = c; cfg.nouns = cfg.nouns || cfg.noun + "s"; cfg.app = cfg.app || cfg.id;

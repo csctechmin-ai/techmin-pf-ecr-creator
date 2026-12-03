@@ -1197,6 +1197,11 @@ async function vG2b() {
   $('#g2q').oninput = re; $('#g2s').onchange = re; $('#g2t').onchange = re;
   $('#g2r').onclick = async () => { try { G2D = await epCall('admin.tool_list'); vG2b(); msg('Refreshed.'); } catch (e) { msg(e.message, 'bad'); } };
   $('#g2c').onclick = () => epCsv(L, ['tool', 'name', 'firm', 'gstin', 'mobile', 'email', 'role', 'status', 'created', 'verified', 'last_login', 'logins'], 'free-tool-users.csv');
+  try {
+    const AC = await epCall('admin.tool_activity'), tl = Object.keys(AC.by_tool || {}).sort((x, y) => AC.by_tool[y] - AC.by_tool[x]);
+    $('#g2b').insertAdjacentHTML('beforeend', '<div class="card" style="margin-top:14px"><h3>Tool activity, last 30 days</h3><p class="small mut">Counts only: how many times each kind of action was used, taken from each tool\'s audit log. No business data, names or figures are ever sent. Shown from ' + esc(AC.since) + '.</p>' +
+      (tl.length ? '<div class="tw"><table><thead><tr><th>Tool</th><th>Actions</th></tr></thead><tbody>' + tl.map(t => '<tr><td>' + esc(t) + '</td><td>' + AC.by_tool[t] + '</td></tr>').join('') + '</tbody></table></div><div class="tw" style="margin-top:10px"><table><thead><tr><th>User</th><th>Tool</th><th>Actions</th><th>Last active</th></tr></thead><tbody>' + AC.users.slice(0, 50).map(u => '<tr><td>' + esc(u.email) + '</td><td>' + esc(u.tool) + '</td><td>' + u.actions + '</td><td>' + esc(u.last) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="mut">No activity has been reported yet.</p>') + '</div>');
+  } catch (e) { /* older service version: the activity card stays hidden */ }
   document.querySelectorAll('[data-g2]').forEach(b => b.onclick = async () => { try { await epCall('admin.tool_status', { email: b.dataset.g2, product: b.dataset.p, status: b.dataset.to }); G2D = await epCall('admin.tool_list'); vG2b(); msg('Updated.'); } catch (e) { msg(e.message, 'bad'); } });
 }
 
