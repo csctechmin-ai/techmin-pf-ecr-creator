@@ -46,6 +46,8 @@
   function fail(e) { A.toast(e && e.message ? e.message : "Something went wrong.", "error", e && e.code); }
 
   /* ---------- session ---------- */
+  // From the home page, signing in opens the Dashboard; from any other page it stays where the person was.
+  function toTool() { if (A.S && A.S.page === "home") { try { sessionStorage.setItem("ep-entered", "1"); } catch (e) {} A.go("dashboard"); } else A.render(); }
   function setSession(d) { st.token = d.token; st.offline = false; setAccount(d.account); refreshHeader(); audit("session_start", ""); }
   function refresh() {
     if (!enabled() || !st.token) return Promise.resolve();
@@ -129,7 +131,7 @@
     var go = btn("Sign in", function () {
       clearErr(["l_email", "l_pw"]); var em = val("l_email").toLowerCase(), pw = document.getElementById("l_pw").value, ok = true;
       ok = bad("l_email", !RX.email.test(em) ? "Enter your registered e-mail address." : "") && ok; ok = bad("l_pw", !pw ? "Enter your password." : "") && ok; if (!ok) return;
-      busy(go, true); call("epfo.login", { email: em, password: pw }).then(function (r) { setSession(r); closeAuth(); A.render(); A.toast("Signed in as " + r.account.name + ".", "ok"); }, function (e) { busy(go, false, "Sign in"); if (e.code === "EP-ACC-007" || e.code === "EP-ACC-008") bad("l_pw", e.message); else fail(e); });
+      busy(go, true); call("epfo.login", { email: em, password: pw }).then(function (r) { setSession(r); closeAuth(); toTool(); A.toast("Signed in as " + r.account.name + ".", "ok"); }, function (e) { busy(go, false, "Sign in"); if (e.code === "EP-ACC-007" || e.code === "EP-ACC-008") bad("l_pw", e.message); else fail(e); });
     }, "primary");
     box.appendChild(tabs(box, "login"));
     box.appendChild(h("div", { class: "form one" }, field("l_email", "E-mail", { type: "email", ac: "username", value: d.email || "" }), field("l_pw", "Password", { type: "password", ac: "current-password", max: 64 })));
@@ -159,7 +161,7 @@
   function verifyView(box, d) {
     var go = btn("Verify and create account", function () {
       clearErr(["v_code", "pw1", "pw2"]); var code = val("v_code").replace(/\s/g, ""), ok = bad("v_code", !/^\d{6}$/.test(code) ? "Enter the 6-digit code from your e-mail." : ""); ok = checkPw() && ok; if (!ok) return;
-      busy(go, true); call("epfo.verify", { email: d.email, code: code, password: document.getElementById("pw1").value }).then(function (r) { setSession(r); closeAuth(); A.go("account"); A.toast("Your account is ready.", "ok"); }, function (e) { busy(go, false, "Verify and create account"); if (e.code === "EP-ACC-009") bad("v_code", e.message); else fail(e); });
+      busy(go, true); call("epfo.verify", { email: d.email, code: code, password: document.getElementById("pw1").value }).then(function (r) { setSession(r); closeAuth(); try { sessionStorage.setItem("ep-entered", "1"); } catch (e) {} A.go("account"); A.toast("Your account is ready.", "ok"); }, function (e) { busy(go, false, "Verify and create account"); if (e.code === "EP-ACC-009") bad("v_code", e.message); else fail(e); });
     }, "primary");
     box.appendChild(h("h3", { text: "Check your e-mail" }));
     box.appendChild(h("p", { text: "We sent a 6-digit code to " + (d.masked || d.email) + ". It is valid for " + (d.minutes || 15) + " minutes. Look in Spam or Promotions if you do not see it." }));
@@ -178,7 +180,7 @@
   function resetView(box, d) {
     var go = btn("Save new password", function () {
       clearErr(["v_code", "pw1", "pw2"]); var code = val("v_code").replace(/\s/g, ""), ok = bad("v_code", !/^\d{6}$/.test(code) ? "Enter the 6-digit code from your e-mail." : ""); ok = checkPw() && ok; if (!ok) return;
-      busy(go, true); call("epfo.reset", { email: d.email, code: code, password: document.getElementById("pw1").value }).then(function (r) { setSession(r); closeAuth(); A.render(); A.toast("Password changed. You are signed in.", "ok"); }, function (e) { busy(go, false, "Save new password"); if (e.code === "EP-ACC-009") bad("v_code", e.message); else fail(e); });
+      busy(go, true); call("epfo.reset", { email: d.email, code: code, password: document.getElementById("pw1").value }).then(function (r) { setSession(r); closeAuth(); toTool(); A.toast("Password changed. You are signed in.", "ok"); }, function (e) { busy(go, false, "Save new password"); if (e.code === "EP-ACC-009") bad("v_code", e.message); else fail(e); });
     }, "primary");
     box.appendChild(h("h3", { text: "Enter the code" })); box.appendChild(h("p", { text: "If " + (d.masked || d.email) + " is registered, a 6-digit code is on its way. It is valid for " + (d.minutes || 15) + " minutes." }));
     box.appendChild(h("div", { class: "form one" }, field("v_code", "Code", { mode: "numeric", max: 6, ac: "one-time-code" }), pwFields(box)));
