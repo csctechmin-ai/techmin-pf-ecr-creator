@@ -2,6 +2,10 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.1.3 — 3 December 2026
+
+- **Security hardening:** the *Send to counter by QR* page and the *Free tools* page now carry the same strict browser security rules as the rest of VLE360 (scripts and connections only from VLE360 and the Techmin registry). Your centre's mini website now also tells browsers to use HTTPS only and blocks being opened inside other sites. Nothing changes in how you work.
+
 ## Version 4.1.2 — 3 December 2026
 
 - **Split payment is easier to find:** a **＋ Split payment (cash + UPI / bank)** button now sits under *Payment Mode* on the billing screen. It does the same as choosing *Split* in the list; press **✕ Single payment mode** to go back.
