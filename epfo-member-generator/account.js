@@ -2,13 +2,32 @@
 (function () {
   "use strict";
   var A = window.EPAPP, CFG = window.EPCFG || { api: "" }, h = A.h, btn = A.btn, esc = A.esc, LS = "ep-account-v1";
-  var st = { token: "", account: null, offline: false, busy: false };
-  function load() { try { var x = JSON.parse(localStorage.getItem(LS) || "null"); if (x && x.token) { st.token = x.token; st.account = x.account || null; } } catch (e) {} }
+  var st = { token: "", account: null, ent: null, offline: false, busy: false };
+  function load() { try { var x = JSON.parse(localStorage.getItem(LS) || "null"); if (x && x.token) { st.token = x.token; st.account = x.account || null; } } catch (e) {} if (st.account) checkEnt(st.account); }
   function save() { try { if (st.token) localStorage.setItem(LS, JSON.stringify({ token: st.token, account: st.account })); else localStorage.removeItem(LS); } catch (e) {} }
   function enabled() { return !!CFG.api; }
   function signedIn() { return !!(st.token && st.account); }
-  function until() { return st.account && st.account.paid_until ? Date.parse(st.account.paid_until) : 0; }
-  function paid() { var a = st.account; return !!(a && a.paid && (!a.paid_until || until() > Date.now())); }
+  /* The subscription is trusted only from a statement signed by the Techmin service and checked here with the public key in config.js.
+     Editing the stored account data in the browser therefore unlocks nothing. Every TXT build also needs a single-use signed ticket (authorize). */
+  function u8(b64) { var bin = atob(b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+  var keyP = null;
+  function pubKey() {
+    if (!CFG.pub) return Promise.reject({ code: "EP-SEC-001", message: "The security key of this copy of the tool is not set up. Please contact Techmin." });
+    if (!window.crypto || !window.crypto.subtle) return Promise.reject({ code: "EP-SEC-001", message: "This browser cannot check the subscription securely. Use a current version of Chrome, Edge or Firefox over https." });
+    return keyP || (keyP = window.crypto.subtle.importKey("spki", u8(CFG.pub), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]));
+  }
+  function verifySigned(o) {
+    return pubKey().then(function (k) { return window.crypto.subtle.verify("RSASSA-PKCS1-v1_5", k, u8(o.sig), new TextEncoder().encode(o.payload)); })
+      .then(function (ok) { if (!ok) throw { code: "EP-SEC-002", message: "The service reply could not be verified. Please reload the page and sign in again." }; return JSON.parse(o.payload); });
+  }
+  function checkEnt(acc) {
+    st.ent = null;
+    if (!acc || !acc.ent) return Promise.resolve();
+    return verifySigned(acc.ent).then(function (p) { if (p.k === "ent" && p.email === acc.email && st.account === acc) { st.ent = p; refreshHeader(); A.render(); } }, function () { st.ent = null; });
+  }
+  function setAccount(acc) { st.account = acc; save(); return checkEnt(acc); }
+  function until() { return st.ent && st.ent.until ? Date.parse(st.ent.until) : 0; }
+  function paid() { var e = st.ent, n = Date.now(); return !!(e && e.until && Date.parse(e.until) > n && n > e.iat - 600000 && n < e.iat + 3 * 86400000); }
   function fdate(v) { return new Date(v).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
   function daysLeft() { return Math.ceil((until() - Date.now()) / 86400000); }
   function payLabel() { return (st.account && st.account.ever_paid ? "Renew for 1 month: " : "Subscribe: ") + inr(price().total); }
@@ -27,15 +46,39 @@
   function fail(e) { A.toast(e && e.message ? e.message : "Something went wrong.", "error", e && e.code); }
 
   /* ---------- session ---------- */
-  function setSession(d) { st.token = d.token; st.account = d.account; st.offline = false; save(); refreshHeader(); }
+  function setSession(d) { st.token = d.token; st.offline = false; setAccount(d.account); refreshHeader(); audit("session_start", ""); }
   function refresh() {
     if (!enabled() || !st.token) return Promise.resolve();
-    return call("epfo.me", { token: st.token }).then(function (a) { st.account = a; st.offline = false; save(); refreshHeader(); A.render(); }, function (e) {
+    return call("epfo.me", { token: st.token }).then(function (a) { st.offline = false; return setAccount(a).then(function () { refreshHeader(); A.render(); }); }, function (e) {
       if (e.code === "EP-NET-001") { st.offline = true; refreshHeader(); return; }
       if (/^EP-ACC-01[01]$|^EP-ACC-010$/.test(e.code)) { st.token = ""; st.account = null; save(); refreshHeader(); A.render(); A.toast("Please sign in again.", "info"); }
     });
   }
-  function signOut() { var t = st.token; st.token = ""; st.account = null; save(); refreshHeader(); A.render(); if (t) call("epfo.logout", { token: t }).catch(function () {}); A.toast("Signed out.", "ok"); }
+  function signOut() { var t = st.token; flush(true); st.token = ""; st.account = null; st.ent = null; save(); refreshHeader(); A.render(); if (t) call("epfo.logout", { token: t }).catch(function () {}); A.toast("Signed out.", "ok"); }
+
+  /* ---------- activity log: sent to the Techmin service while signed in (counts and file names only, never employee details) ---------- */
+  var Q = [], timer = 0;
+  function audit(e, d) { if (!enabled() || !st.token) return; Q.push({ e: e, d: String(d || "").slice(0, 200), t: Date.now() }); if (Q.length > 200) Q.shift(); if (!timer) timer = setTimeout(function () { flush(false); }, 2500); }
+  function flush(unload) {
+    clearTimeout(timer); timer = 0; if (!Q.length || !st.token) return;
+    var batch = Q.splice(0, 50), body = { action: "epfo.audit", product: CFG.product, token: st.token, events: batch, ver: window.EP ? window.EP.VERSION : "", agent: navigator.userAgent.slice(0, 140) };
+    if (unload && navigator.sendBeacon) { try { navigator.sendBeacon(CFG.api, new Blob([JSON.stringify(body)], { type: "text/plain;charset=UTF-8" })); } catch (x) {} if (Q.length) flush(true); return; }
+    call("epfo.audit", body).then(function () { if (Q.length) timer = setTimeout(function () { flush(false); }, 1000); }, function (e) { if (e && e.code === "EP-NET-001") Q = batch.concat(Q).slice(0, 200); });
+  }
+  window.addEventListener("pagehide", function () { flush(true); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flush(true); });
+  function authorize(records, layout, kind) {
+    if (!enabled()) return Promise.resolve({ nonce: "" });
+    if (!signedIn()) return Promise.reject({ code: "EP-ACC-010", message: "Please sign in again." });
+    return call("epfo.download_begin", { token: st.token, records: records, layout: layout, kind: kind }).then(verifySigned).then(function (p) {
+      if (p.k !== "ticket" || p.email !== st.account.email || !(p.exp > Date.now())) throw { code: "EP-SEC-002", message: "The service reply could not be verified. Please try again." };
+      return p;
+    });
+  }
+  function downloadDone(tk, file, records, bytes) {
+    if (!tk || !tk.nonce) return Promise.resolve();
+    return call("epfo.download_done", { token: st.token, nonce: tk.nonce, file: file, records: records, bytes: bytes, ver: window.EP ? window.EP.VERSION : "", agent: navigator.userAgent.slice(0, 140) }).then(function (r) { if (st.account) { st.account.downloads = r.downloads; st.account.last_download = r.last_download; save(); } });
+  }
 
   /* ---------- small form helpers ---------- */
   function field(id, label, o) {
@@ -151,14 +194,14 @@
       h("tr", { class: "tot" }, h("td", { text: "Total to pay" }), h("td", { class: "n", text: inr(p.total) }))));
   }
   function rzp() { return window.Razorpay ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok; s.onerror = function () { no({ code: "EP-PAY-008", message: "The payment window could not be loaded. Check your internet connection and try again." }); }; document.head.appendChild(s); }); }
-  function pay(button) {
+  function pay(button) { audit("payment_started", "");
     if (!signedIn()) { openAuth("login"); return; }
     busy(button, true);
     call("epfo.order", { token: st.token }).then(function (o) {
       return rzp().then(function () {
         return new Promise(function (resolve, reject) {
           var r = new window.Razorpay({ key: o.key_id, amount: o.amount, currency: o.currency, order_id: o.order_id, name: "Techmin HR Solutions", description: "EPFO Member Registration File Generator - 1 month subscription", prefill: { name: o.name, email: o.email, contact: o.contact }, theme: { color: "#0f8a8c" },
-            handler: function (resp) { resolve({ resp: resp, o: o }); }, modal: { ondismiss: function () { reject({ code: "", message: "" }); } } });
+            handler: function (resp) { resolve({ resp: resp, o: o }); }, modal: { ondismiss: function () { audit("payment_cancelled", ""); reject({ code: "", message: "" }); } } });
           r.on("payment.failed", function (x) { reject({ code: "EP-PAY-009", message: (x && x.error && x.error.description) || "The payment did not go through. You have not been charged, or the bank will refund it." }); });
           r.open();
         });
@@ -166,7 +209,7 @@
     }).then(function (x) {
       A.toast("Payment received. Confirming...", "info");
       return call("epfo.pay_confirm", { token: st.token, order_id: x.resp.razorpay_order_id, payment_id: x.resp.razorpay_payment_id, signature: x.resp.razorpay_signature });
-    }).then(function (acc) { st.account = acc; save(); refreshHeader(); A.render(); A.toast("Subscription active until " + fdate(st.account.paid_until) + ". Receipt sent to your e-mail.", "ok"); },
+    }).then(function (acc) { return setAccount(acc).then(function () { refreshHeader(); A.render(); A.toast("Subscription active until " + fdate(acc.paid_until) + ". Receipt sent to your e-mail.", "ok"); }); },
       function (e) { busy(button, false, payLabel()); if (e && e.message) fail(e); });
   }
 
@@ -180,6 +223,7 @@
       c.appendChild(h("p", { class: "muted small", text: "Register your establishment or sign in, then pay for a month. Renew only when you need another file." }));
       c.appendChild(h("div", { class: "toolbar" }, btn("Register", function () { openAuth("register"); }, "primary"), btn("Sign in", function () { openAuth("login"); })));
     } else {
+      if (enabled() && !CFG.pub) c.appendChild(A.notice("warn", "<strong>Security key not set up.</strong> This copy of the tool cannot confirm subscriptions (EP-SEC-001). Please contact Techmin."));
       if (!st.account.gstin) c.appendChild(A.notice("warn", "<strong>No GSTIN on your account.</strong> If you want to claim input tax credit, add your GSTIN in My Account before you pay. It cannot be changed afterwards."));
       var pb = btn(payLabel(), function () { pay(pb); }, "gold");
       c.appendChild(h("div", { class: "toolbar" }, pb, btn("My account", function () { A.go("account"); })));
@@ -202,7 +246,7 @@
     if (st.offline) main.appendChild(A.notice("warn", "You are offline. Showing your last saved account details."));
     var saveBtn = btn("Save changes", function () {
       clearErr(["a_name", "a_address", "a_gstin", "a_mobile", "a_est"]); if (!checkProfile("a_", false)) return; busy(saveBtn, true);
-      var b = profileBody("a_"); b.token = st.token; call("epfo.profile_save", b).then(function (acc) { st.account = acc; save(); refreshHeader(); A.render(); A.toast("Account details saved.", "ok"); }, function (e) { busy(saveBtn, false, "Save changes"); if (e.code === "EP-ACC-014") bad("a_gstin", e.message); else fail(e); });
+      var b = profileBody("a_"); b.token = st.token; call("epfo.profile_save", b).then(function (acc) { return setAccount(acc).then(function () { refreshHeader(); A.render(); A.toast("Account details saved.", "ok"); }); }, function (e) { busy(saveBtn, false, "Save changes"); if (e.code === "EP-ACC-014") bad("a_gstin", e.message); else fail(e); });
     }, "primary");
     main.appendChild(h("div", { class: "card" }, h("h3", { text: "Establishment details" }), h("div", { class: "form" },
       field("a_name", "Employer / establishment name", { wide: true, value: a.name }), field("a_address", "Address", { wide: true, area: true, value: a.address }),
@@ -210,7 +254,7 @@
       field("a_est", "EPF establishment code", { upper: true, max: 20, value: a.est_code }), field("a_mobile", "Mobile number", { type: "tel", max: 14, value: a.mobile }),
       field("a_email", "E-mail (sign-in ID)", { type: "email", value: a.email, readonly: true })), h("div", { class: "toolbar" }, saveBtn)));
     var act = h("div", { class: "card" }, h("h3", { text: "Generate EPFO TXT" }));
-    if (a.paid) {
+    if (paid()) {
       act.appendChild(h("div", { class: "banner ok" }, h("strong", { text: "Active until " + fdate(a.paid_until) + " (" + Math.max(daysLeft(), 0) + " day" + (daysLeft() === 1 ? "" : "s") + " left). " }), "Last payment " + new Date(a.paid_on).toLocaleDateString("en-IN") + (a.payment_id ? ", payment ID " + a.payment_id : "") + ". Receipts are e-mailed to " + a.email + "."));
       var tb = h("div", { class: "toolbar" }, btn("Go to Generate EPFO TXT", function () { A.go("generate"); }, "gold"));
       if (daysLeft() <= 7) { var rb = btn(payLabel(), function () { pay(rb); }); tb.appendChild(rb); }
@@ -218,6 +262,14 @@
       act.appendChild(h("p", { class: "small muted", text: "The subscription is prepaid for one month and does not renew automatically. Renewal opens 7 days before the end date. A new payment adds a month after the current end date." }));
     } else { act.appendChild(h("p", { text: a.ever_paid ? "Your subscription ended on " + fdate(a.paid_until) + ". Your employee data on this device is untouched." : "No active subscription." })); act.appendChild(priceTable(price())); var pb = btn(payLabel(), function () { pay(pb); }, "gold"); act.appendChild(h("div", { class: "toolbar" }, pb)); act.appendChild(h("p", { class: "small muted", text: "Secure payment by Razorpay. If money is deducted but the subscription does not start, write to info@techmincsc.in with the payment ID. See Refund and cancellation in the Help menu." })); }
     main.appendChild(act);
+    var logBox = h("div", { class: "card" }, h("h3", { text: "Activity log" }), h("p", { class: "small muted", text: "Every action you take while signed in is recorded here and with Techmin: sign-ins, pages opened, imports, deletions, downloads, settings changes and payments. Only counts and file names are recorded, never employee details." }), h("div", { id: "actlog", class: "muted", text: "Loading…" }));
+    main.appendChild(logBox);
+    call("epfo.audit_list", { token: st.token, limit: 60 }).then(function (r) {
+      var box = document.getElementById("actlog"); if (!box) return; box.className = ""; box.textContent = "";
+      box.appendChild(h("p", null, h("strong", { text: "EPFO TXT downloads: " + r.downloads }), r.last_download ? "  (last on " + new Date(r.last_download).toLocaleString("en-IN") + ")" : "", "  ·  " + r.total + " activities recorded"));
+      var rows = r.rows.map(function (x) { return h("tr", null, h("td", { class: "nw", text: new Date(x.time).toLocaleString("en-IN") }), h("td", { text: x.event.replace(/_/g, " ") }), h("td", { text: x.detail })); });
+      box.appendChild(h("div", { class: "tablewrap", style: "max-height:320px;overflow:auto" }, h("table", { class: "grid" }, h("thead", null, h("tr", null, h("th", { text: "When" }), h("th", { text: "Activity" }), h("th", { text: "Detail" }))), h("tbody", null, rows.length ? rows : h("tr", null, h("td", { colspan: 3, text: "Nothing recorded yet." }))))));
+    }, function (e) { var box = document.getElementById("actlog"); if (box) box.textContent = (e && e.message) || "The log could not be loaded."; });
     main.appendChild(h("div", { class: "card" }, h("h3", { text: "Session" }), h("p", { class: "small muted", text: "Signed in as " + a.email + ". Your member data stays only in this browser." }), h("div", { class: "toolbar" }, btn("Sign out", function () { signOut(); A.go("dashboard"); }, "danger"))));
   }
 
@@ -232,6 +284,6 @@
   function mountHeader() { refreshHeader(); }
 
   load();
-  window.EPACC = { enabled: enabled, signedIn: signedIn, allowed: allowed, until: until, daysLeft: daysLeft, fdate: fdate, gateCard: gateCard, pageAccount: pageAccount, mountHeader: mountHeader, refresh: refresh, openAuth: openAuth, account: function () { return st.account; }, price: price };
+  window.EPACC = { enabled: enabled, signedIn: signedIn, allowed: allowed, audit: audit, authorize: authorize, downloadDone: downloadDone, until: until, daysLeft: daysLeft, fdate: fdate, gateCard: gateCard, pageAccount: pageAccount, mountHeader: mountHeader, refresh: refresh, openAuth: openAuth, account: function () { return st.account; }, price: price };
   if (enabled() && st.token) setTimeout(refresh, 800);
 })();

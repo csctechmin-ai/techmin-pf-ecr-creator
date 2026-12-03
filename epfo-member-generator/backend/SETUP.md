@@ -12,21 +12,32 @@ The service (`Code.gs`) is a Google Apps Script web app. It stores employer acco
    | `RAZORPAY_KEY_ID` | Razorpay key id (use the `rzp_test_` key first) |
    | `RAZORPAY_KEY_SECRET` | Razorpay key secret |
    | `OWNER_EMAIL` | optional; defaults to vinodnkunni@gmail.com (registrations are copied here) |
-   | `SELLER_NAME`, `SELLER_GSTIN`, `SELLER_ADDRESS` | optional; printed on invoices (defaults: Techmin HR Solutions, 32AEQPV4581H1ZZ, Aluva address) |
-   | `SELLER_SAC` | the SAC code your CA advises; printed on invoices when set |
+   | `SELLER_NAME`, `SELLER_GSTIN`, `SELLER_ADDRESS` | optional; printed on the payment receipt (defaults: Techmin HR Solutions, 32AEQPV4581H1ZZ, Aluva address) |
+   | `SIGN_PRIVATE_KEY` | **required.** The private signing key (PEM, PKCS#8). See step 1A |
 4. Run the `setup` function once and accept the permissions (Sheets, Mail, external requests, triggers). It creates the sheet with the tabs Accounts, Payments, Sessions and Log, and a daily trigger (`dailyReminders`, about 9 am) that e-mails renewal reminders 5 days before a subscription ends. Running `setup` again after updating `Code.gs` adds any new columns.
+
+## 1A. Make the signing keys (once)
+The service signs each subscription statement and download ticket; the tool checks them with the matching public key. On any computer with OpenSSL:
+
+```
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out epfo_sign_private.pem
+openssl pkey -in epfo_sign_private.pem -pubout -outform DER | base64 -w0 > epfo_sign_public.b64
+```
+- Paste the whole content of `epfo_sign_private.pem` (including the BEGIN/END lines) into the script property `SIGN_PRIVATE_KEY`. Never put it in the repository or send it to anyone.
+- Put the single line from `epfo_sign_public.b64` into `pub` in `config.js` (step 3). It is public and safe to commit.
+- If either key is missing the paid feature stays locked (error EP-SEC-001). That is intended.
 
 ## 2. Deploy
 Deploy → New deployment → Web app. Execute as **Me**, access **Anyone**. Copy the `/exec` URL.
 
 ## 3. Connect the tool
 Put the URL in `epfo-member-generator/config.js`:
-`window.EPCFG = { api: "https://script.google.com/macros/s/…/exec", product: "EPFO_MEMBER_GENERATOR", base: 149, gstPercent: 18 };`
+`window.EPCFG = { api: "https://script.google.com/macros/s/…/exec", pub: "<contents of epfo_sign_public.b64>", product: "EPFO_MEMBER_GENERATOR", base: 149, gstPercent: 18 };`
 Commit and push. While `api` is empty the tool runs without registration or payment.
 
 ## 4. Connect the Techmin console
 Open the console → **EPFO Member Generator → Employers & payments**, paste the same `/exec` URL and the `ADMIN_KEY`.
-The tab lists registrations and payments, downloads CSV, marks a manual payment paid (with a UTR), disables or enables an account and resends a receipt.
+The tab lists registrations, subscription end dates, TXT download counts and payments, downloads CSV, adds a month after a manual payment (with a UTR), disables or enables an account, resends a receipt and shows the activity (audit) log per employer or for all, with CSV download.
 
 ## 5. Test before going live
 Use the Razorpay test key: register with a test e-mail, pay with a Razorpay test card/UPI, check the receipt e-mail and the console. Then replace the two Razorpay properties with the live key and the new deployment version.
@@ -34,8 +45,9 @@ Use the Razorpay test key: register with a test e-mail, pay with a Razorpay test
 ## Notes
 - Model: prepaid, one month per payment, no auto-debit. A payment while the period is running adds a month after the current end date; renewal opens 7 days before the end (`RENEW_WINDOW_DAYS`). Constants at the top of `Code.gs`: `BASE_RUPEES`, `GST_PERCENT`, `PERIOD_MONTHS`, `REMIND_DAYS`.
 - Price: Rs 149 + GST 18% = 175.82, rounded to Rs 176 a month.
-- Invoices are e-mailed as "Tax invoice / receipt" with CGST+SGST when the customer GSTIN starts with 32 (Kerala), IGST otherwise. Have your CA confirm the format and SAC.
-- The policies in the Help menu (Terms, Refund, Privacy, Security, Support) are written as a starting point. Have your lawyer review them, and fill in the name of the Grievance Officer. Change `BASE_RUPEES` / `GST_PERCENT` in `Code.gs` and `config.js` together.
+- The software sends a **payment receipt** (with the registration details), not a GST tax invoice. Issue GST tax invoices from your accounting software when a customer asks.
+- The policies in the Help menu (Terms, Refund, Privacy, Security, Support) are written as a starting point. Have your lawyer review them. The Grievance Officer shown is Soumya VM, Office Manager, Techmin Wealth Partners. Change `BASE_RUPEES` / `GST_PERCENT` in `Code.gs` and `config.js` together.
 - After editing `Code.gs`, use Deploy → Manage deployments → Edit → New version so the URL stays the same.
-- Gating is applied in the browser, because employee processing is local. It stops casual use, not a determined developer.
+- Security model: the subscription is a signed statement (RSA-SHA256) checked in the browser, and each TXT build needs a signed single-use ticket from the service, which also counts and logs the download. Because the file is built in the browser from local data, a person who rewrites the page code on their own device could still skip the checks; the Terms forbid it and the activity log helps detect it.
+- The Audit sheet is the activity log (kept 3 years per the Privacy policy). Archive old rows from time to time.
 - Mail quota: a consumer Google account can send about 100 e-mails a day (Workspace about 1,500).

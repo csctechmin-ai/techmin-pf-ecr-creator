@@ -1,11 +1,11 @@
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto');
-const mails=[];const props={ADMIN_KEY:'adm1n',RAZORPAY_KEY_ID:'rzp_test_x',RAZORPAY_KEY_SECRET:'sekret'};
+const mails=[];const KP=crypto.generateKeyPairSync('rsa',{modulusLength:2048});const props={ADMIN_KEY:'adm1n',RAZORPAY_KEY_ID:'rzp_test_x',RAZORPAY_KEY_SECRET:'sekret',SIGN_PRIVATE_KEY:KP.privateKey.export({type:'pkcs8',format:'pem'})};const cache={};
 const store={};let sheetSeq=0;
 function mkSheet(name){const rows=[];return{name,rows,appendRow(r){rows.push(r.slice())},getDataRange(){return{getValues:()=>rows.map(r=>r.slice())}},getLastColumn(){return Math.max(0,...rows.map(r=>r.length))},getRange(r,c,nr,nc){return{setValue(v){while(rows.length<r)rows.push([]);rows[r-1][c-1]=v},getValues(){return[(rows[r-1]||[]).slice(c-1,c-1+nc)]}}},deleteRow(n){rows.splice(n-1,1)},setFrozenRows(){}}}
 const ss={sheets:{},getSheetByName(n){return this.sheets[n]||null},insertSheet(n){return this.sheets[n]=mkSheet(n)},getId:()=>'sid',getUrl:()=>'u'};
 let fetchLog=[];let payStatus='captured',payAmount=17600,payOrder=null;
 const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encodeURIComponent,parseInt,
- Logger:{log(){}},ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyDays:()=>({atHour:()=>({create(){}})})})})},
+ Logger:{log(){}},CacheService:{getScriptCache:()=>({get:k=>cache[k]===undefined?null:cache[k],put:(k,v)=>{cache[k]=v},remove:k=>{delete cache[k]}})},ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyDays:()=>({atHour:()=>({create(){}})})})})},
  SpreadsheetApp:{create:()=>ss,openById:()=>ss},
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]===undefined?null:props[k],setProperty:(k,v)=>{props[k]=v}})},
  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
@@ -13,7 +13,7 @@ const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encode
  ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({s,setMimeType(){return this},getContent(){return s}})},
  Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(a,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),
   computeHmacSha256Signature:(v,k)=>[...crypto.createHmac('sha256',k).update(v).digest()].map(b=>b>127?b-256:b),
-  getUuid:()=>crypto.randomUUID(),base64Encode:s=>Buffer.from(s).toString('base64'),formatDate:(d)=>d.toISOString()},
+  computeRsaSha256Signature:(v,k)=>[...crypto.sign('sha256',Buffer.from(v),k)].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID(),base64Encode:s=>Buffer.from(s).toString('base64'),formatDate:(d)=>d.toISOString()},
  UrlFetchApp:{fetch(u,o){fetchLog.push(u);if(u.endsWith('/orders')){const b=JSON.parse(o.payload);ctx.lastOrder='order_'+Math.random().toString(36).slice(2,8);payOrder=ctx.lastOrder;return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:ctx.lastOrder,amount:b.amount})}}
   return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:'pay_1',order_id:payOrder,amount:payAmount,status:payStatus,method:'upi'})}}}
 };
@@ -44,7 +44,7 @@ payAmount=100;let sig=crypto.createHmac('sha256','sekret').update(oid+'|pay_1').
 r=call({action:'epfo.pay_confirm',token:tok2,order_id:oid,payment_id:'pay_1',signature:sig});t('amount mismatch',!r.ok&&r.error.code==='EP-PAY-006');
 payAmount=17600;
 r=call({action:'epfo.pay_confirm',token:tok2,order_id:oid,payment_id:'pay_1',signature:sig});t('pay confirm',r.ok&&r.data.paid===true);
-const rec=mails.filter(m=>/receipt EPFO/.test(m.subject));t('receipts mailed to both',rec.length>=1&&mails.some(m=>m.to==='vinodnkunni@gmail.com'&&/payment received/.test(m.subject)&&/KRKCH0012345000/.test(m.body))&&/Total paid:     Rs 176.00/.test(rec[0].body)&&/Round off:     Rs 0.18/.test(rec[0].body)&&/EPFO\/2026-27\/0001/.test(rec[0].body));t('receipt has CGST/SGST for Kerala GSTIN and the period',/CGST @9%: Rs 13.41/.test(rec[0].body)&&/Service period:/.test(rec[0].body)&&/TAX INVOICE/.test(rec[0].body));
+const rec=mails.filter(m=>/receipt EPFO/.test(m.subject));t('receipts mailed to both',rec.length>=1&&mails.some(m=>m.to==='vinodnkunni@gmail.com'&&/payment received/.test(m.subject)&&/KRKCH0012345000/.test(m.body))&&/Total received:    Rs 176.00/.test(rec[0].body)&&/Round off:         Rs 0.18/.test(rec[0].body)&&/EPFO\/2026-27\/0001/.test(rec[0].body));t('receipt lists registration details, not an invoice',/PAYMENT RECEIPT/.test(rec[0].body)&&!/TAX INVOICE/i.test(rec[0].body.replace('not a GST tax invoice',''))&&/Sunrise Traders/.test(rec[0].body)&&/Aluva/.test(rec[0].body)&&/32ABCDE1234F1Z5/.test(rec[0].body)&&/KRKCH0012345000/.test(rec[0].body)&&/9876543210/.test(rec[0].body)&&/owner@example.com/.test(rec[0].body)&&/Service period:/.test(rec[0].body));
 r=call({action:'epfo.order',token:tok2});t('no early second order',!r.ok&&r.error.code==='EP-PAY-002');
 r=call({action:'epfo.profile_save',token:tok2,...prof,gstin:''});t('gstin locked after payment',!r.ok&&r.error.code==='EP-ACC-014');
 // forgot / reset
@@ -67,6 +67,25 @@ r=call({action:'admin.epfo_list',key:'nope'});t('admin key',!r.ok&&r.error.code=
  r=call({action:'epfo.pay_confirm',token:tokR,order_id:oid2,payment_id:'pay_2',signature:sig2});t('same payment not counted twice',r.ok&&new Date(acc.rows[row][iu]).getTime()===after.getTime());
  acc.rows[row][iu]=new Date(Date.now()-864e5).toISOString();r=call({action:'epfo.me',token:tokR});t('expired -> not paid',r.ok&&r.data.paid===false&&r.data.ever_paid===true);
  acc.rows[row][iu]=after.toISOString();}
+{ // entitlement, tickets, audit
+ const verify=(o)=>crypto.verify('sha256',Buffer.from(o.payload),KP.publicKey,Buffer.from(o.sig,'base64'));
+ r=call({action:'epfo.me',token:tokR});const ent=r.data.ent;t('entitlement is signed and verifies',ent&&verify(ent)&&JSON.parse(ent.payload).email==='owner@example.com');
+ t('tampered entitlement fails',!verify({payload:ent.payload.replace('"until":"','"until":"9'),sig:ent.sig}));
+ r=call({action:'epfo.download_begin',token:tokR,records:15,layout:'portal',kind:'txt'});t('ticket issued and signed',r.ok&&verify(r.data)&&JSON.parse(r.data.payload).k==='ticket');const tk=JSON.parse(r.data.payload);
+ r=call({action:'epfo.download_done',token:tokR,nonce:tk.nonce,file:'EPFOMEMBER.txt',records:15,bytes:3200});t('download counted',r.ok&&r.data.downloads===1);
+ r=call({action:'epfo.download_done',token:tokR,nonce:tk.nonce,file:'EPFOMEMBER.txt',records:15,bytes:3200});t('ticket is single use',!r.ok&&r.error.code==='EP-SEC-003');
+ r=call({action:'epfo.download_done',token:tokR,nonce:'nope'});t('forged ticket refused',!r.ok&&r.error.code==='EP-SEC-003');
+ r=call({action:'epfo.download_begin',token:tokR,records:3,kind:'preview'});const tp=JSON.parse(r.data.payload);r=call({action:'epfo.download_done',token:tokR,nonce:tp.nonce});t('preview ticket cannot count as download',!r.ok);
+ r=call({action:'epfo.audit',token:tokR,ver:'1.1.0',agent:'UA',events:[{e:'page_view',d:'register',t:Date.now()},{e:'member_delete',d:'2 record(s) 123456789012',t:Date.now()},{e:'evil_event',d:'x',t:Date.now()},{e:'pdf_download',d:'EPFO_Employees.pdf',t:Date.now()}]});t('audit stores whitelisted events only',r.ok&&r.data.stored===3);
+ const al=ss.sheets.Audit.rows;t('audit sanitises long digit runs',al.some(x=>x[2]==='member_delete'&&!/\d{9}/.test(x[3])&&/2 record/.test(x[3])));
+ t('audit has server events',['login','txt_download','payment_success','txt_download_authorised'].every(e=>al.some(x=>x[2]===e)));
+ r=call({action:'epfo.audit_list',token:tokR});t('own audit list',r.ok&&r.data.downloads===1&&r.data.rows.length>5&&r.data.rows[0].time>=r.data.rows[r.data.rows.length-1].time);
+ r=call({action:'admin.epfo_audit',key:'adm1n',email:'owner@example.com',event:'txt_download'});t('admin audit filter',r.ok&&r.data.rows.length===1&&/download no. 1/.test(r.data.rows[0].detail));
+ r=call({action:'admin.epfo_audit',key:'bad'});t('admin audit needs key',!r.ok);
+ const accRow=ss.sheets.Accounts.rows[ss.sheets.Accounts.rows.findIndex((x,i)=>i&&x[0]==='owner@example.com')],hd2=ss.sheets.Accounts.rows[0],iu2=hd2.indexOf('paid_until'),keep=accRow[iu2];
+ accRow[iu2]=new Date(Date.now()-864e5).toISOString();r=call({action:'epfo.download_begin',token:tokR,records:1,kind:'txt'});t('no ticket when subscription ended',!r.ok&&r.error.code==='EP-PAY-010');accRow[iu2]=keep;
+ delete props.SIGN_PRIVATE_KEY;r=call({action:'epfo.download_begin',token:tokR,records:1,kind:'txt'});t('fails closed without a signing key',!r.ok&&r.error.code==='EP-SEC-001');r=call({action:'epfo.me',token:tokR});t('no entitlement without key',r.ok&&r.data.ent===null);props.SIGN_PRIVATE_KEY=KP.privateKey.export({type:'pkcs8',format:'pem'});
+}
 r=call({action:'admin.epfo_list',key:'adm1n'});t('admin list',r.ok&&r.data.summary.registered===1&&r.data.summary.paid===1&&r.data.summary.revenue===352&&r.data.payments.length===2&&!('pw_hash' in r.data.accounts[0]));
 r=call({action:'epfo.register',...prof,email:'b@example.com',name:'Beta Stores'});const c2=/is (\d{6})/.exec(mails.filter(m=>m.to==='b@example.com').pop().body)[1];
 call({action:'epfo.verify',email:'b@example.com',code:c2,password:'passw0rd1'});

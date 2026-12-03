@@ -61,13 +61,14 @@
   function readAll(store) { return new Promise(function (res, rej) { var rq = DB.transaction(store, "readonly").objectStore(store).getAll(); rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { rej(rq.error); }; }); }
   function done(ok) { if (ok) { S.kv.lastSaved = Date.now(); if (--pending <= 0) { pending = 0; setStatus("saved"); } } else { pending = Math.max(0, pending - 1); setStatus("failed"); toast("Could not save to this browser's storage. Download a backup now.", "error", "EP-DB-003"); } }
   function persistKV(key, value) { S.kv[key] = value; if (!DB) return Promise.resolve(); pending++; setStatus("saving"); return tx("kv", "readwrite", function (t) { t.objectStore("kv").put({ key: key, value: value }); }).then(function () { done(true); }, function () { done(false); }); }
-  function persistMember(m) { m.updated = Date.now(); S.members.set(m.id, m); S.val = null; if (!DB) return Promise.resolve(); pending++; setStatus("saving"); return tx("members", "readwrite", function (t) { t.objectStore("members").put(m); }).then(function () { return persistKV("lastSavedAt", Date.now()); }).then(function () { done(true); }, function () { done(false); }); }
+  function persistMember(m) { au(S.members.has(m.id) ? "member_edit" : "member_add", "1 record"); m.updated = Date.now(); S.members.set(m.id, m); S.val = null; if (!DB) return Promise.resolve(); pending++; setStatus("saving"); return tx("members", "readwrite", function (t) { t.objectStore("members").put(m); }).then(function () { return persistKV("lastSavedAt", Date.now()); }).then(function () { done(true); }, function () { done(false); }); }
   function persistMany(arr, deleteIds) {
+    if (deleteIds && deleteIds.length) au("member_delete", deleteIds.length + " record(s)");
     arr.forEach(function (m) { S.members.set(m.id, m); }); (deleteIds || []).forEach(function (id) { S.members.delete(id); }); S.val = null;
     if (!DB) return Promise.resolve(); pending++; setStatus("saving");
     return tx("members", "readwrite", function (t) { var st = t.objectStore("members"); arr.forEach(function (m) { st.put(m); }); (deleteIds || []).forEach(function (id) { st.delete(id); }); }).then(function () { done(true); }, function () { done(false); });
   }
-  function clearMembers() { S.members.clear(); S.val = null; pending++; setStatus("saving"); return tx("members", "readwrite", function (t) { t.objectStore("members").clear(); }).then(function () { done(true); }, function () { done(false); }); }
+  function clearMembers() { au("member_clear_all", S.members.size + " record(s)"); S.members.clear(); S.val = null; pending++; setStatus("saving"); return tx("members", "readwrite", function (t) { t.objectStore("members").clear(); }).then(function () { done(true); }, function () { done(false); }); }
   function snapshotPrev() { var arr = Array.from(S.members.values()); return persistKV("prevSnapshot", { at: Date.now(), count: arr.length, members: arr }); }
   function newMember(d) { var m = { id: uid(), created: Date.now(), updated: Date.now(), d: EP.normalise(d || {}) }; return m; }
 
@@ -101,13 +102,18 @@
     document.body.appendChild(back); var f = m.querySelector("input,select,textarea,.modal-foot .btn"); if (f) f.focus(); return close;
   }
   function confirmBox(title, text, okLabel, onOk, danger) { modal(title, h("p", { text: text }), [{ label: "Cancel" }, { label: okLabel, cls: danger ? "danger" : "primary", onclick: function () { onOk(); } }]); }
-  function download(name, mime, data) { var blob = data instanceof Blob ? data : new Blob([data], { type: mime }), a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
+  function au(e, d) { try { if (window.EPACC) window.EPACC.audit(e, d); } catch (x) { /* the activity log must never stop work */ } }
+  function auditDownload(name, size) {
+    var n = String(name), kind = /Backup/i.test(n) ? "backup_download" : /EPFO_Employees.*\.pdf$/i.test(n) ? "pdf_download" : /form.*\.pdf$/i.test(n) ? "form_pdf_download" : /Validation_Report/i.test(n) ? "report_download" : /sample/i.test(n) ? "sample_download" : /template/i.test(n) ? "template_download" : /\.json$/i.test(n) ? "json_download" : /\.xlsx$/i.test(n) ? "xlsx_download" : "";
+    if (kind) au(kind, n + (size ? ", " + size + " bytes" : ""));
+  }
+  function download(name, mime, data) { auditDownload(name, data && (data.size || data.length)); var blob = data instanceof Blob ? data : new Blob([data], { type: mime }), a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
   function readFile(file, asText) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; asText ? r.readAsText(file) : r.readAsArrayBuffer(file); }); }
   function guard(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) { toast("Something went wrong: " + (e && e.message ? e.message : e), "error", "EP-APP-001"); } }; }
 
   /* ================= navigation ================= */
   var PAGES = [["dashboard", "Dashboard"], ["add", "Add Member"], ["register", "Member Register"], ["excel", "Excel Import"], ["json", "JSON Import"], ["txt", "TXT Import"], ["validation", "Validation Centre"], ["generate", "Generate EPFO TXT"], ["templates", "Templates"], ["backup", "Backup & Restore"], ["account", "My Account"], ["settings", "Settings"], ["help", "Help & Instructions"]];
-  function go(page, opts) { opts = opts || {}; if (page === "add") { S.editId = opts.id || null; S.focusField = opts.field || null; if (!opts.keepDraft) { if (S.draft && S.draft.editId !== S.editId) S.draft = null; } } S.page = page; render(); window.scrollTo(0, 0); }
+  function go(page, opts) { opts = opts || {}; if (page === "add") { S.editId = opts.id || null; S.focusField = opts.field || null; if (!opts.keepDraft) { if (S.draft && S.draft.editId !== S.editId) S.draft = null; } } S.page = page; au("page_view", page); render(); window.scrollTo(0, 0); }
   function pageFn(p) { return { dashboard: pageDashboard, add: pageAdd, register: pageRegister, excel: pageExcel, json: pageJson, txt: pageTxt, validation: pageValidation, generate: pageGenerate, templates: pageTemplates, backup: pageBackup, account: function (m) { if (window.EPACC) window.EPACC.pageAccount(m); }, settings: pageSettings, help: pageHelp }[p]; }
   function statPill(st) { return h("span", { class: "pill " + (st === "green" ? "ok" : st === "amber" ? "warn" : "err"), text: st === "green" ? "Valid" : st === "amber" ? "Warning" : "Error" }); }
   function notice(kind, html) { return h("div", { class: "banner " + kind, html: html }); }
@@ -314,7 +320,7 @@
     var I = S.imp; if (!I) return; var take = I.items.filter(function (x) { return !(I.skipErr && x.status === "red"); }), skipped = I.items.length - take.length;
     if (!take.length) return toast("Nothing to import: every record has an error. Fix the file or untick the skip option.", "error");
     var ms = take.map(function (x) { return { id: uid(), created: Date.now(), updated: Date.now(), d: x.rec }; });
-    snapshotPrev().then(function () { return persistMany(ms); }).then(function () { S.imp = null; toast("Imported " + ms.length + " member(s)" + (skipped ? "; skipped " + skipped + " with errors" : "") + ". Saved automatically.", "ok"); go("register"); });
+    snapshotPrev().then(function () { return persistMany(ms); }).then(function () { au("import_" + (S.page === "excel" || S.page === "json" || S.page === "txt" ? S.page : "excel"), ms.length + " imported, " + skipped + " skipped"); S.imp = null; toast("Imported " + ms.length + " member(s)" + (skipped ? "; skipped " + skipped + " with errors" : "") + ". Saved automatically.", "ok"); go("register"); });
   }
   function dropArea(label, accept, onFile) {
     var inp = h("input", { type: "file", accept: accept, id: "imp_file", "aria-label": label }); inp.addEventListener("change", function () { if (inp.files && inp.files[0]) onFile(inp.files[0]); inp.value = ""; });
@@ -427,16 +433,30 @@
     main.appendChild(tools);
     main.appendChild(epfoNotice());
   }
+  function buildGuarded(set, kind) {
+    // With the account service on, every build of the TXT needs a ticket signed by the Techmin service (EP-SEC-xxx errors).
+    var acc = window.EPACC && window.EPACC.enabled() ? window.EPACC : null;
+    var make = function (tk) { var txt = EP.buildFile(set.map(function (m) { return m.d; }), cfg()); return { txt: txt, tk: tk }; };
+    if (!acc) return Promise.resolve(make(null));
+    return acc.authorize(set.length, (settings().profile || "portal"), kind).then(make);
+  }
   function previewTxt(set) {
     if (locked()) return;
-    var txt; try { txt = EP.buildFile(set.map(function (m) { return m.d; }), cfg()); } catch (e) { return toast("Could not build the file: " + e.message, "error", "EP-GEN-001"); }
-    var lines = txt.split(/\r?\n/).filter(function (l) { return l !== ""; }), bad = lines.filter(function (l) { return l.split(EP.DELIM).length !== 30; }).length;
-    modal("TXT preview", h("div", null, h("p", { text: lines.length + " line(s) including the header" + (settings().includeHeader ? "" : " (header off)") + ". Lines with other than 30 fields: " + bad + ". Showing the first 15 lines." }), h("pre", { style: "white-space:pre;overflow:auto;max-height:50vh;font-size:12px;background:var(--bg2);padding:8px;border-radius:6px", id: "txtprev", text: lines.slice(0, 15).join("\n") })), [{ label: "Close" }], { wide: true });
+    buildGuarded(set, "preview").then(function (r) {
+      var txt = r.txt, lines = txt.split(/\r?\n/).filter(function (l) { return l !== ""; }), bad = lines.filter(function (l) { return l.split(EP.DELIM).length !== 30; }).length;
+      modal("TXT preview", h("div", null, h("p", { text: lines.length + " line(s) including the header" + (settings().includeHeader ? "" : " (header off)") + ". Lines with other than 30 fields: " + bad + ". Showing the first 15 lines." }), h("pre", { style: "white-space:pre;overflow:auto;max-height:50vh;font-size:12px;background:var(--bg2);padding:8px;border-radius:6px", id: "txtprev", text: lines.slice(0, 15).join("\n") })), [{ label: "Close" }], { wide: true });
+    }, function (e) { if (e && e.code === "EP-PAY-010" && window.EPACC) window.EPACC.refresh(); toast((e && e.message) || "Could not build the file.", "error", e && e.code ? e.code : "EP-GEN-001"); });
   }
   function locked() { if (window.EPACC && !window.EPACC.allowed()) { toast("Subscribe to Generate EPFO TXT first (or renew if it has ended).", "error", "EP-PAY-010"); go("generate"); return true; } return false; }
   function downloadTxt(set, nWarn) {
     if (locked()) return;
-    function go2() { var txt; try { txt = EP.buildFile(set.map(function (m) { return m.d; }), cfg()); } catch (e) { return toast("Could not build the file: " + e.message, "error", "EP-GEN-001"); } download(fileName(), "text/plain;charset=utf-8", txt); toast("Downloaded " + fileName() + " with " + set.length + " member(s).", "ok"); }
+    function go2() {
+      buildGuarded(set, "txt").then(function (r) {
+        var name = fileName(), acc = window.EPACC && window.EPACC.enabled() ? window.EPACC : null;
+        var fin = acc ? acc.downloadDone(r.tk, name, set.length, new Blob([r.txt]).size) : Promise.resolve();
+        return fin.then(function () { download(name, "text/plain;charset=utf-8", r.txt); toast("Downloaded " + name + " with " + set.length + " member(s).", "ok"); });
+      }).catch(function (e) { if (e && e.code === "EP-PAY-010" && window.EPACC) window.EPACC.refresh(); toast((e && e.message) || "Could not build the file.", "error", e && e.code ? e.code : "EP-GEN-001"); });
+    }
     if (nWarn) confirmBox("Generate with warnings?", nWarn + " record(s) have warnings. Generate the file anyway?", "Generate", go2); else go2();
   }
   function jsonDoc(set) { return { application: "Techmin HR Solutions", format: "EPFO_MEMBER_REGISTRATION", version: "1.0", members: set.map(function (m) { var o = {}; EP.FIELDS.concat(EP.EXTRA).forEach(function (f) { o[f] = m.d[f]; }); return o; }) }; }
@@ -491,7 +511,7 @@
     modal("Restore backup", ask, [{ label: "Cancel" }, { label: "Merge", onclick: function () { run(false); } }, { label: "Replace", cls: "danger", onclick: function () { run(true); } }]);
     function run(replace) {
       var ms = (doc.members || []).filter(function (m) { return m && m.d; }).map(function (m) { return { id: replace && m.id ? m.id : uid(), created: m.created || Date.now(), updated: Date.now(), d: EP.normalise(m.d) }; });
-      snapshotPrev().then(function () { return replace ? clearMembers() : null; }).then(function () { return persistMany(ms); }).then(function () { if (doc.settings && replace) return persistKV("settings", doc.settings); }).then(function () { if (doc.codeLists) return persistKV("codeLists", doc.codeLists); }).then(function () { toast("Restored " + ms.length + " member(s).", "ok"); go("register"); });
+      snapshotPrev().then(function () { return replace ? clearMembers() : null; }).then(function () { return persistMany(ms); }).then(function () { if (doc.settings && replace) return persistKV("settings", doc.settings); }).then(function () { if (doc.codeLists) return persistKV("codeLists", doc.codeLists); }).then(function () { au("backup_restore", ms.length + " record(s), " + (replace ? "replace" : "merge")); toast("Restored " + ms.length + " member(s).", "ok"); go("register"); });
     }
   }
   function pageBackup(main) {
@@ -511,14 +531,14 @@
         applyBackup(o);
       });
     });
-    main.appendChild(h("div", { class: "card" }, h("h2", { text: "Restore" }), h("div", { class: "fld" }, h("label", { for: "bk_file", text: "Import Backup (.json)" }), inp), h("div", { class: "toolbar" }, btn("Restore Previous Data", function () { if (!prev) return toast("There is no earlier copy yet. One is kept before every import, restore or deletion.", "info"); confirmBox("Restore previous data", "Restore the copy made on " + new Date(prev.at).toLocaleString("en-IN") + " with " + prev.count + " member(s)? Your current records will be replaced.", "Restore", function () { clearMembers().then(function () { return persistMany(prev.members); }).then(function () { toast("Previous data restored.", "ok"); go("register"); }); }); }, "", prev ? {} : { title: "No earlier copy yet" }), h("span", { class: "small muted", text: prev ? "Earlier copy: " + prev.count + " member(s), " + new Date(prev.at).toLocaleString("en-IN") : "No earlier copy yet." }))));
+    main.appendChild(h("div", { class: "card" }, h("h2", { text: "Restore" }), h("div", { class: "fld" }, h("label", { for: "bk_file", text: "Import Backup (.json)" }), inp), h("div", { class: "toolbar" }, btn("Restore Previous Data", function () { au("restore_previous", ""); if (!prev) return toast("There is no earlier copy yet. One is kept before every import, restore or deletion.", "info"); confirmBox("Restore previous data", "Restore the copy made on " + new Date(prev.at).toLocaleString("en-IN") + " with " + prev.count + " member(s)? Your current records will be replaced.", "Restore", function () { clearMembers().then(function () { return persistMany(prev.members); }).then(function () { toast("Previous data restored.", "ok"); go("register"); }); }); }, "", prev ? {} : { title: "No earlier copy yet" }), h("span", { class: "small muted", text: prev ? "Earlier copy: " + prev.count + " member(s), " + new Date(prev.at).toLocaleString("en-IN") : "No earlier copy yet." }))));
     main.appendChild(h("div", { class: "card" }, h("h2", { text: "Clear all data" }), h("p", { text: "Deletes every member record from this browser. Settings are kept." }), btn("Clear All Data", function () { confirmBox("Clear all data", "Delete all " + S.members.size + " member records from this browser? A copy is kept for Restore Previous Data until you clear site data. Download a backup first if unsure.", "Clear all", function () { snapshotPrev().then(clearMembers).then(function () { S.draft = null; persistKV("draft", null); toast("All member records cleared.", "ok"); render(); }); }, true); }, "danger", S.members.size ? {} : { disabled: true })));
   }
 
   /* ================= settings ================= */
   function pageSettings(main) {
     var s = settings();
-    function save(k, v) { var n = Object.assign({}, settings()); n[k] = v; persistKV("settings", n); S.val = null; }
+    function save(k, v) { au("settings_change", k + " = " + (typeof v === "object" ? "(list)" : String(v).slice(0, 40))); var n = Object.assign({}, settings()); n[k] = v; persistKV("settings", n); S.val = null; }
     function chk(k, label, help) { var i = h("input", { type: "checkbox", id: "st_" + k }); i.checked = !!s[k]; i.addEventListener("change", function () { save(k, i.checked); toast("Setting saved.", "ok"); }); return h("div", { class: "fld chk wide" }, h("label", null, i, " " + label), help ? h("small", { text: help }) : null); }
     function sel(k, label, opts, help) { var i = h("select", { id: "st_" + k }, opts.map(function (o) { return h("option", { value: o[0], text: o[1] }); })); i.value = String(s[k]); i.addEventListener("change", function () { save(k, i.value); toast("Setting saved.", "ok"); }); return h("div", { class: "fld" }, h("label", { for: "st_" + k, text: label }), i, help ? h("small", { text: help }) : null); }
     function inp(k, label, help) { var i = h("input", { id: "st_" + k, value: s[k], maxlength: "60" }); i.addEventListener("change", function () { save(k, i.value.trim()); toast("Setting saved.", "ok"); }); return h("div", { class: "fld" }, h("label", { for: "st_" + k, text: label }), i, help ? h("small", { text: help }) : null); }
@@ -534,7 +554,7 @@
   }
 
   /* ================= help ================= */
-  function openDoc(which, anchor) {
+  function openDoc(which, anchor) { au("doc_open", which);
     if (!window.EPDOCS) return lazy("docs.js").then(function () { openDoc(which, anchor); }, function () { toast("The guide could not be loaded.", "error", "EP-LIB-002"); });
     var pages = [["guide", "User guide"], ["errors", "Error codes"], ["rules", "Rules and sources"], ["release", "Release notes"], ["terms", "Terms of service"], ["refund", "Refund & cancellation"], ["privacy", "Privacy policy"], ["security", "Security"], ["support", "Support & grievance"]];
     var body = h("div", null), cur = which;
@@ -595,7 +615,7 @@
     try { var th = localStorage.getItem("ep-theme"); if (th) document.documentElement.setAttribute("data-theme", th); } catch (e) {}
     shell();
     openDB().then(function () { return Promise.all([readAll("members"), readAll("kv")]); }).then(function (all) {
-      all[0].forEach(function (m) { S.members.set(m.id, m); }); all[1].forEach(function (x) { S.kv[x.key] = x.value; });
+      all[0].forEach(function (m) { S.members.set(m.id, m); }); all[1].forEach(function (x) { S.kv[x.key] = x.value; }); S.val = null;
       if (S.kv.draft && S.kv.draft.d) { S.draft = S.kv.draft; S.draft.dirty = true; if (S.draft.editId && !S.members.has(S.draft.editId)) S.draft = null; }
       S.ready = true; setStatus(S.members.size ? "saved" : "clean", S.members.size ? "Loaded " + S.members.size + " saved member(s)" : null); render();
       if (S.draft) toast("An unfinished member entry was found. Open Add Member to continue it.", "info");
