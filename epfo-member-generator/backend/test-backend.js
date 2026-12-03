@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto');
 const mails=[];const KP=crypto.generateKeyPairSync('rsa',{modulusLength:2048});const props={ADMIN_KEY:'adm1n',RAZORPAY_KEY_ID:'rzp_test_x',RAZORPAY_KEY_SECRET:'sekret',SIGN_PRIVATE_KEY:KP.privateKey.export({type:'pkcs8',format:'pem'})};const cache={};
 const store={};let sheetSeq=0;
-function mkSheet(name){const rows=[];return{name,rows,appendRow(r){rows.push(r.slice())},getDataRange(){return{getValues:()=>rows.map(r=>r.slice())}},getLastColumn(){return Math.max(0,...rows.map(r=>r.length))},getRange(r,c,nr,nc){return{setValue(v){while(rows.length<r)rows.push([]);rows[r-1][c-1]=v},getValues(){return[(rows[r-1]||[]).slice(c-1,c-1+nc)]}}},deleteRow(n){rows.splice(n-1,1)},setFrozenRows(){}}}
+function mkSheet(name){const rows=[];return{name,rows,appendRow(r){rows.push(r.slice())},getDataRange(){return{getValues:()=>rows.map(r=>r.slice())}},getLastColumn(){return Math.max(0,...rows.map(r=>r.length))},getLastRow(){return rows.length},getRange(r,c,nr,nc){nr=nr||1;nc=nc||1;return{setValue(v){while(rows.length<r)rows.push([]);rows[r-1][c-1]=v},setValues(a){for(let i=0;i<a.length;i++){while(rows.length<r+i)rows.push([]);for(let j=0;j<a[i].length;j++)rows[r-1+i][c-1+j]=a[i][j]}},getValue(){return(rows[r-1]||[])[c-1]},getValues(){const o=[];for(let i=0;i<nr;i++)o.push((rows[r-1+i]||[]).slice(c-1,c-1+nc));return o}}},deleteRow(n){rows.splice(n-1,1)},setFrozenRows(){}}}
 const ss={sheets:{},getSheetByName(n){return this.sheets[n]||null},insertSheet(n){return this.sheets[n]=mkSheet(n)},getId:()=>'sid',getUrl:()=>'u'};
 let fetchLog=[];let payStatus='captured',payAmount=17600,payOrder=null;
 const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encodeURIComponent,parseInt,
@@ -139,9 +139,65 @@ x=pt('tool.verify',{email:'anil@example.com',code:cp});const ptok=x.data&&x.data
 x=JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({action:'tool.me',product:'GSTR7_PREPARER',token:ptok})}}).getContent());t('tool: PF ECR token rejected by another tool',!x.ok);
 x=pt('tool.me',{token:ptok});t('tool: me',x.ok&&x.data.account.email==='anil@example.com');
 x=pt('tool.register',{...gp,accept:true,product:'NOPE'});t('tool: unknown product refused',!x.ok);
-x=g({action:'admin.tool_list',key:'adm1n'});t('tool: console lists all tools',x.ok&&x.data.users.some(u=>u.product==='PF_ECR_CREATOR'&&u.tool==='PF ECR File Creator')&&x.data.users.some(u=>u.product==='GSTR2B_RECONCILIATION')&&x.data.tools.length===8);
+x=g({action:'admin.tool_list',key:'adm1n'});t('tool: console lists all tools',x.ok&&x.data.users.some(u=>u.product==='PF_ECR_CREATOR'&&u.tool==='PF ECR File Creator')&&x.data.users.some(u=>u.product==='GSTR2B_RECONCILIATION')&&x.data.tools.length===10);
 delete props.SIGN_PRIVATE_KEY;g({action:'admin.gstr2b_status',key:'adm1n',email:'anil@example.com',status:'ACTIVE'});
 x=g({action:'gstr2b.login_start',email:'anil@example.com'});const c3=/is (\d{6})/.exec(mails.filter(m=>m.to==='anil@example.com').pop().body)[1];
 x=g({action:'gstr2b.login',email:'anil@example.com',code:c3});t('g2b: fails closed without a signing key',!x.ok&&x.error.code==='EP-SEC-001');
+}
+
+/* ---------- Paid reports: CMA Report Maker (Rs 399) and Project Report Generator (Rs 499) ---------- */
+{
+const R=(prod,b)=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(Object.assign({product:prod},b))}}).getContent());
+const CMA='CMA_REPORT_MAKER',PRJ='PROJECT_REPORT_GENERATOR';
+const up={name:'Meera Nair',firm:'Nair and Co',gstin:'',mobile:'9847011111',email:'Meera@Example.com',role:'Chartered Accountant',accept:true};
+props.SIGN_PRIVATE_KEY=KP.privateKey.export({type:'pkcs8',format:'pem'});
+let x=R(CMA,{action:'report.price'});t('rpt: CMA price 399 + 71.82 GST, round off 0.18, total 471',x.ok&&x.data.price.base===399&&x.data.price.gst===71.82&&x.data.price.round_off===0.18&&x.data.price.total===471);
+x=R(PRJ,{action:'report.price'});t('rpt: PRJ price 499 + 89.82 GST, total 589',x.ok&&x.data.price.base===499&&x.data.price.gst===89.82&&x.data.price.round_off===0.18&&x.data.price.total===589);
+x=R(CMA,{action:'tool.register',...up});t('rpt: register',x.ok);
+const own0=mails.filter(m=>m.to==='vinodnkunni@gmail.com'&&/CMA Report Maker registration/.test(m.subject));t('rpt: owner e-mailed with tool name',own0.length>=1&&/Tool: CMA Report Maker/.test(own0[0].body));
+let c=/is (\d{6})/.exec(mails.filter(m=>m.to==='meera@example.com').pop().body)[1];
+x=R(CMA,{action:'tool.verify',email:'meera@example.com',code:c});t('rpt: verify',x.ok&&x.data.token);const tk=x.data.token;
+t('rpt: welcome mail states the per-report price',/Rs 399 plus 18% GST/.test(mails.filter(m=>m.to==='meera@example.com'&&/Welcome/.test(m.subject)).pop().body));
+t('rpt: pass is for CMA only',JSON.parse(x.data.pass.payload).k==='CMA_REPORT_MAKER');
+x=R(PRJ,{action:'report.list',token:tk});t('rpt: CMA token does not work for PRJ',!x.ok);
+const data=JSON.stringify({cases:[{name:'Sunrise Bakery',rows:'x'.repeat(100000)}]});
+x=R(CMA,{action:'report.save',token:tk,business:'Sunrise Bakery',proprietor:'Ravi Kumar',title:'FY 2026-27 CMA',data});t('rpt: save creates a draft',x.ok&&x.data.created&&x.data.report.status==='DRAFT'&&x.data.report.version===1);const id=x.data.report.id;
+x=R(CMA,{action:'report.get',token:tk,id});t('rpt: data returns intact after chunking',x.ok&&x.data.data===data&&x.data.report.business==='Sunrise Bakery');
+t('rpt: 100k chars stored in 3 chunks',ctx.sheet_('ReportData').getLastRow()-1===3);
+x=R(CMA,{action:'report.save',token:tk,id,business:'Sunrise Bakery',proprietor:'Ravi Kumar',title:'FY 2026-27 CMA v2',data:data.replace('Sunrise','Sunrise ')});t('rpt: edit bumps version and edit count',x.ok&&!x.data.created&&x.data.report.version===2&&x.data.report.edits===1);
+x=R(CMA,{action:'report.save',token:tk,id,business:'Other Bakery',proprietor:'Ravi Kumar',data});t('rpt: business name is locked',!x.ok&&x.error.code==='RP-LOCK-001');
+x=R(CMA,{action:'report.save',token:tk,id,business:'Sunrise Bakery',proprietor:'Someone Else',data});t('rpt: proprietor name is locked',!x.ok&&x.error.code==='RP-LOCK-001');
+x=R(CMA,{action:'report.save',token:tk,id,business:'sunrise bakery',proprietor:'ravi kumar',data,base_version:1});t('rpt: stale version refused',!x.ok&&x.error.code==='RP-REP-005');
+x=R(CMA,{action:'report.download',token:tk,id,kind:'pdf'});t('rpt: download refused until paid',!x.ok&&x.error.code==='RP-PAY-010');
+x=R(CMA,{action:'report.order',token:tk,id});t('rpt: order for Rs 471',x.ok&&x.data.amount===47100&&x.data.price.total===471);const oid=x.data.order_id;payAmount=47100;
+x=R(CMA,{action:'report.pay_confirm',token:tk,id,order_id:oid,payment_id:'pay_r1',signature:'bad'});t('rpt: bad signature refused',!x.ok&&x.error.code==='RP-PAY-005');
+const sg=crypto.createHmac('sha256','sekret').update(oid+'|pay_r1').digest('hex');
+x=R(CMA,{action:'report.pay_confirm',token:tk,id,order_id:oid,payment_id:'pay_r1',signature:sg});t('rpt: payment confirmed, receipt CMA/..',x.ok&&x.data.report.status==='PAID'&&/^CMA\/\d{4}-\d{2}\/0001$/.test(x.data.receipt_no));
+t('rpt: receipt e-mailed to user and owner',mails.some(m=>m.to==='meera@example.com'&&/Payment receipt CMA\//.test(m.subject)&&/Rs 471.00/.test(m.body))&&mails.some(m=>m.to==='vinodnkunni@gmail.com'&&/CMA Report Maker payment received/.test(m.subject)));
+x=R(CMA,{action:'report.pay_confirm',token:tk,id,order_id:oid,payment_id:'pay_r1',signature:sg});t('rpt: confirm is idempotent',x.ok&&x.data.report.status==='PAID');
+x=R(CMA,{action:'report.download',token:tk,id,kind:'pdf'});t('rpt: paid report downloads, count 1, signed pass',x.ok&&x.data.downloads===1&&crypto.verify('sha256',Buffer.from(x.data.pass.payload),KP.publicKey,Buffer.from(x.data.pass.sig,'base64')));
+x=R(CMA,{action:'report.download',token:tk,id,kind:'xlsx'});t('rpt: second download counted',x.ok&&x.data.downloads===2);
+x=R(CMA,{action:'report.download',token:tk,id,kind:'exe'});t('rpt: unknown download type refused',!x.ok&&x.error.code==='RP-DL-001');
+x=R(CMA,{action:'report.save',token:tk,id,business:'Sunrise Bakery',proprietor:'Ravi Kumar',data:data+' '});t('rpt: paid report can still be edited and downloaded again free',x.ok&&R(CMA,{action:'report.download',token:tk,id,kind:'pdf'}).data.downloads===3);
+x=R(CMA,{action:'report.delete',token:tk,id});t('rpt: paid report cannot be deleted',!x.ok&&x.error.code==='RP-REP-006');
+x=R(CMA,{action:'report.save',token:tk,business:'Temp Co',proprietor:'Temp P',data:'{}'});const tid=x.data.report.id;
+x=R(CMA,{action:'report.delete',token:tk,id:tid});t('rpt: unpaid report can be deleted',x.ok&&R(CMA,{action:'report.list',token:tk}).data.reports.length===1);
+x=R(CMA,{action:'report.events',token:tk,events:[{e:'page_view',d:'dashboard',t:Date.now()},{e:'hack',d:'x'},{e:'validation_run',d:'ok',t:Date.now()}]});t('rpt: client events whitelisted',x.ok&&x.data.stored===2);
+x=R(CMA,{action:'report.audit',token:tk});const evs=x.data.rows.map(r=>r.event);t('rpt: audit has login/create/edit/payment/download',['verified','report_create','report_edit','payment_success','report_download','lock_violation','download_denied','page_view'].every(e=>evs.includes(e)));
+// second user cannot see or touch the first user's report
+const up2={...up,name:'Other Person',email:'other@example.com'};R(CMA,{action:'tool.register',...up2});c=/is (\d{6})/.exec(mails.filter(m=>m.to==='other@example.com').pop().body)[1];x=R(CMA,{action:'tool.verify',email:'other@example.com',code:c});const tk2=x.data.token;
+x=R(CMA,{action:'report.get',token:tk2,id});t('rpt: another user cannot open the report',!x.ok&&x.error.code==='RP-REP-003');
+x=R(CMA,{action:'report.download',token:tk2,id,kind:'pdf'});t('rpt: another user cannot download it',!x.ok);
+// Project report at Rs 589
+x=R(PRJ,{action:'tool.register',...up});c=/is (\d{6})/.exec(mails.filter(m=>m.to==='meera@example.com').pop().body)[1];x=R(PRJ,{action:'tool.verify',email:'meera@example.com',code:c});const tp=x.data.token;
+x=R(PRJ,{action:'report.save',token:tp,business:'Green Farms',proprietor:'Anu Joseph',data:'{"a":1}'});const pid=x.data.report.id;
+x=R(PRJ,{action:'report.order',token:tp,id:pid});t('rpt: PRJ order for Rs 589',x.ok&&x.data.amount===58900);
+payAmount=58900;const o2=x.data.order_id,s2=crypto.createHmac('sha256','sekret').update(o2+'|pay_r2').digest('hex');
+x=R(PRJ,{action:'report.pay_confirm',token:tp,id:pid,order_id:o2,payment_id:'pay_r2',signature:s2});t('rpt: PRJ receipt numbered PRJ/..',x.ok&&/^PRJ\/\d{4}-\d{2}\/0001$/.test(x.data.receipt_no));
+x=R(CMA,{action:'admin.rpt_list',key:'adm1n',product:''});t('rpt: console list has users, reports, payments and revenue 1060',x.ok&&x.data.users.length>=3&&x.data.reports.length===2&&x.data.payments.length===2&&x.data.summary.revenue===1060&&x.data.summary.paid_reports===2);
+t('rpt: console list shows downloads',x.data.summary.downloads===3);
+x=R(CMA,{action:'admin.rpt_audit',key:'adm1n',product:CMA});t('rpt: admin audit rows tagged with the product',x.ok&&x.data.rows.length>10&&x.data.rows.every(r=>r.product===CMA));
+x=R(CMA,{action:'admin.rpt_list',key:'wrong'});t('rpt: admin key required',!x.ok&&x.error.code==='EP-ACC-020');
+x=R(CMA,{action:'tool.me',token:tk});t('rpt: session still valid',x.ok);
 }
 console.log(mails.filter(m=>/receipt EPFO/.test(m.subject)).map(m=>m.to+' '+m.subject));console.log('passed',ok,'failed',bad);

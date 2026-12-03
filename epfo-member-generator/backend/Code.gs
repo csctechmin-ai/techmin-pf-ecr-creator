@@ -88,6 +88,19 @@ function handle_(action, b) {
     case 'gstr2b.login': case 'tool.login': toolSet_(b); return lock_(function () { return g2bLogin_(b); });
     case 'gstr2b.me': case 'tool.me': toolSet_(b); return g2bMe_(b);
     case 'gstr2b.logout': case 'tool.logout': toolSet_(b); return lock_(function () { return g2bLogout_(b); });
+    case 'report.list': toolSet_(b); return rptList_(b);
+    case 'report.get': toolSet_(b); return rptGet_(b);
+    case 'report.save': toolSet_(b); return lock_(function () { return rptSave_(b); });
+    case 'report.delete': toolSet_(b); return lock_(function () { return rptDelete_(b); });
+    case 'report.order': toolSet_(b); return lock_(function () { return rptOrder_(b); });
+    case 'report.pay_confirm': toolSet_(b); return lock_(function () { return rptPayConfirm_(b); });
+    case 'report.download': toolSet_(b); return lock_(function () { return rptDownload_(b); });
+    case 'report.events': toolSet_(b); return rptEvents_(b);
+    case 'report.audit': toolSet_(b); return rptMyAudit_(b);
+    case 'report.price': toolSet_(b); return { price: rptPrice_() };
+    case 'admin.rpt_list': return admin_(b, function (x) { return rptAdminList_(x); });
+    case 'admin.rpt_audit': return admin_(b, function (x) { return rptAdminAudit_(x); });
+    case 'admin.rpt_resend': return admin_(b, function (x) { return rptAdminResend_(x); });
     case 'admin.tool_list': case 'admin.gstr2b_list': return admin_(b, g2bAdminList_);
     case 'admin.tool_status': case 'admin.gstr2b_status': return admin_(b, function (x) { toolSet_(x); return lock_(function () { return g2bAdminStatus_(x); }); });
     default: throw err_('EP-ACC-001', 'Unknown request.');
@@ -615,7 +628,7 @@ function updateAccount_(rowNo, patch) {
 function log_(email, event, detail, ctx, source) {
   try {
     var t = new Date().toISOString(), d = String(detail == null ? '' : detail).slice(0, 300);
-    sheet_('Audit').appendRow([t, email, event, d, source || 'server', ctx && ctx.ver ? String(ctx.ver).slice(0, 12) : '', ctx && ctx.agent ? String(ctx.agent).slice(0, 140) : '']);
+    sheet_('Audit').appendRow([t, email, ((typeof TP !== 'undefined' && TOOLS[TP] && TOOLS[TP].price && /^g2b_/.test(event)) ? String(event).replace(/^g2b_/, '') : event), d, (typeof TP !== 'undefined' && TOOLS[TP] && TOOLS[TP].price && /^g2b_/.test(event)) ? TP : (source || 'server'), ctx && ctx.ver ? String(ctx.ver).slice(0, 12) : '', ctx && ctx.agent ? String(ctx.agent).slice(0, 140) : '']);
     if (event === 'login_fail') sheet_('Log').appendRow([t, email, event, d]);   // used by the sign-in lock-out check
   } catch (x) { /* logging must never break a request */ }
 }
@@ -642,7 +655,7 @@ function lock_(fn) {
 /** Run once from the editor after setting the script properties: creates the sheet and checks the settings. */
 function setup() {
   ss_();
-  ['Accounts', 'Payments', 'Sessions', 'Log', 'Audit', 'Tool_Users'].forEach(sheet_);
+  ['Accounts', 'Payments', 'Sessions', 'Log', 'Audit', 'Tool_Users', 'Reports', 'ReportData', 'RPayments'].forEach(sheet_);
   var missing = ['ADMIN_KEY', 'RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'SIGN_PRIVATE_KEY'].filter(function (k) { return !prop_(k); });
   var hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyReminders'; });
   if (!hasTrigger) ScriptApp.newTrigger('dailyReminders').timeBased().everyDays(1).atHour(9).create();
@@ -662,7 +675,9 @@ var TOOLS = {
   GOVT_TAX_CALCULATOR: { label: 'Income Tax Calculator for Government Employees', url: 'https://tools.complypro.co.in/govt-tax-calculator/', k: 'GOVT_TAX_CALCULATOR' },
   FS_STUDIO: { label: 'Indian Financial Statements Studio', url: 'https://tools.complypro.co.in/fs-studio/', k: 'FS_STUDIO' },
   PAYROLL_MANAGER: { label: 'Techmin Payroll Manager', url: 'https://tools.complypro.co.in/payroll-manager/', k: 'PAYROLL_MANAGER' },
-  GSTR7_PREPARER: { label: 'GSTR-7 Return Preparer', url: 'https://tools.complypro.co.in/gstr7-utility/', k: 'GSTR7_PREPARER' }
+  GSTR7_PREPARER: { label: 'GSTR-7 Return Preparer', url: 'https://tools.complypro.co.in/gstr7-utility/', k: 'GSTR7_PREPARER' },
+  CMA_REPORT_MAKER: { label: 'CMA Report Maker', url: 'https://tools.complypro.co.in/cma-report-maker/', k: 'CMA_REPORT_MAKER', price: 399, code: 'CMA' },
+  PROJECT_REPORT_GENERATOR: { label: 'Project Report Generator', url: 'https://tools.complypro.co.in/project-report/', k: 'PROJECT_REPORT_GENERATOR', price: 499, code: 'PRJ' }
 };
 var TP = G2B_PRODUCT;            // the tool of the request being served (set by toolSet_)
 function toolSet_(b) { var p = String((b && b.product) || G2B_PRODUCT); if (!TOOLS[p]) throw err_('EP-ACC-000', 'Unknown product.'); TP = p; return TOOLS[p]; }
@@ -732,7 +747,7 @@ function g2bRegister_(b) {
   row = g2bFind_(f.email);
   var code = g2bIssueCode_(row, f.email, 'REGISTER');
   mail_(f.email, 'Your Techmin verification code: ' + code,
-    'Hello ' + f.name + ',\n\nYour verification code for ' + toolLabel_() + ' is ' + code + '.\nIt is valid for ' + CODE_MINUTES + ' minutes. Enter it on the registration page to finish registering. It is free.\n\nIf you did not ask for this, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+    'Hello ' + f.name + ',\n\nYour verification code for ' + toolLabel_() + ' is ' + code + '.\nIt is valid for ' + CODE_MINUTES + ' minutes. Enter it on the registration page to finish registering. Registration is free.\n\nIf you did not ask for this, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   mail_(ownerEmail_(), 'New ' + toolLabel_() + ' registration: ' + f.name, 'A new user started registration (e-mail not yet verified).\n\n' + g2bProfileText_(f) + 'Time: ' + stamp_(now) + '\n');
   log_(f.email, 'g2b_register', 'registration started', b);
   return { email_masked: maskEmail_(f.email), code_minutes: CODE_MINUTES };
@@ -757,7 +772,7 @@ function g2bVerify_(b) {
   log_(email, 'g2b_verified', 'e-mail verified', b);
   mail_(ownerEmail_(), toolLabel_() + ' registration completed: ' + row.name, 'The user verified the e-mail. Registration is complete.\n\n' + g2bProfileText_(row) + 'Time: ' + stamp_(new Date()) + '\n');
   mail_(email, 'Welcome to ' + toolLabel_(),
-    'Hello ' + row.name + ',\n\nYour registration is complete. The tool is free.\n\nTo sign in at any time, open ' + TOOLS[TP].url + ' and press Sign in. A 6-digit code will be sent to this e-mail address.\n\nYour own data stays in your browser; the registration details above are all we keep.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+    'Hello ' + row.name + ',\n\nYour registration is complete. ' + (rptPaid_() ? 'Registration is free; each report costs Rs ' + TOOLS[TP].price + ' plus 18% GST (rounded to the nearest rupee), paid when you download that report.' : 'The tool is free.') + '\n\nTo sign in at any time, open ' + TOOLS[TP].url + ' and press Sign in. A 6-digit code will be sent to this e-mail address.\n\nYour own data stays in your browser; the registration details above are all we keep.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   return g2bSession_(row);
 }
 
@@ -832,4 +847,235 @@ function g2bAdminStatus_(b) {
   if (st === 'DISABLED') { var sh = sheet_('Sessions'), rows = sh.getDataRange().getValues(); for (var i = rows.length - 1; i >= 1; i--) if (rows[i][1] === TP + ':' + row.email) sh.deleteRow(i + 1); }
   log_(row.email, 'g2b_admin_status', st, null, 'admin');
   return { status: st };
+}
+
+/* ------------------------------------------------------------------ Paid reports: CMA Report Maker (Rs 399) and Project Report Generator (Rs 499), each + 18% GST, per report */
+// Registration and sign-in are the same as for the free tools (tool.* actions). A report is saved on the server for its owner,
+// can be opened and edited later, and is paid for once; the business name and proprietor name are locked once it is created.
+SHEETS.Reports = ['product', 'report_id', 'email', 'title', 'business', 'proprietor', 'status', 'created', 'updated', 'version', 'paid_on', 'receipt_no', 'payment_id', 'order_id', 'downloads', 'last_download', 'edits', 'size', 'chunks'];
+SHEETS.ReportData = ['report_id', 'seq', 'chunk'];
+SHEETS.RPayments = ['receipt_no', 'date', 'product', 'email', 'name', 'firm', 'gstin', 'report_id', 'business', 'order_id', 'payment_id', 'base', 'gst', 'round_off', 'total', 'method', 'status'];
+var CHUNK_CHARS = 45000;          // a Google Sheets cell holds at most 50,000 characters
+var MAX_REPORT_CHARS = 1800000;
+var MAX_REPORTS_PER_USER = 200;
+var RPT_EVENTS = ['app_open', 'page_view', 'report_new', 'report_view', 'validation_run', 'preview', 'print', 'import_data', 'sample_load', 'doc_open', 'payment_started', 'payment_cancelled', 'backup_download', 'settings_change', 'session_start', 'edit_session'];
+var RPT_KINDS = ['pdf', 'xlsx', 'json', 'doc', 'html', 'csv', 'print', 'zip', 'txt'];
+
+function rptPaid_() { return !!(TOOLS[TP] && TOOLS[TP].price); }
+function rptPrice_() {
+  var base = TOOLS[TP].price, gst = round2_(base * GST_PERCENT / 100), exact = base + gst, total = Math.round(exact);
+  return { base: base, gst_percent: GST_PERCENT, gst: gst, round_off: round2_(total - exact), total: total, currency: 'INR', unit: 'report', label: TOOLS[TP].label };
+}
+function rptAudit_(email, event, detail, b) {
+  try { sheet_('Audit').appendRow([new Date().toISOString(), email, event, cleanDetail_(detail), TP, b && b.ver ? String(b.ver).slice(0, 12) : '', b && b.agent ? String(b.agent).slice(0, 140) : '']); } catch (x) { /* never break a request */ }
+}
+function rptClean_(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max); }
+function rptMeta_(r) {
+  return { id: r.report_id, title: r.title, business: r.business, proprietor: r.proprietor, status: r.status, created: r.created, updated: r.updated, version: Number(r.version || 1),
+    paid_on: r.paid_on, receipt_no: r.receipt_no, downloads: Number(r.downloads || 0), last_download: r.last_download, edits: Number(r.edits || 0), size: Number(r.size || 0) };
+}
+function rptFind_(id, email) {
+  var all = readAll_('Reports');
+  for (var i = 0; i < all.length; i++) if (all[i].product === TP && String(all[i].report_id) === String(id) && String(all[i].email) === email) return all[i];
+  return null;
+}
+function rptIndex_() {      // report_id and seq of every data row, without reading the data itself
+  var sh = sheet_('ReportData'), n = sh.getLastRow() - 1, out = [];
+  if (n < 1) return out;
+  var v = sh.getRange(2, 1, n, 2).getValues();
+  for (var i = 0; i < n; i++) out.push({ row: i + 2, id: String(v[i][0]), seq: Number(v[i][1]) });
+  return out;
+}
+function rptUpdate_(rowNo, patch) {
+  var sh = sheet_('Reports'), cols = SHEETS.Reports;
+  Object.keys(patch).forEach(function (k) { var c = cols.indexOf(k); if (c >= 0) sh.getRange(rowNo, c + 1).setValue(patch[k]); });
+}
+function rptWriteData_(id, text) {
+  var sh = sheet_('ReportData'), idx = rptIndex_().filter(function (x) { return x.id === id; }).sort(function (a, c) { return a.seq - c.seq; });
+  var parts = [], i;
+  for (i = 0; i < text.length; i += CHUNK_CHARS) parts.push(text.slice(i, i + CHUNK_CHARS));
+  if (!parts.length) parts.push('');
+  for (i = 0; i < parts.length; i++) {
+    if (i < idx.length) { sh.getRange(idx[i].row, 2, 1, 2).setValues([[i, parts[i]]]); }
+    else sh.appendRow([id, i, parts[i]]);
+  }
+  for (i = idx.length - 1; i >= parts.length; i--) sh.deleteRow(idx[i].row);
+  return parts.length;
+}
+function rptReadData_(id) {
+  var sh = sheet_('ReportData'), idx = rptIndex_().filter(function (x) { return x.id === id; }).sort(function (a, c) { return a.seq - c.seq; }), out = '';
+  idx.forEach(function (x) { out += String(sh.getRange(x.row, 3).getValue()); });
+  return out;
+}
+
+function rptList_(b) {
+  var row = g2bSessionRow_(b.token), reports = readAll_('Reports').filter(function (r) { return r.product === TP && String(r.email) === row.email; });
+  g2bUpdate_(row.row, { last_activity: new Date().toISOString() });
+  return { reports: reports.map(rptMeta_).sort(function (a, c) { return a.updated < c.updated ? 1 : -1; }), price: rptPrice_() };
+}
+function rptSave_(b) {
+  var row = g2bSessionRow_(b.token), email = row.email, now = new Date().toISOString();
+  if (!dayCount_('sv:' + email, 600)) throw err_('RP-SEC-005', 'Too many saves today. Please try again tomorrow or write to Techmin.');
+  var business = rptClean_(b.business, 150), proprietor = rptClean_(b.proprietor, 100), title = rptClean_(b.title, 150) || business, data = String(b.data || '');
+  if (business.length < 2) throw err_('RP-REP-001', 'Enter the business name.', 'business');
+  if (proprietor.length < 2) throw err_('RP-REP-001', 'Enter the proprietor name.', 'proprietor');
+  if (!data || data.length > MAX_REPORT_CHARS) throw err_('RP-REP-002', 'The report data is empty or too large to save.');
+  var r = b.id ? rptFind_(b.id, email) : null;
+  if (b.id && !r) throw err_('RP-REP-003', 'This report was not found in your account.');
+  if (!r) {
+    if (readAll_('Reports').filter(function (x) { return x.product === TP && String(x.email) === email; }).length >= MAX_REPORTS_PER_USER) throw err_('RP-REP-004', 'You have reached the limit of ' + MAX_REPORTS_PER_USER + ' saved reports. Delete an unpaid report first.');
+    var id = Utilities.getUuid().replace(/-/g, '').slice(0, 16), chunks = rptWriteData_(id, data);
+    sheet_('Reports').appendRow([TP, id, email, title, business, proprietor, 'DRAFT', now, now, 1, '', '', '', '', 0, '', 0, data.length, chunks]);
+    rptAudit_(email, 'report_create', business + ' / ' + proprietor + ', ' + data.length + ' chars', b);
+    return { report: rptMeta_(rptFind_(id, email)), created: true };
+  }
+  if (rptClean_(r.business, 150).toLowerCase() !== business.toLowerCase() || rptClean_(r.proprietor, 100).toLowerCase() !== proprietor.toLowerCase()) {
+    rptAudit_(email, 'lock_violation', 'tried to change the business or proprietor name of ' + r.report_id, b);
+    throw err_('RP-LOCK-001', 'The business name and proprietor name are locked once a report is created. Create a new report for a different business.');
+  }
+  if (b.base_version && Number(b.base_version) !== Number(r.version)) throw err_('RP-REP-005', 'This report was changed somewhere else (version ' + r.version + '). Open it again before saving.');
+  var ch = rptWriteData_(r.report_id, data), edits = Number(r.edits || 0) + 1, ver = Number(r.version || 1) + 1;
+  rptUpdate_(r.row, { title: title, updated: now, version: ver, edits: edits, size: data.length, chunks: ch });
+  rptAudit_(email, 'report_edit', r.report_id + ' saved as version ' + ver + ', ' + data.length + ' chars', b);
+  return { report: rptMeta_(rptFind_(r.report_id, email)), created: false };
+}
+function rptGet_(b) {
+  var row = g2bSessionRow_(b.token), r = rptFind_(b.id, row.email);
+  if (!r) throw err_('RP-REP-003', 'This report was not found in your account.');
+  rptAudit_(row.email, 'report_open', r.report_id + ' ' + r.business, b);
+  return { report: rptMeta_(r), data: rptReadData_(r.report_id) };
+}
+function rptDelete_(b) {
+  var row = g2bSessionRow_(b.token), r = rptFind_(b.id, row.email);
+  if (!r) throw err_('RP-REP-003', 'This report was not found in your account.');
+  if (r.status === 'PAID') throw err_('RP-REP-006', 'A paid report cannot be deleted because it is part of the payment record.');
+  var idx = rptIndex_().filter(function (x) { return x.id === r.report_id; }).sort(function (a, c) { return c.row - a.row; }), sh = sheet_('ReportData');
+  idx.forEach(function (x) { sh.deleteRow(x.row); });
+  sheet_('Reports').deleteRow(r.row);
+  rptAudit_(row.email, 'report_delete', r.report_id + ' ' + r.business, b);
+  return { deleted: true };
+}
+
+function rptOrder_(b) {
+  var row = g2bSessionRow_(b.token), r = rptFind_(b.id, row.email);
+  if (!r) throw err_('RP-REP-003', 'This report was not found in your account.');
+  if (r.status === 'PAID') throw err_('RP-PAY-002', 'This report is already paid for.');
+  var p = rptPrice_(), keyId = prop_('RAZORPAY_KEY_ID'), secret = prop_('RAZORPAY_KEY_SECRET');
+  if (!keyId || !secret) throw err_('RP-PAY-001', 'Online payment is not set up yet. Please contact Techmin.');
+  var receipt = TOOLS[TP].code + '-' + Utilities.getUuid().slice(0, 8).toUpperCase();
+  var res = UrlFetchApp.fetch('https://api.razorpay.com/v1/orders', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Basic ' + Utilities.base64Encode(keyId + ':' + secret) },
+    payload: JSON.stringify({ amount: p.total * 100, currency: 'INR', receipt: receipt, notes: { product: TP, email: row.email, report: r.report_id, business: String(r.business).slice(0, 60) } }) });
+  var data = JSON.parse(res.getContentText() || '{}');
+  if (res.getResponseCode() >= 300 || !data.id) { rptAudit_(row.email, 'order_fail', String(res.getContentText()).slice(0, 150), b); throw err_('RP-PAY-003', 'The payment could not be started. Please try again in a few minutes.'); }
+  rptUpdate_(r.row, { order_id: data.id });
+  rptAudit_(row.email, 'payment_order', data.id + ', Rs ' + p.total + ' for ' + r.report_id, b);
+  return { order_id: data.id, key_id: keyId, amount: p.total * 100, currency: 'INR', name: row.name, email: row.email, contact: row.mobile, price: p, description: TOOLS[TP].label + ' report: ' + r.business };
+}
+function rptPayConfirm_(b) {
+  var row = g2bSessionRow_(b.token), email = row.email, r = rptFind_(b.id, email);
+  if (!r) throw err_('RP-REP-003', 'This report was not found in your account.');
+  var orderId = String(b.order_id || ''), payId = String(b.payment_id || ''), sig = String(b.signature || '');
+  if (r.status === 'PAID' && String(r.payment_id) === payId) return { report: rptMeta_(r) };
+  if (readAll_('RPayments').some(function (x) { return String(x.payment_id) === payId; })) return { report: rptMeta_(rptFind_(r.report_id, email)) };
+  if (!orderId || !payId || !sig || orderId !== String(r.order_id)) throw err_('RP-PAY-004', 'The payment details do not match. If money was deducted, write to Techmin with the payment ID.');
+  var secret = prop_('RAZORPAY_KEY_SECRET');
+  if (hex_(Utilities.computeHmacSha256Signature(orderId + '|' + payId, secret)) !== sig) { rptAudit_(email, 'pay_sig_fail', payId, b); throw err_('RP-PAY-005', 'The payment could not be verified. If money was deducted, write to Techmin with the payment ID.'); }
+  var p = rptPrice_(), method = '';
+  try {
+    var pr = UrlFetchApp.fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(payId), { muteHttpExceptions: true, headers: { Authorization: 'Basic ' + Utilities.base64Encode(prop_('RAZORPAY_KEY_ID') + ':' + secret) } });
+    var pay = JSON.parse(pr.getContentText() || '{}');
+    if (pay.order_id && pay.order_id !== orderId) throw err_('RP-PAY-004', 'The payment details do not match. If money was deducted, write to Techmin with the payment ID.');
+    if (pay.amount && Number(pay.amount) !== p.total * 100) throw err_('RP-PAY-006', 'The amount paid does not match the price. Please write to Techmin with the payment ID.');
+    if (pay.status && pay.status !== 'captured' && pay.status !== 'authorized') throw err_('RP-PAY-007', 'The payment is not complete yet. If money was deducted, it will be confirmed shortly; otherwise try again.');
+    method = pay.method || '';
+  } catch (x) { if (x.code) throw x; }
+  var no = rptReceiptNo_(), now = new Date();
+  rptUpdate_(r.row, { status: 'PAID', paid_on: now.toISOString(), receipt_no: no, payment_id: payId, order_id: orderId });
+  sheet_('RPayments').appendRow([no, now.toISOString(), TP, email, row.name, row.firm, row.gstin || '', r.report_id, r.business, orderId, payId, p.base, p.gst, p.round_off, p.total, method, 'PAID']);
+  rptAudit_(email, 'payment_success', payId + ', Rs ' + p.total + ', ' + no + ', ' + r.report_id, b);
+  rptMailReceipt_(no, row, r, p, payId, orderId, method, now);
+  return { report: rptMeta_(rptFind_(r.report_id, email)), receipt_no: no };
+}
+function rptReceiptNo_() {
+  var props = PropertiesService.getScriptProperties(), key = 'RECEIPT_SEQ_' + TOOLS[TP].code, n = Number(props.getProperty(key) || '0') + 1;
+  props.setProperty(key, String(n));
+  var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1, fy = m >= 4 ? y : y - 1;
+  return TOOLS[TP].code + '/' + fy + '-' + String((fy + 1) % 100).padStart(2, '0') + '/' + String(n).padStart(4, '0');
+}
+function rptMailReceipt_(no, u, r, p, payId, orderId, method, when) {
+  var sellerName = prop_('SELLER_NAME') || 'Techmin Wealth Partners', sellerAddr = prop_('SELLER_ADDRESS') || '1/676D AK Building, Marampally, Aluva, Kerala 683105', sellerGstin = prop_('SELLER_GSTIN') || '32AEQPV4581H1ZZ';
+  var label = TOOLS[TP].label, mode = method ? method.toUpperCase() + ' through Razorpay' : 'Online through Razorpay';
+  var text = 'PAYMENT RECEIPT\n------------------------------------------------------------\nReceipt no.:   ' + no + '\nDate and time: ' + stamp_(when) + '\n\nReceived from\n  Name: ' + u.name + '\n  Firm: ' + u.firm + '\n  GSTIN: ' + (u.gstin || 'not provided') + '\n  Mobile: ' + u.mobile + '\n  E-mail: ' + u.email +
+    '\n\nFor: ' + label + ', one report\n  Business: ' + r.business + '\n  Proprietor: ' + r.proprietor + '\n\n  Fee for one report:  Rs ' + p.base.toFixed(2) + '\n  GST @' + p.gst_percent + '%:          Rs ' + p.gst.toFixed(2) + '\n  Round off:           Rs ' + p.round_off.toFixed(2) + '\n  Total received:      Rs ' + p.total.toFixed(2) +
+    '\n\nPayment ID: ' + payId + '\nOrder ID:   ' + orderId + '\nMode:       ' + mode + '\nReceived by: ' + sellerName + ', ' + sellerAddr + ' (GSTIN ' + sellerGstin + ')\n------------------------------------------------------------\nThis is a payment receipt generated by the software. It is not a GST tax invoice. The fee covers all downloads of this report, including after you edit its figures. ' + TOOLS[TP].url + '\n\nTechmin Wealth Partners\n';
+  var F = 'font-family:Segoe UI,Helvetica,Arial,sans-serif;';
+  function rw(k, v) { return '<tr><td style="' + F + 'padding:6px 0;color:#5a6b7d;font-size:13px;width:38%;vertical-align:top">' + hx_(k) + '</td><td style="' + F + 'padding:6px 0;color:#1d2b3a;font-size:14px">' + hx_(v) + '</td></tr>'; }
+  function mn(k, v, bold) { return '<tr><td style="' + F + 'padding:7px 0;font-size:14px;color:#1d2b3a;' + (bold ? 'font-weight:700;border-top:2px solid #12345A;font-size:16px;' : '') + '">' + hx_(k) + '</td><td align="right" style="' + F + 'padding:7px 0;font-size:14px;color:#1d2b3a;' + (bold ? 'font-weight:700;border-top:2px solid #12345A;font-size:16px;' : '') + '">Rs ' + v.toFixed(2) + '</td></tr>'; }
+  var html = '<!doctype html><html><body style="margin:0;padding:0;background:#eef2f6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f6"><tr><td align="center" style="padding:24px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fff;border-radius:10px;border:1px solid #dde4ec">' +
+    '<tr><td style="background:#12345A;padding:20px 28px;border-bottom:4px solid #F4C542"><div style="' + F + 'color:#fff;font-size:19px;font-weight:700">Techmin Wealth Partners</div><div style="' + F + 'color:#b9cfe6;font-size:13px">' + hx_(label) + '</div></td></tr>' +
+    '<tr><td style="padding:24px 28px 4px"><div style="' + F + 'font-size:22px;font-weight:700;color:#12345A">Payment receipt</div><div style="' + F + 'font-size:13px;color:#5a6b7d;margin-top:3px">Receipt no. ' + hx_(no) + ' &middot; ' + hx_(stamp_(when)) + ' &middot; <b style="color:#1b7f4b">PAID</b></div></td></tr>' +
+    '<tr><td style="padding:14px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f8fb;border-radius:8px"><tr><td style="padding:14px 20px"><div style="' + F + 'font-size:12px;color:#5a6b7d">Total received</div><div style="' + F + 'font-size:28px;font-weight:700;color:#12345A">Rs ' + p.total.toFixed(2) + '</div></td></tr></table></td></tr>' +
+    '<tr><td style="padding:8px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rw('Received from', u.name) + rw('Firm', u.firm) + rw('GSTIN', u.gstin || 'Not provided') + rw('Mobile', u.mobile) + rw('E-mail', u.email) + rw('For', label + ', one report') + rw('Business', r.business) + rw('Proprietor', r.proprietor) + '</table></td></tr>' +
+    '<tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + mn('Fee for one report', p.base) + mn('GST @ ' + p.gst_percent + '%', p.gst) + mn('Round off', p.round_off) + mn('Total received', p.total, true) + '</table></td></tr>' +
+    '<tr><td style="padding:8px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rw('Payment ID', payId) + rw('Order ID', orderId) + rw('Mode', mode) + rw('Received by', sellerName) + rw('Address', sellerAddr) + rw('GSTIN', sellerGstin) + '</table></td></tr>' +
+    '<tr><td style="padding:18px 28px 24px"><div style="' + F + 'font-size:12px;line-height:1.6;color:#5a6b7d;border-top:1px solid #e3e9ef;padding-top:12px">This is a payment receipt generated by the software. It is not a GST tax invoice. The fee covers all downloads of this report, including after you edit its figures.</div></td></tr></table></td></tr></table></body></html>';
+  mail_(u.email, 'Payment receipt ' + no + ' - ' + label, text, html);
+  mail_(ownerEmail_(), label + ' payment received: ' + u.name + ' (Rs ' + p.total + ')', text, html);
+}
+
+function rptDownload_(b) {
+  var row = g2bSessionRow_(b.token), email = row.email, r = rptFind_(b.id, email), kind = String(b.kind || '').toLowerCase();
+  if (!r) throw err_('RP-REP-003', 'This report was not found in your account.');
+  if (RPT_KINDS.indexOf(kind) < 0) throw err_('RP-DL-001', 'Unknown download type.');
+  if (r.status !== 'PAID') { rptAudit_(email, 'download_denied', kind + ': report not paid, ' + r.report_id, b); throw err_('RP-PAY-010', 'Pay for this report to download it.'); }
+  if (!dayCount_('dl:' + email, 300)) throw err_('RP-SEC-004', 'Too many downloads today. Please try again tomorrow or write to Techmin.');
+  var n = Number(r.downloads || 0) + 1, now = new Date().toISOString();
+  rptUpdate_(r.row, { downloads: n, last_download: now });
+  g2bUpdate_(row.row, { last_activity: now });
+  rptAudit_(email, 'report_download', kind + ' no. ' + n + ' of ' + r.report_id + ' (' + r.business + ')', b);
+  var payload = JSON.stringify({ v: 1, k: 'dl', product: TP, email: email, report: r.report_id, kind: kind, n: n, exp: Date.now() + 600000, iat: Date.now() });
+  return { downloads: n, last_download: now, pass: { payload: payload, sig: sign_(payload) } };
+}
+function rptEvents_(b) {
+  var row = g2bSessionRow_(b.token), list = Array.isArray(b.events) ? b.events.slice(0, 50) : [], rows = [];
+  if (!dayCount_('ev:' + row.email, Math.ceil(MAX_AUDIT_PER_DAY / 10))) return { stored: 0 };
+  list.forEach(function (x) {
+    var ev = String(x && x.e || '');
+    if (RPT_EVENTS.indexOf(ev) < 0) return;
+    var at = new Date(Number(x.t)); if (isNaN(at.getTime()) || Math.abs(at.getTime() - Date.now()) > 3 * 86400000) at = new Date();
+    rows.push([at.toISOString(), row.email, ev, cleanDetail_(x.d), TP, String(b.ver || '').slice(0, 12), String(b.agent || '').slice(0, 140)]);
+  });
+  if (rows.length) { var sh = sheet_('Audit'); rows.forEach(function (r) { sh.appendRow(r); }); g2bUpdate_(row.row, { last_activity: new Date().toISOString() }); }
+  return { stored: rows.length };
+}
+function rptMyAudit_(b) {
+  var row = g2bSessionRow_(b.token), n = Math.min(300, Number(b.limit) || 100);
+  var out = readAll_('Audit').filter(function (r) { return String(r.email) === row.email && r.source === TP; });
+  return { rows: out.slice(-n).reverse().map(function (r) { return { time: r.time, event: r.event, detail: r.detail }; }), total: out.length };
+}
+
+function rptAdminList_(b) {
+  var prods = Object.keys(TOOLS).filter(function (k) { return TOOLS[k].price; }), want = b.product && TOOLS[b.product] && TOOLS[b.product].price ? [b.product] : prods;
+  var users = readAll_('Tool_Users').filter(function (u) { return want.indexOf(u.product) >= 0; }).map(function (u) { return { product: u.product, tool: TOOLS[u.product].label, email: u.email, status: u.status, name: u.name, firm: u.firm, gstin: u.gstin, mobile: u.mobile, role: u.role, created: u.created, verified: u.verified, last_login: u.last_login, last_activity: u.last_activity, logins: Number(u.logins || 0) }; });
+  var reports = readAll_('Reports').filter(function (r) { return want.indexOf(r.product) >= 0; }).map(function (r) { var m = rptMeta_(r); m.product = r.product; m.tool = TOOLS[r.product].label; m.email = r.email; return m; });
+  var pays = readAll_('RPayments').filter(function (p) { return want.indexOf(p.product) >= 0; });
+  var rev = 0, dls = 0; pays.forEach(function (p) { rev += Number(p.total || 0); }); reports.forEach(function (r) { dls += r.downloads; });
+  return { users: users, reports: reports, payments: pays, summary: { registered: users.length, active: users.filter(function (x) { return x.status === 'ACTIVE'; }).length, reports: reports.length, paid_reports: reports.filter(function (x) { return x.status === 'PAID'; }).length, downloads: dls, revenue: rev }, products: prods.map(function (k) { return { product: k, label: TOOLS[k].label, price: TOOLS[k].price }; }) };
+}
+function rptAdminAudit_(b) {
+  var em = b.email ? cleanEmail_(b.email) : '', ev = String(b.event || ''), pr = String(b.product || ''), n = Math.min(3000, Number(b.limit) || 500);
+  var rows = readAll_('Audit').filter(function (r) { return TOOLS[r.source] && TOOLS[r.source].price && (!pr || r.source === pr) && (!em || String(r.email) === em) && (!ev || r.event === ev); });
+  return { rows: rows.slice(-n).reverse().map(function (r) { return { time: r.time, email: r.email, event: r.event, detail: r.detail, product: r.source, version: r.version, agent: r.agent }; }), total: rows.length };
+}
+function rptAdminResend_(b) {
+  var p = readAll_('RPayments').filter(function (x) { return String(x.receipt_no) === String(b.receipt_no); })[0];
+  if (!p) throw err_('RP-PAY-020', 'No such receipt.');
+  TP = p.product;
+  var u = g2bFind_(String(p.email)), r = rptFind_(p.report_id, String(p.email));
+  if (!u || !r) throw err_('RP-PAY-020', 'The user or report was not found.');
+  var pr = { base: Number(p.base), gst_percent: GST_PERCENT, gst: Number(p.gst), round_off: Number(p.round_off), total: Number(p.total) };
+  mail_(u.email, 'Payment receipt ' + p.receipt_no + ' - ' + TOOLS[TP].label + ' (copy)', 'Copy of your receipt ' + p.receipt_no + '. Total Rs ' + pr.total.toFixed(2) + ', payment ID ' + p.payment_id + ', business ' + r.business + '.\n\nTechmin Wealth Partners');
+  return { sent: true };
 }

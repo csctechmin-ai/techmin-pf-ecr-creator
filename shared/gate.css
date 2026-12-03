@@ -58,3 +58,14 @@ header.top{box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px rgba(16,42,67,.06)}
 .btn:not(:disabled){transition:background .15s,box-shadow .15s}
 input,select,textarea{border-radius:8px}
 table{border-radius:8px}
+/* paid tools: pricing and account */
+.tg-pbox{display:grid;grid-template-columns:auto 1fr 1fr;gap:22px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:22px 26px}
+.tg-pbig{font-size:44px;font-weight:800;color:var(--n);line-height:1}.tg-ptab{border-collapse:collapse;width:100%}.tg-ptab td{padding:5px 0;border-bottom:1px dashed var(--bd)}.tg-ptab .r{text-align:right}.tg-ptab tr.tot td{font-weight:700;border-bottom:0;color:var(--n)}
+.tg-plist{margin:0;padding-left:18px;color:var(--mut)}.tg-plist li{margin:3px 0}
+@media(max-width:760px){.tg-pbox{grid-template-columns:1fr}}
+.tp-tbl{width:100%;border-collapse:collapse;font-size:14px}.tp-tbl th,.tp-tbl td{border-bottom:1px solid var(--bd);padding:7px 6px;text-align:left;vertical-align:top}.tp-tbl th{color:var(--mut);font-weight:600;font-size:12.5px}.tp-tbl .r{text-align:right}
+.tp-pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#EEF3F8;color:var(--n)}.tp-pill.ok{background:#DDF3E4;color:#1B6B3A}.tp-pill.dr{background:#FFF1CC;color:#7A5A00}
+.tp-pay{display:grid;gap:6px;margin:8px 0}.tp-pay div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--bd);padding:4px 0}.tp-pay .t{font-weight:800;font-size:18px;color:var(--n);border:0}
+.tp-note{background:#F4F8FB;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;font-size:13.5px;color:var(--mut)}
+.tg-bar{position:fixed;right:12px;bottom:12px;z-index:2147482000;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd,#D8E0EA);padding:6px 10px;border-radius:99px;box-shadow:0 4px 14px rgba(18,52,90,.2);font:13px "Segoe UI",system-ui,sans-serif;color:#12345A}
+@media print{.tg-bar,.noprint{display:none!important}}

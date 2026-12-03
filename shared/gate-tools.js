@@ -1,4 +1,4 @@
-/* Per-tool text for the home page of each free Techmin tool. */
+/* Per-tool text for the home page of each Techmin tool. */
 window.TGTOOLS = {
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
@@ -369,6 +369,152 @@ window.TGTOOLS = {
     "Is this the official GST utility?",
     "No. It is an independent working aid. Check the JSON on the portal before you file."
    ]
+  ]
+ },
+ "CMA_REPORT_MAKER": {
+  "name": "CMA Report Maker",
+  "v": "2.0.0",
+  "date": "3 December 2026",
+  "head": "Prepare a bank-ready CMA report for a working capital loan",
+  "lead": "Forms I to VI, maximum permissible bank finance, ratios, assumptions and a feasibility note, checked against bank norms before you print. Your reports are saved in your account, so you can open and edit them any time.",
+  "feats": [
+   [
+    "Forms I to VI",
+    "Particulars and limits, operating statement, balance sheet, current assets, MPBF and funds flow."
+   ],
+   [
+    "Validate before you print",
+    "Every computation is tested and you see what to fix before the report is made."
+   ],
+   [
+    "Saved in your account",
+    "Open any report after you sign in and edit the figures. The business and proprietor names are locked."
+   ],
+   [
+    "PDF and Excel",
+    "Download the PDF report and the Excel file; one payment covers every download of that report."
+   ]
+  ],
+  "steps": [
+   [
+    "Register and sign in",
+    "Give your details once; sign in later with a code sent to your e-mail."
+   ],
+   [
+    "Create a report",
+    "Enter the business and proprietor names (they are locked) and fill Forms I to III."
+   ],
+   [
+    "Validate and fix",
+    "Forms IV to VI calculate. Fix the points the checker shows."
+   ],
+   [
+    "Pay and download",
+    "Pay Rs 471 for the report, then download the PDF and Excel as often as you need."
+   ]
+  ],
+  "faq": [
+   [
+    "Why can I not change the business name?",
+    "The business name and the proprietor name are fixed when the report is created, so that a paid report always belongs to one business. Create a new report for another business."
+   ],
+   [
+    "Is the Rs 471 for every report?",
+    "Yes. Rs 399 plus 18% GST, rounded to the nearest rupee, for each report. Editing and re-downloading the same report costs nothing more."
+   ],
+   [
+    "Can I edit a report after paying?",
+    "Yes. You can edit the figures and download again as often as you need."
+   ],
+   [
+    "Will the bank accept it?",
+    "Banks may ask for their own format. Check every figure against the audited accounts before you submit."
+   ]
+  ],
+  "paid": {
+   "price": 399,
+   "gst": 71.82,
+   "total": 471
+  },
+  "news": [
+   "<b>New home page, registration and sign-in by e-mailed code.</b> Register once; sign in with a 6-digit code.",
+   "<b>Reports saved in your account.</b> Open and edit any report after you sign in. The business and proprietor names are locked.",
+   "<b>Pay per report:</b> Rs 399 + 18% GST = Rs 471 for every report, with an e-mailed payment receipt.",
+   "<b>Activity log.</b> Sign-ins, edits, payments and every download with its number are recorded.",
+   "<b>New modern layout</b> with a reports dashboard. The calculations are unchanged."
+  ]
+ },
+ "PROJECT_REPORT_GENERATOR": {
+  "name": "Project Report Generator",
+  "v": "2.0.0",
+  "date": "3 December 2026",
+  "head": "Prepare a complete project report for a bank loan",
+  "lead": "Build a project report with cost of project, means of finance, projected financials and ratios, ready to print or save as PDF. Your reports are saved in your account, so you can open and edit them any time.",
+  "feats": [
+   [
+    "Complete report",
+    "Project cost, means of finance, projections, repayment and ratios in one document."
+   ],
+   [
+    "Saved in your account",
+    "Open any report after you sign in and edit it. The business and proprietor names are locked."
+   ],
+   [
+    "Print or PDF",
+    "Download the report; one payment covers every download of that report."
+   ],
+   [
+    "Activity log",
+    "Every download is counted and recorded."
+   ]
+  ],
+  "steps": [
+   [
+    "Register and sign in",
+    "Give your details once; sign in later with a code sent to your e-mail."
+   ],
+   [
+    "Create a report",
+    "Enter the business and proprietor names (they are locked) and fill in the project details."
+   ],
+   [
+    "Review",
+    "Check the figures and the pages of the report."
+   ],
+   [
+    "Pay and download",
+    "Pay Rs 589 for the report, then download it as often as you need."
+   ]
+  ],
+  "faq": [
+   [
+    "Why can I not change the business name?",
+    "The business name and the proprietor name are fixed when the report is created. Create a new report for another business."
+   ],
+   [
+    "Is the Rs 589 for every report?",
+    "Yes. Rs 499 plus 18% GST, rounded to the nearest rupee, for each report. Editing and re-downloading the same report costs nothing more."
+   ],
+   [
+    "Can I edit a report after paying?",
+    "Yes. Edit the figures and download again as often as you need."
+   ],
+   [
+    "Will the bank accept it?",
+    "Banks may ask for their own format. Check every figure before you submit."
+   ]
+  ],
+  "paid": {
+   "price": 499,
+   "gst": 89.82,
+   "total": 589
+  },
+  "news": [
+   "<b>New home page, registration and sign-in by e-mailed code.</b>",
+   "<b>Reports saved in your account.</b> Open and edit any report after you sign in. The business and proprietor names are locked.",
+   "<b>Pay per report:</b> Rs 499 + 18% GST = Rs 589 for every report, with an e-mailed payment receipt.",
+   "<b>Activity log</b> of sign-ins, edits, payments and downloads.",
+   "<b>New modern look.</b> The report content is unchanged."
   ]
  }
 };
