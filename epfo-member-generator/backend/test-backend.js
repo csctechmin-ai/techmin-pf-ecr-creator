@@ -7,7 +7,7 @@ let fetchLog=[];let payStatus='captured',payAmount=17600,payOrder=null;
 const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encodeURIComponent,parseInt,
  Logger:{log(){}},CacheService:{getScriptCache:()=>({get:k=>cache[k]===undefined?null:cache[k],put:(k,v)=>{cache[k]=v},remove:k=>{delete cache[k]}})},ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyDays:()=>({atHour:()=>({create(){}})})})})},
  SpreadsheetApp:{create:()=>ss,openById:()=>ss},
- PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]===undefined?null:props[k],setProperty:(k,v)=>{props[k]=v}})},
+ PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]===undefined?null:props[k],setProperty:(k,v)=>{props[k]=v},deleteProperty:k=>{delete props[k]}})},
  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
  MailApp:{sendEmail(o){mails.push(o)}},
  ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({s,setMimeType(){return this},getContent(){return s}})},
@@ -203,6 +203,7 @@ const olds=[{email:'Old.User@Example.com',name:'Old User',organisation:'Old Firm
 x=R(CMA,{action:'admin.rpt_import',key:'adm1n',products:[CMA,PRJ],users:olds});t('rpt: import adds new, skips existing and invalid',x.ok&&x.data.added===2&&x.data.skipped_existing===2&&x.data.skipped_invalid===2&&x.data.by_tool[CMA]===1);
 const mb=mails.length;x=R(CMA,{action:'tool.login_start',email:'old.user@example.com'});t('rpt: imported user can sign in with a code',x.ok&&mails.length===mb+1);
 x=R(CMA,{action:'admin.rpt_import',key:'adm1n',products:[CMA],users:olds});t('rpt: import is repeatable (nothing added twice)',x.ok&&x.data.added===0);
+props.OUTBOX_ON='1';{const o0=mails.length;x=R(CMA,{action:'tool.register',name:'Outbox User',firm:'Out Co',mobile:'9876500011',email:'outbox@example.com',accept:true});const sent=mails.slice(o0);t('outbox: only the user code mail is sent before the reply',x.ok&&sent.length===1&&sent[0].to==='outbox@example.com');t('outbox: owner copy waits in the queue',!!props.OUTBOX&&JSON.parse(props.OUTBOX).length===1);ctx.flushOutbox_();t('outbox: flush sends the owner copy',mails.slice(o0).some(m=>m.to==='vinodnkunni@gmail.com')&&!props.OUTBOX);}delete props.OUTBOX_ON;
 x=R(CMA,{action:'tool.me',token:tk});t('rpt: session still valid',x.ok);
 }
 console.log(mails.filter(m=>/receipt EPFO/.test(m.subject)).map(m=>m.to+' '+m.subject));console.log('passed',ok,'failed',bad);

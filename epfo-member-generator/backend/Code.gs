@@ -658,10 +658,33 @@ function mail_(to, subject, body, html) {
 }
 function err_(code, message, field) { var x = new Error(message); x.code = code; x.userMessage = message; x.field = field; return x; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function lock_(fn) {
+/* Mail off the critical path: owner copies and welcome mails go to an outbox that a one-minute trigger sends; the sign-in code mail is sent after the lock is released. */
+var AFTER_ = [];
+function defer_(f) { AFTER_.push(f); }
+function deferMail_(to, subject, body, html) { defer_(function () { mail_(to, subject, body, html); }); }
+function queueMail_(to, subject, body, html) {
+  if (prop_('OUTBOX_ON') === '1') {
+    try {
+      var P = PropertiesService.getScriptProperties(), q = JSON.parse(P.getProperty('OUTBOX') || '[]');
+      if (q.length < 40) { q.push([to, subject, String(body).slice(0, 3000), html ? String(html).slice(0, 6000) : '']); var j = JSON.stringify(q); if (j.length < 8500) { P.setProperty('OUTBOX', j); return; } }
+    } catch (x) { /* fall through to a direct send */ }
+  }
+  defer_(function () { try { mail_(to, subject, body, html); } catch (e) { /* already logged by mail_ */ } });
+}
+function flushOutbox_() {
   var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (x) { return; }
+  var q = [], P = PropertiesService.getScriptProperties();
+  try { q = JSON.parse(P.getProperty('OUTBOX') || '[]'); P.deleteProperty('OUTBOX'); } finally { lock.releaseLock(); }
+  q.forEach(function (m) { try { mail_(m[0], m[1], m[2], m[3] || undefined); } catch (e) { /* logged by mail_ */ } });
+}
+function lock_(fn) {
+  var lock = LockService.getScriptLock(), r;
   try { lock.waitLock(25000); } catch (x) { throw err_('EP-SYS-001', 'The service is busy for a moment. Please try again in a few seconds.'); }
-  try { return fn(); } finally { lock.releaseLock(); }
+  try { r = fn(); } finally { lock.releaseLock(); }
+  var q = AFTER_; AFTER_ = [];
+  q.forEach(function (f) { f(); });
+  return r;
 }
 
 /** Run once from the editor after setting the script properties: creates the sheet and checks the settings. */
@@ -671,6 +694,9 @@ function setup() {
   var missing = ['ADMIN_KEY', 'RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'SIGN_PRIVATE_KEY'].filter(function (k) { return !prop_(k); });
   var hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyReminders'; });
   if (!hasTrigger) ScriptApp.newTrigger('dailyReminders').timeBased().everyDays(1).atHour(9).create();
+  var hasOut = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'flushOutbox_'; });
+  if (!hasOut) ScriptApp.newTrigger('flushOutbox_').timeBased().everyMinutes(1).create();
+  PropertiesService.getScriptProperties().setProperty('OUTBOX_ON', '1');
   Logger.log(missing.length ? 'Set these script properties: ' + missing.join(', ') : 'Setup complete. Deploy as a web app (Execute as: Me, Who has access: Anyone).');
   Logger.log('Sheet: ' + ss_().getUrl());
 }
@@ -758,9 +784,9 @@ function g2bRegister_(b) {
   else g2bAppend_({ email: f.email, status: 'PENDING', name: f.name, firm: f.firm, gstin: f.gstin, mobile: f.mobile, role: f.role, created: now.toISOString() });
   row = g2bFind_(f.email);
   var code = g2bIssueCode_(row, f.email, 'REGISTER');
-  mail_(f.email, 'Your Techmin verification code: ' + code,
+  deferMail_(f.email, 'Your Techmin verification code: ' + code,
     'Hello ' + f.name + ',\n\nYour verification code for ' + toolLabel_() + ' is ' + code + '.\nIt is valid for ' + CODE_MINUTES + ' minutes. Enter it on the registration page to finish registering. Registration is free.\n\nIf you did not ask for this, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
-  mail_(ownerEmail_(), 'New ' + toolLabel_() + ' registration: ' + f.name, 'A new user started registration (e-mail not yet verified).\n\n' + g2bProfileText_(f) + 'Time: ' + stamp_(now) + '\n');
+  queueMail_(ownerEmail_(), 'New ' + toolLabel_() + ' registration: ' + f.name, 'A new user started registration (e-mail not yet verified).\n\n' + g2bProfileText_(f) + 'Time: ' + stamp_(now) + '\n');
   log_(f.email, 'g2b_register', 'registration started', b);
   return { email_masked: maskEmail_(f.email), code_minutes: CODE_MINUTES };
 }
@@ -770,7 +796,7 @@ function g2bResend_(b) {
   if (!row || row.status !== 'PENDING') throw err_('GR-ACC-006', 'No pending registration for this e-mail. Please register again.');
   g2bTooSoon_(row);
   var code = g2bIssueCode_(row, email, 'REGISTER');
-  mail_(email, 'Your Techmin verification code: ' + code, 'Your verification code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+  deferMail_(email, 'Your Techmin verification code: ' + code, 'Your verification code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   return { email_masked: maskEmail_(email), code_minutes: CODE_MINUTES };
 }
 
@@ -782,8 +808,8 @@ function g2bVerify_(b) {
   g2bUpdate_(row.row, { status: 'ACTIVE', code_hash: '', code_expires: '', code_tries: 0, code_purpose: '', verified: now, last_login: now, last_activity: now, logins: 1 });
   row = g2bFind_(email);
   log_(email, 'g2b_verified', 'e-mail verified', b);
-  mail_(ownerEmail_(), toolLabel_() + ' registration completed: ' + row.name, 'The user verified the e-mail. Registration is complete.\n\n' + g2bProfileText_(row) + 'Time: ' + stamp_(new Date()) + '\n');
-  mail_(email, 'Welcome to ' + toolLabel_(),
+  queueMail_(ownerEmail_(), toolLabel_() + ' registration completed: ' + row.name, 'The user verified the e-mail. Registration is complete.\n\n' + g2bProfileText_(row) + 'Time: ' + stamp_(new Date()) + '\n');
+  queueMail_(email, 'Welcome to ' + toolLabel_(),
     'Hello ' + row.name + ',\n\nYour registration is complete. ' + (rptPaid_() ? 'Registration is free; each report costs Rs ' + TOOLS[TP].price + ' plus 18% GST (rounded to the nearest rupee), paid when you download that report.' : 'The tool is free.') + '\n\nTo sign in at any time, open ' + TOOLS[TP].url + ' and press Sign in. A 6-digit code will be sent to this e-mail address.\n\nYour own data stays in your browser; the registration details above are all we keep.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   return g2bSession_(row);
 }
@@ -794,7 +820,7 @@ function g2bLoginStart_(b) {
   if (row.status !== 'ACTIVE') throw err_('GR-ACC-011', 'This account is not active. Please contact Techmin.');
   g2bTooSoon_(row);
   var code = g2bIssueCode_(row, email, 'LOGIN');
-  mail_(email, 'Your ' + toolLabel_() + ' sign-in code: ' + code, 'Your sign-in code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes. If you did not try to sign in, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+  deferMail_(email, 'Your ' + toolLabel_() + ' sign-in code: ' + code, 'Your sign-in code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes. If you did not try to sign in, ignore this e-mail.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   log_(email, 'g2b_login_code', 'sign-in code sent', b);
   return { email_masked: maskEmail_(email), code_minutes: CODE_MINUTES };
 }
