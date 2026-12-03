@@ -336,7 +336,15 @@ function b64_(bytes) { return Utilities.base64Encode(bytes); }
 function sign_(text) {
   var key = prop_('SIGN_PRIVATE_KEY');
   if (!key) throw err_('EP-SEC-001', 'The security key of the service is not set up. Please contact Techmin.');
-  return b64_(Utilities.computeRsaSha256Signature(text, key));
+  return b64_(Utilities.computeRsaSha256Signature(text, pem_(key)));
+}
+// Accepts the private key with or without the BEGIN/END lines, and with or without line breaks.
+function pem_(k) {
+  k = String(k).replace(/\\n/g, '\n').trim();
+  if (k.indexOf('-----BEGIN') === 0) return k;
+  var body = k.replace(/\s+/g, ''), out = [];
+  for (var i = 0; i < body.length; i += 64) out.push(body.substr(i, 64));
+  return '-----BEGIN PRIVATE KEY-----\n' + out.join('\n') + '\n-----END PRIVATE KEY-----\n';
 }
 // A signed statement of what the account may do. The app checks the signature with the public key in config.js,
 // so editing the browser's stored account data does not unlock anything.
