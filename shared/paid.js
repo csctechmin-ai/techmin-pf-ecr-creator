@@ -24,6 +24,8 @@
 
   /* ---------- reports on the server ---------- */
   function list() { return api("report.list").then(function (r) { cache.reports = r.reports; if (r.price) PRICE = r.price; return r.reports; }); }
+  /* show the last known list at once, then refresh it (the service can take several seconds) */
+  function listFast() { return { then: function (ok, bad) { if (cache.reports) { try { ok(cache.reports); } catch (e) { /* ignore */ } } return list().then(ok, bad); } }; }
   function get(id) { return api("report.get", { id: id }); }
   function save(rep) { return api("report.save", rep); }
   function del(id) { return api("report.delete", { id: id }); }
@@ -81,9 +83,9 @@
   function openAccount(onOpen) {
     var body = h("div"), tabs = [["Reports", rep], ["Payments", payv], ["Activity", act], ["Account", acc]], cur = 0;
     var box = G.modal("My account", body, true);
-    function show(i) { cur = i; body.innerHTML = ""; body.appendChild(h("div", { class: "tg-tabs" }, tabs.map(function (t, k) { return h("button", { type: "button", class: "tg-tab" + (k === i ? " on" : ""), text: t[0], onclick: function () { show(k); } }); }))); var pane = h("div", null, h("p", { class: "tg-mut", text: "Loading..." })); body.appendChild(pane); tabs[i][1](pane); }
+    function show(i) { cur = i; body.innerHTML = ""; body.appendChild(h("div", { class: "tg-tabs" }, tabs.map(function (t, k) { return h("button", { type: "button", class: "tg-tab" + (k === i ? " on" : ""), text: t[0], onclick: function () { show(k); } }); }))); var pane = h("div", null, h("p", { class: "tg-mut", text: "Loading... the service can take up to 20 seconds when it has been idle." })); body.appendChild(pane); tabs[i][1](pane); }
     function rep(pane) {
-      list().then(function (rs_) {
+      listFast().then(function (rs_) {
         pane.innerHTML = "";
         if (!rs_.length) return pane.appendChild(h("p", { text: "You have no saved reports yet. Close this window and create one." }));
         var t = h("table", { class: "tp-tbl" }, h("thead", null, h("tr", null, ["Report", "Status", "Changed", "Downloads", ""].map(function (x) { return h("th", { text: x }); }))));
@@ -94,7 +96,7 @@
       }, function (e) { pane.innerHTML = ""; pane.appendChild(h("p", { class: "tg-ferr", text: e.message })); });
     }
     function payv(pane) {
-      list().then(function (rs_) {
+      listFast().then(function (rs_) {
         pane.innerHTML = ""; var p = rs_.filter(function (r) { return r.status === "PAID"; });
         if (!p.length) return pane.appendChild(h("p", { text: "No payments yet. You pay " + rs(PRICE.total).replace(".00", "") + " (with GST) when you download a report." }));
         var t = h("table", { class: "tp-tbl" }, h("thead", null, h("tr", null, ["Receipt", "Date", "Report", "Amount"].map(function (x) { return h("th", { text: x }); }))));
