@@ -73,4 +73,4 @@ The same web app serves two products that are free to register for and paid per 
 - Error codes: `RP-REP-001..006` (reports), `RP-LOCK-001` (name lock), `RP-PAY-001..020` (payment), `RP-DL-001`, `RP-SEC-004/005`. The client adds `TG-NET`/`TG-SEC`. The user guides list the user-facing solutions.
 - Honest limit: the preview that hides the figure sections is applied in the browser, so it is a sign-in and payment step, not a vault. What the server enforces is the payment record, the name lock, the download counts and the audit log. The Terms forbid circumventing the checks.
 - Backup is the user's responsibility (Backup and saving, JSON export and restore). Techmin gives no data-recovery assurance.
-- Public policies are in `legal/` (terms, privacy, refund, contact). They are working drafts and have not been reviewed by a lawyer; have them reviewed before heavy promotion.
+- Public policies are in `legal/` (terms, privacy, refund, contact). They have been reviewed by the owner's lawyer; re-review them when prices or practices change.

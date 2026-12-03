@@ -36,6 +36,8 @@ Email info@techmincsc.in with the page, steps to reproduce and the effect. Pleas
 ## What a static site cannot do
 GitHub Pages cannot send HTTP response headers (HSTS, X-Frame-Options, a strict header CSP) and cannot absorb a network-level (DDoS) attack. For those, place the domain behind a CDN or proxy such as Cloudflare (recommended before wide promotion of the paid tools) and enable: Always use HTTPS, HSTS, bot and rate limiting, and a WAF. Add header rules there: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options or frame-ancestors, Referrer-Policy and Permissions-Policy.
 
+The step-by-step Cloudflare set-up (HSTS, response headers, WAF, bot protection, rate limits, DNSSEC, account hardening) is in `docs/CLOUDFLARE_SECURITY.md`; the `_headers` file carries the same header values.
+
 ## Known limitation
 The Excel library is loaded from cdnjs.cloudflare.com without a Subresource Integrity hash. Pin one when the file bytes can be verified.
 

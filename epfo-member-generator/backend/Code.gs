@@ -101,6 +101,7 @@ function handle_(action, b) {
     case 'admin.rpt_list': return admin_(b, function (x) { return rptAdminList_(x); });
     case 'admin.rpt_audit': return admin_(b, function (x) { return rptAdminAudit_(x); });
     case 'admin.rpt_resend': return admin_(b, function (x) { return rptAdminResend_(x); });
+    case 'admin.rpt_import': return admin_(b, function (x) { return lock_(function () { return rptAdminImport_(x); }); });
     case 'admin.tool_list': case 'admin.gstr2b_list': return admin_(b, g2bAdminList_);
     case 'admin.tool_status': case 'admin.gstr2b_status': return admin_(b, function (x) { toolSet_(x); return lock_(function () { return g2bAdminStatus_(x); }); });
     default: throw err_('EP-ACC-001', 'Unknown request.');
@@ -1068,6 +1069,34 @@ function rptAdminAudit_(b) {
   var em = b.email ? cleanEmail_(b.email) : '', ev = String(b.event || ''), pr = String(b.product || ''), n = Math.min(3000, Number(b.limit) || 500);
   var rows = readAll_('Audit').filter(function (r) { return TOOLS[r.source] && TOOLS[r.source].price && (!pr || r.source === pr) && (!em || String(r.email) === em) && (!ev || r.event === ev); });
   return { rows: rows.slice(-n).reverse().map(function (r) { return { time: r.time, email: r.email, event: r.event, detail: r.detail, product: r.source, version: r.version, agent: r.agent }; }), total: rows.length };
+}
+/* Migration: bring users of the old registry into the new accounts. They become ACTIVE, so they can sign in at once with an e-mailed code.
+   No e-mail is sent. Existing accounts are never changed. Called from the Techmin Console (the console holds the old list). */
+function rptAdminImport_(b) {
+  var prods = (b.products || []).filter(function (k) { return k === 'CMA_REPORT_MAKER' || k === 'PROJECT_REPORT_GENERATOR'; });
+  var list = Array.isArray(b.users) ? b.users.slice(0, 2000) : [];
+  if (!prods.length) throw err_('RP-IMP-001', 'Choose at least one tool to import into.');
+  var res = { added: 0, skipped_existing: 0, skipped_invalid: 0, by_tool: {} };
+  var now = new Date().toISOString();
+  prods.forEach(function (k) {
+    TP = k;
+    var n = 0;
+    list.forEach(function (u) {
+      var email;
+      try { email = cleanEmail_(u.email); } catch (e) { res.skipped_invalid++; return; }
+      if (g2bFind_(email)) { res.skipped_existing++; return; }
+      var mobile = String(u.mobile || '').replace(/[\s-]/g, '').replace(/^(\+91|91|0)(?=\d{10}$)/, '');
+      if (!/^[6-9]\d{9}$/.test(mobile)) mobile = '';
+      var name = String(u.name || '').replace(/\s+/g, ' ').trim().slice(0, 100) || email;
+      var firm = String(u.organisation || u.firm || '').replace(/\s+/g, ' ').trim().slice(0, 120) || name;
+      g2bAppend_({ email: email, status: 'ACTIVE', name: name, firm: firm, gstin: '', mobile: mobile, role: String(u.designation || u.role || '').slice(0, 40),
+        created: String(u.registered_at || now), verified: now, logins: 0, last_activity: now, notes: 'Migrated from the old registry' });
+      n++; res.added++;
+    });
+    res.by_tool[k] = n;
+    rptAudit_('admin', 'users_imported', n + ' users from the old registry', b);
+  });
+  return res;
 }
 function rptAdminResend_(b) {
   var p = readAll_('RPayments').filter(function (x) { return String(x.receipt_no) === String(b.receipt_no); })[0];

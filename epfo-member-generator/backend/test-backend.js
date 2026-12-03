@@ -198,6 +198,11 @@ x=R(CMA,{action:'admin.rpt_list',key:'adm1n',product:''});t('rpt: console list h
 t('rpt: console list shows downloads',x.data.summary.downloads===3);
 x=R(CMA,{action:'admin.rpt_audit',key:'adm1n',product:CMA});t('rpt: admin audit rows tagged with the product',x.ok&&x.data.rows.length>10&&x.data.rows.every(r=>r.product===CMA));
 x=R(CMA,{action:'admin.rpt_list',key:'wrong'});t('rpt: admin key required',!x.ok&&x.error.code==='EP-ACC-020');
+x=R(CMA,{action:'admin.rpt_import',key:'wrong',products:[CMA],users:[]});t('rpt: import needs the admin key',!x.ok&&x.error.code==='EP-ACC-020');
+const olds=[{email:'Old.User@Example.com',name:'Old User',organisation:'Old Firm',mobile:'+919876543210',registered_at:'2026-01-05'},{email:'meera@example.com',name:'Meera'},{email:'bad',name:'x'}];
+x=R(CMA,{action:'admin.rpt_import',key:'adm1n',products:[CMA,PRJ],users:olds});t('rpt: import adds new, skips existing and invalid',x.ok&&x.data.added===2&&x.data.skipped_existing===2&&x.data.skipped_invalid===2&&x.data.by_tool[CMA]===1);
+const mb=mails.length;x=R(CMA,{action:'tool.login_start',email:'old.user@example.com'});t('rpt: imported user can sign in with a code',x.ok&&mails.length===mb+1);
+x=R(CMA,{action:'admin.rpt_import',key:'adm1n',products:[CMA],users:olds});t('rpt: import is repeatable (nothing added twice)',x.ok&&x.data.added===0);
 x=R(CMA,{action:'tool.me',token:tk});t('rpt: session still valid',x.ok);
 }
 console.log(mails.filter(m=>/receipt EPFO/.test(m.subject)).map(m=>m.to+' '+m.subject));console.log('passed',ok,'failed',bad);
