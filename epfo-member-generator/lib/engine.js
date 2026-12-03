@@ -1,7 +1,7 @@
 /*! Techmin EPFO Member Registration Bulk File Generator - engine v1.0.0 (pure logic, no DOM, no network). */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.2";
+  var VERSION = "1.0.3";
   var DELIM = "#~#";
   /* The 30 output fields, in the exact order of the supplied memberregistrationbulk.txt. Do not reorder. */
   var FIELDS = ["UAN", "prvMemberId", "memberName", "DOB", "DOJ", "Gender", "fatherHusbandName", "relation", "mobileNo", "emailId", "nationality", "epfWages", "qualification", "maritalStatus", "isInternationalWorker", "countryOfOrigin", "passportNumber", "passportValidFrom", "passportValidTill", "isPhisicalHandicap", "locomotive", "hearing", "visual", "BankAccNo", "Ifsc", "NameAsPerBank", "PAN", "NameAsPerPan", "AadhaarNo", "NameAsPerAadhaar"];
@@ -25,6 +25,7 @@
   /* "portal": the values the EPFO member-registration form posts for its check boxes (International worker = Y, Differently abled = Y, Locomotive/Visual/Hearing = Yes); an unticked box posts nothing, so No is blank. Whether the bulk file uses the same values is not shown by the reference file and must be verified. */
   var YESNO = { "portal": null, "yn": ["Y", "N"], "yesno": ["Yes", "No"], "10": ["1", "0"], "tf": ["True", "False"], "yblank": ["Y", ""] };
   var DEFAULT_CFG = {
+    profile: "portal",             /* "portal": the layout of a file the EPFO portal accepted (epf1.txt); "full": all 30 fields filled */
     includeHeader: true,           /* the supplied reference file begins with the 30-name header line */
     eol: "\n",                     /* the supplied reference uses LF */
     yesNo: "yesno",               /* not shown by the reference file: portal form values, verify */
@@ -76,6 +77,7 @@
     ["PAN", "Ifsc", "passportNumber", "Gender", "relation", "maritalStatus"].forEach(function (f) { r[f] = trim(r[f]).replace(/\s+/g, f === "passportNumber" || f === "PAN" || f === "Ifsc" ? "" : " ").toUpperCase(); });
     ["memberName", "fatherHusbandName", "NameAsPerBank", "NameAsPerPan", "NameAsPerAadhaar", "emailId"].forEach(function (f) { r[f] = trim(r[f]).replace(/\s+/g, " "); });
     ["nationality", "qualification", "countryOfOrigin", "salutation"].forEach(function (f) { r[f] = trim(r[f]); });
+    if (r.nationality && !/^\d+$/.test(r.nationality)) { var nl = r.nationality.toLowerCase(), hit = CODES.nationality.filter(function (c) { return c[1].toLowerCase() === nl; })[0]; if (hit) r.nationality = hit[0]; }
     r.epfWages = trim(r.epfWages).replace(/,/g, "");
     ["isInternationalWorker", "isPhisicalHandicap", "locomotive", "hearing", "visual", "aadhaarConsent"].forEach(function (f) { r[f] = isYes(r[f]) ? "Y" : ""; });
     /* internal flags are Y/blank; the file writer converts them to the configured Yes/No convention */
@@ -166,17 +168,31 @@
   }
 
   /* ---------- file writing / reading ---------- */
+  /* Layout of a file the EPFO portal accepted (checked against a real accepted file, epf1.txt): no header line, Windows (CRLF) line endings, nationality written as text (Indian),
+     qualification, bank and PAN blocks left blank, International worker and Differently abled as Y / N, and the three disability types blank unless Differently abled is Y. */
+  var PORTAL_BLANK = ["qualification", "BankAccNo", "Ifsc", "NameAsPerBank", "PAN", "NameAsPerPan"];
+  var NAT = null;
+  function natLabel(code) { if (!NAT) { NAT = {}; CODES.nationality.forEach(function (c) { NAT[c[0]] = c[1]; }); } return NAT[code] || code; }
   function lineOf(rec, cfg) {
+    var portal = ((cfg && cfg.profile) || "portal") === "portal";
+    var hand = s(rec.isPhisicalHandicap) === "Y";
     var vals = FIELDS.map(function (f) {
       var v = s(rec[f]);
+      if (portal) {
+        if (PORTAL_BLANK.indexOf(f) >= 0) return "";
+        if (f === "nationality") return natLabel(v);
+        if (f === "isInternationalWorker" || f === "isPhisicalHandicap") return v === "Y" ? "Y" : "N";
+        if (f === "locomotive" || f === "hearing" || f === "visual") return hand ? (v === "Y" ? "Y" : "N") : "";
+        return v;
+      }
       if (f === "isInternationalWorker" || f === "isPhisicalHandicap" || f === "locomotive" || f === "hearing" || f === "visual") v = toYN(v === "Y", cfg, f);
       return v;
     });
     return vals.join(DELIM);
   }
   function buildFile(recs, cfg) {
-    cfg = Object.assign({}, DEFAULT_CFG, cfg || {}); var eol = cfg.eol === "\r\n" ? "\r\n" : "\n", lines = [];
-    if (cfg.includeHeader) lines.push(HEADER);
+    cfg = Object.assign({}, DEFAULT_CFG, cfg || {}); var eol = (cfg.profile === "portal" || cfg.eol === "\r\n") ? "\r\n" : "\n", lines = [];
+    if (cfg.includeHeader && cfg.profile === "full") lines.push(HEADER);
     recs.forEach(function (r) { var ln = lineOf(r, cfg); if (ln.split(DELIM).length !== FIELDS.length) throw new Error("EP-30: a record does not have exactly 30 fields"); lines.push(ln); });
     return lines.join(eol) + eol;
   }
