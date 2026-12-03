@@ -108,7 +108,7 @@ window.TGTOOLS = {
  },
  "PAYROLL_PLANNER": {
   "name": "Statutory Payroll Planner",
-  "v": "1.3.0",
+  "v": "1.4.0",
   "date": "3 December 2026",
   "head": "Plan salary structures against EPF, ESI, gratuity, bonus and professional tax",
   "lead": "Compare salary structures side by side and see the effect on statutory costs before you change payroll. Build any number of salary heads and print CTC statements. Your data stays in your browser.",
