@@ -587,24 +587,33 @@ function lockedOut_(email) {
 }
 
 /* ------------------------------------------------------------------ storage */
+var SS_ = null, SH_ = {};   // kept for the length of one request: opening the spreadsheet and a sheet is the slow part
 function ss_() {
+  if (SS_) return SS_;
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('SHEET_ID');
-  if (id) return SpreadsheetApp.openById(id);
+  if (id) { SS_ = SpreadsheetApp.openById(id); return SS_; }
   var ss = SpreadsheetApp.create('Techmin EPFO Member Generator - accounts');
   props.setProperty('SHEET_ID', ss.getId());
+  SS_ = ss;
   return ss;
 }
 function sheet_(name) {
+  if (SH_[name]) return SH_[name];
   var ss = ss_(), sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
     sh.appendRow(SHEETS[name]);
     sh.setFrozenRows(1);
   } else {
-    var have = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];   // add columns introduced by later versions
-    SHEETS[name].forEach(function (c) { if (have.indexOf(c) < 0) { sh.getRange(1, sh.getLastColumn() + 1).setValue(c); have.push(c); } });
+    var ck = 'hdr:' + name + ':' + SHEETS[name].length, cache = CacheService.getScriptCache();
+    if (!cache.get(ck)) {   // add columns introduced by later versions; checked once an hour, not on every request
+      var have = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];
+      SHEETS[name].forEach(function (c) { if (have.indexOf(c) < 0) { sh.getRange(1, sh.getLastColumn() + 1).setValue(c); have.push(c); } });
+      cache.put(ck, '1', 3600);
+    }
   }
+  SH_[name] = sh;
   return sh;
 }
 function readAll_(name) {
