@@ -2,7 +2,7 @@
    The tool keeps its own saving, backup and audit log. This module only manages the list of records
    and the bar to switch between them. The whole list travels inside the tool's own save file and backup
    (TWS.export() / TWS.import()), so one backup holds every record.
-   Version 1.0.0 */
+   Version 2.0.0: adds a stand-alone mode (own:false) with its own saving, folder choice, backup, restore and audit log. */
 (function () {
   "use strict";
   var NOTICE = "Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.";
@@ -12,12 +12,12 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function toast(t) { try { if (cfg && cfg.toast) cfg.toast(t); } catch (e) {} }
-  function log(c, a, d) { try { if (cfg && cfg.log) cfg.log(c, a, d || ""); } catch (e) {} }
+  function log(c, a, d) { try { if (S.on) alog(c, a, d || ""); else if (cfg && cfg.log) cfg.log(c, a, d || ""); } catch (e) {} }
   function noun() { return cfg.noun || "record"; }
   function Noun() { var n = noun(); return n.charAt(0).toUpperCase() + n.slice(1); }
   function find(id) { for (var i = 0; i < recs.length; i++) if (recs[i].id === id) return recs[i]; return null; }
   function ensure() { if (!recs.length) { var r = { id: uid(), name: Noun() + " 1", auto: true, state: null }; recs.push(r); cur = r.id; } if (!find(cur)) cur = recs[0].id; }
-  function changed() { try { if (cfg.onChange) cfg.onChange(); } catch (e) {} render(); }
+  function changed() { try { if (cfg.onChange) cfg.onChange(); } catch (e) {} if (S.mode === "full") { try { S.lastSig = JSON.stringify(cfg.getState()); } catch (e) {} persistSoon(); } render(); }
   function uniqueName(base) {
     var names = recs.map(function (r) { return r.name.toLowerCase(); }), n = base, i = 2;
     while (names.indexOf(n.toLowerCase()) >= 0) n = base + " (" + (i++) + ")";
@@ -98,9 +98,9 @@
     }
     changed();
   }
-  function download(name, text) {
-    var b = new Blob([text], { type: "application/json" }), a = document.createElement("a");
-    a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+  function download(name, text, type) {
+    var b = new Blob([text], { type: type || "application/json" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = name; a.setAttribute("data-tws", "1"); document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function safe(s) { return String(s).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 60) || "record"; }
@@ -132,8 +132,8 @@
     ensure();
     var r = find(cur), sel = root.querySelector("select");
     var opts = recs.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === cur ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("");
-    if (sel && sel.getAttribute("data-sig") === opts) { root.querySelector(".tws-n").textContent = recs.length + " " + (recs.length === 1 ? noun() : cfg.nouns); return; }
-    root.innerHTML =
+    if (!cfg.single && sel && sel.getAttribute("data-sig") === opts) { root.querySelector(".tws-n").textContent = recs.length + " " + (recs.length === 1 ? noun() : cfg.nouns); return; }
+    root.innerHTML = (cfg.single ? '' :
       '<div class="tws-row"><label class="tws-l">' + esc(Noun()) + '<select aria-label="Choose ' + esc(noun()) + '" data-sig="' + esc(opts) + '">' + opts + '</select></label>' +
       '<button type="button" class="tws-b pri" data-a="add">New ' + esc(noun()) + '</button>' +
       '<button type="button" class="tws-b" data-a="rename">Rename</button>' +
@@ -141,21 +141,260 @@
       '<button type="button" class="tws-b" data-a="one">Download this ' + esc(noun()) + '</button>' +
       '<label class="tws-b tws-file">Import one<input type="file" accept=".json,application/json" hidden></label>' +
       '<button type="button" class="tws-b bad" data-a="del">Delete</button>' +
-      '<span class="tws-n">' + recs.length + " " + (recs.length === 1 ? esc(noun()) : esc(cfg.nouns)) + '</span></div>' +
+      '<span class="tws-n">' + recs.length + " " + (recs.length === 1 ? esc(noun()) : esc(cfg.nouns)) + '</span></div>') +
+      (S.mode === "full" ? '<div class="tws-row tws-st"><button type="button" class="tws-b" data-a="panel">Data, backup and audit log</button><span id="tws-status" class="tws-status" role="status"></span><span id="tws-dlnote" class="tws-dl"></span></div>' : S.mode === "audit" ? '<div class="tws-row tws-st"><button type="button" class="tws-b" data-a="panel">Audit log</button><span class="tws-small">Every action in this tool is recorded on this device.</span></div>' : '') +
       '<p class="tws-note">' + esc(NOTICE) + '</p>';
+    if (!cfg.single) {
     root.querySelector("select").addEventListener("change", function (e) { switchTo(e.target.value); });
     root.querySelector('input[type="file"]').addEventListener("change", function (e) { importOne(e.target.files[0]); e.target.value = ""; });
-    var map = { add: add, rename: rename, dup: dup, one: downloadOne, del: del };
+    }
+    var map = { add: add, rename: rename, dup: dup, one: downloadOne, del: del, panel: openPanel };
     Array.prototype.forEach.call(root.querySelectorAll("[data-a]"), function (b) { b.addEventListener("click", map[b.getAttribute("data-a")]); });
   }
 
   /* the establishment name typed in the tool becomes the record name until the user renames it */
   function watchName() {
-    var r = find(cur); if (!r || !r.auto) return;
+    var r = find(cur); if (cfg.single || !r || !r.auto) return;
     var n = currentName();
     if (n && n !== r.name && n !== lastName) {
       lastName = n; r.name = uniqueName(n); render(); try { if (cfg.onChange) cfg.onChange(); } catch (e) {}
     }
+  }
+
+  /* ====================== stand-alone mode: saving, folder, backup, audit log ====================== */
+  var S = { on: false, mode: "",  db: null, dir: null, dirState: "none", asked: false, lastSig: "", saveT: null, dirT: null, lastSaved: null, lastDl: 0, auto: true,
+            audit: [], seq: 0, ready: false, err: false, lastKey: "", lastKeyT: 0, pend: {} };
+  var AUMAX = 2000;
+  function kv() {
+    if (S.db) return Promise.resolve(S.db);
+    return new Promise(function (res, rej) { try { var r = indexedDB.open("techmin-ws-" + cfg.id, 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { S.db = r.result; res(S.db); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } });
+  }
+  function kvGet(k) { return kv().then(function (d) { return new Promise(function (res, rej) { var q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; }); }); }
+  function kvSet(k, v) { return kv().then(function (d) { return new Promise(function (res, rej) { var q = d.transaction("kv", "readwrite").objectStore("kv").put(v, k); q.onsuccess = function () { res(); }; q.onerror = function () { rej(q.error); }; }); }); }
+  function kvDel(k) { return kv().then(function (d) { d.transaction("kv", "readwrite").objectStore("kv").delete(k); }).catch(function () {}); }
+  var FSOK = !!(window.showDirectoryPicker);
+  function cap(t, n) { return String(t == null ? "" : t).replace(/[\r\n]+/g, " ").slice(0, n || 120); }
+
+  /* ---- audit log ---- */
+  function alog(cat, act, det) {
+    if (!S.on) return;
+    S.seq++; var e = { n: S.seq, t: new Date().toISOString(), c: cap(cat, 20), a: cap(act, 100), d: cap(det, 300) };
+    S.audit.push(e); if (S.audit.length > AUMAX) S.audit = S.audit.slice(-AUMAX);
+    var day = e.t.slice(0, 10) + "|" + e.c; S.pend[day] = (S.pend[day] || 0) + 1;
+    persistSoon(true); panelRefresh();
+  }
+  function labelOf(el) {
+    var t = "";
+    try {
+      if (el.id) { var l = document.querySelector('label[for="' + el.id.replace(/"/g, "") + '"]'); if (l) t = l.textContent; }
+      if (!t) { var p = el.closest("label"); if (p) t = p.textContent; }
+      if (!t) t = el.getAttribute("aria-label") || el.getAttribute("title") || el.getAttribute("placeholder") || el.name || el.id || el.type || "field";
+    } catch (e) {}
+    return cap(t.replace(/\s+/g, " ").trim(), 60);
+  }
+  function recorder() {
+    document.addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("a[download],button,[role=tab],summary,a[href],.btn") : null;
+      if (!el || el.closest(".tws,.tws-modal,.tws-panel")) return;
+      if (el.getAttribute("data-tws")) return;
+      if (el.tagName === "A" && el.hasAttribute("download")) { alog("Output", "File downloaded", el.getAttribute("download")); return; }
+      var t = cap((el.textContent || el.getAttribute("aria-label") || el.title || "").replace(/\s+/g, " ").trim(), 70);
+      if (!t || el.tagName === "INPUT") return;
+      var k = t, now = Date.now(); if (k === S.lastKey && now - S.lastKeyT < 800) return; S.lastKey = k; S.lastKeyT = now;
+      alog("Action", t, el.closest("[role=tablist],nav") ? "tab or menu" : "");
+    }, true);
+    document.addEventListener("change", function (ev) {
+      var el = ev.target; if (!el || !el.tagName || el.closest(".tws,.tws-modal,.tws-panel")) return;
+      if (el.type === "file") { var f = el.files && el.files[0]; alog("Data", "File selected", labelOf(el) + (f ? ": " + f.name + " (" + Math.round(f.size / 1024) + " KB)" : "")); return; }
+      if (el.type === "checkbox" || el.type === "radio") { alog("Data", "Option changed", labelOf(el) + (el.type === "checkbox" ? (el.checked ? ": ticked" : ": unticked") : "")); return; }
+      if (el.tagName === "SELECT") { alog("Data", "Selection changed", labelOf(el)); return; }
+      if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) alog("Data", "Field changed", labelOf(el));
+    }, true);
+    window.addEventListener("pagehide", function () { alog("Session", "Tool closed", ""); flush(); });
+  }
+
+  /* ---- saving ---- */
+  function wsObject() { var w = exportAll(); return { app: cfg.app, kind: "workspace", v: 2, savedAt: new Date().toISOString(), workspace: w, audit: S.audit, auditSeq: S.seq }; }
+  function persistSoon(auditOnly) {
+    clearTimeout(S.saveT); S.saveT = setTimeout(function () { persistNow(); }, 700);
+  }
+  function persistNow() {
+    if (S.mode === "audit") return kvSet("audit", { s: S.seq, l: S.audit }).catch(function () {});
+    if (!S.on || !S.auto && !S.force) { return Promise.resolve(); }
+    var o = wsObject(); S.force = false;
+    return kvSet("ws", o).then(function () { S.err = false; S.lastSaved = new Date(); status(); folderSoon(); }, function () { S.err = true; status(); toast("[WS-E501] Could not save in this browser (storage full or blocked). Choose a save folder or download a backup now."); });
+  }
+  function flush() { if (S.on) { try { persistNow(); } catch (e) {} } }
+  function folderSoon() { if (S.dir && S.dirState === "ok") { clearTimeout(S.dirT); S.dirT = setTimeout(folderWrite, 1200); } }
+  function csv(a) { var q = function (x) { x = String(x == null ? "" : x); return /[",\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }; return a.map(function (r) { return r.map(q).join(","); }).join("\r\n"); }
+  function auditCsv() { return csv([["No.", "Date and time (ISO)", "Category", "Event", "Details"]].concat(S.audit.map(function (e) { return [e.n, e.t, e.c, e.a, e.d]; }))); }
+  function writeFile(dir, name, text) { return dir.getFileHandle(name, { create: true }).then(function (h) { return h.createWritable(); }).then(function (w) { return w.write(text).then(function () { return w.close(); }); }); }
+  function folderWrite() {
+    if (!S.dir || S.dirState !== "ok") return Promise.resolve();
+    var o = wsObject(), base = safe(cfg.id);
+    var jobs = [writeFile(S.dir, "Techmin_" + base + "_workspace.json", JSON.stringify(o)), writeFile(S.dir, "Techmin_" + base + "_audit_log.csv", auditCsv())];
+    var recsJ = S.dir.getDirectoryHandle("records", { create: true }).then(function (rd) {
+      return Promise.all(o.workspace.records.map(function (r) { return writeFile(rd, safe(r.name) + ".json", JSON.stringify({ app: cfg.app, kind: "record", name: r.name, savedAt: o.savedAt, state: r.state })); }));
+    });
+    return Promise.all(jobs.concat([recsJ])).then(function () { S.lastSaved = new Date(); status(); }, function () { S.dirState = "perm"; status(); toast("[WS-E502] Could not write to the save folder. Press Reconnect folder."); });
+  }
+  function chooseFolder() {
+    if (!FSOK) { toast("This browser cannot save to a chosen folder. Your data is kept in this browser; use Download backup regularly."); return Promise.resolve(false); }
+    return window.showDirectoryPicker({ mode: "readwrite", id: "techmin-" + cfg.id }).then(function (h) {
+      S.dir = h; S.dirState = "ok"; return kvSet("dir", h).then(function () { alog("Save", "Save folder chosen", h.name); return folderWrite().then(function () { status(); return true; }); });
+    }, function (e) { if (e && e.name !== "AbortError") toast("[WS-E503] That folder could not be used: " + (e.message || e.name)); return false; });
+  }
+  function reconnect() {
+    if (!S.dir) return chooseFolder();
+    return S.dir.requestPermission({ mode: "readwrite" }).then(function (p) { S.dirState = p === "granted" ? "ok" : "perm"; if (p === "granted") { alog("Save", "Save folder reconnected", S.dir.name); return folderWrite(); } status(); });
+  }
+  function forgetFolder() { S.dir = null; S.dirState = "none"; kvDel("dir"); alog("Save", "Save folder forgotten", ""); status(); }
+
+  /* ---- backup ---- */
+  function downloadAll() {
+    S.force = true; var o = wsObject();
+    download("Techmin_" + safe(cfg.id) + "_Backup_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(o, null, 1));
+    S.lastDl = Date.now(); try { localStorage.setItem("tws-" + cfg.id + "-dl", String(S.lastDl)); } catch (e) {}
+    alog("Backup", "Backup of all " + cfg.nouns + " downloaded", o.workspace.records.length + " " + cfg.nouns); status();
+  }
+  function restoreFile(file) {
+    if (!file) return;
+    if (file.size > 100 * 1024 * 1024) { toast("[WS-E103] That file is too large (limit 100 MB)"); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var o = JSON.parse(String(fr.result));
+        if (o && o.app === cfg.app && o.workspace && Array.isArray(o.workspace.records)) {
+          if (!confirm("Replace everything in this tool with the backup (" + o.workspace.records.length + " " + cfg.nouns + ")? Your current data will be overwritten. Download a backup first if you may need it.")) return;
+          importAll(o.workspace); var r = find(cur);
+          try { cfg.setState(r && r.state ? clone(r.state) : cfg.blank()); } catch (e) {}
+          if (Array.isArray(o.audit)) { var seen = {}; S.audit.forEach(function (x) { seen[x.n + "|" + x.t] = 1; }); o.audit.forEach(function (x) { if (x && x.t && !seen[x.n + "|" + x.t]) S.audit.push({ n: Number(x.n) || 0, t: cap(x.t, 32), c: cap(x.c, 20), a: cap(x.a, 100), d: cap(x.d, 300) }); }); S.audit.sort(function (p, q) { return p.t < q.t ? -1 : p.t > q.t ? 1 : 0; }); S.audit = S.audit.slice(-AUMAX); S.seq = Math.max(S.seq, 0); S.audit.forEach(function (x) { if (x.n > S.seq) S.seq = x.n; }); }
+          alog("Backup", "Backup restored", o.workspace.records.length + " " + cfg.nouns); S.force = true; persistNow(); toast("Backup restored");
+        } else if (cfg.legacy) {
+          var st = cfg.legacy(o); if (!st) throw 0;
+          if (!confirm("This looks like a backup from an earlier version. Add it to this tool as a new " + noun() + "?")) return;
+          snapshotCurrent(); var nr = { id: uid(), name: uniqueName(String(cfg.nameOf(st) || "Imported " + noun()).slice(0, 80)), auto: false, state: st };
+          recs.push(nr); cur = nr.id; cfg.setState(clone(st)); alog("Backup", "Earlier backup imported", nr.name); changed(); S.force = true; persistNow(); toast("Backup added as " + nr.name);
+        } else throw 0;
+      } catch (e) { toast("[WS-E105] That is not a valid backup file for this tool."); }
+    };
+    fr.readAsText(file);
+  }
+  function clearAll() {
+    kvDel("ws"); recs = []; cur = null; ensure(); try { cfg.setState(cfg.blank()); } catch (e) {}
+    S.audit = []; S.seq = 0; alog("Clear", "All data cleared", ""); S.force = true; persistNow(); changed();
+  }
+
+  /* ---- panel and status ---- */
+  function when(d) { return d ? d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : ""; }
+  function status() {
+    var c = document.getElementById("tws-status"); if (!c) return;
+    var where = S.dir && S.dirState === "ok" ? "this browser and folder " + S.dir.name : "this browser only";
+    var t = S.err ? "Not saved: browser storage unavailable" : (S.lastSaved ? "Saved " + when(S.lastSaved) + " to " + where : "Nothing to save yet");
+    if (S.dir && S.dirState !== "ok") t += " - save folder needs reconnecting";
+    c.textContent = t; c.className = "tws-status" + (S.err || (S.dir && S.dirState !== "ok") ? " warn" : "");
+    var dl = document.getElementById("tws-dlnote");
+    if (dl) { var d = S.lastDl ? Math.floor((Date.now() - S.lastDl) / 86400000) : -1; dl.textContent = S.lastDl ? "Last backup downloaded " + (d === 0 ? "today" : d + " day(s) ago") + "." : "No backup downloaded yet."; dl.className = "tws-dl" + ((!S.lastDl || d >= 7) && !(S.dir && S.dirState === "ok") ? " warn" : ""); }
+  }
+  var panel = null, filt = "";
+  function panelRefresh() {
+    if (!panel) return;
+    var q = filt.toLowerCase(), list = S.audit.slice().reverse().filter(function (e) { return !q || (e.a + " " + e.d + " " + e.c).toLowerCase().indexOf(q) >= 0; }), tot = list.length; list = list.slice(0, 200);
+    var tb = panel.querySelector("tbody"); if (!tb) return;
+    tb.innerHTML = list.length ? list.map(function (e) { return "<tr><td>" + e.n + "</td><td>" + esc(new Date(e.t).toLocaleString("en-IN")) + "</td><td>" + esc(e.c) + "</td><td>" + esc(e.a) + "</td><td>" + esc(e.d) + "</td></tr>"; }).join("") : '<tr><td colspan="5">No entries to show.</td></tr>';
+    panel.querySelector(".tws-cnt").textContent = S.audit.length + " entries stored" + (tot > 200 ? "; showing the newest 200 of " + tot + " (download the CSV for all)" : "");
+    var w = panel.querySelector(".tws-where"); if (w) w.textContent = S.dir ? (S.dirState === "ok" ? "Saving automatically to folder: " + S.dir.name : "Folder " + S.dir.name + " needs reconnecting.") : (FSOK ? "No folder chosen. Your data is kept in this browser." : "This browser cannot save to a chosen folder. Your data is kept in this browser.");
+  }
+  function openPanel() {
+    if (panel) { panel.focus(); return; }
+    var m = document.createElement("div"); m.className = "tws-modal tws-panel"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Data, backup and audit log");
+    m.innerHTML = '<div class="tws-box wide"><div class="tws-head"><h2>' + (S.mode === "full" ? "Data, backup and audit log" : "Audit log") + '</h2><button type="button" class="tws-b" data-x="close">Close</button></div>' +
+      '<p class="tws-warnbox"><b>Please note.</b> ' + esc(NOTICE) + '</p>' +
+      (S.mode === "full" ? '<h3>Save location</h3><p class="tws-where"></p><div class="tws-act l">' + (FSOK ? '<button type="button" class="tws-b pri" data-x="choose">Choose or change save folder</button><button type="button" class="tws-b" data-x="reconnect">Reconnect folder</button><button type="button" class="tws-b" data-x="forget">Forget folder</button>' : '') +
+      '<label class="tws-chk"><input type="checkbox" data-x="auto"' + (S.auto ? " checked" : "") + '> Save automatically</label></div><p class="tws-small">Chrome or Edge on a computer can save to a folder you choose. Other browsers keep your data in the browser only; download a backup regularly.</p>' +
+      '<h3>Backup and restore</h3><p class="tws-small">One file holds every ' + esc(noun()) + ' and the audit log.</p><div class="tws-act l"><button type="button" class="tws-b pri" data-x="dl">Download backup of everything (.json)</button><label class="tws-b tws-file">Restore from a backup file<input type="file" accept=".json,application/json" hidden data-x="restore"></label><button type="button" class="tws-b bad" data-x="clear">Clear all data</button></div>' : '') +
+      '<h3>Audit log</h3><p class="tws-small">A dated record of what was done in this tool on this device. It records which buttons were used and which files were chosen or downloaded; it does not record what you type. Anyone with access to this device can change it, so it is not tamper-proof evidence.</p>' +
+      '<div class="tws-act l"><input type="search" class="tws-q" placeholder="Search the audit log" aria-label="Search the audit log"><button type="button" class="tws-b" data-x="csv">Download audit log (CSV)</button><span class="tws-cnt tws-small"></span></div>' +
+      '<div class="tws-tw"><table><thead><tr><th>#</th><th>Date and time</th><th>Category</th><th>Event</th><th>Details</th></tr></thead><tbody></tbody></table></div></div>';
+    document.body.appendChild(m); panel = m;
+    var prev = document.activeElement;
+    function close() { m.remove(); panel = null; if (prev && prev.focus) prev.focus(); }
+    m.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    m.addEventListener("click", function (e) {
+      var x = e.target && e.target.getAttribute && e.target.getAttribute("data-x");
+      if (x === "close" || e.target === m) close();
+      else if (x === "choose") chooseFolder().then(panelRefresh);
+      else if (x === "reconnect") reconnect().then(panelRefresh);
+      else if (x === "forget") { forgetFolder(); panelRefresh(); }
+      else if (x === "dl") downloadAll();
+      else if (x === "csv") { download("Techmin_" + safe(cfg.id) + "_Audit_Log_" + new Date().toISOString().slice(0, 10) + ".csv", auditCsv(), "text/csv;charset=utf-8"); alog("Audit", "Audit log downloaded", S.audit.length + " entries"); }
+      else if (x === "clear") {
+        var t = prompt("This permanently removes all " + cfg.nouns + ", their data and the audit log from this browser. Download a backup first. Type CLEAR to confirm.");
+        if (t && t.trim().toUpperCase() === "CLEAR") { clearAll(); panelRefresh(); toast("All data cleared"); }
+      }
+    });
+    m.addEventListener("change", function (e) {
+      var x = e.target.getAttribute("data-x");
+      if (x === "restore") { restoreFile(e.target.files[0]); e.target.value = ""; }
+      if (x === "auto") { S.auto = e.target.checked; try { localStorage.setItem("tws-" + cfg.id + "-auto", S.auto ? "1" : "0"); } catch (er) {} alog("Save", "Auto save turned " + (S.auto ? "on" : "off"), ""); if (S.auto) persistNow(); }
+    });
+    m.querySelector(".tws-q").addEventListener("input", function (e) { filt = e.target.value.trim(); panelRefresh(); });
+    panelRefresh(); m.querySelector('[data-x="close"]').focus();
+  }
+  function firstRun() {
+    var m = document.createElement("div"); m.className = "tws-modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    m.innerHTML = '<div class="tws-box"><h2>Where should your data be saved?</h2><p>' + (FSOK ? "Choose a folder on your computer. The tool saves all your " + esc(cfg.nouns) + " and the audit log there automatically, and loads them again next time. Chrome or Edge will ask once for permission." : "This browser cannot save to a chosen folder. Your data is kept in this browser. Download a backup regularly from Data and backup.") + '</p><p class="tws-warnbox"><b>Please note.</b> ' + esc(NOTICE) + '</p><div class="tws-act">' + (FSOK ? '<button type="button" class="tws-b pri" data-x="f">Choose save folder</button>' : "") + '<button type="button" class="tws-b' + (FSOK ? "" : " pri") + '" data-x="b">Continue with this browser only</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", function (e) {
+      var x = e.target.getAttribute && e.target.getAttribute("data-x");
+      if (x === "b") { alog("Save", "Browser storage chosen", ""); m.remove(); }
+      if (x === "f") chooseFolder().then(function (ok) { if (ok) m.remove(); });
+    });
+    (m.querySelector("[data-x]") || m).focus();
+  }
+  function bootStandalone() {
+    S.on = true;
+    try { S.lastDl = Number(localStorage.getItem("tws-" + cfg.id + "-dl")) || 0; S.auto = localStorage.getItem("tws-" + cfg.id + "-auto") !== "0"; S.asked = localStorage.getItem("tws-" + cfg.id + "-asked") === "1"; } catch (e) {}
+    recorder();
+    var tries = Promise.resolve();
+    tries = kvGet("ws").then(function (o) {
+      if (o && o.workspace && Array.isArray(o.workspace.records)) {
+        importAll(o.workspace); if (Array.isArray(o.audit)) { S.audit = o.audit.slice(-AUMAX); S.seq = Number(o.auditSeq) || 0; S.audit.forEach(function (x) { if (x.n > S.seq) S.seq = x.n; }); }
+        var r = find(cur); try { if (r && r.state) cfg.setState(clone(r.state)); } catch (e) {} return true;
+      } return false;
+    }).catch(function () { return false; }).then(function (had) {
+      return kvGet("dir").catch(function () {}).then(function (h) {
+        if (h) { S.dir = h; return h.queryPermission({ mode: "readwrite" }).then(function (p) { S.dirState = p === "granted" ? "ok" : "perm"; }, function () { S.dirState = "perm"; }); }
+      }).then(function () { return had; });
+    }).then(function (had) {
+      S.ready = true; alog("Session", "Tool opened", cfg.noun + "s: " + recs.length);
+      try { S.lastSig = JSON.stringify(cfg.getState()); } catch (e) {}
+      if (!had && !S.asked) { try { localStorage.setItem("tws-" + cfg.id + "-asked", "1"); } catch (e) {} firstRun(); }
+      status(); persistSoon();
+    });
+    setInterval(function () {
+      if (!S.ready || document.hidden) return; var sg; try { sg = JSON.stringify(cfg.getState()); } catch (e) { return; }
+      if (sg !== S.lastSig) { S.lastSig = sg; persistSoon(); }
+      status();
+    }, 1500);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
+    window.addEventListener("beforeunload", function () { flush(); });
+    setInterval(function () { sync(); }, 60000);
+    return tries;
+  }
+  function bootAudit() {
+    recorder();
+    kvGet("audit").catch(function () {}).then(function (o) {
+      if (o && Array.isArray(o.l)) { S.audit = o.l.slice(-AUMAX); S.seq = Number(o.s) || 0; S.audit.forEach(function (x) { if (x.n > S.seq) S.seq = x.n; }); }
+      S.ready = true; alog("Session", "Tool opened", ""); render();
+    });
+    setInterval(function () { sync(); }, 60000);
+  }
+  /* counts only (never text) go to the Techmin service when the shared sign-in provides TGSYNC */
+  function sync() {
+    if (typeof window.TGSYNC !== "function" || !Object.keys(S.pend).length) return;
+    var b = S.pend; S.pend = {};
+    try { Promise.resolve(window.TGSYNC(cfg.id, b)).catch(function () { Object.keys(b).forEach(function (k) { S.pend[k] = (S.pend[k] || 0) + b[k]; }); }); } catch (e) { S.pend = b; }
   }
 
   var css = ".tws{margin:12px 0;padding:12px 14px;border:1px solid var(--line,#d7dde5);border-radius:10px;background:var(--panel,var(--card,#fff))}" +
@@ -170,6 +409,12 @@
     ".tws-box h2{margin:0 0 12px;font-size:18px}.tws-box label{display:block;font-size:14px;font-weight:600}" +
     ".tws-box input{display:block;width:100%;margin-top:6px;padding:9px 10px;border:1px solid var(--line,#c5ccd6);border-radius:8px;font:inherit;background:var(--bg,#fff);color:inherit;box-sizing:border-box}" +
     ".tws-act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}" +
+    ".tws-st{margin-top:8px}.tws-status{font-size:13px;color:#1a7f4b}.tws-status.warn,.tws-dl.warn{color:#9a5b00}.tws-dl{font-size:13px;opacity:.85}" +
+    ".tws-box.wide{max-width:940px;max-height:90vh;overflow:auto}.tws-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.tws-box h3{margin:16px 0 4px;font-size:15px}" +
+    ".tws-warnbox{background:#fff6e0;border-left:4px solid #d99a00;padding:8px 12px;border-radius:6px;font-size:13.5px;color:#4a3300}.tws-small{font-size:12.5px;opacity:.8;margin:4px 0}" +
+    ".tws-act.l{justify-content:flex-start;flex-wrap:wrap;align-items:center;margin-top:8px}.tws-chk{display:flex;gap:6px;align-items:center;font-weight:500}.tws-chk input{width:auto;margin:0}" +
+    ".tws-q{max-width:260px}.tws-tw{max-height:300px;overflow:auto;margin-top:8px;border:1px solid var(--line,#d7dde5);border-radius:8px}.tws-tw table{width:100%;border-collapse:collapse;font-size:12.5px}" +
+    ".tws-tw th,.tws-tw td{padding:6px 8px;border-bottom:1px solid var(--line,#e3e7ee);text-align:left;vertical-align:top}.tws-tw th{position:sticky;top:0;background:var(--panel,#fff)}" +
     "@media(max-width:640px){.tws-n{margin-left:0;width:100%}.tws-l{width:100%}.tws-l select{flex:1;max-width:none}}";
 
   window.TWS = {
@@ -180,10 +425,15 @@
       root = document.createElement("div"); root.className = "tws"; root.setAttribute("role", "region"); root.setAttribute("aria-label", Noun() + " list");
       var m = typeof cfg.mount === "string" ? document.querySelector(cfg.mount) : cfg.mount;
       if (m) m.parentNode.insertBefore(root, m); else document.body.insertBefore(root, document.body.firstChild);
-      ensure(); render();
+      ensure();
+      if (cfg.own === false) { S.on = true; S.mode = "full"; } else if (cfg.audit) { S.on = true; S.mode = "audit"; }
+      render();
       timer = setInterval(function () { if (!document.hidden) watchName(); }, 1500);
+      if (S.mode === "full") setTimeout(function () { bootStandalone().then(function () { render(); status(); }); }, cfg.delay || 400);
+      else if (S.mode === "audit") bootAudit();
     },
     export: exportAll, import: importAll, render: render, current: function () { return cur; }, count: function () { return recs.length; },
+    log: function (c, a, d) { log(c, a, d); }, changed: function () { if (S.on) persistSoon(); },
     names: function () { return recs.map(function (r) { return r.name; }); }
   };
 })();

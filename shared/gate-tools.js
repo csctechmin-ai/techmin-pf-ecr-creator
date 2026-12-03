@@ -161,7 +161,7 @@ window.TGTOOLS = {
  },
  "GOVT_TAX_CALCULATOR": {
   "name": "Income Tax Calculator for Government Employees",
-  "v": "1.3.0",
+  "v": "1.4.0",
   "date": "3 December 2026",
   "head": "Income tax for Central and State Government employees, FY 2026-27",
   "lead": "Old and new regime side by side with HRA, NPS, arrears relief under Form 10E and TDS balance. Download the Anticipatory Statement, Form 16 Part B and Form 12BB. Your data stays in your browser.",

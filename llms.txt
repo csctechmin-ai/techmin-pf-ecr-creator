@@ -5,7 +5,7 @@
 ## Tools
 - [PF ECR File Creator](https://tools.complypro.co.in/pf-ecr-creator/) (v1.5.0): Excel payroll to EPFO ECR text file, several establishments, auto-save and backup
 - [ESIC Monthly Contribution Creator](https://tools.complypro.co.in/esic-mc-creator/) (v2.1.0): ESIC contribution file and report
-- [Statutory Payroll Planner](https://tools.complypro.co.in/payroll-planner/) (v1.3.0): salary structure comparison with EPF, ESI, gratuity, bonus, PT
+- [Statutory Payroll Planner](https://tools.complypro.co.in/payroll-planner/) (v1.4.0): salary structure comparison with EPF, ESI, gratuity, bonus, PT
 - [Income Tax Calculator for Government Employees](https://tools.complypro.co.in/govt-tax-calculator/) (v1.3.0): old vs new regime, Form 16 Part B, Form 12BB
 - [Indian Financial Statements Studio](https://tools.complypro.co.in/fs-studio/) (v3.8): Schedule III statements from a trial balance
 - [Techmin Payroll Manager](https://tools.complypro.co.in/payroll-manager/) (v1.3.0): monthly payroll and payslips
