@@ -54,11 +54,11 @@
   function readAll(store) { return new Promise(function (res, rej) { var t = DB.transaction(store, "readonly"), rq = t.objectStore(store).getAll(); rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { rej(rq.error); }; }); }
   function persist(store, obj) {
     pending++; setStatus("saving");
-    return tx(store, "readwrite", function (t) { t.objectStore(store).put(obj); }).then(function () { if (--pending === 0) setStatus("saved"); }, function (e) { pending--; setStatus("failed"); toast("Could not save to this browser's storage.", "error", "MT-DBS-003"); });
+    return tx(store, "readwrite", function (t) { t.objectStore(store).put(obj); }).then(function () { if (--pending === 0) { setStatus("saved"); try { if (window.TWS) TWS.changed(); } catch (e) {} } }, function (e) { pending--; setStatus("failed"); toast("Could not save to this browser's storage.", "error", "MT-DBS-003"); });
   }
   function unpersist(store, key) {
     pending++; setStatus("saving");
-    return tx(store, "readwrite", function (t) { t.objectStore(store).delete(key); }).then(function () { if (--pending === 0) setStatus("saved"); }, function () { pending--; setStatus("failed"); });
+    return tx(store, "readwrite", function (t) { t.objectStore(store).delete(key); }).then(function () { if (--pending === 0) { setStatus("saved"); try { if (window.TWS) TWS.changed(); } catch (e) {} } }, function () { pending--; setStatus("failed"); });
   }
   function setKV(key, value) { S.kv[key] = value; return persist("kv", { key: key, value: value }); }
   function kv(key, dflt) { return S.kv[key] === undefined ? dflt : S.kv[key]; }
@@ -583,7 +583,7 @@
   function backupData() { var data = { clients: Array.from(S.clients.values()), runs: Array.from(S.runs.values()), kv: Object.keys(S.kv).filter(function (k) { return k.indexOf("draft:") !== 0; }).map(function (k) { return { key: k, value: S.kv[k] }; }) }; var body = JSON.stringify(data); return JSON.stringify({ schema: 1, app: "gstr2b-reco", version: VERSION, created: new Date().toISOString(), checksum: fnv(body), data: data }); }
   function tabBackup(main) {
     main.appendChild(h("h2", { text: "Backup and restore" }));
-    main.appendChild(h("div", { class: "card" }, h("p", { text: "Everything is stored in this browser only. Download a backup regularly, especially before clearing browser data or changing computer." }),
+    main.appendChild(h("div", { class: "card" }, h("p", { text: "Everything is stored in this browser only. Download a backup regularly, especially before clearing browser data or changing computer." }), h("p", null, h("strong", { text: "Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data." })),
       h("div", { class: "toolbar" }, btn("Download backup", function () { download("GSTR2B-Reco-backup-" + today() + ".json", "application/json", backupData()); toast("Backup downloaded.", "ok"); }, "primary", { id: "bk_dl" }),
         h("input", { type: "file", id: "bk_file", accept: ".json", "aria-label": "Backup file", onchange: function (e) {
           var file = e.target.files[0]; if (!file) return; var fr = new FileReader();
@@ -596,7 +596,34 @@
               } }]);
             } catch (x) { toast("That is not a valid backup file.", "error", "MT-GR-008"); }
           }; fr.readAsText(file);
-        } }))));
+        } })),
+      h("h3", { text: "One client at a time" }),
+      h("div", { class: "toolbar" }, btn("Download this client", exportClient, null, { id: "bk_cl" }),
+        h("input", { type: "file", id: "bk_clf", accept: ".json", "aria-label": "Client file", onchange: function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) importClient(f); } }))));
+  }
+  function exportClient() {
+    var c = client(); if (!c) { toast("Add a client first.", "warn"); return; }
+    var data = { client: c, runs: Array.from(S.runs.values()).filter(function (r) { return r.clientId === c.id; }), kv: Object.keys(S.kv).filter(function (k) { return /^(dec|fol):/.test(k) && k.slice(k.indexOf(":") + 1) === c.id; }).map(function (k) { return { key: k, value: S.kv[k] }; }) };
+    var body = JSON.stringify(data);
+    download("GSTR2B-Reco-client-" + String(c.name || "client").replace(/[^A-Za-z0-9]+/g, "_").slice(0, 40) + "-" + today() + ".json", "application/json", JSON.stringify({ schema: 1, kind: "client", app: "gstr2b-reco", version: VERSION, created: new Date().toISOString(), checksum: fnv(body), data: data }));
+    toast("Client file downloaded.", "ok");
+  }
+  function importClient(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var o = JSON.parse(fr.result); if (o.app !== "gstr2b-reco" || o.kind !== "client" || fnv(JSON.stringify(o.data)) !== o.checksum) throw 1;
+        var t = JSON.stringify(o.data), ids = [o.data.client.id].concat(o.data.runs.map(function (r) { return r.id; }));
+        var oldC = o.data.client.id, newC = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        ids.forEach(function (id) { if (typeof id === "string" && id && id !== oldC) t = t.split(id).join("r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9)); });
+        t = t.split(oldC).join(newC); var d = JSON.parse(t);
+        if (Array.from(S.clients.values()).some(function (c) { return c.name === d.client.name; })) d.client.name += " (imported)";
+        S.clients.set(d.client.id, d.client); persist("clients", d.client);
+        d.runs.forEach(function (r) { S.runs.set(r.id, r); persist("runs", r); }); d.kv.forEach(function (x) { setKV(x.key, x.value); });
+        S.clientId = d.client.id; try { localStorage.setItem("gr-client", d.client.id); } catch (e) {} toast("Client imported.", "ok"); render();
+      } catch (x) { toast("That is not a valid client file.", "error", "MT-GR-008"); }
+    };
+    fr.readAsText(file);
   }
 
   /* ---------- Help / docs ---------- */
@@ -1009,7 +1036,20 @@
       all[0].forEach(function (c) { S.clients.set(c.id, c); }); all[1].forEach(function (r) { S.runs.set(r.id, r); }); all[2].forEach(function (x) { S.kv[x.key] = x.value; });
       var saved = null; try { saved = localStorage.getItem("gr-client"); } catch (e) {}
       S.clientId = S.clients.has(saved) ? saved : (Array.from(S.clients.keys())[0] || null);
-      S.ready = true; setStatus("clean"); var back = restoreSession(); lastSig = sig(); render(); if (back) toast("Your last session was restored (auto-saved " + new Date(S.restoredAt).toLocaleString("en-IN") + ").", "ok"); document.documentElement.setAttribute("data-ready", "1"); if (window.GRACC) window.GRACC.refresh();
+      S.ready = true; setStatus("clean"); var back = restoreSession(); lastSig = sig(); render();
+      try {
+        if (window.TWS) TWS.init({ id: "gstr2b-reco", app: "techmin-gstr2b-reco", own: false, single: true, noun: "workspace", nouns: "workspaces", mount: "#main", delay: 700,
+          getState: function () { return JSON.parse(backupData()).data; },
+          setState: function (d) {
+            return new Promise(function (res) {
+              d = d || { clients: [], runs: [], kv: [] };
+              S.clients.forEach(function (c, id) { unpersist("clients", id); }); S.runs.forEach(function (r, id) { unpersist("runs", id); }); S.clients.clear(); S.runs.clear();
+              (d.clients || []).forEach(function (c) { S.clients.set(c.id, c); persist("clients", c); }); (d.runs || []).forEach(function (r) { S.runs.set(r.id, r); persist("runs", r); }); (d.kv || []).forEach(function (x) { setKV(x.key, x.value); });
+              S.clientId = Array.from(S.clients.keys())[0] || null; render(); setTimeout(res, 400);
+            });
+          },
+          blank: function () { return { clients: [], runs: [], kv: [] }; }, nameOf: function () { return ""; }, toast: function (m) { toast(m, "ok"); } });
+      } catch (x) { console.error(x); } if (back) toast("Your last session was restored (auto-saved " + new Date(S.restoredAt).toLocaleString("en-IN") + ").", "ok"); document.documentElement.setAttribute("data-ready", "1"); if (window.GRACC) window.GRACC.refresh();
       if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () {});
     }).catch(function (e) { fatal((e && e.code) || "MT-DBS-002"); });
   }

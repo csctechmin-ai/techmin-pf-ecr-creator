@@ -16,7 +16,7 @@
 - [Project Report Generator](https://tools.complypro.co.in/project-report/) (v2.0.0): bank loan project reports; register free, Rs 589 (Rs 499 + 18% GST) per report
 - [CMA Report Maker](https://tools.complypro.co.in/cma-report-maker/) (v2.0.0): CMA data, MPBF, ratios; register free, Rs 471 (Rs 399 + 18% GST) per report
 - [GST Refund Preparer](https://tools.complypro.co.in/gst-refund/) (v1.0.19): inverted tax structure refund, Statement 1A, Annexure B
-- [GSTR-2B Reconciliation](https://tools.complypro.co.in/gstr2b-reco/) (v1.3.0): free GSTR-2B vs purchase books reconciliation (Tally, Busy, Excel): matched, mismatched, amended and missing invoices, ITC statement, section 17(5) review, section 16(4) deadlines, Rule 37 180-day check, supplier follow-up messages, dashboard with KPIs and charts, supplier-wise analysis, tax-head-wise analysis (IGST, CGST, SGST, Cess), Excel/PDF/Word reports; free with a one-time registration and e-mailed sign-in code; files are processed in the browser
+- [GSTR-2B Reconciliation](https://tools.complypro.co.in/gstr2b-reco/) (v1.4.0): free GSTR-2B vs purchase books reconciliation (Tally, Busy, Excel): matched, mismatched, amended and missing invoices, ITC statement, section 17(5) review, section 16(4) deadlines, Rule 37 180-day check, supplier follow-up messages, dashboard with KPIs and charts, supplier-wise analysis, tax-head-wise analysis (IGST, CGST, SGST, Cess), Excel/PDF/Word reports; free with a one-time registration and e-mailed sign-in code; files are processed in the browser
 - [MSME Tools](https://tools.complypro.co.in/msme-tools/) (v1.0.2): delayed-payment interest, section 43B(h) checker, notices and documents
 
 ## Contact

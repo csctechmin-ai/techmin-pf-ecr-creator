@@ -224,7 +224,7 @@ tr.click:hover{background:#F0F6FA}
 
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:12px}
 
-/* ===== v1.3.0 modern layer: home page, account, KPIs, charts ===== */
+/* ===== v1.4.0 modern layer: home page, account, KPIs, charts ===== */
 :root{--r:10px;--sh:0 1px 2px rgba(18,52,90,.06),0 6px 18px rgba(18,52,90,.07);--c1:#0B7A8A;--c2:#12345A;--c3:#E8B730;--c4:#B3261E;--c5:#7a5aa6;--c6:#5B6B7C}
 :root[data-theme=dark]{--sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25)}
 body{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
