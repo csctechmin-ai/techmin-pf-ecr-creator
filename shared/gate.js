@@ -45,6 +45,13 @@
 
   /* ---------- service call ---------- */
   function call(action, body) {
+    return call1(action, body).catch(function (e) {
+      /* a busy or failed moment on the service: try once more (never for payments or downloads) */
+      if (e && (e.code === "EP-SYS-001" || e.code === "EP-ACC-999" || e.code === "TG-NET-003") && !/order|pay|download/.test(action)) return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { return call1(action, body); });
+      throw e;
+    });
+  }
+  function call1(action, body) {
     if (!enabled()) return Promise.reject({ code: "TG-NET-002", message: "The account service is not set up yet." });
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
     return fetch(CFG.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action, product: PRODUCT }, body || {})), redirect: "follow", credentials: "omit", signal: ctl ? ctl.signal : undefined })

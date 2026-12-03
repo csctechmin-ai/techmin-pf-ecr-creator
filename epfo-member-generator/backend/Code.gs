@@ -45,6 +45,8 @@ function doGet() {
   return json_({ ok: true, data: { service: 'Techmin tools accounts (EPFO Member Generator, GSTR-2B Reconciliation)', status: 'running' } });
 }
 
+function body0_(e) { try { var b = JSON.parse((e && e.postData && e.postData.contents) || '{}'); return String(b.action || '') + ' ' + String(b.product || ''); } catch (x) { return ''; } }
+
 function doPost(e) {
   var out;
   try {
@@ -53,7 +55,7 @@ function doPost(e) {
     out = { ok: true, data: handle_(String(body.action || ''), body) };
   } catch (x) {
     out = { ok: false, error: { code: x.code || 'EP-ACC-999', message: x.userMessage || (x.code ? x.message : 'Something went wrong. Please try again.') } };
-    if (!x.code) log_('', 'error', String(x && x.message || x).slice(0, 300));
+    if (!x.code) { log_('', 'error', String(body0_(e) + ' ' + (x && x.message || x)).slice(0, 300)); }
   }
   return json_(out);
 }
@@ -649,7 +651,7 @@ function err_(code, message, field) { var x = new Error(message); x.code = code;
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function lock_(fn) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  try { lock.waitLock(25000); } catch (x) { throw err_('EP-SYS-001', 'The service is busy for a moment. Please try again in a few seconds.'); }
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
