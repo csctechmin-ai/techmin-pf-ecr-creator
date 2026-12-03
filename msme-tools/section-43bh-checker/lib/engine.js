@@ -4,7 +4,7 @@
   else root.MSME = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var VERSION = "1.0.1";
+  var VERSION = "1.0.2";
   var VERIFIED_ON = "2026-11-12";
 
   /* ---------- Dates (ISO YYYY-MM-DD, day numbers since 1970-01-01, UTC only) ---------- */

@@ -1,4 +1,4 @@
-/*! MSME Tools core v1.0.1 - shared UI, storage, autosave, backup. Runs entirely in the browser. */
+/*! MSME Tools core v1.0.2 - shared UI, storage, autosave, backup. Runs entirely in the browser. */
 (function () {
   "use strict";
   var E = window.MSME, D = window.MSMEDATA;
@@ -185,7 +185,7 @@
         snapD.kv.forEach(function (k) { if (k in S.kv) kv.put({ key: k, value: JSON.parse(JSON.stringify(S.kv[k])) }); });
         snapX.kv.forEach(function (k) { kv.delete(k); });
         tx.oncomplete = function () {
-          saving = false; lastSaved = new Date();
+          saving = false; lastSaved = new Date(); try { if (window.TWS) TWS.changed(); } catch (e) {}
           if (nothingDirty()) { setStatus("saved"); if (manual) toast("All changes saved successfully.", "ok"); }
           else { setStatus("dirty"); clearTimeout(saveTimer); saveTimer = setTimeout(function () { MT.saveNow(); }, 200); }
           resolve();
@@ -581,6 +581,29 @@
       MT.saveNow().then(function () { MT.render(); toast("Backup restored (" + n + " records).", "ok"); });
     } catch (e) { toast("Restore failed; existing data kept.", "error", "MT-BKP-001"); console.error(e); }
   }
+  MT.exportCompany = function () {
+    var c = MT.company(); if (!c) { toast("Add a company first.", "warn"); return; }
+    var pick = function (s) { return Array.from(S[s].values()).filter(function (o) { return o.companyId === c.id; }); };
+    var data = { company: c, parties: pick("parties"), invoices: pick("invoices"), notices: pick("notices") }, str = JSON.stringify(data);
+    var pkg = { format: "msme-tools-company", schema: 1, app: MT.cfg.appId, appVersion: MT.cfg.version, exportedAt: new Date().toISOString(), checksum: E.checksum(str), data: data };
+    download("MSME-Tools-" + MT.cfg.appId + "-company-" + String(c.name || "company").replace(/[^A-Za-z0-9]+/g, "_").slice(0, 40) + "-" + new Date().toISOString().slice(0, 10) + ".json", "application/json", JSON.stringify(pkg));
+    toast("Company file downloaded.", "ok");
+  };
+  MT.importCompany = function (file) {
+    readFile(file, function (text) {
+      var pkg; try { pkg = JSON.parse(text); } catch (e) { toast("Nothing was imported.", "error", "MT-IMP-001"); return; }
+      if (!pkg || pkg.format !== "msme-tools-company" || !pkg.data || !pkg.data.company) { toast("Nothing was imported. This is not a company file.", "error", "MT-IMP-002"); return; }
+      if (E.checksum(JSON.stringify(pkg.data)) !== pkg.checksum) { toast("Nothing was imported.", "error", "MT-IMP-003"); return; }
+      var t = JSON.stringify(pkg.data), d0 = pkg.data, ids = [d0.company.id];
+      ["parties", "invoices", "notices"].forEach(function (k) { (d0[k] || []).forEach(function (o) { ids.push(o.id); }); });
+      ids.filter(function (x) { return typeof x === "string" && x; }).forEach(function (id) { t = t.split(id).join("i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9)); });
+      var d = JSON.parse(t); if (Array.from(S.companies.values()).some(function (c) { return c.name === d.company.name; })) d.company.name += " (imported)";
+      S.companies.set(d.company.id, d.company); touch("companies", d.company.id);
+      ["parties", "invoices", "notices"].forEach(function (s) { (d[s] || []).forEach(function (o) { o.companyId = d.company.id; S[s].set(o.id, o); touch(s, o.id); }); });
+      S.companyId = d.company.id; try { localStorage.setItem("mt-company-" + MT.cfg.appId, d.company.id); } catch (e) {}
+      MT.saveNow().then(function () { MT.render(); toast("Company imported.", "ok"); });
+    });
+  };
   MT.undoRestore = function () {
     var u = S.kv.undoRestore; if (!u) { toast("No undo copy available.", "warn", "MT-BKP-002"); return; }
     MT.confirm("Undo last restore?", "Your data will return to how it was before the last restore.", "Undo restore").then(function (ok) {
@@ -732,11 +755,15 @@
     var fileIn = function (accept, handler) { var i = h("input", { type: "file", accept: accept, style: "display:none", onchange: function (e) { if (e.target.files[0]) handler(e.target.files[0]); e.target.value = ""; } }); document.body.appendChild(i); i.click(); setTimeout(function () { i.remove(); }, 60000); };
     main.appendChild(h("div", { class: "card" }, h("h2", { text: "Backup and restore" }),
       h("div", { class: "banner " + (last && age <= 30 ? "ok" : "warn") }, last ? "Last backup: " + new Date(last).toLocaleString("en-IN") + (age > 30 ? " - more than 30 days ago. " : ". ") : "No backup taken yet. ", (!last || age > 30) ? errChip(last ? "MT-BKP-004" : "MT-BKP-002") : null),
-      h("p", { text: "Your data lives only in this browser. A browser reset, profile deletion or device failure can erase it. Download a JSON backup regularly and keep a copy outside this computer." }),
+      h("p", { text: "Your data lives only in this browser. A browser reset, profile deletion or device failure can erase it. Download a JSON backup regularly and keep a copy outside this computer." }), h("p", null, h("strong", { text: "Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data." })),
       h("div", { class: "toolbar wrap" },
         h("button", { class: "btn primary", type: "button", onclick: MT.exportJSON }, "Download JSON backup"),
         h("button", { class: "btn", type: "button", onclick: function () { fileIn(".json,application/json", MT.restoreJSON); } }, "Restore from JSON backup"),
         h("button", { class: "btn", type: "button", onclick: MT.undoRestore }, "Undo last restore")),
+      h("h3", { text: "One company at a time" }),
+      h("div", { class: "toolbar wrap" },
+        h("button", { class: "btn", type: "button", onclick: MT.exportCompany }, "Download this company (JSON)"),
+        h("button", { class: "btn", type: "button", onclick: function () { fileIn(".json,application/json", MT.importCompany); } }, "Import one company")),
       h("h3", { text: "Invoices as CSV or TXT (current company)" }),
       h("div", { class: "toolbar wrap" },
         h("button", { class: "btn", type: "button", onclick: MT.exportCSV }, "Export CSV"),
@@ -832,6 +859,15 @@
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (ok) { if (!ok) console.info("MT-BRW-002 persistent storage not granted"); });
       if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () { console.info("MT-BRW-003"); });
       document.documentElement.setAttribute("data-ready", "1");
+      try {
+        if (window.TWS) {
+          TWS.init({ id: "msme-" + cfg.appId, app: "techmin-msme-" + cfg.appId, own: false, single: true, noun: "workspace", nouns: "workspaces", mount: "#main", delay: 700,
+            getState: MT.snapshotData,
+            setState: function (o) { return new Promise(function (res) { applyRestore(o || {}, "replace"); setTimeout(res, 400); }); },
+            blank: function () { return { companies: [], parties: [], invoices: [], notices: [], customRates: [] }; },
+            nameOf: function () { return ""; }, toast: function (m) { toast(m, "ok"); } });
+        }
+      } catch (e) { console.error(e); }
     }).catch(function (e) {
       var code = (e && e.code) || "MT-DBS-002"; console.error(e);
       if (code === "MT-DBS-004") { loadFailed = true; ready = true; setStatus("failed"); toast("Saved data could not be read.", "error", code); }
