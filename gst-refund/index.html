@@ -701,14 +701,14 @@ var DBN="techmin-gst-refund",STO="projects",cache=[],sig="",dbp=null;
 function open(){if(dbp)return dbp;dbp=new Promise(function(res,rej){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains(STO))r.result.createObjectStore(STO,{keyPath:"id"})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}});return dbp}
 function all(){return open().then(function(db){return new Promise(function(res){var q=db.transaction(STO).objectStore(STO).getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})})}
 function put(recs){return open().then(function(db){return new Promise(function(res){var t=db.transaction(STO,"readwrite"),o=t.objectStore(STO);o.clear();recs.forEach(function(r){if(r&&r.id)o.put(r)});t.oncomplete=function(){res(true)};t.onerror=function(){res(false)};t.onabort=function(){res(false)}})})}
-function gate(){var t=document.querySelector('.tws');if(!t)return;var g=/Already registered . Sign in/.test(document.body.innerText||'');t.style.display=g?'none':''}
+function gate(){var t=document.querySelector('.tws');if(!t)return;var g=/Already registered|Register and send code|send code/i.test(document.body.innerText||'');t.style.display=g?'none':''}
 function poll(){all().then(function(a){var s=JSON.stringify(a);if(s!==sig){sig=s;cache=a;try{TWS.changed()}catch(e){}}}).catch(function(){})}
 function boot(){if(!window.TWS)return;all().then(function(a){cache=a;sig=JSON.stringify(a)}).catch(function(){}).then(function(){
- TWS.init({id:"gst-refund",hold:function(){return /Already registered . Sign in/.test(document.body.innerText||"")||!document.querySelector("#root")||!(document.body.innerText||"").trim()},app:"techmin-gst-refund",own:false,single:true,noun:"workspace",nouns:"workspaces",mount:"#root",delay:900,
+ TWS.init({id:"gst-refund",hold:function(){return /Already registered|Register and send code|send code/i.test(document.body.innerText||"")||!document.querySelector("#root")||!(document.body.innerText||"").trim()},app:"techmin-gst-refund",own:false,single:true,noun:"workspace",nouns:"workspaces",mount:"#root",delay:900,
   getState:function(){return {projects:cache}},
   setState:function(o){var a=(o&&Array.isArray(o.projects))?o.projects:[];if(JSON.stringify(a)===sig)return Promise.resolve();return put(a).then(function(){cache=a;sig=JSON.stringify(a);setTimeout(function(){location.reload()},300)})},
   blank:function(){return {projects:[]}},nameOf:function(){return ""}});
- var n=0;setInterval(function(){if(document.hidden)return;gate();if(++n%3===0)poll()},1000)})}
+ gate();var n=0;setInterval(function(){gate();if(document.hidden)return;if(++n%3===0)poll()},1000)})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script></body></html>
