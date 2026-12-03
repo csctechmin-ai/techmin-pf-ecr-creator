@@ -320,7 +320,7 @@ window.TGTOOLS = {
  },
  "GSTR7_PREPARER": {
   "name": "GSTR-7 Return Preparer",
-  "v": "1.1.0",
+  "v": "1.2.0",
   "date": "3 December 2026",
   "head": "Prepare your monthly GSTR-7 return for GST tax deducted at source",
   "lead": "Fill Table 3 and Table 4 with a Suppliers master, check each row as the GST offline utility does, and create the JSON file to upload on the GST portal. Your data stays in your browser.",
