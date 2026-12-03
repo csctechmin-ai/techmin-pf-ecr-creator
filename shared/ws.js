@@ -369,7 +369,7 @@
     }).then(function (had) {
       S.ready = true; alog("Session", "Tool opened", cfg.noun + "s: " + recs.length);
       try { S.lastSig = JSON.stringify(cfg.getState()); } catch (e) {}
-      if (!had && !S.asked) { try { localStorage.setItem("tws-" + cfg.id + "-asked", "1"); } catch (e) {} firstRun(); }
+      if (!had && !S.asked) { var go = function () { if (cfg.hold && cfg.hold()) { setTimeout(go, 1000); return; } try { localStorage.setItem("tws-" + cfg.id + "-asked", "1"); } catch (e) {} firstRun(); }; go(); }
       status(); persistSoon();
     });
     setInterval(function () {

@@ -704,7 +704,7 @@ function put(recs){return open().then(function(db){return new Promise(function(r
 function gate(){var t=document.querySelector('.tws');if(!t)return;var g=/Already registered . Sign in/.test(document.body.innerText||'');t.style.display=g?'none':''}
 function poll(){all().then(function(a){var s=JSON.stringify(a);if(s!==sig){sig=s;cache=a;try{TWS.changed()}catch(e){}}}).catch(function(){})}
 function boot(){if(!window.TWS)return;all().then(function(a){cache=a;sig=JSON.stringify(a)}).catch(function(){}).then(function(){
- TWS.init({id:"gst-refund",app:"techmin-gst-refund",own:false,single:true,noun:"workspace",nouns:"workspaces",mount:"#root",delay:900,
+ TWS.init({id:"gst-refund",hold:function(){return /Already registered . Sign in/.test(document.body.innerText||"")||!document.querySelector("#root")||!(document.body.innerText||"").trim()},app:"techmin-gst-refund",own:false,single:true,noun:"workspace",nouns:"workspaces",mount:"#root",delay:900,
   getState:function(){return {projects:cache}},
   setState:function(o){var a=(o&&Array.isArray(o.projects))?o.projects:[];if(JSON.stringify(a)===sig)return Promise.resolve();return put(a).then(function(){cache=a;sig=JSON.stringify(a);setTimeout(function(){location.reload()},300)})},
   blank:function(){return {projects:[]}},nameOf:function(){return ""}});
