@@ -1,6 +1,6 @@
 # ComplyPro Tools by Techmin HR Solutions
 
-> Free, browser-based compliance tools for India from Techmin Wealth Partners and Techmin HR Solutions. No sign-up; data stays in the user's browser. Working aids, not legal or tax advice.
+> Free, browser-based compliance tools for India from Techmin Wealth Partners and Techmin HR Solutions. Most tools need no sign-up; data stays in the user's browser. The EPFO Member Registration File Generator is free to prepare and check, with a prepaid monthly subscription (Rs 176) for the TXT download. Working aids, not legal or tax advice.
 
 ## Tools
 - [PF ECR File Creator](https://tools.complypro.co.in/pf-ecr-creator/): Excel payroll to EPFO ECR text file
