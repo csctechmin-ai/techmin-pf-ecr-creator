@@ -106,23 +106,30 @@
   function guard(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) { toast("Something went wrong: " + (e && e.message ? e.message : e), "error", "EP-APP-001"); } }; }
 
   /* ================= navigation ================= */
-  var PAGES = [["dashboard", "Dashboard"], ["add", "Add Member"], ["register", "Member Register"], ["excel", "Excel Import"], ["json", "JSON Import"], ["txt", "TXT Import"], ["validation", "Validation Centre"], ["generate", "Generate EPFO TXT"], ["templates", "Templates"], ["backup", "Backup & Restore"], ["settings", "Settings"], ["help", "Help & Instructions"]];
+  var PAGES = [["dashboard", "Dashboard"], ["add", "Add Member"], ["register", "Member Register"], ["excel", "Excel Import"], ["json", "JSON Import"], ["txt", "TXT Import"], ["validation", "Validation Centre"], ["generate", "Generate EPFO TXT"], ["templates", "Templates"], ["backup", "Backup & Restore"], ["account", "My Account"], ["settings", "Settings"], ["help", "Help & Instructions"]];
   function go(page, opts) { opts = opts || {}; if (page === "add") { S.editId = opts.id || null; S.focusField = opts.field || null; if (!opts.keepDraft) { if (S.draft && S.draft.editId !== S.editId) S.draft = null; } } S.page = page; render(); window.scrollTo(0, 0); }
-  function pageFn(p) { return { dashboard: pageDashboard, add: pageAdd, register: pageRegister, excel: pageExcel, json: pageJson, txt: pageTxt, validation: pageValidation, generate: pageGenerate, templates: pageTemplates, backup: pageBackup, settings: pageSettings, help: pageHelp }[p]; }
+  function pageFn(p) { return { dashboard: pageDashboard, add: pageAdd, register: pageRegister, excel: pageExcel, json: pageJson, txt: pageTxt, validation: pageValidation, generate: pageGenerate, templates: pageTemplates, backup: pageBackup, account: function (m) { if (window.EPACC) window.EPACC.pageAccount(m); }, settings: pageSettings, help: pageHelp }[p]; }
   function statPill(st) { return h("span", { class: "pill " + (st === "green" ? "ok" : st === "amber" ? "warn" : "err"), text: st === "green" ? "Valid" : st === "amber" ? "Warning" : "Error" }); }
   function notice(kind, html) { return h("div", { class: "banner " + kind, html: html }); }
   function epfoNotice() { return h("div", { class: "banner warn", role: "note" }, h("strong", { text: "IMPORTANT EPFO INSTRUCTION" }), h("p", { style: "margin:6px 0 0", text: "As per the supplied EPFO portal notice, UAN generation through the member registration module is restricted except for International Workers and citizens of Nepal and Bhutan. Other new employees should be guided to generate UAN through face authentication using the UMANG mobile application." }), h("p", { class: "small", style: "margin:6px 0 0", text: "Member registration cases must be completed within the stated 60-day period. KYC seeded must be digitally approved within the stated 60-day period. DSC/eSign is not required in cases of verified Aadhaar, as indicated in the supplied reference. This software prepares registration data files only. It does not submit registrations to EPFO or approve member KYC." })); }
-  var PRIVACY = "Your employee data remains on your device. Techmin HR Solutions does not receive, upload or store your employee registration information on its servers. All processing and file generation take place locally in your browser.";
+  var PRIVACY = "Your employee data remains on your device. Techmin HR Solutions does not receive, upload or store your employees' registration information on its servers. All processing and file generation take place locally in your browser. Only your establishment account details (name, address, GSTIN, mobile, e-mail, establishment code) and payment details are held by Techmin, if you register.";
   var DISCLAIMER = "This application is an independent data preparation utility developed by Techmin HR Solutions. It is not an official EPFO application and does not directly submit data to EPFO. Users must verify the generated file and applicable EPFO requirements before uploading.";
 
   /* ================= dashboard ================= */
   function pageDashboard(main) {
-    var c = counts();
-    main.appendChild(h("h2", { text: "Dashboard" }));
-    main.appendChild(h("div", { class: "grid3" }, [["Total Members", c.total, ""], ["Valid Records", c.green, ""], ["Records with Errors", c.red, c.red ? "err" : ""], ["Records with Warnings", c.amber, c.amber ? "warn" : ""], ["International Workers", c.iw, ""], ["Differently Abled Members", c.da, ""]].map(function (x) { return h("div", { class: "stat " + x[2] }, h("div", { class: "k", text: x[0] }), h("div", { class: "v", text: String(x[1]) })); })));
-    main.appendChild(epfoNotice());
-    main.appendChild(h("div", { class: "card" }, h("h2", { text: "What would you like to do?" }), h("div", { class: "toolbar" }, btn("Add a member", function () { go("add"); }, "primary"), btn("Import from Excel", function () { go("excel"); }), btn("Import from JSON", function () { go("json"); }), btn("Import EPFO TXT", function () { go("txt"); }), btn("Check records", function () { go("validation"); }), btn("Generate EPFO TXT", function () { go("generate"); }, "gold"), h("a", { class: "btn", href: "templates/Employee_Information_Form_EPFO_Member_Registration.pdf", target: "_blank", rel: "noopener" }, "Employee form (PDF)"))));
-    if (!c.total) main.appendChild(h("div", { class: "card" }, h("h2", { text: "Getting started" }), h("p", { text: "No members yet. Add a member, import an Excel, JSON or TXT file, or try the sample data of 100 invented employees from Templates." }), btn("Load sample data", function () { go("templates"); })));
+    var c = counts(), acc = window.EPACC && window.EPACC.enabled() ? window.EPACC : null, who = acc && acc.account() ? acc.account().name : "";
+    main.appendChild(h("div", { class: "pagehead" }, h("div", null, h("h2", { text: who ? "Welcome, " + who : "Dashboard" }), h("p", { class: "muted", text: "Prepare the EPFO member registration file in three steps." }))));
+    var steps = [["1", "Add employees", "Type them in, or import Excel, JSON or an EPFO TXT file.", [["Add a member", "add", "primary"], ["Import Excel", "excel", ""]]], ["2", "Check the records", "Fix every red error. Amber warnings can be reviewed.", [["Validation Centre", "validation", ""], ["Member Register", "register", ""]]], ["3", "Generate the file", "Download the TXT file in the layout the EPFO portal accepts.", [["Generate EPFO TXT", "generate", "gold"]]]];
+    main.appendChild(h("div", { class: "steps" }, steps.map(function (s) { return h("div", { class: "stepcard" }, h("div", { class: "stepno", text: s[0] }), h("h3", { text: s[1] }), h("p", { class: "muted", text: s[2] }), h("div", { class: "toolbar" }, s[3].map(function (b) { return btn(b[0], function () { go(b[1]); }, b[2]); }))); })));
+    main.appendChild(h("div", { class: "grid3" }, [["Total members", c.total, ""], ["Valid", c.green, ""], ["With errors", c.red, c.red ? "err" : ""], ["With warnings", c.amber, c.amber ? "warn" : ""], ["International workers", c.iw, ""], ["Differently abled", c.da, ""]].map(function (x) { return h("div", { class: "stat " + x[2] }, h("div", { class: "k", text: x[0] }), h("div", { class: "v", text: String(x[1]) })); })));
+    if (acc) {
+      var ok = acc.allowed(), a2 = acc.account();
+      main.appendChild(h("div", { class: "card actcard" }, h("div", null, h("h3", { text: ok ? "Generate EPFO TXT is activated" : "Generate EPFO TXT needs activation" }), h("p", { class: "muted", text: ok ? "You can download the EPFO file whenever you need." : (a2 ? "Pay once to unlock the TXT download for your establishment." : "Register or sign in, then pay once (Rs " + acc.price().total + " including GST) to unlock the TXT download.") })), ok ? btn("Open Generate EPFO TXT", function () { go("generate"); }, "gold") : (a2 ? btn("Activate now", function () { go("generate"); }, "gold") : h("div", { class: "toolbar" }, btn("Register", function () { acc.openAuth("register"); }, "primary"), btn("Sign in", function () { acc.openAuth("login"); })))));
+    }
+    var more = h("details", { class: "epfonote" }, h("summary", { text: "Important EPFO instruction about UAN generation" }), h("p", { text: "As per the supplied EPFO portal notice, UAN generation through the member registration module is restricted except for International Workers and citizens of Nepal and Bhutan. Other new employees should be guided to generate UAN through face authentication using the UMANG mobile application." }), h("p", { class: "small", text: "Member registration cases must be completed within the stated 60-day period. KYC seeded must be digitally approved within the stated 60-day period. DSC/eSign is not required in cases of verified Aadhaar. This software prepares registration data files only. It does not submit registrations to EPFO or approve member KYC." }));
+    main.appendChild(more);
+    main.appendChild(h("div", { class: "card quick" }, h("h3", { text: "Tools" }), h("div", { class: "toolbar" }, btn("Import JSON", function () { go("json"); }), btn("Import EPFO TXT", function () { go("txt"); }), btn("Templates and sample data", function () { go("templates"); }), btn("Backup & Restore", function () { go("backup"); }), h("a", { class: "btn", href: "templates/Employee_Information_Form_EPFO_Member_Registration.pdf", target: "_blank", rel: "noopener" }, "Employee form (PDF)"))));
+    if (!c.total) main.appendChild(h("div", { class: "card" }, h("h3", { text: "Getting started" }), h("p", { text: "No members yet. Add a member, import a file, or try the sample data of 100 invented employees from Templates." }), btn("Load sample data", function () { go("templates"); })));
     main.appendChild(h("div", { class: "banner ok" }, h("strong", { text: "Privacy. " }), PRIVACY));
   }
 
@@ -212,6 +219,24 @@
     var is = v.issues.map(function (i) { return h("li", null, h("span", { class: "pill " + (i.level === "error" ? "err" : "warn"), text: i.level === "error" ? "Error" : "Warning" }), " " + EP.LABEL[i.field] + ": " + i.msg); });
     modal("Member details", h("div", null, h("table", { class: "grid" }, h("tbody", null, rows)), h("h3", { text: "Checks" }), is.length ? h("ul", null, is) : h("p", { text: "No errors or warnings." })), [{ label: "Close" }, { label: "Edit", cls: "primary", onclick: function () { go("add", { id: m.id }); } }], { wide: true });
   }
+  /* ---- employee PDF: one employee per page ---- */
+  function employeePdf(rows) {
+    if (!rows.length) return toast("There are no members to put in the PDF.", "info");
+    var chk = h("input", { type: "checkbox", id: "pdf_mask" }); chk.checked = true;
+    var body = h("div", null, h("p", { text: rows.length + " employee(s), one employee per page, in the order shown in the register." + (S.reg.sel.size ? " Only the ticked members are included." : "") }),
+      h("div", { class: "fld chk" }, h("label", null, chk, " Hide Aadhaar, PAN, bank account and passport numbers (recommended when the PDF is shared)")),
+      h("p", { class: "small muted", text: "The PDF is made in this browser. Nothing is uploaded." }));
+    modal("Download employee PDF", body, [{ label: "Cancel" }, { label: "Download PDF", cls: "primary", onclick: function () {
+      var mask = chk.checked, v = V();
+      lazy("lib/pdfmini.js").then(function () {
+        var C = { salutation: EP.CODES.salutation, relation: EP.CODES.relation, maritalStatus: EP.CODES.maritalStatus, qualification: EP.CODES.qualification, nationality: EP.CODES.nationality, countryOfOrigin: EP.CODES.countryOfOrigin };
+        var items = rows.map(function (m) { var x = v.get(m.id) || { status: "green", issues: [] }; return { d: m.d, status: x.status, issues: x.issues }; });
+        var acc = window.EPACC && window.EPACC.account && window.EPACC.account();
+        var blob = window.EPPDF.employees(items, { employer: acc ? acc.name : "", version: VERSION, generated: nowText(), mask: mask }, C);
+        download("EPFO_Employees_" + localStamp() + ".pdf", "application/pdf", blob); toast("PDF downloaded with " + rows.length + " page(s).", "ok");
+      }, function () { toast("The PDF tool could not be loaded. Reload the page and try again.", "error", "EP-PDF-001"); });
+    } }]);
+  }
   function pageRegister(main) {
     var R = S.reg, v = V(), all = Array.from(S.members.values());
     main.appendChild(h("h2", { text: "Member Register" }));
@@ -229,7 +254,7 @@
     var search = h("input", { type: "search", id: "reg_q", placeholder: "Search name, UAN or Aadhaar", value: R.q, "aria-label": "Search" }); search.addEventListener("input", function () { R.q = search.value; R.page = 1; clearTimeout(search._t); search._t = setTimeout(function () { render(); var s = $("#reg_q"); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }, 250); });
     function selF(id, key, opts) { var s = h("select", { id: id, "aria-label": id }, opts.map(function (o) { return h("option", { value: o[0], text: o[1] }); })); s.value = R[key]; s.addEventListener("change", function () { R[key] = s.value; reset(); }); return s; }
     main.appendChild(h("div", { class: "toolbar" }, search, selF("reg_status", "status", [["", "All statuses"], ["green", "Valid"], ["amber", "Warning"], ["red", "Error"]]), selF("reg_iw", "iw", [["", "International worker: any"], ["Y", "International workers"], ["N", "Not international"]]), selF("reg_da", "da", [["", "Differently abled: any"], ["Y", "Differently abled"], ["N", "Not differently abled"]]),
-      selF("reg_sort", "sort", [["name", "Sort by name"], ["doj", "Sort by date of joining"]]), btn(R.dir === 1 ? "A→Z / old→new" : "Z→A / new→old", function () { R.dir = -R.dir; render(); }, "small"), h("span", { class: "grow" }), btn("Add member", function () { go("add"); }, "primary"), btn("Delete selected (" + R.sel.size + ")", function () { if (!R.sel.size) return toast("Tick the records to delete first.", "info"); confirmBox("Delete selected members", "Delete " + R.sel.size + " selected member(s)? This cannot be undone. Export a backup first if unsure.", "Delete", function () { snapshotPrev().then(function () { return persistMany([], Array.from(R.sel)); }).then(function () { R.sel.clear(); toast("Deleted. You can use Restore Previous Data in Backup & Restore.", "ok"); render(); }); }, true); }, "danger")));
+      selF("reg_sort", "sort", [["name", "Sort by name"], ["doj", "Sort by date of joining"]]), btn(R.dir === 1 ? "A→Z / old→new" : "Z→A / new→old", function () { R.dir = -R.dir; render(); }, "small"), h("span", { class: "grow" }), btn("Download PDF", function () { employeePdf(R.sel.size ? all.filter(function (m) { return R.sel.has(m.id); }) : list); }), btn("Add member", function () { go("add"); }, "primary"), btn("Delete selected (" + R.sel.size + ")", function () { if (!R.sel.size) return toast("Tick the records to delete first.", "info"); confirmBox("Delete selected members", "Delete " + R.sel.size + " selected member(s)? This cannot be undone. Export a backup first if unsure.", "Delete", function () { snapshotPrev().then(function () { return persistMany([], Array.from(R.sel)); }).then(function () { R.sel.clear(); toast("Deleted. You can use Restore Previous Data in Backup & Restore.", "ok"); render(); }); }, true); }, "danger")));
     if (!all.length) { main.appendChild(h("div", { class: "empty" }, h("h2", { text: "No members yet" }), h("p", { text: "Add a member or import a file." }), btn("Add member", function () { go("add"); }, "primary"))); return; }
     var allChk = h("input", { type: "checkbox", "aria-label": "Select this page" }); allChk.checked = slice.length && slice.every(function (m) { return R.sel.has(m.id); }); allChk.addEventListener("change", function () { slice.forEach(function (m) { allChk.checked ? R.sel.add(m.id) : R.sel.delete(m.id); }); render(); });
     var body = slice.map(function (m, i) {
@@ -384,6 +409,7 @@
     var c = counts(), set = exportSet(), v = V(), errs = set.filter(function (m) { return v.get(m.id).status === "red"; }), warns = set.filter(function (m) { return v.get(m.id).status === "amber"; });
     main.appendChild(h("h2", { text: "Generate EPFO TXT" }));
     main.appendChild(h("div", { class: "grid3" }, [["Total employee records", c.total, ""], ["Valid records", c.green, ""], ["Records with warnings", c.amber, c.amber ? "warn" : ""], ["Records with errors", c.red, c.red ? "err" : ""], ["Records selected for export", set.length, ""]].map(function (x) { return h("div", { class: "stat " + x[2] }, h("div", { class: "k", text: x[0] }), h("div", { class: "v", text: String(x[1]) })); })));
+    if (window.EPACC && !window.EPACC.allowed()) { main.appendChild(window.EPACC.gateCard()); return; }
     var sc = h("select", { id: "gen_scope", "aria-label": "Records to export" }, [["all", "All records"], ["valid", "Valid records only (green)"], ["selected", "Records ticked in the Member Register"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); })); sc.value = S.genScope; sc.addEventListener("change", function () { S.genScope = sc.value; render(); });
     main.appendChild(h("div", { class: "card" }, h("div", { class: "fld" }, h("label", { for: "gen_scope", text: "Records to export" }), sc), h("p", { class: "small muted", text: "File name: " + fileName() + ". Encoding: UTF-8. Each record has exactly 30 fields separated by #~#. " + (settings().profile === "full" ? (settings().includeHeader ? "The first line is the 30-name header line, as in the EPFO reference file." : "The header line is switched off in Settings.") : "File layout: EPFO portal-accepted (no header line; nationality as text; qualification, bank and PAN left blank). Change it in Settings if needed.") })));
     var s = settings(), yn = EP.YESNO[s.yesNo];
@@ -401,11 +427,14 @@
     main.appendChild(epfoNotice());
   }
   function previewTxt(set) {
+    if (locked()) return;
     var txt; try { txt = EP.buildFile(set.map(function (m) { return m.d; }), cfg()); } catch (e) { return toast("Could not build the file: " + e.message, "error", "EP-GEN-001"); }
     var lines = txt.split(/\r?\n/).filter(function (l) { return l !== ""; }), bad = lines.filter(function (l) { return l.split(EP.DELIM).length !== 30; }).length;
     modal("TXT preview", h("div", null, h("p", { text: lines.length + " line(s) including the header" + (settings().includeHeader ? "" : " (header off)") + ". Lines with other than 30 fields: " + bad + ". Showing the first 15 lines." }), h("pre", { style: "white-space:pre;overflow:auto;max-height:50vh;font-size:12px;background:var(--bg2);padding:8px;border-radius:6px", id: "txtprev", text: lines.slice(0, 15).join("\n") })), [{ label: "Close" }], { wide: true });
   }
+  function locked() { if (window.EPACC && !window.EPACC.allowed()) { toast("Activate Generate EPFO TXT first.", "error", "EP-PAY-010"); go("generate"); return true; } return false; }
   function downloadTxt(set, nWarn) {
+    if (locked()) return;
     function go2() { var txt; try { txt = EP.buildFile(set.map(function (m) { return m.d; }), cfg()); } catch (e) { return toast("Could not build the file: " + e.message, "error", "EP-GEN-001"); } download(fileName(), "text/plain;charset=utf-8", txt); toast("Downloaded " + fileName() + " with " + set.length + " member(s).", "ok"); }
     if (nWarn) confirmBox("Generate with warnings?", nWarn + " record(s) have warnings. Generate the file anyway?", "Generate", go2); else go2();
   }
@@ -542,9 +571,9 @@
     document.body.innerHTML = "";
     document.body.appendChild(h("a", { class: "skip", href: "#main" }, "Skip to content"));
     document.body.appendChild(h("header", { class: "top" },
-      h("div", { class: "row1" }, h("div", { class: "brand" }, h("img", { class: "tlogo", src: "logo.png", alt: "Techmin HR Solutions", width: "190", height: "38" }), h("div", null, h("strong", { text: "TECHMIN HR SOLUTIONS" }), h("span", { class: "app", text: "EPFO Member Registration Bulk File Generator" }), h("span", { class: "ver", text: " v" + VERSION }))),
-        h("div", { class: "savebox" }, h("span", { id: "savedot", class: "dot init" }), h("span", { id: "savestatus", "aria-live": "polite" }, "Starting…"), h("span", { id: "lastsaved", class: "small" }), btn("SAVE", function () { saveAll(); }, "gold", { id: "savebtn", title: "Save everything in this browser" }), btn("Settings", function () { go("settings"); }, "small", { id: "settingsbtn" }))),
-      h("nav", { class: "row2", "aria-label": "Help links" }, [["Help / User Guide", "guide"], ["Error Codes", "errors"], ["Release Notes", "release"], ["Privacy", "privacy"]].map(function (x) { return h("button", { class: "link", type: "button", onclick: function () { openDoc(x[1]); } }, x[0]); }), h("button", { class: "link", type: "button", id: "fbbtn", onclick: function () { if (/^https:/.test(FEEDBACK_URL)) { window.open(FEEDBACK_URL, "_blank", "noopener"); toast("The Techmin feedback form opened in a new tab.", "ok"); } else toast("The feedback form is not linked yet.", "info"); } }, "Feedback"), h("a", { class: "link", href: "../" }, "All ComplyPro tools"))));
+      h("div", { class: "row1" }, h("div", { class: "brand" }, h("img", { class: "tlogo", src: "logo.png", alt: "Techmin HR Solutions", width: "190", height: "38" }), h("div", null, h("span", { class: "app", text: "EPFO Member Registration File Generator" }), h("span", { class: "ver", text: "Version " + VERSION }))),
+        h("div", { class: "topright" }, h("div", { id: "accwrap", class: "accwrap" }), h("div", { class: "savebox" }, h("span", { id: "savedot", class: "dot init" }), h("span", { id: "savestatus", "aria-live": "polite" }, "Starting\u2026"), h("span", { id: "lastsaved", class: "small" }), btn("SAVE", function () { saveAll(); }, "gold", { id: "savebtn", title: "Save everything in this browser" }), btn("Settings", function () { go("settings"); }, "small", { id: "settingsbtn" }))))));
+    if (window.EPACC) window.EPACC.mountHeader();
     document.body.appendChild(h("div", { id: "banners", class: "banners" }));
     document.body.appendChild(h("nav", { id: "tabs", class: "tabs", role: "tablist", "aria-label": "Sections" }));
     document.body.appendChild(h("main", { id: "main", tabindex: "-1" }));
@@ -553,7 +582,8 @@
   }
   function render() {
     var nav = $("#tabs"); nav.innerHTML = "";
-    PAGES.forEach(function (t) { if (t[0] === "settings") return; nav.appendChild(h("button", { class: "tab" + (S.page === t[0] ? " on" : ""), type: "button", role: "tab", "data-tab": t[0], "aria-selected": S.page === t[0] ? "true" : "false", onclick: function () { go(t[0]); } }, t[1])); });
+    PAGES.forEach(function (t) { if (t[0] === "settings") return; if (t[0] === "account" && !(window.EPACC && window.EPACC.enabled())) return; nav.appendChild(h("button", { class: "tab" + (S.page === t[0] ? " on" : ""), type: "button", role: "tab", "data-tab": t[0], "aria-selected": S.page === t[0] ? "true" : "false", onclick: function () { go(t[0]); } }, t[1])); });
+    nav.appendChild(h("div", { class: "sidehelp" }, h("div", { class: "sh-t", text: "Help" }), [["User guide", "guide"], ["Error codes", "errors"], ["Release notes", "release"], ["Privacy", "privacy"]].map(function (x) { return h("button", { class: "sh-l", type: "button", onclick: function () { openDoc(x[1]); } }, x[0]); }), h("button", { class: "sh-l", type: "button", onclick: function () { if (/^https:/.test(FEEDBACK_URL)) { window.open(FEEDBACK_URL, "_blank", "noopener"); toast("The Techmin feedback form opened in a new tab.", "ok"); } else toast("The feedback form is not linked yet.", "info"); } }, "Feedback"), h("a", { class: "sh-l", href: "../" }, "All ComplyPro tools")));
     var main = $("#main"); main.innerHTML = ""; var f = pageFn(S.page) || pageDashboard;
     try { f(main); } catch (e) { main.appendChild(h("div", { class: "banner err", text: "This page could not be shown: " + e.message })); if (window.console) console.error(e.message); }
     var b = $("#banners"); b.innerHTML = ""; if (saveState === "failed") b.appendChild(h("div", { class: "banner err", text: "Saving to this browser failed. Download a backup now." }));
@@ -572,6 +602,6 @@
       if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () {});
     }).catch(function (e) { fatal((e && e.code) || "EP-DB-002"); });
   }
-  window.EPAPP = { S: S, go: go, render: render, V: V, sampleRecords: sampleRecords };
+  window.EPAPP = { S: S, go: go, render: render, V: V, sampleRecords: sampleRecords, h: h, btn: btn, esc: esc, modal: modal, toast: toast, notice: notice, openDoc: openDoc };
   start();
 })();

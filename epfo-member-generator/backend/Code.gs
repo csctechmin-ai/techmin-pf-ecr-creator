@@ -1,0 +1,470 @@
+/**
+ * Techmin HR Solutions - EPFO Member Registration File Generator: accounts and activation service.
+ * Google Apps Script web app (standalone). See SETUP.md in this folder.
+ *
+ * What it does
+ *  - register an employer (name, address, GSTIN, mobile, e-mail, establishment code); a 6-digit code is e-mailed;
+ *    the employer enters the code and creates a password
+ *  - sign in / sign out, forgot password (code by e-mail)
+ *  - activation payment for "Generate EPFO TXT": Rs 149 + GST 18% = Rs 176 (rounded to the nearest rupee), through Razorpay
+ *  - e-mails: registration details to the owner, code to the employer, receipt to both
+ *  - admin calls for the Techmin console (list, mark paid, disable, resend)
+ *
+ * Script properties (Project settings > Script properties)
+ *   ADMIN_KEY            secret key used by the Techmin console
+ *   RAZORPAY_KEY_ID      rzp_live_... (or rzp_test_...)
+ *   RAZORPAY_KEY_SECRET  the matching secret
+ *   OWNER_EMAIL          (optional) default vinodnkunni@gmail.com
+ *   SELLER_NAME, SELLER_GSTIN, SELLER_ADDRESS   (optional) printed on the receipt
+ */
+
+var PRODUCT = 'EPFO_MEMBER_GENERATOR';
+var BASE_RUPEES = 149;
+var GST_PERCENT = 18;
+var CODE_MINUTES = 15;
+var CODE_MAX_TRIES = 5;
+var SESSION_DAYS = 30;
+var HASH_ROUNDS = 1500;
+var SHEETS = {
+  Accounts: ['email', 'status', 'name', 'address', 'gstin', 'mobile', 'est_code', 'salt', 'pw_hash', 'code_hash', 'code_expires', 'code_tries', 'code_purpose',
+    'created', 'verified', 'last_login', 'paid', 'paid_on', 'payment_id', 'order_id', 'notes'],
+  Payments: ['receipt_no', 'date', 'email', 'name', 'gstin', 'order_id', 'payment_id', 'base', 'gst', 'round_off', 'total', 'method', 'status'],
+  Sessions: ['token_hash', 'email', 'expires'],
+  Log: ['time', 'email', 'event', 'detail']
+};
+
+/* ------------------------------------------------------------------ entry points */
+function doGet() {
+  return json_({ ok: true, data: { service: 'EPFO accounts', status: 'running' } });
+}
+
+function doPost(e) {
+  var out;
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.product && body.product !== PRODUCT) throw err_('EP-ACC-000', 'Unknown product.');
+    out = { ok: true, data: handle_(String(body.action || ''), body) };
+  } catch (x) {
+    out = { ok: false, error: { code: x.code || 'EP-ACC-999', message: x.userMessage || (x.code ? x.message : 'Something went wrong. Please try again.') } };
+    if (!x.code) log_('', 'error', String(x && x.message || x).slice(0, 300));
+  }
+  return json_(out);
+}
+
+function handle_(action, b) {
+  switch (action) {
+    case 'epfo.price': return price_();
+    case 'epfo.register': return lock_(function () { return register_(b); });
+    case 'epfo.resend': return lock_(function () { return resend_(b); });
+    case 'epfo.verify': return lock_(function () { return verify_(b); });
+    case 'epfo.login': return lock_(function () { return login_(b); });
+    case 'epfo.forgot': return lock_(function () { return forgot_(b); });
+    case 'epfo.reset': return lock_(function () { return reset_(b); });
+    case 'epfo.me': return me_(b);
+    case 'epfo.profile_save': return lock_(function () { return profileSave_(b); });
+    case 'epfo.logout': return lock_(function () { return logout_(b); });
+    case 'epfo.order': return lock_(function () { return order_(b); });
+    case 'epfo.pay_confirm': return lock_(function () { return payConfirm_(b); });
+    case 'admin.epfo_list': return admin_(b, adminList_);
+    case 'admin.epfo_mark_paid': return admin_(b, function (x) { return lock_(function () { return adminMarkPaid_(x); }); });
+    case 'admin.epfo_status': return admin_(b, function (x) { return lock_(function () { return adminStatus_(x); }); });
+    case 'admin.epfo_resend': return admin_(b, function (x) { return lock_(function () { return adminResend_(x); }); });
+    default: throw err_('EP-ACC-001', 'Unknown request.');
+  }
+}
+
+/* ------------------------------------------------------------------ price */
+function price_() {
+  var gstExact = BASE_RUPEES * GST_PERCENT / 100;
+  var totalExact = BASE_RUPEES + gstExact;
+  var total = Math.round(totalExact);
+  return { base: BASE_RUPEES, gst_percent: GST_PERCENT, gst: round2_(gstExact), round_off: round2_(total - totalExact), total: total, currency: 'INR' };
+}
+function round2_(n) { return Math.round(n * 100) / 100; }
+
+/* ------------------------------------------------------------------ registration */
+function register_(b) {
+  var f = cleanProfile_(b);
+  var row = findAccount_(f.email);
+  if (row && row.status === 'ACTIVE') throw err_('EP-ACC-004', 'This e-mail is already registered. Please sign in, or use Forgot password.');
+  var code = newCode_();
+  var now = new Date();
+  var rec = {
+    email: f.email, status: 'PENDING', name: f.name, address: f.address, gstin: f.gstin, mobile: f.mobile, est_code: f.est_code,
+    code_hash: hash_(code, f.email), code_expires: new Date(now.getTime() + CODE_MINUTES * 60000).toISOString(), code_tries: 0, code_purpose: 'REGISTER',
+    created: row ? row.created : now.toISOString()
+  };
+  if (row) updateAccount_(row.row, rec); else appendAccount_(rec);
+  mail_(f.email, 'Your Techmin verification code: ' + code,
+    'Hello ' + f.name + ',\n\nYour verification code for the EPFO Member Registration File Generator is ' + code + '.\nIt is valid for ' + CODE_MINUTES + ' minutes. Enter it on the registration page and create your password.\n\nIf you did not ask for this, ignore this e-mail.\n\nTechmin HR Solutions\ntools.complypro.co.in');
+  mail_(ownerEmail_(), 'New EPFO tool registration: ' + f.name,
+    'A new employer started registration (e-mail not yet verified).\n\n' + profileText_(f) + '\nTime: ' + stamp_(now) + '\n');
+  log_(f.email, 'register', f.name);
+  return { email_masked: maskEmail_(f.email), code_minutes: CODE_MINUTES };
+}
+
+function resend_(b) {
+  var email = cleanEmail_(b.email);
+  var row = findAccount_(email);
+  if (!row || row.status !== 'PENDING') throw err_('EP-ACC-006', 'No pending registration for this e-mail. Please register again.');
+  tooSoon_(row);
+  var code = newCode_();
+  updateAccount_(row.row, { code_hash: hash_(code, email), code_expires: new Date(Date.now() + CODE_MINUTES * 60000).toISOString(), code_tries: 0 });
+  mail_(email, 'Your Techmin verification code: ' + code, 'Your verification code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes.\n\nTechmin HR Solutions');
+  return { email_masked: maskEmail_(email), code_minutes: CODE_MINUTES };
+}
+
+function verify_(b) {
+  var email = cleanEmail_(b.email);
+  var row = findAccount_(email);
+  if (!row || row.status !== 'PENDING' || row.code_purpose !== 'REGISTER') throw err_('EP-ACC-006', 'No pending registration for this e-mail. Please register again.');
+  checkCode_(row, b.code);
+  var pw = cleanPassword_(b.password);
+  var salt = Utilities.getUuid();
+  var now = new Date().toISOString();
+  updateAccount_(row.row, { status: 'ACTIVE', salt: salt, pw_hash: pwHash_(pw, salt), code_hash: '', code_expires: '', code_tries: 0, verified: now, last_login: now });
+  log_(email, 'verified', '');
+  mail_(ownerEmail_(), 'EPFO tool registration verified: ' + row.name,
+    'The employer verified the e-mail and created a password.\n\n' + profileText_(row) + '\nTime: ' + stamp_(new Date()) + '\n');
+  mail_(email, 'Welcome to the EPFO Member Registration File Generator',
+    'Hello ' + row.name + ',\n\nYour account is ready. Sign in at https://tools.complypro.co.in/epfo-member-generator/ any time.\n\nGenerate EPFO TXT is activated with a one-time payment of Rs ' + price_().total + ' (Rs ' + BASE_RUPEES + ' + GST ' + GST_PERCENT + '%, rounded to the nearest rupee).\n\nTechmin HR Solutions');
+  return session_(email);
+}
+
+function login_(b) {
+  var email = cleanEmail_(b.email);
+  var row = findAccount_(email);
+  var bad = err_('EP-ACC-007', 'E-mail or password is not correct.');
+  if (!row || row.status !== 'ACTIVE') { throw bad; }
+  if (lockedOut_(email)) throw err_('EP-ACC-008', 'Too many wrong attempts. Please wait 15 minutes, or use Forgot password.');
+  if (pwHash_(String(b.password || ''), row.salt) !== row.pw_hash) { log_(email, 'login_fail', ''); throw bad; }
+  updateAccount_(row.row, { last_login: new Date().toISOString() });
+  log_(email, 'login', '');
+  return session_(email);
+}
+
+function forgot_(b) {
+  var email = cleanEmail_(b.email);
+  var row = findAccount_(email);
+  if (row && row.status === 'ACTIVE') {
+    tooSoon_(row);
+    var code = newCode_();
+    updateAccount_(row.row, { code_hash: hash_(code, email), code_expires: new Date(Date.now() + CODE_MINUTES * 60000).toISOString(), code_tries: 0, code_purpose: 'RESET' });
+    mail_(email, 'Techmin password reset code: ' + code, 'Your password reset code is ' + code + '. It is valid for ' + CODE_MINUTES + ' minutes. If you did not ask for it, ignore this e-mail.\n\nTechmin HR Solutions');
+    log_(email, 'forgot', '');
+  }
+  return { email_masked: maskEmail_(email), code_minutes: CODE_MINUTES };
+}
+
+function reset_(b) {
+  var email = cleanEmail_(b.email);
+  var row = findAccount_(email);
+  if (!row || row.status !== 'ACTIVE' || row.code_purpose !== 'RESET') throw err_('EP-ACC-009', 'The code is not valid. Ask for a new code.');
+  checkCode_(row, b.code);
+  var pw = cleanPassword_(b.password);
+  var salt = Utilities.getUuid();
+  updateAccount_(row.row, { salt: salt, pw_hash: pwHash_(pw, salt), code_hash: '', code_expires: '', code_tries: 0, code_purpose: '' });
+  dropSessions_(email);
+  log_(email, 'reset', '');
+  return session_(email);
+}
+
+/* ------------------------------------------------------------------ session and profile */
+function me_(b) {
+  var email = sessionEmail_(b.token);
+  return accountView_(findAccount_(email));
+}
+
+function profileSave_(b) {
+  var email = sessionEmail_(b.token);
+  var row = findAccount_(email);
+  var f = cleanProfile_(Object.assign({}, b, { email: email }));
+  if (row.paid === 'YES' && f.gstin !== String(row.gstin || '')) throw err_('EP-ACC-014', 'The GSTIN cannot be changed after payment, because the receipt has been issued. Write to Techmin if it needs a correction.');
+  updateAccount_(row.row, { name: f.name, address: f.address, gstin: f.gstin, mobile: f.mobile, est_code: f.est_code });
+  log_(email, 'profile', '');
+  return accountView_(findAccount_(email));
+}
+
+function logout_(b) {
+  try { var email = sessionEmail_(b.token); dropToken_(b.token); log_(email, 'logout', ''); } catch (x) { /* already signed out */ }
+  return { signed_out: true };
+}
+
+function session_(email) {
+  var token = Utilities.getUuid() + Utilities.getUuid();
+  var sh = sheet_('Sessions');
+  sh.appendRow([hash_(token, 'session'), email, new Date(Date.now() + SESSION_DAYS * 86400000).toISOString()]);
+  return { token: token, account: accountView_(findAccount_(email)) };
+}
+
+function sessionEmail_(token) {
+  token = String(token || '');
+  if (token.length < 40) throw err_('EP-ACC-010', 'Please sign in again.');
+  var h = hash_(token, 'session');
+  var rows = sheet_('Sessions').getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] === h) {
+      if (new Date(rows[i][2]).getTime() < Date.now()) throw err_('EP-ACC-010', 'Your session has ended. Please sign in again.');
+      var acc = findAccount_(rows[i][1]);
+      if (!acc || acc.status !== 'ACTIVE') throw err_('EP-ACC-011', 'This account is not active. Please contact Techmin.');
+      return String(rows[i][1]);
+    }
+  }
+  throw err_('EP-ACC-010', 'Please sign in again.');
+}
+
+function dropToken_(token) {
+  var h = hash_(String(token || ''), 'session'), sh = sheet_('Sessions'), rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) if (rows[i][0] === h) sh.deleteRow(i + 1);
+}
+function dropSessions_(email) {
+  var sh = sheet_('Sessions'), rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) if (rows[i][1] === email) sh.deleteRow(i + 1);
+}
+
+function accountView_(a) {
+  return {
+    email: a.email, name: a.name, address: a.address, gstin: a.gstin, mobile: a.mobile, est_code: a.est_code,
+    paid: a.paid === 'YES', paid_on: a.paid_on || '', payment_id: a.payment_id || '', price: price_(), registered: a.created
+  };
+}
+
+/* ------------------------------------------------------------------ payment (Razorpay) */
+function order_(b) {
+  var email = sessionEmail_(b.token);
+  var a = findAccount_(email);
+  if (a.paid === 'YES') throw err_('EP-PAY-002', 'Generate EPFO TXT is already activated for this account.');
+  var p = price_();
+  var keyId = prop_('RAZORPAY_KEY_ID'), secret = prop_('RAZORPAY_KEY_SECRET');
+  if (!keyId || !secret) throw err_('EP-PAY-001', 'Online payment is not set up yet. Please contact Techmin.');
+  var receipt = 'EPFO-' + Utilities.getUuid().slice(0, 8).toUpperCase();
+  var res = UrlFetchApp.fetch('https://api.razorpay.com/v1/orders', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Basic ' + Utilities.base64Encode(keyId + ':' + secret) },
+    payload: JSON.stringify({ amount: p.total * 100, currency: 'INR', receipt: receipt, notes: { product: PRODUCT, email: email, gstin: a.gstin || '' } })
+  });
+  var data = JSON.parse(res.getContentText() || '{}');
+  if (res.getResponseCode() >= 300 || !data.id) { log_(email, 'order_fail', String(res.getContentText()).slice(0, 200)); throw err_('EP-PAY-003', 'The payment could not be started. Please try again in a few minutes.'); }
+  updateAccount_(a.row, { order_id: data.id });
+  log_(email, 'order', data.id);
+  return { order_id: data.id, key_id: keyId, amount: p.total * 100, currency: 'INR', name: a.name, email: a.email, contact: a.mobile, price: p };
+}
+
+function payConfirm_(b) {
+  var email = sessionEmail_(b.token);
+  var a = findAccount_(email);
+  var orderId = String(b.order_id || ''), payId = String(b.payment_id || ''), sig = String(b.signature || '');
+  if (a.paid === 'YES') return accountView_(a);
+  if (!orderId || !payId || !sig || orderId !== String(a.order_id)) throw err_('EP-PAY-004', 'The payment details do not match. If money was deducted, write to Techmin with the payment ID.');
+  var secret = prop_('RAZORPAY_KEY_SECRET');
+  var expect = hex_(Utilities.computeHmacSha256Signature(orderId + '|' + payId, secret));
+  if (expect !== sig) { log_(email, 'pay_sig_fail', payId); throw err_('EP-PAY-005', 'The payment could not be verified. If money was deducted, write to Techmin with the payment ID.'); }
+  var p = price_(), method = '';
+  try {
+    var r = UrlFetchApp.fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(payId), { muteHttpExceptions: true, headers: { Authorization: 'Basic ' + Utilities.base64Encode(prop_('RAZORPAY_KEY_ID') + ':' + secret) } });
+    var pay = JSON.parse(r.getContentText() || '{}');
+    if (pay.order_id && pay.order_id !== orderId) throw err_('EP-PAY-004', 'The payment details do not match. If money was deducted, write to Techmin with the payment ID.');
+    if (pay.amount && Number(pay.amount) !== p.total * 100) throw err_('EP-PAY-006', 'The amount paid does not match the price. Please write to Techmin with the payment ID.');
+    if (pay.status && pay.status !== 'captured' && pay.status !== 'authorized') throw err_('EP-PAY-007', 'The payment is not complete yet. If money was deducted, it will be confirmed shortly; otherwise try again.');
+    method = pay.method || '';
+  } catch (x) { if (x.code) throw x; }
+  return markPaid_(a, orderId, payId, method);
+}
+
+function markPaid_(a, orderId, payId, method) {
+  var p = price_();
+  var no = nextReceiptNo_();
+  var now = new Date();
+  updateAccount_(a.row, { paid: 'YES', paid_on: now.toISOString(), payment_id: payId, order_id: orderId });
+  sheet_('Payments').appendRow([no, now.toISOString(), a.email, a.name, a.gstin || '', orderId, payId, p.base, p.gst, p.round_off, p.total, method || '', 'PAID']);
+  log_(a.email, 'paid', payId);
+  var text = receiptText_(no, a, p, payId, now);
+  mail_(a.email, 'Payment received - receipt ' + no, text);
+  mail_(ownerEmail_(), 'EPFO tool payment received: ' + a.name + ' (Rs ' + p.total + ')', text + '\nEstablishment code: ' + (a.est_code || '') + '\nMobile: ' + (a.mobile || '') + '\n');
+  return accountView_(findAccount_(a.email));
+}
+
+function receiptText_(no, a, p, payId, when) {
+  var seller = [prop_('SELLER_NAME') || 'Techmin HR Solutions', prop_('SELLER_ADDRESS'), prop_('SELLER_GSTIN') ? 'GSTIN: ' + prop_('SELLER_GSTIN') : ''].filter(String).join('\n');
+  return 'RECEIPT ' + no + '\nDate: ' + stamp_(when) + '\n\n' + seller + '\n\nBilled to: ' + a.name + '\n' + (a.address || '') + '\n' + (a.gstin ? 'GSTIN: ' + a.gstin + '\n' : '') +
+    '\nEPFO Member Registration File Generator - activation of Generate EPFO TXT (one time)\n' +
+    'Charge:      Rs ' + p.base.toFixed(2) + '\nGST @' + p.gst_percent + '%:    Rs ' + p.gst.toFixed(2) + '\nRound off:   Rs ' + p.round_off.toFixed(2) + '\nTotal paid:  Rs ' + p.total.toFixed(2) + '\n\nPayment ID: ' + payId + '\n\nThank you.\nTechmin HR Solutions\n';
+}
+
+function nextReceiptNo_() {
+  var props = PropertiesService.getScriptProperties();
+  var n = Number(props.getProperty('RECEIPT_SEQ') || '0') + 1;
+  props.setProperty('RECEIPT_SEQ', String(n));
+  var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1, fy = m >= 4 ? y : y - 1;
+  return 'EPFO/' + fy + '-' + String((fy + 1) % 100).padStart(2, '0') + '/' + String(n).padStart(4, '0');
+}
+
+/* ------------------------------------------------------------------ admin (Techmin console) */
+function admin_(b, fn) {
+  var key = prop_('ADMIN_KEY');
+  if (!key || String(b.key || '') !== key) throw err_('EP-ACC-020', 'The console key is not correct.');
+  return fn(b);
+}
+
+function adminList_() {
+  var accs = readAll_('Accounts').map(function (a) {
+    return { email: a.email, status: a.status, name: a.name, address: a.address, gstin: a.gstin, mobile: a.mobile, est_code: a.est_code, created: a.created, verified: a.verified, last_login: a.last_login, paid: a.paid === 'YES', paid_on: a.paid_on, payment_id: a.payment_id, notes: a.notes };
+  });
+  var pays = readAll_('Payments');
+  return { accounts: accs, payments: pays, summary: { registered: accs.length, active: accs.filter(function (x) { return x.status === 'ACTIVE'; }).length, paid: accs.filter(function (x) { return x.paid; }).length, revenue: pays.reduce(function (s, x) { return s + Number(x.total || 0); }, 0), price: price_() } };
+}
+
+function adminMarkPaid_(b) {
+  var a = findAccount_(cleanEmail_(b.email));
+  if (!a) throw err_('EP-ACC-012', 'No such account.');
+  if (a.paid === 'YES') throw err_('EP-PAY-002', 'Already activated.');
+  var ref = String(b.reference || '').trim().slice(0, 60);
+  if (!ref) throw err_('EP-ACC-013', 'Enter the payment reference (UTR / receipt).');
+  return { account: markPaid_(a, a.order_id || 'MANUAL', 'MANUAL-' + ref, 'manual') };
+}
+
+function adminStatus_(b) {
+  var a = findAccount_(cleanEmail_(b.email));
+  if (!a) throw err_('EP-ACC-012', 'No such account.');
+  var st = b.status === 'DISABLED' ? 'DISABLED' : 'ACTIVE';
+  updateAccount_(a.row, { status: st });
+  if (st === 'DISABLED') dropSessions_(a.email);
+  log_(a.email, 'admin_status', st);
+  return { status: st };
+}
+
+function adminResend_(b) {
+  var a = findAccount_(cleanEmail_(b.email));
+  if (!a || a.paid !== 'YES') throw err_('EP-ACC-012', 'No paid account found.');
+  var rec = readAll_('Payments').filter(function (x) { return String(x.email) === a.email; })[0];
+  if (!rec) throw err_('EP-ACC-012', 'No payment record found.');
+  var p = price_();
+  mail_(a.email, 'Payment receipt ' + rec.receipt_no, receiptText_(rec.receipt_no, a, p, rec.payment_id, new Date(rec.date)));
+  return { sent: true };
+}
+
+/* ------------------------------------------------------------------ validation */
+function cleanEmail_(v) {
+  var e = String(v || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) || e.length > 100) throw err_('EP-ACC-002', 'Enter a valid e-mail address.');
+  return e;
+}
+function cleanPassword_(v) {
+  var p = String(v || '');
+  if (p.length < 8 || p.length > 64 || !/[A-Za-z]/.test(p) || !/\d/.test(p)) throw err_('EP-ACC-003', 'The password must have 8 to 64 characters with at least one letter and one digit.');
+  return p;
+}
+function cleanProfile_(b) {
+  var f = {
+    email: cleanEmail_(b.email),
+    name: String(b.name || '').replace(/\s+/g, ' ').trim(),
+    address: String(b.address || '').replace(/\s+/g, ' ').trim(),
+    gstin: String(b.gstin || '').replace(/\s+/g, '').toUpperCase(),
+    mobile: String(b.mobile || '').replace(/[\s-]/g, '').replace(/^(\+91|91|0)(?=\d{10}$)/, ''),
+    est_code: String(b.est_code || '').replace(/\s+/g, '').toUpperCase()
+  };
+  if (f.name.length < 3 || f.name.length > 120) throw err_('EP-ACC-002', 'Enter the employer name (3 to 120 characters).', 'name');
+  if (f.address.length < 8 || f.address.length > 300) throw err_('EP-ACC-002', 'Enter the full address (8 to 300 characters).', 'address');
+  if (f.gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(f.gstin)) throw err_('EP-ACC-002', 'The GSTIN is not in the correct format. Leave it blank if the establishment has no GST registration.', 'gstin');
+  if (!/^[6-9]\d{9}$/.test(f.mobile)) throw err_('EP-ACC-002', 'Enter a 10-digit mobile number starting with 6 to 9.', 'mobile');
+  if (!/^[A-Z0-9]{10,20}$/.test(f.est_code)) throw err_('EP-ACC-002', 'Enter the EPF establishment code (letters and digits only).', 'est_code');
+  return f;
+}
+
+/* ------------------------------------------------------------------ codes and hashing */
+function newCode_() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function hash_(s, salt) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + '|' + String(s) + '|' + PRODUCT)); }
+function pwHash_(pw, salt) { var h = String(pw) + '|' + salt; for (var i = 0; i < HASH_ROUNDS; i++) h = hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + '|' + salt)); return h; }
+function hex_(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+
+function checkCode_(row, code) {
+  code = String(code || '').replace(/\s+/g, '');
+  if (!row.code_hash || !row.code_expires || new Date(row.code_expires).getTime() < Date.now()) throw err_('EP-ACC-009', 'The code has expired. Ask for a new code.');
+  if (Number(row.code_tries || 0) >= CODE_MAX_TRIES) throw err_('EP-ACC-009', 'Too many wrong codes. Ask for a new code.');
+  if (hash_(code, row.email) !== row.code_hash) {
+    updateAccount_(row.row, { code_tries: Number(row.code_tries || 0) + 1 });
+    throw err_('EP-ACC-009', 'The code is not correct. Check the e-mail and try again.');
+  }
+}
+function tooSoon_(row) {
+  if (row.code_expires) {
+    var issued = new Date(row.code_expires).getTime() - CODE_MINUTES * 60000;
+    if (Date.now() - issued < 45000) throw err_('EP-ACC-005', 'A code was sent a moment ago. Please wait a minute before asking again.');
+  }
+}
+function lockedOut_(email) {
+  var rows = sheet_('Log').getDataRange().getValues(), cut = Date.now() - 15 * 60000, n = 0;
+  for (var i = rows.length - 1; i >= 1 && i > rows.length - 200; i--) {
+    if (rows[i][1] === email && new Date(rows[i][0]).getTime() >= cut) { if (rows[i][2] === 'login_fail') n++; else if (rows[i][2] === 'login' || rows[i][2] === 'reset') break; }
+  }
+  return n >= 8;
+}
+
+/* ------------------------------------------------------------------ storage */
+function ss_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  var ss = SpreadsheetApp.create('Techmin EPFO Member Generator - accounts');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+function sheet_(name) {
+  var ss = ss_(), sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(SHEETS[name]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function readAll_(name) {
+  var rows = sheet_(name).getDataRange().getValues(), head = rows[0] || SHEETS[name], out = [];
+  for (var i = 1; i < rows.length; i++) { var o = { row: i + 1 }; for (var j = 0; j < head.length; j++) { var v = rows[i][j]; o[head[j]] = v instanceof Date ? v.toISOString() : (v === null || v === undefined ? '' : v); } out.push(o); }
+  return out;
+}
+function findAccount_(email) {
+  var all = readAll_('Accounts');
+  for (var i = 0; i < all.length; i++) if (String(all[i].email).toLowerCase() === email) return all[i];
+  return null;
+}
+function appendAccount_(rec) {
+  var sh = sheet_('Accounts');
+  sh.appendRow(SHEETS.Accounts.map(function (k) { return rec[k] === undefined ? '' : rec[k]; }));
+}
+function updateAccount_(rowNo, patch) {
+  var sh = sheet_('Accounts'), cols = SHEETS.Accounts;
+  Object.keys(patch).forEach(function (k) {
+    var c = cols.indexOf(k);
+    if (c >= 0) sh.getRange(rowNo, c + 1).setValue(patch[k]);
+  });
+}
+function log_(email, event, detail) { try { sheet_('Log').appendRow([new Date().toISOString(), email, event, detail]); } catch (x) { /* logging must never break a request */ } }
+
+/* ------------------------------------------------------------------ helpers */
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+function ownerEmail_() { return prop_('OWNER_EMAIL') || 'vinodnkunni@gmail.com'; }
+function maskEmail_(e) { var p = e.split('@'); return p[0].slice(0, 2) + '***@' + p[1]; }
+function stamp_(d) { return Utilities.formatDate(d, 'Asia/Kolkata', 'dd/MM/yyyy HH:mm') + ' IST'; }
+function profileText_(f) {
+  return 'Employer name: ' + f.name + '\nAddress: ' + f.address + '\nGSTIN: ' + (f.gstin || '(none - not GST registered)') + '\nMobile: ' + f.mobile + '\nE-mail: ' + f.email + '\nEstablishment code: ' + (f.est_code) + '\n';
+}
+function mail_(to, subject, body) {
+  try { MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'Techmin HR Solutions' }); } catch (x) { log_(to, 'mail_fail', String(x && x.message || x).slice(0, 200)); throw err_('EP-ACC-015', 'The e-mail could not be sent. Please check the address and try again.'); }
+}
+function err_(code, message, field) { var x = new Error(message); x.code = code; x.userMessage = message; x.field = field; return x; }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function lock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+/** Run once from the editor after setting the script properties: creates the sheet and checks the settings. */
+function setup() {
+  ss_();
+  ['Accounts', 'Payments', 'Sessions', 'Log'].forEach(sheet_);
+  var missing = ['ADMIN_KEY', 'RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'].filter(function (k) { return !prop_(k); });
+  Logger.log(missing.length ? 'Set these script properties: ' + missing.join(', ') : 'Setup complete. Deploy as a web app (Execute as: Me, Who has access: Anyone).');
+  Logger.log('Sheet: ' + ss_().getUrl());
+}

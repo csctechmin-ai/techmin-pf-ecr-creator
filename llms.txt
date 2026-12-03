@@ -21,4 +21,4 @@
 
 ## Contact
 info@techmincsc.in, +91 77361 86827, Aluva, Kerala
-- [EPFO Member Registration File Generator](https://tools.complypro.co.in/epfo-member-generator/): create the EPFO member registration bulk upload text file (30 fields) from entered or imported members
+- [EPFO Member Registration File Generator](https://tools.complypro.co.in/epfo-member-generator/): create the EPFO member registration bulk upload text file (30 fields) from entered or imported members; free to prepare, one-time activation of Rs 176 (Rs 149 + GST) to download the file
