@@ -22,6 +22,7 @@ PUB = _b64.b64encode(KEY.public_key().public_bytes(serialization.Encoding.DER, s
 API = "https://script.google.com/macros/s/TEST-SERVICE/exec"
 ACCOUNT = {"email": "asha@example.com", "name": "Asha Menon", "status": "ACTIVE"}
 SERVICE_EVENTS = []
+ACTIVITY_COUNTS = {}
 def signed_pass():
     payload = json.dumps({"v": 1, "k": "BANK_RECONCILIATION", "email": ACCOUNT["email"], "until": "2099-01-01T00:00:00Z", "iat": int(time.time() * 1000)})
     sig = _b64.b64encode(KEY.sign(payload.encode(), padding.PKCS1v15(), hashes.SHA256())).decode()
@@ -36,6 +37,9 @@ def fake_service(route):
     a = b.get("action")
     if a == "tool.me":
         data = {"account": ACCOUNT, "pass": signed_pass()}
+    elif a == "tool.activity":
+        for k, v in (b.get("counts") or {}).items(): ACTIVITY_COUNTS[k] = ACTIVITY_COUNTS.get(k, 0) + v
+        data = {"saved": len(b.get("counts") or {})}
     elif a == "report.events":
         SERVICE_EVENTS.extend(b.get("events", [])); data = {"stored": len(b.get("events", []))}
     else:
@@ -204,6 +208,13 @@ try:
         sent = json.dumps([[e.get("e"), e.get("d")] for e in SERVICE_EVENTS])
         check("Alpha" not in sent and "HDFC" not in sent and "Beta" not in sent and not re.search(r"\d{6,}", sent), f"Service events carry only action and file type ({sent[:160]})")
         pg.screenshot(path=str(OUT / "06-settings.png"), full_page=True)
+
+        # daily action counts through the shared TGSYNC / tool.activity path
+        pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(1500)
+        cats = sorted({k.split("|", 1)[1] for k in ACTIVITY_COUNTS})
+        check(any(c.startswith("Employee created") for c in cats) and any(c.startswith("Export downloaded") for c in cats), f"Daily action counts reach the service via tool.activity ({cats[:8]})")
+        check(all(re.fullmatch(r"\d{4}-\d{2}-\d{2}\|[A-Za-z0-9 ]{1,30}", k) for k in ACTIVITY_COUNTS), "Action counts carry only a date and an action name")
+        pg.click("nav a[data-view=settings]"); pg.wait_for_timeout(200)
 
         # help / error codes / disclaimer
         pg.click("nav a[data-view=errors]"); pg.fill("#errSearch", "checksum"); pg.wait_for_timeout(100)

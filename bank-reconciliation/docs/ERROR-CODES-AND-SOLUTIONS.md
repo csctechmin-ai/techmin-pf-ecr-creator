@@ -1,10 +1,20 @@
 # TECHMIN Bank Reconciliation v2.0.0 — Error codes and solutions
 
-Every message carries a code in square brackets. Quote the code when you ask for help; never send sign-in codes, bank passwords or full account numbers. Severity: INFO (nothing lost), WARN (check before relying on the result), ERROR (the action did not complete), CRITICAL (data may be at risk — download a backup now).
+Every message carries a code in square brackets, for example **[TBR-RST-002]**. Find the code below, or search for it on the **Error codes** page of the tool. When asking for help, quote the code, the screen, what you did and the time. **Never send sign-in codes, bank passwords or full account numbers.**
 
-This file is generated from js/error-codes.js, which also drives the in-app Error codes page.
+Support: info@techmincsc.in · +91 77361 86827
+
+**Severity**
+- **INFO**: nothing is lost; follow the note.
+- **WARN**: check before relying on the result.
+- **ERROR**: the action did not complete; correct and retry.
+- **CRITICAL**: data may be at risk; download a backup now.
+
+75 codes in 17 areas. All v1.2.0 codes are kept with the same meaning, so earlier notes stay valid. This document is generated from `js/error-codes.js`, which also drives the in-app Error codes page.
 
 ## Account
+
+Registration, sign-in codes and sessions. TBR-ACC codes come from the tool; GR-ACC, EP-ACC and TG codes come from the shared Techmin sign-in service and are shown in the sign-in window.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -13,8 +23,35 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 | TBR-ACC-003 | ERROR | Too many codes or attempts in a short time. | Wait for the time shown and try again. This protects your account from guessing. |
 | TBR-ACC-004 | ERROR | The Techmin service could not be reached. | Check your internet connection. Work already saved in this browser stays available after you sign in again. |
 | TBR-ACC-005 | ERROR | This account has been disabled by Techmin. | Contact Techmin support from the Help page. Download a backup of your workspace if you still can. |
+| GR-ACC-002 | ERROR | A registration field is missing or not in the right format (name, firm, 10-digit mobile starting 6–9, or GSTIN). | Correct the field named in the message. Leave GSTIN blank if you do not have one. |
+| GR-ACC-003 | ERROR | This e-mail is not registered for TECHMIN Bank Reconciliation yet. | Choose Register. Registration is per tool, so an account for another Techmin tool does not carry over. |
+| GR-ACC-004 | INFO | This e-mail is already registered. | Choose Sign in; a code will be sent to the e-mail. |
+| GR-ACC-005 | INFO | A code was sent a moment ago. | Wait a minute before asking for another code, and check the spam folder. |
+| GR-ACC-006 | ERROR | No pending registration for this e-mail. | Register again; the earlier registration was not completed in time. |
+| GR-ACC-008 | ERROR | Too many wrong codes were entered. | Ask for a new code and use the newest e-mail only. |
+| GR-ACC-009 | ERROR | The code is wrong or has expired. | Check the code in the newest e-mail, or ask for a new code. |
+| GR-ACC-010 | INFO | Your session has ended. | Sign in again with a new code. Your workspace in this browser is not affected. |
+| GR-ACC-011 | ERROR | This account is not active (disabled by Techmin). | Contact Techmin support. Download a backup of your workspace if you still can. |
+| GR-ACC-012 | ERROR | The Terms of use and Privacy policy box was not ticked during registration. | Read the policies, tick the box and register again. |
+| EP-ACC-000 | ERROR | The accounts service does not recognise this tool. | Reload the page. If it continues, contact Techmin — the service needs to be updated. |
+| TG-ACC-001 | INFO | Please sign in again. | Sign in with a new code. |
+| TG-SEC-001 | ERROR | This browser cannot check the sign-in securely, or the security key is missing. | Use a current Chrome, Edge or Firefox over https at the official address. |
+| TG-SEC-002 | INFO | The saved sign-in could not be verified or has ended. | Sign in again with a new code. |
+
+## Network
+
+Internet connection and the Techmin service.
+
+| Code | Severity | What it means | What to do |
+|---|---|---|---|
+| TG-NET-001 | ERROR | The Techmin sign-in service could not be reached. | Check your internet connection and try again. Work already saved in this browser stays available. |
+| TG-NET-002 | ERROR | The account service is not set up in this copy of the tool. | Use the official address https://tools.complypro.co.in/bank-reconciliation/. |
+| TG-NET-003 | ERROR | The sign-in service sent an unexpected reply. | Wait a moment and try again. A firewall or proxy may be changing the reply. |
+| TBR-NET-001 | INFO | You are offline. | Keep working — changes are saved in this browser. Activity is sent to the Techmin service when you are back online. |
 
 ## Import
+
+Reading bank statements and book ledgers, header rows, column mapping and ledger mapping.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -31,11 +68,15 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## File
 
+File size and type limits.
+
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-IMP-003 | ERROR | File exceeds the import limit. | Split the statement or ledger into smaller date ranges. Standard import limit is 50 MB; PDF extraction limit is 30 MB. |
 
 ## Match
+
+Running matching, ambiguous candidates and manual matches.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -46,6 +87,8 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## Brs
 
+Bank Reconciliation Statement, balances and period lock.
+
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-BRS-001 | WARN | BRS difference is not zero. | Check opening/closing balances, bank charges, interest, outstanding cheques, deposits in transit, omitted rows and duplicate imports. Do not force a zero difference. |
@@ -54,6 +97,8 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## Pdf
 
+PDF text extraction.
+
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-PDF-001 | ERROR | PDF extraction library unavailable. | Check internet access, allow the CDN in browser/network policy and retry. |
@@ -61,12 +106,16 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## Ocr
 
+Scanned PDF recognition (review-only).
+
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-PDF-002 | WARN | PDF contains no selectable text. | OCR fallback will be attempted. If OCR fails, use a bank-generated CSV/XLSX. |
 | TBR-PDF-003 | WARN | OCR output inaccurate. | Use a higher-quality scan, rotate/deskew pages and verify every value manually. OCR output is review-only, not accounting evidence. |
 
 ## Tally
+
+Tally XML inspection, conversion and draft journal XML.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -76,6 +125,8 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 | TBR-TALLY-004 | ERROR | Tally rejects the generated journal XML. | Test in a copy of the company; verify company name, date format, voucher type, ledger names and polarity. Never import an unverified draft into a live company. |
 
 ## Storage
+
+Saving in the browser, the save folder and local history.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -88,6 +139,8 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## Audit
 
+Audit trail and activity sent to the Techmin service.
+
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-AUD-001 | INFO | Audit actor shows a label, not a signed-in identity. | Entries made before v2.0.0 or in demo mode carry the reviewer label only. Entries made while signed in carry your verified e-mail. |
@@ -95,11 +148,15 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## Email
 
+E-mail-ready summary.
+
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-EML-001 | INFO | E-mail draft does not open. | Configure a default mail application or download the report and send it through webmail. The tool does not send mail itself. |
 
 ## Backup
+
+Downloading backups.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -107,6 +164,8 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 | TBR-BAK-002 | WARN | Selected backup scope contains no projects. | Choose another company, project or employee, or use the full workspace scope. |
 
 ## Restore
+
+Restoring backups.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -118,25 +177,25 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## Employee
 
+Team & employees.
+
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-EMP-001 | ERROR | Employee name is required. | Enter the employee’s name. Other details are optional; keep only what you need. |
 | TBR-EMP-002 | ERROR | Employee code already used. | Each employee code must be unique in this workspace. |
 | TBR-EMP-003 | WARN | An archived employee cannot be assigned work. | Reactivate the employee first, or assign the project to someone else. |
 
-## Network
-
-| Code | Severity | What it means | What to do |
-|---|---|---|---|
-| TBR-NET-001 | INFO | You are offline. | Keep working — changes are saved in this browser. Activity is sent to the Techmin service when you are back online. |
-
 ## System
+
+Unexpected errors.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
 | TBR-SYS-001 | ERROR | An unexpected error occurred. | Download a backup, reload the page and retry. If it repeats, send Techmin the code, the time and the steps — never send bank data or sign-in codes. |
 
 ## Demo
+
+Demo mode.
 
 | Code | Severity | What it means | What to do |
 |---|---|---|---|
@@ -149,10 +208,18 @@ This file is generated from js/error-codes.js, which also drives the in-app Erro
 
 ## General troubleshooting sequence
 
-1. Download a backup before attempting any repair.
-2. Confirm the selected project, company, bank account and period.
-3. Recheck the source file, worksheet and physical header row.
-4. Confirm date format and debit/credit polarity.
-5. Rerun matching only after correcting source or mapping errors.
-6. Compare BRS balances with the original bank statement and accounting ledger.
-7. Report the code, the time and the steps — with anonymised sample rows only.
+1. Download a backup before attempting any repair (Backup in the top bar).
+2. Check the save status in the top bar. If it says Save failed, download a backup first (TBR-STO-001).
+3. Confirm the selected project, company, bank account and period, and that you are not in demo mode.
+4. Recheck the source file, worksheet and physical header row.
+5. Confirm the date format and debit/credit polarity.
+6. Rerun matching only after correcting source or mapping errors.
+7. Compare BRS balances with the original bank statement and accounting ledger.
+8. Report the code, the time and the steps, with anonymised sample rows only.
+
+## Codes retired in v2.0.0
+
+| Code | Reason |
+|---|---|
+| DEMO-005 | Fixed in v1.2.0 (dates revived after restore); kept only in v1.2.0 notes. |
+| DEMO-008 | Prevented in v2.0.0: demo data now lives in a separate demo store and demo backups cannot be restored into a real workspace (see TBR-RST-004). |

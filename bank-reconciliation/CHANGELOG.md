@@ -12,9 +12,12 @@ Added
 - Restore with preview, dry run, three strategies and an automatic safety backup; v1.1.0/v1.2.0 backups accepted; damaged files (TBR-RST-002) and demo backups in real workspaces (TBR-RST-004) refused.
 - Team & employees view: profiles, deactivate/archive, project assignments, acting employee.
 - Download counter; activity events to the Techmin service (action and file type only); free-tool activity view in the Techmin console (`admin.tool_audit`).
-- Help & guide, searchable Error codes (58 codes; all v1.2.0 codes kept), Disclaimer & privacy views; guide and release notes PDF.
+- Help & guide, searchable Error codes (75 codes: all v1.2.0 codes kept, new v2 codes, and the shared sign-in service codes), Disclaimer & privacy views; guide and release notes PDF.
 - SEO: title, description, canonical, Open Graph, SoftwareApplication structured data; listed as Tool 17 on the hub, in the sitemap and llms.txt.
-- Tests: v2.0.0 backup/restore suite; 44-check Chromium end-to-end test.
+- Daily action counts sent through the shared `TGSYNC` → `tool.activity` path, so the tool appears in the console's *Tool activity, last 30 days*.
+- Documents: Detailed User Guide v2.0.0 (PDF, Word, Markdown), Release notes (PDF, Markdown), Error codes and solutions (PDF, Markdown), quick guide and release notes (PDF).
+- Techmin accounts service (Apps Script) deployed as version 13 on 4 December 2026.
+- Tests: v2.0.0 backup/restore suite; 46-check Chromium end-to-end test.
 
 Changed
 - Demo companies open in a separate demo store for the browser tab ("Try demo mode") instead of replacing the workspace (fixes DEMO-004 / DEMO-008 risk in v1.2.0).

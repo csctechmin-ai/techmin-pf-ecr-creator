@@ -35,7 +35,7 @@ export function initEdition({ state, persist, toast }) {
     return e ? `${base} as ${e.name} (${e.role})` : base;
   }
   function applyActor() { state.auditUser = actorLabel(); const el = $('actorChip'); if (el) el.textContent = actorLabel(); }
-  document.addEventListener('tg-auth', ev => { S.account = ev.detail?.state === 'in' ? ev.detail.account : null; applyActor(); if (S.account) { flushEvents(); maybeWizard(); } });
+  document.addEventListener('tg-auth', ev => { S.account = ev.detail?.state === 'in' ? ev.detail.account : null; applyActor(); if (S.account) { flushEvents(); syncCounts(); maybeWizard(); } });
   function audit(action, details = {}) { state.audit ||= []; state.audit.unshift({ id: `AUD-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: nowISO(), action, actor: actorLabel(), details }); state.audit = state.audit.slice(0, 5000); }
 
   /* ---------------- save status ---------------- */
@@ -44,6 +44,7 @@ export function initEdition({ state, persist, toast }) {
     // Stamp the verified actor on audit entries the v1.2.0 code created without one (newest entries are at the front).
     const label = actorLabel();
     for (const list of [st.audit]) if (Array.isArray(list)) for (let i = 0; i < Math.min(list.length, 200); i++) { if (list[i] && !list[i].actor) list[i].actor = label; }
+    try { tickAudit(st.audit); } catch (e) { /* counting must never block saving */ }
   });
   onSave('after', ok => {
     S.saving = savesPending() > 0; S.failed = !ok; if (ok) S.lastSaved = new Date();
@@ -82,6 +83,39 @@ export function initEdition({ state, persist, toast }) {
     catch (err) { /* kept for the next attempt (TBR-AUD-002) */ }
   }
   setInterval(flushEvents, 60000);
+
+  /* ---------------- daily action counts (shared hub mechanism: TGSYNC -> tool.activity) ---------------- */
+  // Counts only, by action name and date — the same "Tool activity, last 30 days" figures the other tools send.
+  const COUNTS_KEY = 'techmin-bank-recon-counts';
+  const seenAudit = new Set((state.audit || []).slice(0, 500).map(a => a?.id).filter(Boolean));
+  function tickAudit(list) {
+    if (isDemoMode() || !Array.isArray(list)) return;
+    let pend; try { pend = JSON.parse(localStorage.getItem(COUNTS_KEY) || '{}'); } catch (e) { pend = {}; }
+    let changed = false;
+    for (let i = 0; i < Math.min(list.length, 200); i++) {
+      const a = list[i]; if (!a?.id || seenAudit.has(a.id)) continue;
+      seenAudit.add(a.id);
+      const at = Date.parse(a.at || a.timestamp || ''); if (!at || Date.now() - at > 86400000) continue; // entries brought in by a restore are not new activity
+      changed = true;
+      const cat = String(a.action || 'Other').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/[^A-Za-z0-9 ]/g, '').slice(0, 30) || 'Other';
+      const k = `${new Date().toISOString().slice(0, 10)}|${cat}`; pend[k] = (pend[k] || 0) + 1;
+    }
+    if (changed) try { localStorage.setItem(COUNTS_KEY, JSON.stringify(pend)); } catch (e) { /* no-op */ }
+  }
+  async function syncCounts() {
+    if (isDemoMode() || typeof window.TGSYNC !== 'function' || !navigator.onLine) return;
+    let pend; try { pend = JSON.parse(localStorage.getItem(COUNTS_KEY) || '{}'); } catch (e) { return; }
+    const keys = Object.keys(pend).slice(0, 60); if (!keys.length) return;
+    const batch = Object.fromEntries(keys.map(k => [k, pend[k]]));
+    try {
+      await window.TGSYNC('bank-reconciliation', batch);
+      let now; try { now = JSON.parse(localStorage.getItem(COUNTS_KEY) || '{}'); } catch (e) { now = {}; }
+      for (const k of keys) { now[k] = (now[k] || 0) - batch[k]; if (now[k] <= 0) delete now[k]; }
+      localStorage.setItem(COUNTS_KEY, JSON.stringify(now));
+    } catch (e) { /* kept for the next attempt */ }
+  }
+  setInterval(syncCounts, 60000);
+  addEventListener('pagehide', () => { syncCounts(); });
 
   /* ---------------- download counting ---------------- */
   // Every file this tool produces is handed to the browser through an <a download> click, so counting there covers all exports.
@@ -356,12 +390,12 @@ export function initEdition({ state, persist, toast }) {
     ];
     host.innerHTML = `<article class="panel"><h2>Getting started</h2><ol class="tbr-steps">${steps.map(([t, d]) => `<li><b>${esc(t)}.</b> ${esc(d)}</li>`).join('')}</ol></article>
       <div class="grid-two"><article class="panel"><h2>What is new in v${APP_VERSION}</h2><ul class="tbr-list">
-        <li>Available at tools.complypro.co.in with Techmin registration and sign-in by e-mailed code.</li><li>Your verified e-mail is recorded on every audit entry; activity counts (never your data) are sent to the Techmin service.</li>
+        <li>Available at tools.complypro.co.in with Techmin registration and sign-in by e-mailed code.</li><li>Your verified e-mail is recorded on every audit entry; activity events and daily action counts (never your data) are sent to the Techmin service.</li>
         <li>Save status (Saving / Saved / Offline / Save failed) and a warning before leaving with unsaved changes.</li><li>First-run storage guide with an optional save folder.</li>
         <li>Backups by workspace, company, project or employee, with manifest and SHA-256 checksum; restore with preview, dry run and conflict choice. v1.2.0 backups are accepted.</li>
         <li>Employee profiles, acting-employee on the audit trail and project assignments.</li><li>Demo mode in a separate store with Reset demo — it can no longer replace real data.</li>
         <li>Download counter; Help, Error codes and Disclaimer pages. The v1.2.0 accounting engine is unchanged and passes all its original tests.</li></ul></article>
-      <article class="panel"><h2>Support</h2><p>Quote the error code in square brackets when you ask for help. Never send sign-in codes, bank passwords or full account numbers.</p><p>E-mail: <a href="mailto:info@techmincsc.in">info@techmincsc.in</a> · Phone: +91 77361 86827</p><p>Policies: <a href="/legal/terms.html" target="_blank" rel="noopener">Terms of use</a> · <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p><p class="hint">TECHMIN Bank Reconciliation v${APP_VERSION} by Techmin Wealth Partners.</p></article></div>`;
+      <article class="panel"><h2>Support</h2><p>Quote the error code in square brackets when you ask for help. Never send sign-in codes, bank passwords or full account numbers.</p><p>E-mail: <a href="mailto:info@techmincsc.in">info@techmincsc.in</a> · Phone: +91 77361 86827</p><p>Policies: <a href="/legal/terms.html" target="_blank" rel="noopener">Terms of use</a> · <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p><p><b>Documents (version ${APP_VERSION})</b></p><ul class="tbr-list"><li><a href="TECHMIN-Bank-Reconciliation-v2.0.0-Detailed-User-Guide.pdf" target="_blank" rel="noopener">Detailed user guide (PDF)</a> · <a href="TECHMIN-Bank-Reconciliation-v2.0.0-Detailed-User-Guide.docx">Word</a></li><li><a href="TECHMIN-Bank-Reconciliation-v2.0.0-Release-Notes.pdf" target="_blank" rel="noopener">Release notes (PDF)</a></li><li><a href="TECHMIN-Bank-Reconciliation-v2.0.0-Error-Codes-and-Solutions.pdf" target="_blank" rel="noopener">Error codes and solutions (PDF)</a></li><li><a href="TECHMIN-Bank-Reconciliation-v2.0.0-Guide-and-Release-Notes.pdf" target="_blank" rel="noopener">Quick guide and release notes (PDF)</a></li></ul><p class="hint">TECHMIN Bank Reconciliation v${APP_VERSION} by Techmin Wealth Partners.</p></article></div>`;
     const eh = $('errorsWorkspace');
     if (eh) {
       eh.innerHTML = `<article class="panel"><div class="form-grid"><label>Search codes<input id="errSearch" placeholder="Code or words, e.g. RST, checksum, folder"></label></div><div class="table-wrap" id="errTable"></div></article>`;
@@ -370,7 +404,7 @@ export function initEdition({ state, persist, toast }) {
     }
     const dh = $('disclaimerWorkspace');
     if (dh) dh.innerHTML = `<article class="panel"><h2>Disclaimer</h2><p>TECHMIN Bank Reconciliation is a working aid. It proposes matches and calculates a Bank Reconciliation Statement from the files you import; a qualified person must review every match, adjustment and report before relying on it. It does not post entries to your accounting software; Tally journal XML is a draft that must be tested in a copy of the company first. PDF text extraction and OCR results are for review only. The tool is not an audit and gives no audit opinion.</p></article>
-      <article class="panel"><h2>Your data and privacy</h2><p>${esc(DATA_NOTICE)}</p><p>Techmin keeps your registration details (name, firm, e-mail, mobile and the details you give at registration) to provide sign-in and support; new registrations are notified to the Techmin administrator. To see how the tool is used, Techmin also receives activity events tied to your account: app opened, file downloaded (file type only), backup downloaded, backup restored. Bank statements, ledgers, amounts, narrations, employee profiles and backups are never sent to Techmin.</p><p>Data protection requests (access, correction, deletion of your registration): write to <a href="mailto:info@techmincsc.in">info@techmincsc.in</a>. Full policies: <a href="/legal/terms.html" target="_blank" rel="noopener">terms of use</a> and <a href="/legal/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p></article>`;
+      <article class="panel"><h2>Your data and privacy</h2><p>${esc(DATA_NOTICE)}</p><p>Techmin keeps your registration details (name, firm, e-mail, mobile and the details you give at registration) to provide sign-in and support; new registrations are notified to the Techmin administrator. To see how the tool is used, Techmin also receives, tied to your account: activity events (app opened, file downloaded — file type only, backup downloaded, backup restored) and daily counts of actions by type (for example “Matching run: 3”). Bank statements, ledgers, amounts, narrations, employee profiles and backups are never sent to Techmin.</p><p>Data protection requests (access, correction, deletion of your registration): write to <a href="mailto:info@techmincsc.in">info@techmincsc.in</a>. Full policies: <a href="/legal/terms.html" target="_blank" rel="noopener">terms of use</a> and <a href="/legal/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p></article>`;
   }
 
   /* ---------------- wiring ---------------- */
@@ -385,6 +419,6 @@ export function initEdition({ state, persist, toast }) {
   if (!demo) folderGet().then(async h => { if (h) { S.folder = h; await folderPermission(false); } });
   if (!sessionStorage.getItem('tbr-open')) { sessionStorage.setItem('tbr-open', '1'); serviceEvent('app_open', demo ? 'demo' : ''); }
   // The gate may have restored a saved sign-in before this module loaded.
-  setTimeout(() => { S.account = account(); applyActor(); let ok = true; try { ok = !gate() || gate().signedIn(); } catch (e) { ok = true; } if (ok) maybeWizard(); flushEvents(); }, 600);
+  setTimeout(() => { S.account = account(); applyActor(); let ok = true; try { ok = !gate() || gate().signedIn(); } catch (e) { ok = true; } if (ok) maybeWizard(); flushEvents(); syncCounts(); }, 600);
   return { openBackup, openRestore, audit, actorLabel, manifest: () => buildManifest(state), isDemo: () => demo, isDemoState };
 }

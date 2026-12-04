@@ -57,7 +57,7 @@ Use the Razorpay test key: register with a test e-mail, pay with a Razorpay test
 - Mail quota: a consumer Google account can send about 100 e-mails a day (Workspace about 1,500).
 
 ## Free tools with registration (same service)
-The same Apps Script web app also serves the free tools that ask for a one-time registration: GSTR-2B Reconciliation, GSTR-7 Return Preparer, PF ECR File Creator, ESIC Monthly Contribution Creator, Statutory Payroll Planner, Techmin Payroll Manager, Income Tax Calculator for Government Employees and Indian Financial Statements Studio. After pasting the new `Code.gs`, run `setup` once so the **Tool_Users** sheet is created, then Deploy → Manage deployments → Edit → New version. No new script properties are needed: the signing key and `ADMIN_KEY` are shared.
+The same Apps Script web app also serves the free tools that ask for a one-time registration: GSTR-2B Reconciliation, GSTR-7 Return Preparer, PF ECR File Creator, ESIC Monthly Contribution Creator, Statutory Payroll Planner, Techmin Payroll Manager, Income Tax Calculator for Government Employees, Indian Financial Statements Studio and TECHMIN Bank Reconciliation. After pasting the new `Code.gs`, run `setup` once so the **Tool_Users** sheet is created, then Deploy → Manage deployments → Edit → New version. No new script properties are needed: the signing key and `ADMIN_KEY` are shared.
 - Registration is free; sign-in is by a 6-digit e-mailed code (15 minutes, 5 tries, 45 s between codes). One person can register separately for each tool. Each registration is e-mailed to the owner address (vinodnkunni@gmail.com) when it starts and when the e-mail is verified, and is listed in the console under **Free tools: users** (filter by tool; enable or disable).
 - To add another tool: add it to the `TOOLS` table in `Code.gs` and to `shared/gate-tools.js`, and load `shared/gate.js` in the tool page with `data-product`.
 - Error codes start with GR-ACC (account); the client adds TG-NET (network) and TG-SEC (sign-in security).
@@ -83,3 +83,15 @@ Deploy a new version of the web app. Run `setup` once so the `Tool_Activity` she
 ## Version 12: Partnership Deed Maker sign-in
 
 Adds the product `PARTNERSHIP_DEED_MAKER` to the tool list, so the Partnership Deed Maker uses the same register and sign-in service as the other tools. It has no price here: the Rs 599 per deed is taken by the tool's own payment flow. Deploy a new version of the web app; no new sheet is needed.
+
+## Version 13: TECHMIN Bank Reconciliation (4 December 2026)
+
+Deployed on 4 December 2026 as version 13 of the existing web-app deployment ("Bank Reconciliation 2.0.0: BANK_RECONCILIATION product, export_download event, admin.tool_audit"). The URL is unchanged. No new sheet or script property is needed.
+
+- `TOOLS.BANK_RECONCILIATION` — label *TECHMIN Bank Reconciliation*, URL https://tools.complypro.co.in/bank-reconciliation/. It is free, with no price, and uses the same register, verify, sign-in and session calls as the other free tools (`tool.register`, `tool.verify`, `tool.login_start`, `tool.login`, `tool.me`, `tool.logout`). Registrations are e-mailed to the owner address and listed in the console.
+- `RPT_EVENTS` gains `export_download`. Bank Reconciliation sends `app_open`, `export_download` (detail: file type), `backup_download` (detail: file type) and `import_data` (detail: `restore`) through `report.events`. These are written to the **Audit** sheet with `source = BANK_RECONCILIATION`.
+- The tool also sends daily counts of its audit actions by type through `tool.activity` (sheet **Tool_Activity**), like the other free tools.
+- New admin call `admin.tool_audit` (filters: `product`, `email`, `event`, `limit` up to 3000). It returns activity rows for free tools (products without a price, events in `RPT_EVENTS`) and a count per tool and event. The console shows this in the *Free-tool activity and downloads* card under *Free tools: registered users*.
+- No bank data, amounts, narrations, account numbers, company names or file contents are ever sent to the service. Detail strings pass through `cleanDetail_`, which masks long digit runs and limits the length.
+- Rollback: Deploy → Manage deployments → Edit → choose version 12 → Deploy. The tool then shows "Unknown product" (EP-ACC-000) at sign-in, and the other tools keep working.
+
