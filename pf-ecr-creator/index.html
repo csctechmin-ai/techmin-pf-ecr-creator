@@ -161,80 +161,77 @@ footer.site{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 @media print{.savebar{display:none!important}}
 .sumgrid{display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:4px 12px;font-size:13px}.sumgrid dt{color:var(--muted)}.sumgrid dd{margin:0;font-family:var(--font-num)}
 #estList td,#monList td,#empList td{word-break:break-word;overflow-wrap:anywhere}#estList td:nth-child(3){max-width:240px}#estList .row{flex-wrap:nowrap}.field textarea{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid var(--line,#c5ccd6);border-radius:8px;background:var(--bg,#fff);color:inherit}
-/* ===== Version 1.7.0 look: same colours, calmer and more modern layout ===== */
-html body{background:linear-gradient(180deg,var(--bg) 0,var(--bg) 220px,var(--soft) 100%) fixed;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
-html body h1,html body h2,html body h3,html body .panel h2{font-family:var(--font-ui);letter-spacing:-.01em}
-html body .band{background:linear-gradient(135deg,var(--hdr) 0,#17395a 100%);border-bottom:3px solid var(--gold)}
-html body header.top{padding-block:22px}
-html body .logo{border-radius:12px;padding:10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-html body h1{font-size:26px;font-weight:650}
-html body .tagline{font-size:14px;opacity:.9}
-html body .chip{border-radius:99px;padding:6px 13px;border-color:rgba(255,255,255,.35)}
-html body nav.tabsbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:0;padding-block:12px}
-html body div.tabs{gap:6px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(16,42,67,.06);width:max-content;max-width:100%}
-html body div.tabs button{border:0;border-radius:10px;padding:9px 16px;font-weight:550;color:var(--muted)}
-html body div.tabs button:hover{background:var(--soft);color:var(--ink)}
-html body div.tabs button[aria-selected="true"]{background:var(--hdr);color:#fff;box-shadow:0 2px 8px rgba(16,42,67,.25)}
-html body main{padding-block:12px 12px}
-html body .panel{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;padding:24px 26px;margin-bottom:20px;box-shadow:0 1px 2px rgba(16,42,67,.05),0 12px 32px rgba(16,42,67,.06)}
-html body .panel h2{font-size:19px;font-weight:650;margin-bottom:6px}
-html body p.hint,html body .panel p.hint{font-size:14px;line-height:1.6;margin-bottom:16px}
-html body .grid{gap:16px 20px}
-html body .field label{font-size:13px;font-weight:550;color:var(--ink);opacity:.8}
-html body input,html body select,html body textarea{border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);transition:border-color .15s,box-shadow .15s}
-html body input:focus,html body select:focus,html body textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-html body .btn{border-radius:10px;padding:10px 18px;font-weight:550;transition:transform .12s,box-shadow .12s,border-color .12s,background .12s}
-html body .btn:hover{box-shadow:0 4px 12px rgba(16,42,67,.12);transform:translateY(-1px)}
-html body .btn.pri,html body .btn.dark{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-html body .btn.pri:hover,html body .btn.dark:hover{background:var(--hdr);border-color:var(--hdr);color:#fff}
-html body .btn.sm{padding:6px 12px;font-size:12.5px;border-radius:8px}
-html body .btn.bad{background:transparent;border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
-html body .row{gap:10px 12px}
-html body .note,html body .status{border-radius:12px;padding:12px 16px;border-left-width:4px}
+/* ===== Version 1.7.0 look: restrained, professional layout; same navy, teal and gold ===== */
+html body{background:#F4F6F9;font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;background-attachment:scroll}
+html body h1,html body h2,html body h3,html body .panel h2,html body .panel h3,html body header.top h1,html body .band h1{font-family:var(--font-ui);font-weight:600;letter-spacing:-.005em;color:var(--ink)}
+html body .band{background:var(--hdr);border-bottom:0;box-shadow:inset 0 -3px 0 var(--gold)}
+html body header.top{padding-block:14px 17px;align-items:center}
+html body .brandrow{gap:16px 20px;flex-wrap:nowrap}
+html body .logo{width:150px;padding:6px 10px;border-radius:8px;box-shadow:none}
+html body header.top h1,html body .band h1{color:#fff;font-size:21px;font-weight:600}
+html body .brand small{font-size:11px;letter-spacing:.08em}
+html body .tagline{font-size:13px;opacity:.85;max-width:70ch}
+html body .chip{border-radius:6px;padding:5px 11px;font-size:12px}
+html body nav.tabsbar{background:#fff;border-bottom:1px solid var(--line);padding-block:0;backdrop-filter:none;box-shadow:0 1px 3px rgba(16,42,67,.05)}
+html body div.tabs{gap:2px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;width:auto}
+html body div.tabs button{border-radius:0;padding:14px 16px;font-weight:500;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;background:none}
+html body div.tabs button:hover{background:none;color:var(--accent)}
+html body div.tabs button[aria-selected="true"]{background:none;color:var(--ink);font-weight:600;box-shadow:none;border-bottom:3px solid var(--accent)}
+html body main{padding-block:20px 8px}
+html body .panel{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,42,67,.04)}
+html body .panel h2{font-size:16.5px;margin:0 0 4px;padding-bottom:0}
+html body p.hint,html body .panel p.hint{font-size:13.5px;line-height:1.55;margin-bottom:14px;max-width:90ch}
+html body .grid{gap:14px 18px}
+html body .field label{font-size:12.5px;font-weight:600;color:var(--muted);opacity:1}
+html body input,html body select,html body textarea{border-radius:6px;padding:8px 10px;border:1px solid #C5D0DB;background:#fff}
+html body input:focus,html body select:focus,html body textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+html body .btn{border-radius:6px;padding:8px 16px;font-weight:550;box-shadow:none;transform:none;transition:background .12s,border-color .12s}
+html body .btn:hover{box-shadow:none;transform:none;border-color:var(--accent);background:#F3F8F9}
+html body .btn.pri,html body .btn.dark{background:var(--accent);border-color:var(--accent);color:#fff}
+html body .btn.pri:hover,html body .btn.dark:hover{background:#085f67;border-color:#085f67;color:#fff}
+html body .btn.sm{padding:5px 11px;font-size:12.5px;border-radius:6px}
+html body .btn.bad{background:#fff;color:var(--bad);border-color:#E3B1AD}
+html body .btn.bad:hover{background:var(--bad-soft)}
+html body .note,html body .status{border-radius:6px;padding:10px 14px;border-left-width:3px;font-size:13.5px}
 html body .note.good{background:var(--good-soft);color:var(--good);border-left-color:var(--good)}
-html body .stats{gap:14px}
-html body .stat{border-radius:14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,42,67,.04)}
-html body .stat strong{font-size:22px}
-html body .upload{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--accent-soft) 35%,var(--panel));padding:28px}
-html body .tablewrap,html body .tw{border-radius:14px;border:1px solid var(--line);background:var(--panel)}
-html body th{background:var(--soft);font-size:12.5px;font-weight:650;color:var(--muted);border-bottom:1px solid var(--line)}
-html body th,html body td{padding:10px 12px}
+html body .stats{gap:12px}
+html body .stat{border-radius:8px;padding:12px 14px;background:#fff;border:1px solid var(--line);box-shadow:none;border-top:3px solid var(--accent)}
+html body .stat strong{font-size:20px}
+html body .upload{border:1.5px dashed #9DB4C4;border-radius:8px;background:#F8FAFC;padding:24px}
+html body .tablewrap,html body .tw{border-radius:8px;border:1px solid var(--line);background:#fff}
+html body th{background:#F1F5F9;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0}
+html body th,html body td{padding:9px 12px}
 html body tbody tr:nth-child(even){background:transparent}
-html body tbody tr:hover{background:color-mix(in srgb,var(--accent-soft) 40%,transparent)}
-html body .pill{padding:2px 10px}.pill.bad{background:var(--bad-soft);color:var(--bad)}
-html body .tws{border-radius:16px!important;padding:14px 18px!important;box-shadow:0 1px 2px rgba(16,42,67,.05),0 8px 24px rgba(16,42,67,.05);border-color:var(--line)!important}
-html body .tws-b{border-radius:10px!important}.tws-l select{border-radius:10px!important}
-html body .savebar{border-radius:99px;padding:8px 14px;box-shadow:0 8px 28px rgba(16,42,67,.18)}
-html body .pmodal .box,html body .modal .box{border-radius:18px;border-top:0;box-shadow:0 24px 70px rgba(0,0,0,.35)}
-html body details{border-bottom:1px solid var(--line);padding:12px 0}
-/* tables in the Establishments tab: wrap text inside its own cell, never over the next column */
-html body #estList,html body #monList,html body #empList{min-width:0!important;width:100%;table-layout:auto}
+html body tbody tr:hover{background:#F6FAFB}
+html body .pill{padding:1px 9px;border-radius:99px;font-size:12px}html body .pill.bad{background:var(--bad-soft);color:var(--bad)}
+html body .tws{border-radius:8px;padding:10px 16px;box-shadow:none;border:1px solid var(--line);background:#fff;margin:20px 0 16px}
+html body .tws-b{border-radius:6px}html body .tws-l select{border-radius:6px}
+html body .tws-note{display:none}
+html body .pmodal .box,html body .modal .box{border-radius:12px;border-top:4px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+html body details{padding:10px 0}
+html body #estList,html body #monList,html body #empList{min-width:0;width:100%}
 html body #estList th,html body #estList td,html body #monList th,html body #monList td,html body #empList th,html body #empList td{white-space:normal;word-break:break-word;overflow-wrap:anywhere;vertical-align:top}
 html body #estList td:nth-child(3){min-width:180px;max-width:300px}
 html body #estList .row,html body #monList .row{flex-wrap:wrap;margin-bottom:0}
 html body .tablewrap:has(#estList),html body .tablewrap:has(#monList),html body .tablewrap:has(#empList){max-height:none;overflow-x:auto}
 html body #lockBar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px}
-@media (max-width:700px){html body .panel{padding:18px 16px;border-radius:14px}html body h1{font-size:22px}html body div.tabs{width:100%}}
-
-html body header.top h1,html body .band h1,html body .panel h2,html body .panel h3{font-family:var(--font-ui);font-weight:650}
-html body .panel{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-html body div.tabs button[aria-selected="true"]{color:#fff;border-bottom:0}
-html body .tws{border-top:1px solid var(--line)}
-html body header.top h1{font-size:26px}
-html body .panel>.field{margin-top:16px}html body .panel>.row{margin-top:16px}html body textarea{background:var(--panel);min-height:76px}
+html body .panel>.field{margin-top:14px}html body .panel>.row{margin-top:14px}
+html body textarea{min-height:72px}
 html body nav.tabsbar .inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
 html body nav.tabsbar div.tabs{flex:0 1 auto;min-width:0}
 html body .savemenu{position:relative;flex:none}
-html body .savemenu .stog{display:flex;align-items:center;gap:8px;font:550 13px var(--font-ui);padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(16,42,67,.06)}
+html body .savemenu .stog{display:flex;align-items:center;gap:8px;font:500 13px var(--font-ui);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;box-shadow:none}
 html body .savemenu .stog:hover{border-color:var(--accent)}
-html body .savemenu .dot{width:10px;height:10px;border-radius:50%;background:var(--good);flex:none}
+html body .savemenu .dot{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}
 html body .savemenu.dirty .dot{background:var(--gold)}html body .savemenu.err .dot{background:var(--bad)}
-html body .savemenu .spanel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(340px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 44px rgba(16,42,67,.22);padding:14px 16px}
+html body .savemenu .spanel{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(340px,86vw);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(16,42,67,.2);padding:14px 16px}
 html body .savemenu .spanel[hidden]{display:none}
 html body .savemenu .st{display:block;font-size:13px;color:var(--muted);margin-bottom:12px;max-width:none}
 html body .savemenu .spanel .row{margin:0}
 html body footer.site{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 html body .status:empty{display:none}
+html body .band .hdr-actions .chip.donate{border-radius:6px}
+@media (max-width:760px){html body .panel{padding:16px}html body header.top h1,html body .band h1{font-size:19px}html body .brandrow{flex-wrap:wrap}html body div.tabs button{padding:12px 11px}}
 </style>
 <link rel="icon" href="/assets/logos/pf-ecr-creator.svg" type="image/svg+xml"><link rel="icon" type="image/png" sizes="32x32" href="/assets/logos/pf-ecr-creator-favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/logos/pf-ecr-creator-apple-touch-icon.png"><link rel="stylesheet" href="/shared/workspace.css?v=1"></head>
 <body>
@@ -556,7 +553,7 @@ function lockMonth(k){if(isLocked(k))return;const rs=rowsOf(k);if(!rs.length){es
  locks[k]={at:new Date().toISOString()};log('Lock','Wage month locked',monthLabel(k)+' - '+rs.length+' employees');persist(true);updLock();refreshEst();estMsg(monthLabel(k)+' is locked.');return true}
 function unlockMonth(k){if(!isLocked(k))return;if(!confirm('Unlock '+monthLabel(k)+'?\n\nThe month becomes editable again. Do this only to correct a mistake. The unlocking is recorded in the audit log.'))return;delete locks[k];log('Lock','Wage month unlocked',monthLabel(k));persist(true);updLock();refreshEst();estMsg(monthLabel(k)+' is unlocked.')}
 function updLock(){const b=$('lockBar');if(!b||!twsOn)return;const k=curKey(),L=isLocked(k);
- b.className='note '+(L?'good':'warn');b.innerHTML=L?'<b>&#128274; '+esc(monthLabel(k))+' is locked</b> (since '+esc(fmtD(locks[k].at))+'). It is view-only: you can still validate, download the ECR file, PDF and reports. <button class="btn sm" type="button" data-lock="unlock" data-k="'+k+'">Unlock this month</button>':'<b>'+esc(monthLabel(k))+' is open.</b> When this month\'s report is final, lock it before you start the next month. <button class="btn sm pri" type="button" data-lock="lock" data-k="'+k+'">Lock '+esc(monthLabel(k))+'</button>';
+ b.className='note '+(L?'good':'info');b.innerHTML=L?'<b>&#128274; '+esc(monthLabel(k))+' is locked</b> (since '+esc(fmtD(locks[k].at))+'). It is view-only: you can still validate, download the ECR file, PDF and reports. <button class="btn sm" type="button" data-lock="unlock" data-k="'+k+'">Unlock this month</button>':'<b>'+esc(monthLabel(k))+' is open.</b> When this month\'s report is final, lock it before you start the next month. <button class="btn sm pri" type="button" data-lock="lock" data-k="'+k+'">Lock '+esc(monthLabel(k))+'</button>';
  ['file','sampleBtn','clearRowsBtn','clearRowsBtn2'].forEach(i=>{const e=$(i);if(e)e.disabled=L});const pv=$('preview');if(pv)pv.querySelectorAll('input').forEach(i=>i.disabled=L);
  ['aUan','aName','aGross','aPf','aPen','aEdli','aNcp','aRef','empAddBtn','monCopy'].forEach(i=>{const e=$(i);if(e)e.disabled=L})}
 function histCsv(){const ks=Object.keys(periodsNow()).sort();const H=['Establishment','EPF code','Wage month','Status','Locked on','Employees','Gross wages','PF wages','Pension wages','EDLI wages','Employee PF','EPS','Employer EPF','Grand total'];const body=ks.map(k=>{const t=totalsOf(rowsOf(k));return [establishment.name,establishment.code,monthLabel(k),isLocked(k)?'Locked':'Open',isLocked(k)?fmtD(locks[k].at):'',t.n,t.gross,t.pf,t.pen,t.edli,t.epf,t.eps,t.er,t.grand]});
