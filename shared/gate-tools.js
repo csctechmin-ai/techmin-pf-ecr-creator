@@ -83,11 +83,15 @@ window.TGTOOLS = {
  },
  "ESIC_MC_CREATOR": {
   "name": "ESIC Monthly Contribution Creator",
-  "v": "2.2.0",
-  "date": "3 December 2026",
+  "v": "2.3.0",
+  "date": "4 December 2026",
   "head": "Calculate ESIC contributions and create the monthly contribution file",
   "lead": "Work out the employee share (0.75%) and employer share (3.25%) for every insured person, apply the Rs. 176 daily-wage exemption, and create the ESIC monthly contribution Excel file. Your data stays in your browser.",
   "feats": [
+  [
+   "Establishments, month lock and history",
+   "Create establishments with name, ESIC code and address, lock each finished month, view the history and back up one establishment or everything."
+  ],
    [
     "Correct shares",
     "Employee and employer shares with the rounding ESIC expects."
