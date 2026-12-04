@@ -86,11 +86,13 @@
     try { cfg.setState(r.state ? clone(r.state) : cfg.blank()); } catch (e) {}
     log("Records", Noun() + " duplicated", r0.name + " to " + r.name); changed();
   }
-  function del() {
-    var r = find(cur); if (!r) return;
+  function del(id) {
+    var r = find(typeof id === "string" ? id : cur); if (!r) return;
+    if (r.id !== cur) { snapshotCurrent(); }
     var last = recs.length === 1;
     if (!confirm((last ? "This is the only " + noun() + ". Its data will be cleared and it will stay as an empty " + noun() + "." : "Delete " + noun() + " \"" + r.name + "\" and all its data from this tool?") + "\n\nThis cannot be undone. Download a backup first if you may need it.")) return;
     if (last) { r.state = null; r.auto = true; r.name = Noun() + " 1"; try { cfg.setState(cfg.blank()); } catch (e) {} log("Records", Noun() + " cleared", ""); }
+    else if (r.id !== cur) { recs.splice(recs.indexOf(r), 1); log("Records", Noun() + " deleted", r.name); }
     else {
       var i = recs.indexOf(r); recs.splice(i, 1); var n = recs[Math.min(i, recs.length - 1)]; cur = n.id;
       try { cfg.setState(n.state ? clone(n.state) : cfg.blank()); } catch (e) {}
@@ -104,8 +106,8 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function safe(s) { return String(s).replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 60) || "record"; }
-  function downloadOne() {
-    snapshotCurrent(); var r = find(cur);
+  function downloadOne(id) {
+    snapshotCurrent(); var r = find(typeof id === "string" ? id : cur); if (!r) return;
     download("Techmin_" + safe(cfg.id) + "_" + safe(r.name) + "_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ app: cfg.app, kind: "record", name: r.name, savedAt: new Date().toISOString(), state: cfg.forFile ? cfg.forFile(clone(r.state)) : r.state }, null, 1));
     log("Backup", Noun() + " backup downloaded", r.name);
   }
@@ -133,7 +135,10 @@
     var r = find(cur), sel = root.querySelector("select");
     var opts = recs.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === cur ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("");
     if (!cfg.single && sel && sel.getAttribute("data-sig") === opts) { root.querySelector(".tws-n").textContent = recs.length + " " + (recs.length === 1 ? noun() : cfg.nouns); return; }
-    root.innerHTML = (cfg.single ? '' :
+    root.innerHTML = (cfg.single ? '' : cfg.compact ?
+      '<div class="tws-row"><label class="tws-l">Working on<select aria-label="Choose ' + esc(noun()) + '" data-sig="' + esc(opts) + '">' + opts + '</select></label>' +
+      '<button type="button" class="tws-b" data-a="manage">Manage ' + esc(cfg.nouns) + '</button>' +
+      '<span class="tws-n">' + recs.length + " " + (recs.length === 1 ? esc(noun()) : esc(cfg.nouns)) + '</span></div>' :
       '<div class="tws-row"><label class="tws-l">' + esc(Noun()) + '<select aria-label="Choose ' + esc(noun()) + '" data-sig="' + esc(opts) + '">' + opts + '</select></label>' +
       '<button type="button" class="tws-b pri" data-a="add">New ' + esc(noun()) + '</button>' +
       '<button type="button" class="tws-b" data-a="rename">Rename</button>' +
@@ -146,9 +151,9 @@
       '<p class="tws-note">' + esc(NOTICE) + '</p>';
     if (!cfg.single) {
     root.querySelector("select").addEventListener("change", function (e) { switchTo(e.target.value); });
-    root.querySelector('input[type="file"]').addEventListener("change", function (e) { importOne(e.target.files[0]); e.target.value = ""; });
+    var fi = root.querySelector('input[type="file"]'); if (fi) fi.addEventListener("change", function (e) { importOne(e.target.files[0]); e.target.value = ""; });
     }
-    var map = { add: add, rename: rename, dup: dup, one: downloadOne, del: del, panel: openPanel };
+    var map = { add: add, rename: rename, dup: dup, one: function () { downloadOne(); }, del: function () { del(); }, panel: openPanel, manage: function () { try { if (cfg.manage) cfg.manage(); } catch (e) {} } };
     Array.prototype.forEach.call(root.querySelectorAll("[data-a]"), function (b) { b.addEventListener("click", map[b.getAttribute("data-a")]); });
   }
 
@@ -483,6 +488,22 @@
     notice: function (o) { if (!cfg) cfg = { id: o.id, noun: "record", nouns: "records", app: o.id, folder: o.folder, hold: o.hold }; else { if (o.folder) cfg.folder = o.folder; } setTimeout(tryWizard, 900); },
     export: exportAll, import: importAll, render: render, current: function () { return cur; }, count: function () { return recs.length; },
     log: function (c, a, d) { log(c, a, d); }, changed: function () { if (S.on) persistSoon(); },
-    names: function () { return recs.map(function (r) { return r.name; }); }
+    names: function () { return recs.map(function (r) { return r.name; }); },
+    list: function () { ensure(); return recs.map(function (r) { return { id: r.id, name: r.name, current: r.id === cur }; }); },
+    stateOf: function (id) { ensure(); if (id === cur) snapshotCurrent(); var r = find(id); return r && r.state ? clone(r.state) : null; },
+    open: function (id) { switchTo(id); },
+    create: function (name, state) {
+      if (recs.length >= MAX) { toast("[WS-E102] The limit is " + MAX + " " + cfg.nouns); return false; }
+      snapshotCurrent();
+      var r = { id: uid(), name: uniqueName(String(name || Noun()).slice(0, 80)), auto: false, state: state ? clone(state) : null };
+      recs.push(r); cur = r.id;
+      try { cfg.setState(r.state ? clone(r.state) : cfg.blank()); } catch (e) {}
+      log("Records", Noun() + " created", r.name); changed(); return r.id;
+    },
+    rename: function (id, name) { var r = find(id); if (!r) return; var old = r.name; name = String(name || "").trim().slice(0, 80); if (!name || name === old) return; r.name = uniqueName(name); r.auto = false; log("Records", Noun() + " renamed", old + " to " + r.name); changed(); },
+    remove: function (id) { del(id); },
+    downloadOne: function (id) { downloadOne(id); },
+    importFile: function (f) { importOne(f); },
+    max: MAX
   };
 })();
