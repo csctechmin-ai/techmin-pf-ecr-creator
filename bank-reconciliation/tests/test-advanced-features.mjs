@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {ageInDays,detectChequeReference,classifyBankNarration,buildPdfReviewRows} from '../js/advanced-features.js';
+assert.equal(detectChequeReference({cheque:'009912'}),'009912');
+assert.equal(detectChequeReference({description:'CHQ NO: 123456 issued'}),'123456');
+assert.equal(classifyBankNarration('NEFT BANK CHARGES 2026',['CHARGES'],['INTEREST']),'BANK_CHARGES');
+assert.equal(classifyBankNarration('INT CREDIT',['CHARGES'],['INTEREST','INT CREDIT']),'BANK_INTEREST');
+assert.equal(classifyBankNarration('UPI PAYMENT',['CHARGES'],['INTEREST']),'');
+assert.equal(ageInDays('2026-11-01','2026-11-27'),26);
+const rows=buildPdfReviewRows('01/11/2026 NEFT ABC UTR 123456789 1,250.00 DR 15,000.00\n02/11/2026 SALARY CREDIT 25,000.00');
+assert.equal(rows.length,2);
+assert.equal(rows[0].ReviewRequired,'YES');
+assert.equal(rows[1].Credit,'25000.00');
+console.log('Advanced operations utility tests passed.');

@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+const idSet = new Set(ids);
+assert.equal(idSet.size, ids.length, 'HTML must not contain duplicate IDs');
+const refs = [...app.matchAll(/\$\('([^']+)'\)/g)].map(m => m[1]);
+const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
+assert.deepEqual(missing, [], `App references missing DOM IDs: ${missing.join(', ')}`);
+const nav = [...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]);
+const views = new Set([...html.matchAll(/id="view-([^"]+)"/g)].map(m => m[1]));
+assert.deepEqual([...new Set(nav.filter(x => !views.has(x)))], [], 'Every navigation item must have a view section');
+console.log(`DOM contract passed: ${idSet.size} unique IDs, ${new Set(refs).size} direct JS references, ${views.size} views.`);

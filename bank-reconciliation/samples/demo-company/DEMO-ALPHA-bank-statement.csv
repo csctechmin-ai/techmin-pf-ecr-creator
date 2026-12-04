@@ -1,0 +1,8 @@
+"Transaction Date","Value Date","Description","UTR / Reference","Cheque No","Debit","Credit","Balance"
+"2026-11-02","2026-11-02","NEFT supplier payment","UTR-DEMO-001","","12000.00","","88000.00"
+"2026-11-03","2026-11-03","UPI customer receipt","UTR-DEMO-002","","","20000.00","108000.00"
+"2026-11-04","2026-11-04","Monthly bank service charge","CHG-DEMO-003","","590.00","","107410.00"
+"2026-11-05","2026-11-05","Savings interest credit","INT-DEMO-004","","","120.00","107530.00"
+"2026-11-06","2026-11-06","Cheque cleared - office rent","","CHQ-10021","5000.00","","102530.00"
+"2026-11-09","2026-11-09","NEFT customer receipt","UTR-DEMO-005","","","8000.00","110530.00"
+"2026-11-12","2026-11-12","Supplier payment RTGS","UTR-DEMO-006","","10000.00","","100530.00"

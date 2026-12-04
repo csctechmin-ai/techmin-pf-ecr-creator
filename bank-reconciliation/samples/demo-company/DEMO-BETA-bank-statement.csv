@@ -1,0 +1,6 @@
+"Transaction Date","Value Date","Description","UTR / Reference","Cheque No","Debit","Credit","Balance"
+"2026-11-01","2026-11-01","Customer payment IMPS","BETA-UTR-001","","","30000.00","280000.00"
+"2026-11-04","2026-11-04","Vendor transfer NEFT","BETA-UTR-002","","15000.00","","265000.00"
+"2026-11-08","2026-11-08","Bank service charge","BETA-CHG-003","","295.00","","264705.00"
+"2026-11-12","2026-11-12","Customer payment NEFT","BETA-UTR-004","","","7500.00","272205.00"
+"2026-11-18","2026-11-18","Cheque presented","","BETA-CHQ-42","5000.00","","267205.00"

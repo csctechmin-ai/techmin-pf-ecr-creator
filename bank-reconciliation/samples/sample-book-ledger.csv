@@ -1,0 +1,3 @@
+Date,Voucher No,Voucher Type,Ledger Name,Party,Narration,Reference,Cheque No,Debit,Credit
+01-11-2026,PV001,Payment,Federal Bank Current A/c,ABC TRADERS,NEFT payment ABC TRADERS,UTR100001,,,10000
+02-11-2026,RV001,Receipt,Federal Bank Current A/c,XYZ CUSTOMER,UPI receipt XYZ CUSTOMER,UPI200001,,15000,

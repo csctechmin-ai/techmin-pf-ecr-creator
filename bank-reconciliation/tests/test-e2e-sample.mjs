@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { parseDelimitedText } from '../js/import-engine.js';
+import { canonicalBank, runMatching, calculateBRS } from '../js/engine.js';
+import { normaliseVoucherRows, expandTallyVoucherRows, validateLedgerMapping } from '../js/ledger-mapping.js';
+import { validateBankStatement } from '../js/accounting-tools.js';
+
+const bankRows = parseDelimitedText(fs.readFileSync(new URL('../samples/sample-bank-statement.csv', import.meta.url), 'utf8'));
+const ledgerRows = parseDelimitedText(fs.readFileSync(new URL('../samples/sample-book-ledger.csv', import.meta.url), 'utf8'));
+const bank = canonicalBank(bankRows, { date:'Transaction Date', valueDate:'Value Date', description:'Description', reference:'UTR / Reference', cheque:'Cheque No', debit:'Debit', credit:'Credit', balance:'Balance' });
+const map = { date:'Date', voucher:'Voucher No', voucherType:'Voucher Type', account:'Ledger Name', party:'Party', description:'Narration', reference:'Reference', cheque:'Cheque No', debit:'Debit', credit:'Credit' };
+const importedLedger = normaliseVoucherRows(expandTallyVoucherRows(ledgerRows, map), map, 'Federal Bank Current A/c');
+const ledger = importedLedger.transactions;
+assert.equal(validateBankStatement(bank, 10000000, 10441000).valid, true);
+assert.equal(validateLedgerMapping({ rows:ledgerRows, transactions:ledger, account:'Federal Bank Current A/c', bankOpening:10000000, bookOpening:10000000, bookClosing:10500000, warnings:importedLedger.warnings }).valid, true);
+const result = runMatching(bank, ledger, 2);
+assert.equal(result.matches.length, 2);
+assert.equal(result.unmatchedBank.length, 1);
+assert.equal(result.unmatchedLedger.length, 0);
+const brs = calculateBRS(10441000, 10500000, result.unmatchedBank, result.unmatchedLedger);
+assert.equal(brs.adjustedBank, 10500000);
+assert.equal(brs.adjustedBook, 10441000);
+assert.equal(brs.difference, 0);
+console.log('End-to-end sample reconciliation passed: 2 exact matches, 1 bank-only charge, BRS difference ₹0.00.');

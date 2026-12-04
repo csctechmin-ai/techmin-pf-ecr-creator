@@ -1,0 +1,10 @@
+{
+  "name": "techmin-bank-reconciliation",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check js/app.js && node --check js/engine.js && node --check js/ledger-mapping.js && node --check js/accounting-tools.js && node --check js/import-engine.js && node --check js/storage.js && node --check js/matching-worker.js && node --check js/advanced-features.js && node --check js/edition.js && node --check js/backup.js && node --check js/error-codes.js && node tests/check-dom-ids.mjs",
+    "test": "npm run check && node tests/test-engine.mjs && node tests/test-advanced.mjs && node tests/test-import-engine.mjs && node tests/test-e2e-sample.mjs && node tests/test-advanced-features.mjs && node tests/test-demo-workspace.mjs && node tests/test-backup-v2.mjs"
+  }
+}

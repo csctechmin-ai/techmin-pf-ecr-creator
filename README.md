@@ -11,6 +11,7 @@ Published at https://tools.complypro.co.in/
 | Indian Financial Statements Studio | `fs-studio/` | 3.9 |
 | Techmin Payroll Manager | `payroll-manager/` | 1.4.0 |
 | GSTR-7 Return Preparer | `gstr7-utility/` | 1.2.0 |
+| TECHMIN Bank Reconciliation | `bank-reconciliation/` | 2.0.0 (multi-file app: `index.html`, `styles.css`, `js/` modules, demo data in `samples/`, tests in `tests/`; guide and release notes PDF in the folder; see `bank-reconciliation/README.md`) |
 | Project Report Generator | `project-report/` | 2.0.0 |
 | GST Refund Preparer (inverted tax structure) | `gst-refund/` | 1.0.19 |
 | VLEBook (CSC, Akshaya and e-Seva centres) | `vlebook/` | 2.10.3 (multi-file app; early access; 14-day trial then paid licence; help, release notes, terms, privacy, refund policy and disclaimer at `vlebook/help.html`) |

@@ -1,0 +1,30 @@
+[
+  {
+    "company": "DEMO - Malabar Trading Co.",
+    "bankTransactions": 7,
+    "ledgerTransactions": 6,
+    "matchGroups": 5,
+    "approvedMatches": 5,
+    "unmatchedBank": 2,
+    "unmatchedLedger": 1,
+    "bankClosingPaise": 10053000,
+    "bookClosingPaise": 9800000,
+    "adjustedBankPaise": 9800000,
+    "adjustedBookPaise": 10053000,
+    "brsDifferencePaise": 0
+  },
+  {
+    "company": "DEMO - Cochin Services LLP",
+    "bankTransactions": 5,
+    "ledgerTransactions": 5,
+    "matchGroups": 4,
+    "approvedMatches": 4,
+    "unmatchedBank": 1,
+    "unmatchedLedger": 1,
+    "bankClosingPaise": 26720500,
+    "bookClosingPaise": 26550000,
+    "adjustedBankPaise": 26550000,
+    "adjustedBookPaise": 26720500,
+    "brsDifferencePaise": 0
+  }
+]

@@ -6,6 +6,7 @@
  "exclude": [
   "/",
   "/assets/*",
+  "/bank-reconciliation/*",
   "/ca-office-manager/*",
   "/cma-report-maker/*",
   "/epfo-member-generator/*",
@@ -26,6 +27,7 @@
   "/vlebook/*",
   "/site/*",
   "/assets",
+  "/bank-reconciliation",
   "/ca-office-manager",
   "/cma-report-maker",
   "/epfo-member-generator",

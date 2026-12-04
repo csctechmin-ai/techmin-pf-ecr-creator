@@ -540,5 +540,70 @@ window.TGTOOLS = {
    "<b>Activity log</b> of sign-ins, edits, payments and downloads.",
    "<b>New modern look.</b> The report content is unchanged."
   ]
+ },
+ "BANK_RECONCILIATION": {
+  "name": "TECHMIN Bank Reconciliation",
+  "v": "2.0.0",
+  "date": "4 December 2026",
+  "head": "Reconcile bank statements with your books and prepare the BRS",
+  "lead": "Import the bank statement and your Tally or book ledger, review every proposed match with its reason, clear exceptions, track cheques and suspense items, and prepare the Bank Reconciliation Statement. Several companies and bank accounts in one workspace. Your bank data stays on your computer.",
+  "feats": [
+   [
+    "Explainable matching",
+    "Score and reason for every proposed match."
+   ],
+   [
+    "Several companies and banks",
+    "One project per bank account per period."
+   ],
+   [
+    "BRS and reports",
+    "Print, CSV, HTML and Excel outputs."
+   ],
+   [
+    "Backups you control",
+    "Full, company, project or employee backups with integrity check."
+   ]
+  ],
+  "steps": [
+   [
+    "Register and sign in",
+    "Confirm your e-mail with a code; sign in with a new code each time."
+   ],
+   [
+    "Choose where work is saved",
+    "This browser, plus an optional folder on your computer."
+   ],
+   [
+    "Import and match",
+    "Bank statement and book ledger (CSV, XLS, XLSX), then review matches."
+   ],
+   [
+    "Prepare the BRS",
+    "Clear exceptions and download the statement and reports."
+   ]
+  ],
+  "faq": [
+   [
+    "Is my bank data uploaded?",
+    "No. Statements and ledgers are processed in your browser. Techmin keeps your registration details and counts of activity such as downloads."
+   ],
+   [
+    "Does it post entries to Tally?",
+    "No. It never posts to your books. Tally journal XML is a draft for you to check in a copy of the company first."
+   ],
+   [
+    "Can I try it without real data?",
+    "Yes. Demo mode opens fictional companies, kept apart from your own workspace."
+   ]
+  ],
+  "new": [
+   "<b>Now on tools.complypro.co.in</b> with registration and e-mailed sign-in code.",
+   "<b>Save status</b> at the top: Saving, Saved, Offline or Save failed.",
+   "<b>Save folder</b> option and a first-run storage guide.",
+   "<b>Backups by company, project or employee</b> with checksum; restore with preview and dry run.",
+   "<b>Employee profiles</b> and the acting employee on the audit trail.",
+   "<b>Demo mode</b> kept apart from real data, with Reset demo."
+  ]
  }
 };

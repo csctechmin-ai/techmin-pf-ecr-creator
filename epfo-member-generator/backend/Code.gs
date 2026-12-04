@@ -107,6 +107,7 @@ function handle_(action, b) {
     case 'tool.activity': toolSet_(b); return lock_(function () { return toolActivity_(b); });
     case 'admin.tool_activity': return admin_(b, toolActivityAdmin_);
     case 'admin.tool_list': case 'admin.gstr2b_list': return admin_(b, g2bAdminList_);
+    case 'admin.tool_audit': return admin_(b, toolAdminAudit_);
     case 'admin.tool_status': case 'admin.gstr2b_status': return admin_(b, function (x) { toolSet_(x); return lock_(function () { return g2bAdminStatus_(x); }); });
     default: throw err_('EP-ACC-001', 'Unknown request.');
   }
@@ -717,6 +718,7 @@ var TOOLS = {
   PAYROLL_MANAGER: { label: 'Techmin Payroll Manager', url: 'https://tools.complypro.co.in/payroll-manager/', k: 'PAYROLL_MANAGER' },
   PARTNERSHIP_DEED_MAKER: { label: 'Partnership Deed Maker', url: 'https://tools.complypro.co.in/partnership-deed-maker/', k: 'PARTNERSHIP_DEED_MAKER' },
   GSTR7_PREPARER: { label: 'GSTR-7 Return Preparer', url: 'https://tools.complypro.co.in/gstr7-utility/', k: 'GSTR7_PREPARER' },
+  BANK_RECONCILIATION: { label: 'TECHMIN Bank Reconciliation', url: 'https://tools.complypro.co.in/bank-reconciliation/', k: 'BANK_RECONCILIATION' },
   CMA_REPORT_MAKER: { label: 'CMA Report Maker', url: 'https://tools.complypro.co.in/cma-report-maker/', k: 'CMA_REPORT_MAKER', price: 399, code: 'CMA' },
   PROJECT_REPORT_GENERATOR: { label: 'Project Report Generator', url: 'https://tools.complypro.co.in/project-report/', k: 'PROJECT_REPORT_GENERATOR', price: 499, code: 'PRJ' }
 };
@@ -914,6 +916,16 @@ function g2bAdminList_() {
   var by = {}; users.forEach(function (x) { by[x.tool] = (by[x.tool] || 0) + 1; });
   return { users: users, by_tool: by, tools: Object.keys(TOOLS).map(function (k) { return { product: k, label: TOOLS[k].label }; }), summary: { registered: users.length, active: users.filter(function (x) { return x.status === 'ACTIVE'; }).length, pending: users.filter(function (x) { return x.status === 'PENDING'; }).length, disabled: users.filter(function (x) { return x.status === 'DISABLED'; }).length } };
 }
+// Activity of the free tools (app opened, files and backups downloaded, restores) sent through report.events.
+// Only the kind of action and a file type are stored; the tools never send bank data, amounts or file contents.
+function toolAdminAudit_(b) {
+  var em = b.email ? cleanEmail_(b.email) : '', ev = String(b.event || ''), pr = String(b.product || ''), n = Math.min(3000, Number(b.limit) || 500);
+  var rows = readAll_('Audit').filter(function (r) { return TOOLS[r.source] && !TOOLS[r.source].price && RPT_EVENTS.indexOf(String(r.event)) >= 0 && (!pr || r.source === pr) && (!em || String(r.email) === em) && (!ev || r.event === ev); });
+  var counts = {};
+  rows.forEach(function (r) { var k = r.source + '|' + r.event; counts[k] = (counts[k] || 0) + 1; });
+  var summary = Object.keys(counts).map(function (k) { var p = k.split('|'); return { product: p[0], tool: TOOLS[p[0]].label, event: p[1], count: counts[k] }; });
+  return { rows: rows.slice(-n).reverse().map(function (r) { return { time: r.time, email: r.email, event: r.event, detail: r.detail, product: r.source, tool: TOOLS[r.source].label, version: r.version, agent: r.agent }; }), total: rows.length, summary: summary };
+}
 function g2bAdminStatus_(b) {
   var row = g2bFind_(cleanEmail_(b.email));
   if (!row) throw err_('GR-ACC-012', 'No such user.');
@@ -933,7 +945,7 @@ SHEETS.RPayments = ['receipt_no', 'date', 'product', 'email', 'name', 'firm', 'g
 var CHUNK_CHARS = 45000;          // a Google Sheets cell holds at most 50,000 characters
 var MAX_REPORT_CHARS = 1800000;
 var MAX_REPORTS_PER_USER = 200;
-var RPT_EVENTS = ['app_open', 'page_view', 'report_new', 'report_view', 'validation_run', 'preview', 'print', 'import_data', 'sample_load', 'doc_open', 'payment_started', 'payment_cancelled', 'backup_download', 'settings_change', 'session_start', 'edit_session'];
+var RPT_EVENTS = ['app_open', 'page_view', 'report_new', 'report_view', 'validation_run', 'preview', 'print', 'import_data', 'sample_load', 'doc_open', 'payment_started', 'payment_cancelled', 'backup_download', 'settings_change', 'session_start', 'edit_session', 'export_download'];
 var RPT_KINDS = ['pdf', 'xlsx', 'json', 'doc', 'html', 'csv', 'print', 'zip', 'txt'];
 
 function rptPaid_() { return !!(TOOLS[TP] && TOOLS[TP].price); }

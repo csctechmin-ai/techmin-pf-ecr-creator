@@ -1,0 +1,6 @@
+"Date","Voucher No","Voucher Type","Ledger Name","Party","Narration","Reference","Cheque No","Debit","Credit"
+"2026-11-01","RV-201","Receipt","SBI Operating Bank A/c","Customer IMPS","Customer IMPS","BETA-UTR-001","","30000.00",""
+"2026-11-04","PV-201","Payment","SBI Operating Bank A/c","Vendor NEFT","Vendor NEFT","BETA-UTR-002","","","15000.00"
+"2026-11-12","RV-202","Receipt","SBI Operating Bank A/c","Customer NEFT","Customer NEFT","BETA-UTR-004","","7500.00",""
+"2026-11-18","PV-202","Payment","SBI Operating Bank A/c","Cheque paid","Cheque paid","","BETA-CHQ-42","","5000.00"
+"2026-11-21","PV-203","Payment","SBI Operating Bank A/c","Cheque awaiting clearance","Cheque awaiting clearance","","BETA-CHQ-43","","2000.00"

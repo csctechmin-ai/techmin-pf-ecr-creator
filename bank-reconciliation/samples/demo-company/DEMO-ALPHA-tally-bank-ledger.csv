@@ -1,0 +1,7 @@
+"Date","Voucher No","Voucher Type","Ledger Name","Party","Narration","Reference","Cheque No","Debit","Credit"
+"2026-11-02","PV-101","Payment","Federal Bank Current A/c","Supplier NEFT","Supplier NEFT","UTR-DEMO-001","","","12000.00"
+"2026-11-03","RV-101","Receipt","Federal Bank Current A/c","Customer UPI","Customer UPI","UTR-DEMO-002","","20000.00",""
+"2026-11-06","PV-102","Payment","Federal Bank Current A/c","Rent cheque","Rent cheque","","CHQ-10021","","5000.00"
+"2026-11-09","RV-102","Receipt","Federal Bank Current A/c","Customer NEFT","Customer NEFT","UTR-DEMO-005","","8000.00",""
+"2026-11-12","PV-103","Payment","Federal Bank Current A/c","Supplier RTGS","Supplier RTGS","UTR-DEMO-006","","","10000.00"
+"2026-11-15","PV-104","Payment","Federal Bank Current A/c","Cheque issued, not presented","Cheque issued, not presented","","CHQ-10022","","3000.00"

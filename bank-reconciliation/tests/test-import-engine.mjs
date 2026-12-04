@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {detectDelimiter,parseDelimitedText,getTabularHeaders,rowsToObjects} from '../js/import-engine.js';
+const csv='\uFEFFDate,Description,Debit\r\n01-11-2026,"NEFT, ABC Traders",1,000';
+// A deliberately quoted field containing a delimiter must not split the description.
+const rows=parseDelimitedText('Date,Description,Debit\r\n01-11-2026,"NEFT, ABC Traders",1000');
+assert.equal(rows[0].Description,'NEFT, ABC Traders');
+assert.equal(rows[0].Debit,'1000');
+assert.equal(parseDelimitedText('Date;Narration;Debit\n01-11-2026;"UPI;SHOP";250')[0].Narration,'UPI;SHOP');
+assert.equal(parseDelimitedText('Date\tNarration\tCredit\n01-11-2026\tSalary\t25000')[0].Credit,'25000');
+assert.equal(detectDelimiter('A|B|C\n1|2|3'),'|');
+assert.throws(()=>parseDelimitedText('A,B\n"unclosed,1'),/unclosed quoted/);
+assert.deepEqual(getTabularHeaders([{A:1,B:2,__meta:3}]),['A','B']);
+assert.equal(rowsToObjects([['Statement generated on 1 Nov'],['Date','Debit'],['01-11-2026','500']],2)[0].Debit,'500');
+assert.equal(parseDelimitedText('A,A\n1,2')[0]['A (2)'],'2');
+console.log('Delimited import engine tests passed.');
+assert.equal(parseDelimitedText('\n\nDate,Debit\n01-11-2026,500',undefined,3)[0].Debit,'500','Header row selection must count physical blank rows above the headings');
+assert.throws(()=>parseDelimitedText('A,B\n1,2',undefined,5),/exceeds/);
+console.log('Physical header-row offset tests passed.');
+assert.equal(parseDelimitedText('\n\nDate;Narration;Debit\n01-11-2026;Salary;25000',undefined,3)[0].Narration,'Salary','Delimiter detection must skip blank lines before the header');
+console.log('Blank-line delimiter detection tests passed.');
