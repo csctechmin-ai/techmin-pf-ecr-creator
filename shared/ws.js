@@ -352,6 +352,43 @@
     });
     (m.querySelector("[data-x]") || m).focus();
   }
+
+  /* Set-up window shown once per browser after sign-in (same wording in every Techmin tool). */
+  function lockedNow() {
+    try { var d = document.documentElement, b = document.body; if (d.classList.contains("tg-locked") || (b && b.classList.contains("tg-locked"))) return true; } catch (e) {}
+    try { return !!(cfg && cfg.hold && cfg.hold()); } catch (e) { return false; }
+  }
+  function setupKey() { return "tws-" + cfg.id + "-setup"; }
+  function setupDone() { try { return localStorage.getItem(setupKey()) === "1"; } catch (e) { return true; } }
+  function wizard() {
+    if (document.querySelector(".tws-wiz")) return;
+    var canFolder = (S.mode === "full" && FSOK) || (typeof cfg.folder === "function"), m = document.createElement("div");
+    m.className = "tws-modal tws-wiz"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-labelledby", "tws-wz-t");
+    m.innerHTML = '<div class="tws-box"><button type="button" class="tws-b tws-x" data-x="c" aria-label="Close">&times;</button><h2 id="tws-wz-t">Set up where your work is kept</h2>' +
+      '<p>Your data stays on your computer: in this browser and, if you choose one, in a folder or file on your computer. Techmin does not receive the records you enter or import here; it keeps only the registration and payment details you give it and counts of how often features are used. Keeping and checking backups is your responsibility; Techmin is not responsible for data lost because backups were not kept, browser data was cleared, a device was lost or used by someone else, or the browser does not support the chosen storage.</p>' +
+      '<ol><li><b>Automatic:</b> every change is saved in this browser as you work. The status line shows when it was last saved.</li>' +
+      '<li><b>Optional folder:</b> ' + (canFolder ? 'choose a folder or file on this computer (for example one that your cloud drive backs up). A full copy is written there after each change, while this tab has permission. Chrome or Edge on a computer works best.' : 'Chrome or Edge on a computer can also keep a copy in a folder or file you choose. This browser or tool keeps your work in the browser only, so rely on your own backups.') + '</li>' +
+      '<li><b>Your own backups:</b> download a JSON backup regularly and test that it restores. Browsers can clear stored data; a backup file is your safeguard.</li></ol>' +
+      '<label class="tws-ack"><input type="checkbox" id="tws-wz-ack"> I understand that keeping and checking backups is my responsibility.</label>' +
+      '<p class="tws-err" hidden role="alert">Please tick the box above first.</p><div class="tws-row">' + (canFolder ? '<button type="button" class="tws-b pri" data-x="f">Choose a save folder</button>' : '') + '<button type="button" class="tws-b' + (canFolder ? '' : ' pri') + '" data-x="b">' + (canFolder ? 'Use this browser + JSON backups' : 'Continue with browser storage + JSON backups') + '</button></div>' +
+      '<p class="tws-hint">Browsers cannot pick or write to a folder by themselves: you choose it, and the browser may ask again after a restart. You can change this later from the data and backup options of the tool.</p></div>';
+    document.body.appendChild(m);
+    var ack = m.querySelector("#tws-wz-ack");
+    function fin(how) {
+      if (!ack.checked) { var er = m.querySelector(".tws-err"); er.hidden = false; ack.focus(); return false; }
+      try { localStorage.setItem(setupKey(), "1"); localStorage.setItem("tws-" + cfg.id + "-asked", "1"); } catch (e) {}
+      try { alog("Save", "Set-up completed", how); } catch (e) {}
+      m.remove(); return true;
+    }
+    m.addEventListener("click", function (e) {
+      var x = e.target.getAttribute && e.target.getAttribute("data-x");
+      if (x === "c") m.remove();
+      if (x === "b") fin("browser");
+      if (x === "f" && fin("folder")) { if (S.mode === "full" && !cfg.folder) chooseFolder(); else if (cfg.folder) { try { cfg.folder(); } catch (er) {} } }
+    });
+    (m.querySelector("#tws-wz-ack") || m).focus();
+  }
+  function tryWizard() { if (setupDone()) return; if (lockedNow()) { setTimeout(tryWizard, 1000); return; } wizard(); }
   function bootStandalone() {
     S.on = true;
     try { S.lastDl = Number(localStorage.getItem("tws-" + cfg.id + "-dl")) || 0; S.auto = localStorage.getItem("tws-" + cfg.id + "-auto") !== "0"; S.asked = localStorage.getItem("tws-" + cfg.id + "-asked") === "1"; } catch (e) {}
@@ -369,7 +406,7 @@
     }).then(function (had) {
       S.ready = true; alog("Session", "Tool opened", cfg.noun + "s: " + recs.length);
       try { S.lastSig = JSON.stringify(cfg.getState()); } catch (e) {}
-      if (!had && !S.asked) { var go = function () { if (cfg.hold && cfg.hold()) { setTimeout(go, 1000); return; } try { localStorage.setItem("tws-" + cfg.id + "-asked", "1"); } catch (e) {} firstRun(); }; go(); }
+      
       status(); persistSoon();
     });
     setInterval(function () {
@@ -405,12 +442,13 @@
   }
 
   var css = ".tws{margin:12px 0;padding:12px 14px;border:1px solid var(--line,#d7dde5);border-radius:10px;background:var(--panel,var(--card,#fff))}" +
-    ".tws-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tws-l{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}" +
+    ".tws-err[hidden]{display:none}.tws-err{color:#b3261e;font-weight:600;margin:0 0 10px!important}.tws-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tws-l{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}" +
     ".tws-l select{min-width:200px;max-width:320px;padding:8px 10px;border:1px solid var(--line,#c5ccd6);border-radius:8px;background:var(--bg,#fff);color:inherit;font:inherit;font-weight:500}" +
     ".tws-b{padding:8px 12px;border:1px solid var(--line,#c5ccd6);border-radius:8px;background:var(--bg,#fff);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}" +
     ".tws-b.pri{background:var(--pri,#0b5cab);border-color:var(--pri,#0b5cab);color:#fff}.tws-b.bad{color:#b3261e;border-color:#e3b1ad}" +
     ".tws-b:focus-visible,.tws-l select:focus-visible{outline:2px solid var(--pri,#0b5cab);outline-offset:2px}" +
     ".tws-n{margin-left:auto;font-size:13px;opacity:.75}.tws-note{margin:8px 0 0;font-size:12.5px;opacity:.8}" +
+    ".tws-wiz .tws-box{max-width:640px;max-height:92vh;overflow:auto;position:relative;padding:24px 26px;border-radius:18px}.tws-wiz h2{font-size:20px;margin:0 36px 12px 0}.tws-wiz p{font-size:14.5px;line-height:1.6;margin:0 0 12px}.tws-wiz ol{margin:0 0 14px;padding-left:22px;font-size:14.5px;line-height:1.6}.tws-wiz li{margin-bottom:8px}.tws-wiz .tws-x{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0;font-size:22px;line-height:1}.tws-ack{display:flex!important;gap:8px;align-items:flex-start;margin:6px 0 14px;font-size:14px}.tws-ack input{width:auto!important;display:inline-block!important;margin:3px 0 0!important}.tws-row{display:flex;gap:10px;flex-wrap:wrap}.tws-hint{font-size:13px!important;opacity:.8;margin:14px 0 0!important}" +
     ".tws-modal{position:fixed;inset:0;background:rgba(10,20,35,.5);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px}" +
     ".tws-box{background:var(--panel,#fff);color:var(--ink,#16202c);border-radius:12px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}" +
     ".tws-box h2{margin:0 0 12px;font-size:18px}.tws-box label{display:block;font-size:14px;font-weight:600}" +
@@ -436,11 +474,13 @@
       ensure();
       if (cfg.own === false) { S.on = true; S.mode = "full"; } else if (cfg.audit) { S.on = true; S.mode = "audit"; }
       render();
-      if (cfg.hold) { var gt = function () { try { root.style.display = cfg.hold() ? "none" : ""; } catch (e) {} }; gt(); setInterval(gt, 500); }
+      var gt = function () { try { root.style.display = lockedNow() ? "none" : ""; } catch (e) {} }; gt(); setInterval(gt, 500);
+      setTimeout(tryWizard, (cfg.delay || 400) + 700);
       timer = setInterval(function () { if (!document.hidden) watchName(); }, 1500);
       if (S.mode === "full") setTimeout(function () { bootStandalone().then(function () { render(); status(); }); }, cfg.delay || 400);
       else if (S.mode === "audit") bootAudit();
     },
+    notice: function (o) { if (!cfg) cfg = { id: o.id, noun: "record", nouns: "records", app: o.id, folder: o.folder, hold: o.hold }; else { if (o.folder) cfg.folder = o.folder; } setTimeout(tryWizard, 900); },
     export: exportAll, import: importAll, render: render, current: function () { return cur; }, count: function () { return recs.length; },
     log: function (c, a, d) { log(c, a, d); }, changed: function () { if (S.on) persistSoon(); },
     names: function () { return recs.map(function (r) { return r.name; }); }

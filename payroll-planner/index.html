@@ -267,7 +267,7 @@ async function fsUseExisting(){
 async function fsReconnect(){try{const p=await FS.h.requestPermission({mode:'readwrite'});if(p==='granted'){FS.state='ok';await fsRead();chip();render()}else toast('[PP-E307] Permission was not given')}catch(e){fsFail(e)}}
 async function fsBoot(){
  if(FS.supported){try{const h=await idbGet('file');if(h){FS.h=h;const p=await h.queryPermission({mode:'readwrite'});if(p==='granted'){FS.state='ok';await fsRead()}else FS.state='perm'}}catch(e){}}
- chip();if(!FS.h&&!asked())showFirst();}
+ chip();}
 function showFirst(){
  const sup=FS.supported;
  $('#frBox').innerHTML=`<h2 id="frT">Where should your data be saved?</h2>
@@ -568,7 +568,7 @@ function importFile(f){
 $('#themeBtn').addEventListener('click',()=>{const r=document.documentElement;const dark=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=dark?'light':'dark'});
 $('#fsChip').addEventListener('click',()=>{if(FS.h&&FS.state==='perm')fsReconnect();else if(FS.h)fsChoose();else showFirst()});
 $('#yr').textContent=new Date().getFullYear();
-TWS.init({id:'payroll-planner',app:'payroll-planner',noun:'establishment',nouns:'establishments',audit:true,mount:'#view',getState:curState,setState:o=>{applyObj(o);render()},blank:()=>defaults(),nameOf:()=>'',toast:toast,onChange:()=>{save()}});
+TWS.init({id:'payroll-planner',folder:function(){fsChoose()},app:'payroll-planner',noun:'establishment',nouns:'establishments',audit:true,mount:'#view',getState:curState,setState:o=>{applyObj(o);render()},blank:()=>defaults(),nameOf:()=>'',toast:toast,onChange:()=>{save()}});
 load();render();fsBoot();
 })();
 </script>

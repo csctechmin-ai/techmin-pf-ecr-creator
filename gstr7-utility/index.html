@@ -1042,14 +1042,14 @@ function viewDisc(){const p=h("div",{class:"panel about disc"});p.innerHTML=$("d
  $("themeBtn").onclick=()=>{const d=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",d);try{localStorage.setItem("g7-theme",d)}catch(e){}};
  $("yr").textContent=new Date().getFullYear();
  await DB.open();const d=sane(await DB.get());if(d){ST=Object.assign({files:[]},d);delete ST.workspace;}
- TWS.init({id:'gstr7-utility',app:'techmin-gstr7',noun:'deductor',nouns:'deductors',audit:true,mount:'#view',getState:()=>({home:ST.home,tds:ST.tds,amd:ST.amd,master:ST.master}),setState:o=>{const x=sane(o)||sane({});ST=Object.assign({files:[]},x);delete ST.workspace;runAll();go(TAB)},blank:()=>({home:{gstin:'',fy:'',month:''},tds:[],amd:[],master:[]}),nameOf:s=>(s&&s.home&&s.home.gstin)||'',toast:toast,onChange:()=>{save()}});
+ TWS.init({id:'gstr7-utility',folder:function(){fsChoose()},app:'techmin-gstr7',noun:'deductor',nouns:'deductors',audit:true,mount:'#view',getState:()=>({home:ST.home,tds:ST.tds,amd:ST.amd,master:ST.master}),setState:o=>{const x=sane(o)||sane({});ST=Object.assign({files:[]},x);delete ST.workspace;runAll();go(TAB)},blank:()=>({home:{gstin:'',fy:'',month:''},tds:[],amd:[],master:[]}),nameOf:s=>(s&&s.home&&s.home.gstin)||'',toast:toast,onChange:()=>{save()}});
  if(d&&d.workspace)TWS.import(d.workspace);
  await fsBoot();if(FS.h&&FS.state==="ok")await fsRead();
  $("fsChip").onclick=()=>{if(FS.h&&FS.state==="perm")fsReconnect();else go("home")};$("saveBtn").onclick=saveNow;
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="s"||e.key==="S")){e.preventDefault();saveNow()}});
  runAll();renderTabs();go("home");fsChip();
  let asked=false;try{asked=localStorage.getItem("g7-asked")==="1"}catch(e){}
- if(!asked&&!FS.h){try{localStorage.setItem("g7-asked","1")}catch(e){}
+ if(false){
   const m=h("div",{class:"modal",role:"dialog","aria-modal":"true"},h("div",{class:"box"},h("h2",{text:"Where should your data be saved?"}),
    h("p",{text:"Your data is saved automatically in this browser."+(FS.supported?" You can also choose a file on your computer that is updated on every change. Chrome or Edge will ask for permission once.":" This browser cannot save to a chosen file, so use Download backup after each session.")}),
    h("p",null,h("b",{text:"Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data."})),

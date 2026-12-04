@@ -37,3 +37,7 @@ Your data stays on your computer or in this browser. Keeping backups is your res
 ### 4 December 2026: Partnership Deed Maker 1.1.0
 
 Register and sign in, several firms in one account, auto-save, backup of all firms or of one firm, the backup notice, and a new look. The price of Rs 599 (plus GST) is for ONE partnership deed. The workspace bar on EPFO Member Registration and GSTR-2B Reconciliation is now hidden until you are signed in.
+
+### 4 December 2026: set-up window after sign-in
+
+Every Techmin tool except CA Office Manager and VLE360 now shows one window, "Set up where your work is kept", once per browser after you sign in (tools without sign-in show it on first open). It explains that data stays on your computer, offers a folder where the browser allows it, and requires a tick on "I understand that keeping and checking backups is my responsibility". The old, differently worded save-location prompts no longer open by themselves; the folder can still be chosen from each tool's save-location or data button. Bank Reconciliation keeps its own identical window.

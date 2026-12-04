@@ -1464,7 +1464,7 @@ function viewDisc(){const p=h("div",{class:"panel about disc"});p.innerHTML=$("d
  $("themeBtn").onclick=()=>{const d=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",d);try{localStorage.setItem("pd-theme",d)}catch(e){}};
  $("yr").textContent=new Date().getFullYear();
  await DB.open();const raw=await DB.get();const d=sane(raw);if(d)ST=d;
- TWS.init({id:"partnership-deed-maker",app:"techmin-partnership-deed-maker",noun:"firm",nouns:"firms",mount:"#view",toast:toast,forFile:st=>noPay(st),onChange:()=>save(true),
+ TWS.init({id:"partnership-deed-maker",folder:function(){fsChoose()},app:"techmin-partnership-deed-maker",noun:"firm",nouns:"firms",mount:"#view",toast:toast,forFile:st=>noPay(st),onChange:()=>save(true),
   getState:()=>({firm:ST.firm,partners:ST.partners,pay:payGet()}),
   setState:o=>{const q=o&&sane(o);ST=q||{firm:PD.blankFirm(),partners:[]};payPut(o&&o.pay);CONF="";runCheck();go(TAB)},
   blank:()=>({firm:PD.blankFirm(),partners:[],pay:{}}),nameOf:st=>st&&st.firm?String(st.firm.name||""):""});
