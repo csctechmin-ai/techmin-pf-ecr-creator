@@ -74,7 +74,7 @@ Read Sections 1--4 first: they cover sign-in, where your work is saved and the s
 
 **Step 3 -- Sign in (later visits) --** Choose Sign in, enter your e-mail and the new code that is sent. Codes expire quickly and can be used only once; use the newest e-mail if you asked for more than one. After several wrong attempts you must wait before trying again (TBR-ACC-003).
 
-**Step 4 -- Stay signed in --** The browser remembers your sign-in for some time. Use the Sign out button in the small bar at the bottom left on a shared computer. Signing out does not delete your workspace from the browser.
+**Step 4 -- Stay signed in --** The browser remembers your sign-in for some time. Open the account menu (your initial, at the top right) and choose Sign out on a shared computer. Signing out does not delete your workspace from the browser.
 
 **If sign-in fails --** Check the spam folder, your internet connection and the e-mail spelling. See Section 26 and the Error codes page (TBR-ACC-001 to 005).
 
