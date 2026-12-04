@@ -36,7 +36,7 @@ Your data stays on your computer or in this browser. Keeping backups is your res
 
 ### 4 December 2026: Partnership Deed Maker 1.1.0
 
-Register and sign in, several firms in one account, auto-save, backup of all firms or of one firm, the backup notice, and a new look. The price of Rs 599 (plus GST) is for ONE partnership deed. The workspace bar on EPFO Member Registration and GSTR-2B Reconciliation is now hidden until you are signed in.
+Register and sign in, several firms in one account, auto-save, backup of all firms or of one firm, the backup notice, and a new look. The price of Rs 599 is for ONE partnership deed. The workspace bar on EPFO Member Registration and GSTR-2B Reconciliation is now hidden until you are signed in.
 
 ### 4 December 2026: set-up window after sign-in
 
