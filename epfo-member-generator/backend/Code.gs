@@ -900,7 +900,7 @@ function toolActivity_(b) {
   return { saved: items.length };
 }
 function toolActivityAdmin_() {
-  var rows = readAll_('Tool_Activity'), cut = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10), by = {}, users = {};
+  var rows = readAll_('Tool_Activity').concat(gstActivityRows_()), cut = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10), by = {}, users = {};
   rows.forEach(function (r) {
     var d = String(r.date).slice(0, 10); if (d < cut) return;
     var t = TOOLS[r.product] ? TOOLS[r.product].label : r.product;
@@ -1193,4 +1193,17 @@ function rptAdminResend_(b) {
   var pr = { base: Number(p.base), gst_percent: GST_PERCENT, gst: Number(p.gst), round_off: Number(p.round_off), total: Number(p.total) };
   mail_(u.email, 'Payment receipt ' + p.receipt_no + ' - ' + TOOLS[TP].label + ' (copy)', 'Copy of your receipt ' + p.receipt_no + '. Total Rs ' + pr.total.toFixed(2) + ', payment ID ' + p.payment_id + ', business ' + r.business + '.\n\nTechmin Wealth Partners');
   return { sent: true };
+}
+
+// Counts sent by the GST Refund tool are kept in the GST Refund spreadsheet (same Google account).
+// They are added to the Console totals here. Counts only: date, kind of action, number.
+var GST_ACTIVITY_SHEET_ID = '12-uehqsQmoAJLbMrM7joacdaplHDf7_qiQlSFS8b9Lw';
+function gstActivityRows_() {
+  try {
+    var sh = SpreadsheetApp.openById(GST_ACTIVITY_SHEET_ID).getSheetByName('Tool_Activity');
+    if (!sh || sh.getLastRow() < 2) return [];
+    var v = sh.getDataRange().getValues(), out = [];
+    for (var i = 1; i < v.length; i++) out.push({ date: (v[i][0] instanceof Date ? Utilities.formatDate(v[i][0], 'Asia/Kolkata', 'yyyy-MM-dd') : String(v[i][0]).slice(0, 10)), product: 'GST Refund Preparer', email: v[i][2], category: v[i][3], count: v[i][4], updated: v[i][5] });
+    return out;
+  } catch (e) { return []; }
 }
