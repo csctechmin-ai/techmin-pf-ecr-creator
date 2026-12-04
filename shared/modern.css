@@ -1,0 +1,71 @@
+/* Techmin shared professional look (from PF ECR 1.7.0): restrained layout, same colours. Loaded after workspace.css. */
+html body{background:#F4F6F9;font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;background-attachment:scroll}
+html body h1,html body h2,html body h3,html body .panel h2,html body .panel h3,html body header.top h1,html body .band h1{font-family:var(--font-ui);font-weight:600;letter-spacing:-.005em;color:var(--ink)}
+html body .band{background:var(--hdr);border-bottom:0;box-shadow:inset 0 -3px 0 var(--gold)}
+html body header.top{padding-block:14px 17px;align-items:center}
+html body .brandrow{gap:16px 20px;flex-wrap:nowrap}
+html body .logo{width:150px;padding:6px 10px;border-radius:8px;box-shadow:none}
+html body header.top h1,html body .band h1{color:#fff;font-size:21px;font-weight:600}
+html body .brand small{font-size:11px;letter-spacing:.08em}
+html body .tagline{font-size:13px;opacity:.85;max-width:70ch}
+html body .chip{border-radius:6px;padding:5px 11px;font-size:12px}
+html body nav.tabsbar{background:#fff;border-bottom:1px solid var(--line);padding-block:0;backdrop-filter:none;box-shadow:0 1px 3px rgba(16,42,67,.05)}
+html body div.tabs{gap:2px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;width:auto}
+html body div.tabs button{border-radius:0;padding:14px 16px;font-weight:500;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;background:none}
+html body div.tabs button:hover{background:none;color:var(--accent)}
+html body div.tabs button[aria-selected="true"]{background:none;color:var(--ink);font-weight:600;box-shadow:none;border-bottom:3px solid var(--accent)}
+html body main{padding-block:20px 8px}
+html body .panel{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,42,67,.04)}
+html body .panel h2{font-size:16.5px;margin:0 0 4px;padding-bottom:0}
+html body p.hint,html body .panel p.hint{font-size:13.5px;line-height:1.55;margin-bottom:14px;max-width:90ch}
+html body .grid{gap:14px 18px}
+html body .field label{font-size:12.5px;font-weight:600;color:var(--muted);opacity:1}
+html body input,html body select,html body textarea{border-radius:6px;padding:8px 10px;border:1px solid #C5D0DB;background:#fff}
+html body input:focus,html body select:focus,html body textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+html body .btn{border-radius:6px;padding:8px 16px;font-weight:550;box-shadow:none;transform:none;transition:background .12s,border-color .12s}
+html body .btn:hover{box-shadow:none;transform:none;border-color:var(--accent);background:#F3F8F9}
+html body .btn.pri,html body .btn.dark{background:var(--accent);border-color:var(--accent);color:#fff}
+html body .btn.pri:hover,html body .btn.dark:hover{background:#085f67;border-color:#085f67;color:#fff}
+html body .btn.sm{padding:5px 11px;font-size:12.5px;border-radius:6px}
+html body .btn.bad{background:#fff;color:var(--bad);border-color:#E3B1AD}
+html body .btn.bad:hover{background:var(--bad-soft)}
+html body .note,html body .status{border-radius:6px;padding:10px 14px;border-left-width:3px;font-size:13.5px}
+html body .note.good{background:var(--good-soft);color:var(--good);border-left-color:var(--good)}
+html body .stats{gap:12px}
+html body .stat{border-radius:8px;padding:12px 14px;background:#fff;border:1px solid var(--line);box-shadow:none;border-top:3px solid var(--accent)}
+html body .stat strong{font-size:20px}
+html body .upload{border:1.5px dashed #9DB4C4;border-radius:8px;background:#F8FAFC;padding:24px}
+html body .tablewrap,html body .tw{border-radius:8px;border:1px solid var(--line);background:#fff}
+html body th{background:#F1F5F9;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0}
+html body th,html body td{padding:9px 12px}
+html body tbody tr:nth-child(even){background:transparent}
+html body tbody tr:hover{background:#F6FAFB}
+html body .pill{padding:1px 9px;border-radius:99px;font-size:12px}html body .pill.bad{background:var(--bad-soft);color:var(--bad)}
+html body .tws{border-radius:8px;padding:10px 16px;box-shadow:none;border:1px solid var(--line);background:#fff;margin:20px 0 16px}
+html body .tws-b{border-radius:6px}html body .tws-l select{border-radius:6px}
+html body .tws-note{display:none}
+html body .pmodal .box,html body .modal .box{border-radius:12px;border-top:4px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+html body details{padding:10px 0}
+html body #estList,html body #monList,html body #empList{min-width:0;width:100%}
+html body #estList th,html body #estList td,html body #monList th,html body #monList td,html body #empList th,html body #empList td{white-space:normal;word-break:break-word;overflow-wrap:anywhere;vertical-align:top}
+html body #estList td:nth-child(3){min-width:180px;max-width:300px}
+html body #estList .row,html body #monList .row{flex-wrap:wrap;margin-bottom:0}
+html body .tablewrap:has(#estList),html body .tablewrap:has(#monList),html body .tablewrap:has(#empList){max-height:none;overflow-x:auto}
+html body #lockBar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px}
+html body .panel>.field{margin-top:14px}html body .panel>.row{margin-top:14px}
+html body textarea{min-height:72px}
+html body nav.tabsbar .inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html body nav.tabsbar div.tabs{flex:0 1 auto;min-width:0}
+html body .savemenu{position:relative;flex:none}
+html body .savemenu .stog{display:flex;align-items:center;gap:8px;font:500 13px var(--font-ui);padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;box-shadow:none}
+html body .savemenu .stog:hover{border-color:var(--accent)}
+html body .savemenu .dot{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}
+html body .savemenu.dirty .dot{background:var(--gold)}html body .savemenu.err .dot{background:var(--bad)}
+html body .savemenu .spanel{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(340px,86vw);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(16,42,67,.2);padding:14px 16px}
+html body .savemenu .spanel[hidden]{display:none}
+html body .savemenu .st{display:block;font-size:13px;color:var(--muted);margin-bottom:12px;max-width:none}
+html body .savemenu .spanel .row{margin:0}
+html body footer.site{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+html body .status:empty{display:none}
+html body .band .hdr-actions .chip.donate{border-radius:6px}
+@media (max-width:760px){html body .panel{padding:16px}html body header.top h1,html body .band h1{font-size:19px}html body .brandrow{flex-wrap:wrap}html body div.tabs button{padding:12px 11px}}
