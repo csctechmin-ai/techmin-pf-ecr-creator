@@ -214,10 +214,16 @@
 
   function chip() {
     var c = h("div", { id: "tg-chip", class: "tg-chip" }), nm = (st.account && st.account.name) || "?";
-    c.appendChild(h("span", { class: "tg-av", text: nm.trim().charAt(0).toUpperCase(), "aria-hidden": "true" }));
-    c.appendChild(h("span", { class: "tg-nm" }, h("b", { text: nm }), h("small", { text: (st.account && (st.account.firm || st.account.email)) || "" })));
-    c.appendChild(btn("Help and policies", function () { docs("new"); }, "small"));
-    c.appendChild(btn("Sign out", function () { signOut(); }, "small", { title: "Sign out of your account" }));
+    var tog = h("button", { type: "button", class: "tg-av tg-avb", "aria-haspopup": "menu", "aria-expanded": "false", title: "Account menu: " + nm, "aria-label": "Account menu", text: nm.trim().charAt(0).toUpperCase() });
+    var menu = h("div", { class: "tg-menu", role: "menu", hidden: "hidden" },
+      h("div", { class: "tg-mh" }, h("b", { text: nm }), h("small", { text: (st.account && (st.account.firm || st.account.email)) || "" })),
+      h("button", { type: "button", class: "tg-mi", role: "menuitem", text: "Help and policies", onclick: function () { close(); docs("new"); } }),
+      h("button", { type: "button", class: "tg-mi", role: "menuitem", text: "Sign out", onclick: function () { close(); signOut(); } }));
+    function close() { menu.hidden = true; tog.setAttribute("aria-expanded", "false"); }
+    tog.addEventListener("click", function (e) { e.stopPropagation(); var open = menu.hidden; menu.hidden = !open; tog.setAttribute("aria-expanded", String(open)); if (open) { var f = menu.querySelector(".tg-mi"); if (f) f.focus(); } });
+    document.addEventListener("click", function (e) { if (!c.contains(e.target)) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { close(); tog.focus(); } });
+    c.appendChild(tog); c.appendChild(menu);
     return c;
   }
   function mount() {
