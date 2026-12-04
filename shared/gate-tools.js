@@ -26,7 +26,7 @@ window.TGTOOLS = {
  },
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
-  "v": "1.6.0",
+  "v": "1.7.0",
   "date": "4 December 2026",
   "head": "Prepare your EPF ECR text file from a payroll Excel sheet",
   "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. Your payroll data stays in your browser.",
@@ -44,8 +44,8 @@ window.TGTOOLS = {
     "A one-page PDF of Employee PF, EPS and Employer EPF totals."
    ],
    [
-    "Establishments and wage months",
-    "A separate Establishments menu: create each employer with name, EPF code and address, keep wage months and employees apart, and back up everything or one establishment."
+    "Establishments, month lock and history",
+    "A separate Establishments menu: create each employer, keep wage months apart, lock each month once its report is final, view past months, and back up everything or one establishment."
    ],
    [
     "Audit log and backup",

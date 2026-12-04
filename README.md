@@ -4,7 +4,7 @@ Published at https://tools.complypro.co.in/
 
 | Tool | Folder | Version |
 |---|---|---|
-| PF ECR File Creator | `pf-ecr-creator/` | 1.6.0 |
+| PF ECR File Creator | `pf-ecr-creator/` | 1.7.0 |
 | ESIC Monthly Contribution Creator | `esic-mc-creator/` | 2.0.0 |
 | Statutory Payroll Planner | `payroll-planner/` | 1.2.0 |
 | Income Tax Calculator for Government Employees | `govt-tax-calculator/` | 1.2.0 |
@@ -30,7 +30,7 @@ See [SECURITY.md](SECURITY.md). Report a vulnerability through the contact in `.
 
 ## 3 December 2026 release
 
-PF ECR File Creator 1.6.0: a separate Establishments tab (name, EPF code, address), wage months with their own employees for each establishment, employees added by hand, a full backup and a backup of one establishment, and the contribution-summary PDF header wraps long names and addresses. New codes ECR-E801 to ECR-E805 and WS-E101 to WS-E104.
+PF ECR File Creator 1.7.0 adds a lock for every wage month (read-only once locked, unlock recorded in the audit log), a history list with totals and a CSV download, and a new look; codes ECR-E806 and ECR-E807. 1.6.0: a separate Establishments tab (name, EPF code, address), wage months with their own employees for each establishment, employees added by hand, a full backup and a backup of one establishment, and the contribution-summary PDF header wraps long names and addresses. New codes ECR-E801 to ECR-E805 and WS-E101 to WS-E104.
 
 All 11 tools: several establishments, clients or companies; a JSON backup of one record and of everything; auto-save with a chosen save folder (Chrome or Edge on a computer) and browser storage; an audit log on the device with activity counts sent to the Techmin Console; the data-loss notice; and one shared look for the screens after sign-in (`shared/workspace.css` and `shared/workspace-b.css`). Shared code: `shared/ws.js`. Apps Script: new `tool.activity` and `admin.tool_activity` actions and a `Tool_Activity` sheet (run `setup` once after deploying).
 
