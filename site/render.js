@@ -6,7 +6,7 @@
 export const REGISTRY = 'https://script.google.com/macros/s/AKfycbxLt8l01NtC3f4CvYQz9vNnfNLXAf0rOIJuHeVq6cvk1AjaaWVfNSB3fILENEsUQJQ/exec';
 export const BASE = 'https://tools.complypro.co.in/';
 export const THEMES = { teal: '#087E8B', navy: '#12345A', maroon: '#8A1C3B', green: '#1E7B45', purple: '#5B3A8C', orange: '#B5530F' };
-export const RESERVED = ['404', 'about', 'admin', 'api', 'app', 'assets', 'c', 'ca-office-manager', 'cma-report-maker', 'complypro', 'contact', 'epfo-member-generator', 'esic-mc-creator', 'free-tools', 'fs-studio', 'functions', 'govt-tax-calculator', 'gst-refund', 'gstr2b-reco', 'gstr7-utility', 'help', 'home', 'index', 'lib', 'login', 'msme-tools', 'partnership-deed-maker', 'payroll-manager', 'payroll-planner', 'pf-ecr-creator', 'privacy', 'project-report', 'robots', 'site', 'sitemap', 'static', 'techmin', 'terms', 'tools', 'vle', 'vle360', 'vlebook', 'www'];
+export const RESERVED = ['404', 'about', 'admin', 'api', 'app', 'assets', 'c', 'ca-office-manager', 'cma-report-maker', 'complypro', 'contact', 'epfo-member-generator', 'esic-mc-creator', 'final-accounts-builder', 'free-tools', 'fs-studio', 'functions', 'govt-tax-calculator', 'gst-refund', 'gstr2b-reco', 'gstr7-utility', 'help', 'home', 'index', 'lib', 'login', 'msme-tools', 'partnership-deed-maker', 'payroll-manager', 'payroll-planner', 'pf-ecr-creator', 'privacy', 'project-report', 'robots', 'site', 'sitemap', 'static', 'techmin', 'terms', 'tools', 'vle', 'vle360', 'vlebook', 'www'];
 export const isSlug = (s) => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(s) && !s.includes('--') && !RESERVED.includes(s);
 
 export const L = {

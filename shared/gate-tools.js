@@ -350,6 +350,29 @@ window.TGTOOLS = {
    ]
   ]
  },
+ "FINAL_ACCOUNTS_BUILDER": {
+  "name": "Final Accounts Builder",
+  "v": "1.0.0",
+  "date": "5 December 2026",
+  "head": "Prepare your Trading, Profit and Loss Account and Balance Sheet",
+  "lead": "Type the totals for the year and get final accounts in T form or vertical form for a proprietorship, firm, LLP, company or trust. Closing balances carry forward to the next year. No journal entries.",
+  "feats": [
+   ["Every kind of entity", "Capital, partners' appropriation, Schedule III or Income and Expenditure headings."],
+   ["Carry forward", "Closing capital, stock, assets and balances open the next year; choose to show last year beside this year."],
+   ["Actual, Provisional, Projected, Estimated", "Each statement is labelled and kept apart."],
+   ["Many entities, backups", "Backup, audit log and save-folder choice like the other Techmin tools."]
+  ],
+  "steps": [
+   ["Register and sign in", "Free, with a one-time registration and e-mailed code."],
+   ["Create an entity and a year", "Choose the type, the financial year and the kind."],
+   ["Enter the totals", "Watch the difference reach zero."],
+   ["Complete the year", "Print, then start next year with figures carried forward."]
+  ],
+  "faq": [
+   ["Is my data uploaded?", "No. Entities stay in your browser and your chosen folder. Techmin keeps only your registration details."],
+   ["Are the statements audited?", "No. They are working statements; a chartered accountant should review them."]
+  ]
+ },
  "GSTR7_PREPARER": {
   "name": "GSTR-7 Return Preparer",
   "v": "1.2.0",

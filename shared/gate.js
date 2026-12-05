@@ -192,7 +192,7 @@
   }
 
   /* ---------- the home page ---------- */
-  var ACC = { PF_ECR_CREATOR: ["pf-ecr-creator", "#0F6B74", "#A9E2E6"], ESIC_MC_CREATOR: ["esic-mc-creator", "#0F6B74", "#A9E2E6"], PAYROLL_PLANNER: ["payroll-planner", "#0F6B74", "#A9E2E6"], GOVT_TAX_CALCULATOR: ["govt-tax-calculator", "#A65A0C", "#FFD9A0"], FS_STUDIO: ["fs-studio", "#A65A0C", "#FFD9A0"], PAYROLL_MANAGER: ["payroll-manager", "#0F6B74", "#A9E2E6"], GSTR7_PREPARER: ["gstr7-utility", "#3F4FA3", "#C9D0FB"], PARTNERSHIP_DEED_MAKER: ["partnership-deed-maker", "#12345A", "#9CC9F0"], CMA_REPORT_MAKER: ["cma-report-maker", "#12345A", "#9CC9F0"], PROJECT_REPORT_GENERATOR: ["project-report", "#12345A", "#9CC9F0"], BANK_RECONCILIATION: ["bank-reconciliation", "#1E6B4F", "#B5EBD3"] };
+  var ACC = { PF_ECR_CREATOR: ["pf-ecr-creator", "#0F6B74", "#A9E2E6"], ESIC_MC_CREATOR: ["esic-mc-creator", "#0F6B74", "#A9E2E6"], PAYROLL_PLANNER: ["payroll-planner", "#0F6B74", "#A9E2E6"], GOVT_TAX_CALCULATOR: ["govt-tax-calculator", "#A65A0C", "#FFD9A0"], FS_STUDIO: ["fs-studio", "#A65A0C", "#FFD9A0"], PAYROLL_MANAGER: ["payroll-manager", "#0F6B74", "#A9E2E6"], FINAL_ACCOUNTS_BUILDER: ["final-accounts-builder", "#12345A", "#9CC9F0"], GSTR7_PREPARER: ["gstr7-utility", "#3F4FA3", "#C9D0FB"], PARTNERSHIP_DEED_MAKER: ["partnership-deed-maker", "#12345A", "#9CC9F0"], CMA_REPORT_MAKER: ["cma-report-maker", "#12345A", "#9CC9F0"], PROJECT_REPORT_GENERATOR: ["project-report", "#12345A", "#9CC9F0"], BANK_RECONCILIATION: ["bank-reconciliation", "#1E6B4F", "#B5EBD3"] };
   function home() {
     var ac = ACC[PRODUCT] || ["", "#0F6B74", "#A9E2E6"], logo = ac[0] ? "/assets/logos/" + ac[0] + ".svg" : "";
     document.documentElement.style.setProperty("--tg-a", ac[1]);
