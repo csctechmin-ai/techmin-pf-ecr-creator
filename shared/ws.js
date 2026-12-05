@@ -503,6 +503,9 @@
     rename: function (id, name) { var r = find(id); if (!r) return; var old = r.name; name = String(name || "").trim().slice(0, 80); if (!name || name === old) return; r.name = uniqueName(name); r.auto = false; log("Records", Noun() + " renamed", old + " to " + r.name); changed(); },
     remove: function (id) { del(id); },
     downloadOne: function (id) { downloadOne(id); },
+    downloadAll: function () { downloadAll(); },
+    restoreFile: function (f) { restoreFile(f); },
+    panel: function () { openPanel(); },
     importFile: function (f) { importOne(f); },
     max: MAX
   };
