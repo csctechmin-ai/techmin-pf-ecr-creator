@@ -506,6 +506,8 @@
     downloadAll: function () { downloadAll(); },
     restoreFile: function (f) { restoreFile(f); },
     panel: function () { openPanel(); },
+    saveNow: function () { try { S.force = true; return Promise.resolve(persistNow()).then(function () { return !S.err; }); } catch (e) { return Promise.resolve(false); } },
+    where: function () { return { dir: S.dir && S.dir.name ? S.dir.name : "", state: S.dirState, err: !!S.err, last: S.lastSaved }; },
     importFile: function (f) { importOne(f); },
     max: MAX
   };

@@ -352,12 +352,13 @@ window.TGTOOLS = {
  },
  "FINAL_ACCOUNTS_BUILDER": {
   "name": "Final Accounts Builder",
-  "v": "1.1.0",
+  "v": "2.0.0",
   "date": "5 December 2026",
   "head": "Prepare your Trading, Profit and Loss Account and Balance Sheet",
-  "lead": "Type the totals for the year and get final accounts in T form or vertical form for a proprietorship, firm, LLP, company or trust. Closing balances carry forward to the next year. No journal entries.",
+  "lead": "Enter a trial balance for the year and get final accounts in T form or vertical form for a proprietorship, firm, LLP, company or trust. Closing balances carry forward to the next year. No journal entries.",
   "feats": [
    ["Every kind of entity", "Capital, partners' appropriation, Schedule III or Income and Expenditure headings."],
+   ["Trial balance and depreciation", "Opening, debit, credit and closing balances per ledger; depreciation schedule feeds the Profit and Loss Account and the Balance Sheet."],
    ["Carry forward", "Closing capital, stock, assets and balances open the next year; choose to show last year beside this year."],
    ["Actual, Provisional, Projected, Estimated", "Each statement is labelled and kept apart."],
    ["Many entities, backups", "Backup, audit log and save-folder choice like the other Techmin tools."]
