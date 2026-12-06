@@ -10,7 +10,7 @@ Published at https://tools.complypro.co.in/
 | Income Tax Calculator for Government Employees | `govt-tax-calculator/` | 1.2.0 |
 | Indian Financial Statements Studio | `fs-studio/` | 3.9 |
 | Techmin Payroll Manager | `payroll-manager/` | 1.4.0 |
-| Final Accounts Builder | `final-accounts-builder/` | 2.1.0 |
+| Final Accounts Builder | `final-accounts-builder/` | 2.2.0 |
 | GSTR-7 Return Preparer | `gstr7-utility/` | 1.2.0 |
 | TECHMIN Bank Reconciliation | `bank-reconciliation/` | 2.0.0 (multi-file app: `index.html`, `styles.css`, `js/` modules, demo data in `samples/`, tests in `tests/`; guide and release notes PDF in the folder; see `bank-reconciliation/README.md`) |
 | Project Report Generator | `project-report/` | 2.0.0 |

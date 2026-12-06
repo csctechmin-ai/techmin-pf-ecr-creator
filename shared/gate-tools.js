@@ -352,8 +352,8 @@ window.TGTOOLS = {
  },
  "FINAL_ACCOUNTS_BUILDER": {
   "name": "Final Accounts Builder",
-  "v": "2.1.0",
-  "date": "5 December 2026",
+  "v": "2.2.0",
+  "date": "6 December 2026",
   "head": "Prepare your Trading, Profit and Loss Account and Balance Sheet",
   "lead": "Enter a trial balance for the year and get final accounts in T form or vertical form for a proprietorship, firm, LLP, company or trust. Closing balances carry forward to the next year. No journal entries.",
   "feats": [
