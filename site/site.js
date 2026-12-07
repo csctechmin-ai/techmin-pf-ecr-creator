@@ -4,7 +4,7 @@
  * it asks the registry for the published copy and draws the same page.
  * A form shows "Sent" only when Techmin's registry answers that the request was saved.
  */
-import { REGISTRY, isSlug, headHtml, bodyHtml, notFoundBody } from './render.js';
+import { REGISTRY, isSlug, headHtml, bodyHtml, notFoundBody, esc } from './render.js';
 
 async function registry(action, payload) {
   const r = await fetch(REGISTRY, { method: 'POST', body: JSON.stringify({ action, ...payload }), redirect: 'follow' });
@@ -62,7 +62,15 @@ function wire() {
       out.textContent = T.sending || 'Sending…';
       btn.disabled = true;
       try {
-        if (f.dataset.kind === 'TRACK') {
+        if (f.dataset.kind === 'APPS') {
+          // 4.2.0: the mobile number never leaves this page — only its code is sent
+          const mob = digits(d.mobile).slice(-10);
+          if (mob.length !== 10) throw new Error('Enter your 10-digit mobile number.');
+          const r = await registry('vle.pub_apps', { slug, code: await sha256(`APP|${String(slug).toLowerCase()}|${mob}`) });
+          out.className = 'out ok';
+          const fmt = (x) => (x ? x.split('-').reverse().join('-') : '');
+          out.innerHTML = `<ul class="apps">${(r.items || []).map((x) => `<li><b>${esc(x.service)}</b> — ${esc(x.status)}${x.date ? ` <span class="muted">(${fmt(x.date)})</span>` : ''}</li>`).join('')}</ul>`;
+        } else if (f.dataset.kind === 'TRACK') {
           const no = String(d.complaint_no || '').trim().toUpperCase();
           const mob = digits(d.mobile);
           if (!no || mob.length !== 10) throw new Error('Enter the complaint number and the 10-digit mobile number.');

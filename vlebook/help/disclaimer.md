@@ -58,6 +58,8 @@ PDF & Image Tools and the Document Workbench process files on the centre's compu
 
 **VLE Operations and Mini Website (from version 4.0).** Job statuses, due dates, appointment times, queue tokens and complaint targets are what the centre records and sets; VLE360 does not read government portals or guarantee any processing time, and complaint targets are not legal or statutory deadlines. Reminders appear only while VLE360 is open on a computer. A centre's Mini Website is written and published by that centre; Techmin checks new pages and address or name changes, but does not verify every statement, service or charge shown, and the page is not a government website. Requests sent from a centre's page reach that centre only; the centre decides whether and when to respond.
 
+**Scan to fill, permanent storage and security (from version 4.2.0).** Scan to fill reads printed text from a photo with a text-recognition engine on the computer. It can misread or miss names, numbers, dates and addresses, and it does not check whether a document is genuine. Keeping data permanently in the browser reduces, but does not remove, the risk of the browser clearing data; Techmin is not responsible for data lost from a computer, a browser or a missing backup. VLE360's security measures (sign-in rules, sign-out when idle, activity log, masked support logs) reduce risk but cannot make a computer safe from malware, theft or a person who knows a password; no software can be guaranteed against being hacked.
+
 ## 5. Techmin Updates and blog
 
 Notices and blog articles shown in VLE360 are for general information. They may be summaries and may not reflect the latest change in law or procedure. Always confirm with the official source.

@@ -11,6 +11,8 @@ VLE360 is published by {{entity}}. Most of VLE360 is original code written for V
 | pdf.js image decoders (OpenJPEG, JBIG2, QCMS) | Their own permissive licences | Decoding some scanned-PDF image types |
 | pdf-lib 1.17.1 | MIT | Merging, splitting, editing and creating PDFs |
 | libheif with libde265 (JavaScript build) | GNU LGPL version 3.0 | Opening iPhone HEIC / HEIF photos |
+| Tesseract OCR engine (tesseract.js-core 7.0.0) with its image libraries | Apache License 2.0; image libraries under permissive licences | Scan to fill: reading text from a document photo (from 4.2.0) |
+| Tesseract language data: English, Malayalam, Hindi (tessdata_fast) | Apache License 2.0 | Scan to fill language models |
 
 ## About libheif (LGPL 3.0)
 

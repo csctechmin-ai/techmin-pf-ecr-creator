@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.1.3",
- "updated": "2026-12-03",
+ "vlebook_version": "4.2.0",
+ "updated": "2026-12-06",
  "languages": [
   "en",
   "hi",
@@ -28,7 +28,9 @@
    "buy-plan",
    "signin-centre",
    "whatsnew-dash",
-   "quicksize"
+   "quicksize",
+   "day-summary",
+   "security-check"
   ],
   "daily": [
    "services",
@@ -57,7 +59,10 @@
    "ops-dashboard",
    "ops-appointments",
    "ops-complaints",
-   "ops-customers"
+   "ops-customers",
+   "recycle-bin",
+   "loyalty",
+   "scan-to-fill"
   ],
   "advanced": [
    "billing-edit",
@@ -83,7 +88,8 @@
    "faircent",
    "ops-assets",
    "ops-website",
-   "ops-reports"
+   "ops-reports",
+   "referral"
   ]
  },
  "lessons": [
@@ -108,7 +114,7 @@
    "level": "beginner",
    "min": 6,
    "added": "3.4.0",
-   "updated": "3.5.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/gate.js",
     "js/modules/settings.js"
@@ -122,7 +128,7 @@
    "level": "beginner",
    "min": 3,
    "added": "3.5.0",
-   "updated": "3.5.0",
+   "updated": "4.2.0",
    "src": [
     "js/core/centresignin.js",
     "js/modules/gate.js"
@@ -205,7 +211,7 @@
    "level": "beginner",
    "min": 6,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/billing.js",
     "js/core/invoicelayout.js"
@@ -498,11 +504,13 @@
    "level": "beginner",
    "min": 6,
    "added": "3.4.0",
-   "updated": "3.5.0",
+   "updated": "4.2.0",
    "src": [
-    "js/modules/backup-ui.js",
     "js/core/autobackup.js",
-    "js/core/folderrestore.js"
+    "js/core/folderrestore.js",
+    "js/core/restoretest.js",
+    "js/modules/backup-ui.js",
+    "js/modules/restoretest-ui.js"
    ],
    "img": "backup",
    "tour": "tour-backup"
@@ -540,7 +548,7 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/account.js",
     "js/core/licence.js",
@@ -555,7 +563,7 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/settings.js",
     "js/core/auditlog.js"
@@ -581,10 +589,11 @@
    "level": "daily",
    "min": 4,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.2.0",
    "src": [
-    "js/modules/support.js",
-    "js/core/support.js"
+    "js/core/auditexport.js",
+    "js/core/support.js",
+    "js/modules/support.js"
    ],
    "img": "support"
   },
@@ -595,7 +604,7 @@
    "level": "beginner",
    "min": 3,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/help.js",
     "js/modules/learn.js"
@@ -741,7 +750,7 @@
    "level": "daily",
    "min": 6,
    "added": "3.7.0",
-   "updated": "3.7.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/docstudio.js",
     "js/core/docstudio-store.js",
@@ -786,7 +795,7 @@
    "level": "daily",
    "min": 4,
    "added": "3.8.0",
-   "updated": "3.8.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/qrsend.js",
     "js/send-page.js",
@@ -931,7 +940,7 @@
    "level": "advanced",
    "min": 7,
    "added": "4.0.0",
-   "updated": "4.0.0",
+   "updated": "4.2.0",
    "src": [
     "js/modules/ops-website.js",
     "js/core/opssite.js",
@@ -965,6 +974,92 @@
     "js/modules/ops-reports.js"
    ],
    "img": "ops-reports"
+  },
+  {
+   "id": "recycle-bin",
+   "cat": "safety",
+   "nav": "backup",
+   "level": "daily",
+   "min": 4,
+   "added": "4.2.0",
+   "updated": "4.2.0",
+   "src": [
+    "js/core/recyclebin.js",
+    "js/modules/recycle-ui.js"
+   ],
+   "img": "recycle-bin"
+  },
+  {
+   "id": "loyalty",
+   "cat": "money",
+   "nav": "billing",
+   "level": "daily",
+   "min": 4,
+   "added": "4.2.0",
+   "updated": "4.2.0",
+   "src": [
+    "js/core/loyalty.js",
+    "js/modules/billing.js"
+   ],
+   "img": "loyalty"
+  },
+  {
+   "id": "day-summary",
+   "cat": "daily",
+   "nav": "dashboard",
+   "level": "beginner",
+   "min": 3,
+   "added": "4.2.0",
+   "updated": "4.2.0",
+   "src": [
+    "js/core/daysummary.js",
+    "js/modules/daysummary-ui.js"
+   ],
+   "img": "day-summary"
+  },
+  {
+   "id": "security-check",
+   "cat": "safety",
+   "nav": "settings",
+   "level": "beginner",
+   "min": 5,
+   "added": "4.2.0",
+   "updated": "4.2.0",
+   "src": [
+    "js/core/security.js",
+    "js/modules/storage-consent.js",
+    "js/core/auth.js"
+   ],
+   "img": "security-check"
+  },
+  {
+   "id": "scan-to-fill",
+   "cat": "daily",
+   "nav": "customers",
+   "level": "daily",
+   "min": 4,
+   "added": "4.2.0",
+   "updated": "4.2.0",
+   "src": [
+    "js/core/scanfill.js",
+    "js/modules/scanfill-ui.js",
+    "js/core/ocr.js"
+   ],
+   "img": "scan-to-fill"
+  },
+  {
+   "id": "referral",
+   "cat": "money",
+   "nav": "account",
+   "level": "advanced",
+   "min": 4,
+   "added": "4.2.0",
+   "updated": "4.2.0",
+   "src": [
+    "js/core/referral.js",
+    "js/modules/referral-ui.js"
+   ],
+   "img": "referral"
   }
  ],
  "nav_lesson": {
@@ -1045,7 +1140,11 @@
   "quotation",
   "jobid",
   "token",
-  "minisite"
+  "minisite",
+  "loyalty-point",
+  "recycle-bin",
+  "referral-code",
+  "test-restore"
  ],
  "faq": [
   "newlook",
@@ -1080,7 +1179,11 @@
   "opswebsite",
   "opstv",
   "opscounters",
-  "splitpay"
+  "splitpay",
+  "recycle",
+  "ticketlog",
+  "persist",
+  "oldfiles"
  ],
  "tours": {
   "tour-screen": [

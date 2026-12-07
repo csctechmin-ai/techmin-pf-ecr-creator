@@ -2,6 +2,23 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.2.0 — 6 December 2026
+
+- **Today's summary** on the Dashboard (Owner and Manager): the day's bills, collections by mode, expenses, dues, jobs, tokens and loyalty points, ready to share on WhatsApp or e-mail. Totals only, no customer names.
+- **Loyalty points:** customers earn points on your service charge (default 1 point per ₹200, 1 point = ₹1, set by the Owner in Settings) and use them as a discount on a later bill. Never on the government fee or products. Cancelling a bill reverses its points.
+- **Google review request** at the end of the WhatsApp invoice message, and a *Review us on Google* button on the mini website, when your review link is set.
+- **Recycle bin** (Data Ownership & Backup): deleted entries are kept for 30 days (7–180) and the Owner can restore them. Bills stay cancel-only and are listed under *Cancelled bills*.
+- **Monthly test restore:** check that a backup file really restores, in a separate temporary database, without touching your data. Weekly reminder when due.
+- **Scan to fill** (Customers): read a document photo on this computer and fill the customer form. Aadhaar numbers are never filled or saved. The text reader downloads once (8–18 MB) and then works offline.
+- **Document Studio** opens old Word (.doc), PDF and RTF files (text and paragraphs).
+- **Learning Centre:** search now covers the User Guide, Errors & Solutions and answers Techmin publishes from solved support questions; the complete manual can be downloaded as a PDF; 6 new lessons (recycle bin, loyalty, today's summary, security check, scan to fill, refer a centre) and refreshed screenshots.
+- **Mini website — application status:** customers type only their mobile number to see their service names and status (read-only). Techmin receives a code, never the number.
+- **Send to counter by QR is faster:** photos are made smaller on the phone (unless *original quality* is ticked) and files travel in parallel.
+- **Refer a centre:** when a centre you referred pays for 6 months or more, Techmin reimburses you one month of your plan fee. **Beta testers** can join from Users & Licence.
+- **Renewal reminder e-mails** 15, 7 and 1 day(s) before a paid plan ends.
+- **Security:** Security check card in Settings; *Keep data permanently* with the Owner's consent; sign-out after the idle time when no PIN is set (15 minutes by default); passwords of 8+ characters with letters and numbers; longer pauses after repeated wrong passwords; more actions in the activity log (links, copies, QR). Support tickets always attach the masked activity log of the last 30 days.
+- **Legal documents updated** (version 1.31): Privacy Policy, Terms, Disclaimer and Refund Policy describe the masked ticket log, application-status codes, referral programme, storage consent and Scan to fill. Database version 15 (two new tables: recycle bin and loyalty entries); no existing data is changed.
+
 ## Version 4.1.3 — 3 December 2026
 
 - **Security hardening:** the *Send to counter by QR* page and the *Free tools* page now carry the same strict browser security rules as the rest of VLE360 (scripts and connections only from VLE360 and the Techmin registry). Your centre's mini website now also tells browsers to use HTTPS only and blocks being opened inside other sites. Nothing changes in how you work.

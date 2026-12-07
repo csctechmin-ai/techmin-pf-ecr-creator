@@ -710,3 +710,29 @@ A setting at Techmin's side. Contact Techmin support.
 | The old look comes back on another computer or browser | The colour theme is kept for each browser | Choose the theme again in Settings → Appearance on that computer. |
 | The screen still shows the old look right after the update | The browser is still using the previous files | Close every VLE360 tab and open VLE360 again (or press Ctrl + F5 once). |
 | *Your browser blocked the preview tab. Allow pop-ups for this site and press Preview again.* (Mini Website) | The browser blocks new tabs opened by sites unless allowed | Click the pop-up icon at the right of the address bar → *Always allow pop-ups from tools.complypro.co.in*, then press Preview again. |
+
+## Version 4.2.0 — recycle bin, loyalty, test restore, Scan to fill, security, referral
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *Too many wrong attempts. Try again in 15 minutes.* | After 5 wrong passwords sign-in pauses for 1 minute; repeated rounds within a day pause it for 15 minutes | Wait, then type the password carefully. Forgotten? The Owner can reset it (Users & Licence), or use the recovery code. |
+| VLE360 signed out while I was away | No screen-lock PIN is set, so VLE360 signs out after the idle time (15 minutes unless the Owner changed it) | Sign in again; nothing is lost. To lock instead of signing out, set a PIN in Settings → Session Lock. |
+| A password is refused when adding a user or changing it | Passwords need 8 or more characters with letters and numbers, and very common passwords are refused | Choose a longer password that mixes letters and numbers. |
+| *Please read and tick the consent first.* / *Only the Owner can give this consent.* (Keep data permanently) | Permanent storage needs the Owner's informed consent | Sign in as the Owner, read the text, tick the box and confirm. |
+| *Keep data permanently* stays Off | The browser decided not to grant it (private window, some browsers, or low use of the site) | Use Google Chrome or Microsoft Edge in a normal window, add VLE360 to the desktop / install it, and keep backups. |
+| *Only the Owner can restore or remove items in the recycle bin.* | Restoring changes records | Ask the Owner. |
+| *A … with the same number exists again, so this copy cannot be restored over it.* | A new record took the same number after the old one was deleted | Open the existing record and copy what you need from the recycle-bin entry by hand. |
+| An entry is not in the recycle bin | It is older than the keep period, was deleted on another computer, or was removed by a privacy request | Restore it from a backup (Data Ownership & Backup → Restore). |
+| Test restore: *… in the file, … restored.* or *Test restore FAILED* | The file is damaged, incomplete or the browser ran out of space | Make a new backup now and test it again. If it fails again, raise a support ticket. |
+| Test restore: *TXT backup checksum mismatch* | The backup file was changed or damaged after it was made | Use another (older or newer) backup file; do not edit backup files. |
+| Loyalty points are not shown in Billing | Loyalty is switched off, or the customer was not chosen by mobile number | Settings → Loyalty points → switch on; choose the customer by mobile. |
+| Fewer points used than typed | Points are used only on service lines, in whole points, and never more than the customer has | Nothing to do; the bill shows the discount applied. |
+| Scan to fill: *Nothing could be read clearly* | The photo is blurred, dark, tilted or has glare | Take the photo again in good light, flat and close up. |
+| Scan to fill takes long the first time | The text reader is downloaded once (about 8 MB, or 18 MB with Malayalam and Hindi) | Stay online the first time; afterwards it works offline. |
+| *This .doc file is password-protected…* / *This PDF is password-protected…* | Protected files cannot be read | Remove the password in Word, or unlock the PDF in PDF Tools, then open it again. |
+| *This PDF has no text in it (it is a scanned picture).* | A scanned PDF is a picture of a page | Retype the text, or ask for a PDF that has text. |
+| *This .doc file is from a Word version older than Word 97…* | Very old Word formats are not supported | Open it in Word and save as .docx, then open it here. |
+| Referral: *Enter the referral code exactly…* / *No VLE360 centre has this referral code.* | The code is mistyped | Type it exactly as shared (VLE- and 8 letters or digits). |
+| Referral: *The referral code can be entered only before your first payment.* / *A referral code was already entered for your centre.* | The programme rules | Nothing more can be entered for this centre. |
+| Support: *The activity log must be attached to a support ticket. Update VLE360 and try again.* | An older VLE360 tried to send a ticket without the activity log | Reload VLE360 (Ctrl + F5) so version 4.2.0 is used, then send again. |
+| Mini website: a customer sees *no services* for their mobile | Application status is switched off, the mobile number in the bill or job is different, or VLE360 has not synced the list yet (every 15 minutes) | Tick *Let customers check their application status*, check the mobile number on the job, and keep VLE360 open and online for a while. |

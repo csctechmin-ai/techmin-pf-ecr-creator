@@ -11,6 +11,8 @@ VLE360 {{entity}} द्वारा प्रकाशित है। VLE360 �
 | pdf.js इमेज डिकोडर (OpenJPEG, JBIG2, QCMS) | उनके अपने अनुमति-आधारित (permissive) लाइसेंस | कुछ स्कैन किए गए PDF की इमेज पढ़ना |
 | pdf-lib 1.17.1 | MIT | PDF जोड़ना, अलग करना, संपादित करना और बनाना |
 | libheif और libde265 (JavaScript बिल्ड) | GNU LGPL संस्करण 3.0 | iPhone की HEIC / HEIF फ़ोटो खोलना |
+| Tesseract OCR इंजन (tesseract.js-core 7.0.0) और उसकी इमेज लाइब्रेरी | Apache License 2.0; इमेज लाइब्रेरी अनुमति-आधारित लाइसेंस के तहत | स्कैन करके भरें: दस्तावेज़ की फ़ोटो से पाठ पढ़ना (4.2.0 से) |
+| Tesseract भाषा डेटा: अंग्रेज़ी, मलयालम, हिंदी (tessdata_fast) | Apache License 2.0 | स्कैन करके भरें के भाषा मॉडल |
 
 ## libheif के बारे में (LGPL 3.0)
 

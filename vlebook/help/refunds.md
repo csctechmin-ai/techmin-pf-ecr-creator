@@ -29,6 +29,8 @@ VLE360 is in **early access**. Please use the trial to check that it suits your 
 4. **Not refundable:** renewals after the licence period has started, partly used periods, upgrades already in use, and fees for licences cancelled because of misuse or breach of the Terms & Conditions.
 5. Approved refunds are paid to the original payment method within **7–10 working days** of approval. Bank or gateway charges, if any, may be deducted where the law allows.
 
+**Referral rewards (from version 4.2.0)** are reimbursements under the referral programme in the Terms, not refunds of the referring centre's own fee. They are paid only after the referred centre's qualifying payment is received, and are not due — or may be recovered — if that payment is refunded or reversed.
+
 ## 4. Cancellation
 
 - You may stop using VLE360 at any time. Your licence stays valid until its end date; unused periods are not refunded except as stated above.

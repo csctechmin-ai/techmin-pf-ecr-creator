@@ -149,6 +149,42 @@ Expenses, transfers and daily closing (the books in **Books & GST** follow these
 ### Staff Commission
 Set each staff member's commission (percentage or fixed per service, daily or monthly). See what is payable today or this month and record payouts.
 
+### New in version 4.2.0
+**Today's summary** (Dashboard, Owner and Manager). One button adds up the chosen day: bills and cancelled bills, service charge and government fee, money collected by mode, posted expenses, dues, open and delivered jobs, tokens issued and served, loyalty points, and the expected cash. Share it on WhatsApp, by e-mail or copy it. It contains totals only, no customer names or numbers. VLE360 does not send it anywhere by itself.
+
+**Loyalty points** (Settings → Loyalty points, set by the Owner). Default: every ₹200 of service charge earns 1 point, and 1 point = ₹1 discount. Points are never earned on the government fee or on products. In Billing the customer banner shows the points; type how many to use in *Use points* and the discount is applied to the service lines in whole points. Points are earned when the bill is saved; if the bill is cancelled, the points earned are taken back and the points used are returned. The scheme is the centre's own; Techmin does not pay for points.
+
+**Google review request.** When a Google review link is set (Settings, or the Mini Website *Google review link*), the WhatsApp invoice message ends with a short, polite review request, and the mini website shows a *Review us on Google* button.
+
+**Recycle bin** (Data Ownership & Backup). Deleted customers, services, jobs, reminders, expenses, documents made in VLE360 and other entries are kept on this computer for 30 days (the Owner can choose 7–180). The Owner can **Restore** an entry or **Remove for ever**. Bills are never deleted: they are cancelled (GST) and listed under *Cancelled bills*. Entries removed by a privacy request or a retention rule are not kept. Restore refuses when an entry with the same number already exists.
+
+**Monthly test restore** (Data Ownership & Backup). Choose your latest backup file and click *Test this backup*. VLE360 checks the file (checksum and password), restores it into a separate temporary database on this computer, counts every record, compares with the file and deletes the temporary database. Your real data is not touched. The result is kept and shown in the Security check; Owners and Managers are reminded once a week when a month has passed.
+
+**Scan to fill** (Customers → *Scan to fill*). Take or choose a photo of an Aadhaar letter, PAN card, voter ID or a filled form. VLE360 reads it **on this computer** and suggests name, mobile, e-mail, address, PIN code and state; date of birth, gender and PAN can be added to the notes if you tick that box. The first use downloads the text reader (about 8 MB for English, up to 18 MB with Malayalam and Hindi), after which it works offline. The photo is not uploaded or kept. Aadhaar numbers are never filled in or saved; only the last 4 digits are shown so you can compare with the card. Reading can be wrong — check every value against the document.
+
+**Document Studio opens more files.** *Open a Word or PDF file* now also takes old Word files (.doc, Word 97–2003), PDF and RTF files, besides .docx, .html and .txt. From .doc, RTF and PDF only the text and paragraphs come across (larger PDF text becomes headings); pictures, columns and exact layout do not. A password-protected .doc or PDF must be unlocked first; a scanned PDF has no text to bring across.
+
+**Learning Centre search** now also searches the User Guide, Errors & Solutions and the answers Techmin publishes from solved support questions (general answers with no centre or customer details). A **Complete manual (PDF, English)** button downloads the whole manual.
+
+**Application status on the mini website.** If you tick *Let customers check their application status*, a customer types only their **mobile number** on your mini website and sees the names and status of their services with your centre (open jobs first, then services billed in the last two years), read-only. No names, numbers or amounts are shown. VLE360 sends Techmin only a code made from your web address and the mobile number (SHA-256 — the number itself is not sent) with the service name, status and date. Untick it to remove the list from Techmin.
+
+**Send to counter by QR is faster.** The phone makes photos smaller before sending (long side 2,400 pixels) unless *Send in original quality* is ticked, sends files in parallel, and VLE360 fetches them in parallel and checks for new files every 2 seconds.
+
+**Refer a centre and beta testers** (Users & Licence, Owner). Your referral code is your centre ID. A new centre enters it once, before its first payment. When that centre pays for 6 months or more (or yearly), Techmin reimburses you one month of your plan fee after its payment is received; the new centre gets the usual free trial and no extra discount. The card lists the centres you referred and the status of each reward. *Join the beta testers* lets Techmin send you notices about trying a new version early; it changes nothing in your VLE360.
+
+**Renewal reminders by e-mail.** 15, 7 and 1 day(s) before a paid plan ends, Techmin e-mails the centre's registered e-mail address from info@techmincsc.in.
+
+**Security.**
+- *Security check* (Settings) lists what protects your data with OK or Check.
+- *Keep data permanently* (Data Ownership & Backup, Owner only, with consent) asks the browser not to clear VLE360 data when the disk is low. It does not replace backups.
+- When no screen-lock PIN is set, VLE360 now **signs out** after the idle time (15 minutes unless the Owner chose another).
+- New and changed passwords need 8 or more characters with letters and numbers.
+- After 5 wrong passwords sign-in pauses for 1 minute, and for 15 minutes after repeated rounds within a day.
+- Every action is recorded in the activity log, now including links and windows opened, text copied, QR sessions and files received.
+- No software can promise that it cannot be hacked: malware already on a computer can read the screen. Keep Windows updated, use antivirus, do not install unknown browser extensions, and keep backups.
+
+**Support tickets carry the activity log.** Every new ticket automatically attaches the activity log of the last 30 days (the box is ticked and cannot be unticked). Names of customers, suppliers and complaints are replaced by their record IDs, and mobile, Aadhaar, PAN, IFSC, UPI, e-mail and long account numbers are masked. Click *View* to see exactly what will be sent.
+
 ### VLE Operations (version 4.0.0)
 Menu → **VLE OPERATIONS**: Operations Dashboard · Job Tracking · Appointments & Tokens · Complaints Manager · Asset Register · Mini Website · Customer Directory · Reports & Analytics. Appointments & Tokens, Complaints, Assets, Mini Website and Reports are part of the full version (trial and paid plans).
 
