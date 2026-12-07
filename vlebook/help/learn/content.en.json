@@ -126,7 +126,7 @@
     "Under Authorised signatory's signature upload a clear photo of the signature on white paper."
    ],
    "result": "A welcome email arrives with your user name, Centre ID and Device Code (never the password). The logo and signature appear on invoices.",
-   "careful": "The recovery code is the only way to reset the Owner password without Techmin's help. Do not share it. Your centre already uses VLE360? Do not create a new Owner account here: click I already have a user name — Sign in to my centre, type your user name and password and choose your centre's folder.",
+   "careful": "The recovery code is the only way to reset the Owner password without Techmin's help. Do not share it. Your centre already uses VLE360? Do not create a new Owner account here: click I already have a user name — Sign in to my centre, type your user name and password and choose your centre's folder. Passwords need 8 or more characters with letters and numbers.",
    "wrong": "If activation fails, check the internet and try again. If you lost the recovery code and the password, contact Techmin support with your Centre ID.",
    "check": {
     "q": "Which code lets the Owner reset the password without Techmin's help?",
@@ -265,7 +265,8 @@
     "Choose who handled the bill, the payment mode (cash, UPI …) and the amount received. A part payment leaves a balance due.",
     "Click Generate Invoice & Post to Ledger.",
     "Customer paying part in cash and part by UPI or bank? Choose Payment Mode → Split and type each amount; each part goes into its own account.",
-    "Print (A4 or 80 mm), download the PDF, or share it on WhatsApp."
+    "Print (A4 or 80 mm), download the PDF, or share it on WhatsApp.",
+    "The WhatsApp invoice message ends with a short request for a Google review when your review link is set in Settings."
    ],
    "result": "The invoice gets the next number, the money goes to the right account, and the customer's ledger is updated. The total is rounded to the nearest rupee.",
    "careful": "Check the services and amounts before generating — a generated bill is not deleted. To correct it, it is edited or cancelled with a credit note (see Correct or cancel a bill).",
@@ -845,7 +846,8 @@
     "Under Where should backups be saved? choose Google Drive, OneDrive, Dropbox or This computer / USB drive.",
     "Click Choose backup folder and pick a folder inside that service's folder (for example G:\\My Drive\\VLE360 backups).",
     "Choose Every hour and/or fixed times, and JSON and/or TXT.",
-    "To restore: Restore → choose the .json or .txt file → Validate → Restore. On a new computer use Restore from backup folder on the first screen."
+    "To restore: Restore → choose the .json or .txt file → Validate → Restore. On a new computer use Restore from backup folder on the first screen.",
+    "Monthly: in Monthly test restore choose your latest backup file and click Test this backup. It is restored into a separate test area, counted and deleted; your data is not touched."
    ],
    "result": "Backups are saved automatically, without asking, and every save is in the audit log.",
    "careful": "After VLE360 is reopened, Chrome may ask again for folder access: click Reconnect backup folder. Until then automatic backups are paused. On a new browser you can also use Sign in to my centre with your user name and password.",
@@ -903,7 +905,7 @@
     "To renew, use Buy or renew on this screen: choose a plan and pay with Razorpay — the licence is applied at once and Techmin's GST invoice is emailed. A key sent by Techmin can still be pasted in Activate Licence."
    ],
    "result": "Staff can sign in. The top of the screen shows how many days the licence is valid.",
-   "careful": "After the trial or licence ends, VLE360 moves to Basic mode — your data is never locked, and only the Owner can sign in.",
+   "careful": "After the trial or licence ends, VLE360 moves to Basic mode — your data is never locked, and only the Owner can sign in. Passwords need 8 or more characters with letters and numbers.",
    "wrong": "If the licence does not arrive after paying, click Check my payment. Otherwise connect to the internet and wait a minute, or contact Techmin with your Device Code.",
    "check": {
     "q": "What happens to your data when the licence ends?",
@@ -926,7 +928,8 @@
     "Open Settings & Centre Setup and check the centre details, invoice prefix and UPI ID.",
     "Choose Appearance (colours, Night mode) and set an auto-lock PIN.",
     "Open the Audit log to search activity by user, screen or date; download the full log as CSV.",
-    "Start fresh (Owner only) clears transactions but keeps users, customers, services and settings — type START FRESH to confirm."
+    "Start fresh (Owner only) clears transactions but keeps users, customers, services and settings — type START FRESH to confirm.",
+    "Security check shows what protects your data (OK or Check). Loyalty points sets how customers earn and use points (Owner)."
    ],
    "result": "Changes apply at once and are written in the audit log.",
    "careful": "Start fresh cannot be undone except by restoring a backup. Take the offered backup first.",
@@ -979,7 +982,8 @@
     "Choose what the problem is about and how urgent it is; write a short subject and what happened.",
     "Optional: add up to 3 screenshots. Drag on each to black out customer names, numbers or amounts.",
     "Tick the privacy check and click Send to Techmin.",
-    "Read replies in the conversation; confirm and close when solved, or reopen with a reason."
+    "Read replies in the conversation; confirm and close when solved, or reopen with a reason.",
+    "The activity log of the last 30 days is always attached to a new ticket, with names, mobile, Aadhaar, PAN, UPI, email and account numbers masked. Click View to see exactly what is sent."
    ],
    "result": "Techmin receives only what you typed and chose. The menu shows a badge for new replies.",
    "careful": "Never send passwords, OTPs, full Aadhaar numbers or bank credentials. VLE360 warns if your text looks like it contains them.",
@@ -1006,7 +1010,8 @@
     "Choose the lesson language. Search by word, or choose a category or a learning path.",
     "Open a lesson and read the steps. Click Open this screen to go there, or Show me on the screen for a guided tour.",
     "Click Mark as completed when you can do it yourself.",
-    "Use Manuals to print or save the complete manual, the quick start or the staff training checklist as PDF."
+    "Use Manuals to print or save the complete manual, the quick start or the staff training checklist as PDF.",
+    "Search also finds the User Guide, Errors & Solutions and answers Techmin published from solved support questions. Complete manual (PDF) downloads the whole manual in English."
    ],
    "result": "Your progress is shown by path and kept on this computer for your user name.",
    "careful": "Tours only point at things; they never click, save or delete anything.",
@@ -1430,7 +1435,8 @@
     "Type a word in English letters, e.g. namaskaram. Press Space or Enter to take the first suggestion, 1–5 for another, Esc to keep the English. Ctrl+M turns suggestions on or off.",
     "Add names you type often in My word list — they come first next time.",
     "Use the toolbar for bold, lists, tables, page breaks, paper size and margins.",
-    "Click Word (.docx) for a Word copy, or Print / PDF to print or save a PDF."
+    "Click Word (.docx) for a Word copy, or Print / PDF to print or save a PDF.",
+    "To edit an existing file, choose Open a Word or PDF file: .docx, old .doc, PDF, .rtf, .html or .txt. Old .doc, RTF and PDF files bring their text only; check the layout."
    ],
    "result": "The document is in My documents, saved in VLE360 and included in your backups.",
    "careful": "Suggestions can be wrong — read what you typed. Documents may contain customers' personal details; delete those you no longer need.",
@@ -1513,7 +1519,8 @@
     "Turn the screen to the customer; they scan the QR code with the phone camera.",
     "On the phone they choose photos or PDFs (up to 20, each up to 10 MB) and press Send.",
     "The files appear in the window: Open, Print or Download.",
-    "To bill printing: tick the files, choose the service and copies, and click Add the ticked pages to the bill, then Open billing."
+    "To bill printing: tick the files, choose the service and copies, and click Add the ticked pages to the bill, then Open billing.",
+    "Photos are made smaller on the phone before sending, so they arrive faster. Tick Send in original quality on the phone when the full size is needed."
    ],
    "result": "The customer's files are at your counter, and the print pages can be on the bill in one step.",
    "careful": "Files are locked on the phone and Techmin cannot open them; they are deleted from the relay as soon as they arrive, and within 30 minutes. They are not saved in VLE360 — download what you must keep. Ask only for the files you need.",
@@ -1791,7 +1798,8 @@
     "Fill in the profile, contact details, hours and map link; add a logo and photo.",
     "Build the service list (Add from my service list helps); write charges only if you will honour them.",
     "Tick what visitors can do, press Preview, then Save.",
-    "Press Send to Techmin to publish. After approval, later changes go live with Publish changes. Requests appear in Requests from the website and Appointments & Tokens."
+    "Press Send to Techmin to publish. After approval, later changes go live with Publish changes. Requests appear in Requests from the website and Appointments & Tokens.",
+    "Optional: tick Let customers check their application status and add your Google review link. Customers type only their mobile number to see their service names and status; no names or amounts are shown."
    ],
    "result": "A public page that never shows your customers or business records; visitor requests come into VLE360 and are deleted from Techmin. The Mini Website screen opens at once with the last copy on this computer and checks Techmin in the background. Preview opens a new tab with exactly the page visitors will see.",
    "careful": "Do not claim to be a government office or put customer details on the page. Always confirm requested appointments by phone or WhatsApp.",
@@ -1853,6 +1861,165 @@
     "a": [
      "Yes, as CSV or PDF",
      "No"
+    ],
+    "right": 0
+   }
+  },
+  "recycle-bin": {
+   "title": "Recycle bin: get back deleted records",
+   "summary": "Deleted customers, services, expenses and other records are kept for 30 days so you can restore them.",
+   "what": "When a record is deleted, VLE360 first keeps a copy in the recycle bin on this computer. Bills are never deleted: they are cancelled (GST rule) and listed under Cancelled bills.",
+   "why": "A record deleted by mistake can be brought back without restoring a whole backup.",
+   "before": [
+    "You are signed in as Owner (only the Owner can restore or remove for ever)."
+   ],
+   "steps": [
+    "Open Data Ownership & Backup and scroll to Recycle bin.",
+    "Deleted items lists what was deleted, when and by whom. Click Restore to bring a record back.",
+    "Remove for ever deletes the copy at once (VLE360 asks first).",
+    "Cancelled bills lists cancelled bills with their amounts; they stay in your records as GST requires.",
+    "Change Keep deleted items for (7 to 180 days) if you need longer."
+   ],
+   "result": "The record is back exactly as it was, and the activity log shows who restored it.",
+   "careful": "Restore refuses if a record with the same number already exists. Records removed by a privacy request (erasure) are not kept in the recycle bin.",
+   "wrong": "Not in the list? It may be older than the keep period, or deleted on another computer. Use Restore from a backup.",
+   "check": {
+    "q": "What happens to a bill you no longer want?",
+    "a": [
+     "It is cancelled and listed under Cancelled bills",
+     "It goes to the recycle bin"
+    ],
+    "right": 0
+   }
+  },
+  "loyalty": {
+   "title": "Loyalty points for customers",
+   "summary": "Customers earn points on your service charges and use them as a discount on a later bill.",
+   "what": "By default every ₹200 of service charge earns 1 point, and 1 point = ₹1 discount. Points are never earned on the government fee or products. The Owner sets the rule.",
+   "why": "Regular customers feel rewarded and come back to your centre.",
+   "before": [
+    "Owner: check Settings → Loyalty points (switch on or off, ₹ per point, points earned, value of a point)."
+   ],
+   "steps": [
+    "Open Settings → Loyalty points and save your rule.",
+    "In Billing, type the customer mobile: the banner shows their points.",
+    "To use points, type how many in Use points; the discount is applied to service lines only.",
+    "Save the bill. Points are earned on its service charge automatically.",
+    "If the bill is cancelled, the points earned are taken back and the points used are returned."
+   ],
+   "result": "The bill shows the discount; the customer page shows the points balance and history.",
+   "careful": "Loyalty is your centre's own scheme; Techmin does not pay for points. Tell customers your rule clearly.",
+   "wrong": "Points not shown? The customer must be chosen by mobile number, and the loyalty switch must be on.",
+   "check": {
+    "q": "Are points earned on the government fee?",
+    "a": [
+     "No, only on your service charge",
+     "Yes, on the whole bill"
+    ],
+    "right": 0
+   }
+  },
+  "day-summary": {
+   "title": "Today's summary",
+   "summary": "One click shows the day's bills, collections, expenses, dues, jobs and tokens, ready to share.",
+   "what": "Today's summary adds up the day: bills and cancelled bills, service charge and government fee, money collected by mode, expenses, dues, open and delivered jobs, tokens and loyalty points.",
+   "why": "The Owner sees the day at a glance, even when not at the counter.",
+   "before": [
+    "You are Owner or Manager."
+   ],
+   "steps": [
+    "On the Dashboard click Today's summary.",
+    "Choose another day with the date box if needed.",
+    "Click Share on WhatsApp, E-mail or Copy."
+   ],
+   "result": "The summary goes where you choose. It contains totals only, no customer names or numbers.",
+   "careful": "VLE360 does not send the summary anywhere by itself.",
+   "wrong": "Figures look low? Bills saved on another computer appear after sync.",
+   "check": {
+    "q": "Does the summary contain customer names?",
+    "a": [
+     "No, only totals",
+     "Yes"
+    ],
+    "right": 0
+   }
+  },
+  "security-check": {
+   "title": "Security check and keeping data safe",
+   "summary": "See what protects your data, keep it permanently in the browser, and sign out when away.",
+   "what": "Settings → Security check lists: permanent browser storage, the idle sign-out time, the screen lock PIN, password strength, Owner accounts, wrong sign-in attempts, recent backup and the monthly test restore.",
+   "why": "Most data loss comes from a cleared browser, a shared computer left signed in or a weak password.",
+   "before": [
+    "You are the Owner."
+   ],
+   "steps": [
+    "Open Settings and read the Security check card; each line says OK or Check with what to do.",
+    "Keep data permanently: Data Ownership & Backup → Keep data permanently…; read the text, tick that you agree, and confirm. Only the Owner can give this consent.",
+    "Set the idle time in Settings → Session Lock (15 minutes recommended); without a PIN VLE360 signs out.",
+    "Ask users with an older password to change it: 8 or more characters with letters and numbers.",
+    "After 5 wrong passwords sign-in pauses for 1 minute, then 15 minutes on repeated attempts."
+   ],
+   "result": "Every check is OK, and every action in VLE360 is written to the activity log.",
+   "careful": "No software can promise it cannot be hacked. Malware already on the computer can read the screen. Keep Windows updated, use antivirus and do not install unknown extensions.",
+   "wrong": "Permanent storage not available? Use Google Chrome or Microsoft Edge (not a private window).",
+   "check": {
+    "q": "Who can agree to keep data permanently?",
+    "a": [
+     "Only the Owner",
+     "Any staff member"
+    ],
+    "right": 0
+   }
+  },
+  "scan-to-fill": {
+   "title": "Scan to fill the customer form",
+   "summary": "Read a photo of a document and fill the customer form, on this computer.",
+   "what": "Scan to fill reads text from a photo of an Aadhaar letter, PAN card, voter ID or a filled form and suggests the name, mobile, email, address, PIN code and state.",
+   "why": "Less typing and fewer spelling mistakes in names and addresses.",
+   "before": [
+    "The customer's document or a clear photo of it.",
+    "Internet once, the first time (the text reader downloads about 8 to 18 MB and then works offline)."
+   ],
+   "steps": [
+    "Open Customers and click Scan to fill above the form.",
+    "Take or choose a photo; tick Malayalam / Hindi if the document has those letters.",
+    "Check each value, untick what you do not want, and correct mistakes.",
+    "Click Fill the form, then check and save the customer."
+   ],
+   "result": "The ticked fields are filled. Date of birth, gender and PAN can be added to the notes if you tick that box.",
+   "careful": "The photo is read on this computer and is not uploaded or kept. Aadhaar numbers are never filled in or saved; only the last 4 digits are shown so you can check the card. Reading can be wrong: always compare with the document.",
+   "wrong": "Nothing read? Take the photo again in good light, flat and close up, without glare.",
+   "check": {
+    "q": "Is the Aadhaar number saved by Scan to fill?",
+    "a": [
+     "No, never",
+     "Yes, in the notes"
+    ],
+    "right": 0
+   }
+  },
+  "referral": {
+   "title": "Refer a centre and beta testers",
+   "summary": "Share your referral code; Techmin reimburses one month of your fee when the centre pays for 6 months or more.",
+   "what": "Each centre has a referral code (its centre ID). When a centre you referred pays for 6 months or more (or yearly), Techmin reimburses you one month of your plan fee. The new centre gets the usual free trial and no extra discount.",
+   "why": "A tested way for centres that like VLE360 to earn back part of their fee.",
+   "before": [
+    "Your centre is registered (Users & Licence → Check licence online once)."
+   ],
+   "steps": [
+    "Open Users & Licence → Refer a centre and copy or share your code on WhatsApp.",
+    "The new centre enters your code in the same card before its first payment.",
+    "The list shows each centre: registered, reward due, or reimbursed with the date.",
+    "Beta testers: click Join the beta testers to get Techmin notices about trying the next version early."
+   ],
+   "result": "Techmin pays the reward after the new centre's payment is received and marks it reimbursed.",
+   "careful": "A code can be entered only once and only before the first payment; your own code cannot be used.",
+   "wrong": "Code not accepted? Check it is typed exactly (VLE- and 8 letters or digits).",
+   "check": {
+    "q": "When does the referrer earn the reward?",
+    "a": [
+     "When the referred centre pays for 6 months or more",
+     "When the centre registers"
     ],
     "right": 0
    }
@@ -2046,6 +2213,22 @@
   "minisite": {
    "term": "Mini Website",
    "def": "A centre's own public page at tools.complypro.co.in/<address> with its profile and services, published from VLE360 after Techmin's approval."
+  },
+  "loyalty-point": {
+   "term": "Loyalty point",
+   "def": "A reward a customer earns on your service charge (default 1 point per ₹200) and can use as a discount (default ₹1 per point)."
+  },
+  "recycle-bin": {
+   "term": "Recycle bin",
+   "def": "Where VLE360 keeps a copy of a deleted record for 30 days (Owner can change it) so it can be restored."
+  },
+  "referral-code": {
+   "term": "Referral code",
+   "def": "Your centre ID (VLE-…). A new centre enters it before its first payment; when it pays for 6 months or more, Techmin reimburses you one month of your fee."
+  },
+  "test-restore": {
+   "term": "Test restore",
+   "def": "Opening a backup file into a separate test area to prove it can be restored, without touching your data. Do it once a month."
   }
  },
  "faq": {
@@ -2180,6 +2363,22 @@
   "newlook": {
    "q": "Why does VLE360 look different?",
    "a": "Version 4.1.0 has a new modern look (VLE360 Modern). Every screen, button and step is where it was. To use the earlier look, open Settings → Appearance → Colour Theme and choose Zoho Books style (classic)."
+  },
+  "recycle": {
+   "q": "I deleted a customer by mistake. Can I get it back?",
+   "a": "Yes, within 30 days (or the period the Owner set): Data Ownership & Backup → Recycle bin → Restore. Bills are never deleted; cancelled bills stay listed."
+  },
+  "ticketlog": {
+   "q": "Why is an activity log attached to every support ticket?",
+   "a": "So Techmin can see what happened before the problem. Only the last 30 days are sent, with names, mobile, Aadhaar, PAN, UPI, email and account numbers masked. You can view it before sending."
+  },
+  "persist": {
+   "q": "What does Keep data permanently do?",
+   "a": "It asks the browser not to clear VLE360 data when the disk is low. It needs the Owner's consent. It does not replace backups: clearing browsing data by hand still removes it."
+  },
+  "oldfiles": {
+   "q": "Can I open an old .doc or a PDF in Document Studio?",
+   "a": "Yes: Open a Word or PDF file. The text comes across; pictures, columns and exact layout do not. A scanned PDF has no text and cannot be opened this way."
   }
  }
 }

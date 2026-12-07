@@ -119,3 +119,11 @@ form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 @media print { .top, .fab, #contact { display: none; } .hero { background: none; color: #000; } }
+
+/* 4.2.0: application status list */
+.out ul.apps { list-style: none; padding: 0; margin: 8px 0 0; color: #1f2937; }
+.out ul.apps li { padding: 6px 0; border-bottom: 1px solid #e5e7eb; }
+.out ul.apps .muted { color: #6b7280; font-size: .9em; }
+
+.review p { text-align: center; margin: 0; }
+.review .btn { margin-left: 8px; }

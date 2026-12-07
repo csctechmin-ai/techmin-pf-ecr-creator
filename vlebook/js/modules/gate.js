@@ -99,9 +99,9 @@ import{planCardsHTML as j}from"./subscribe.js";import{TRIAL_DAYS as Y}from"../co
        <label class="form-label">User name (for signing in)</label>
        <input class="form-control" name="username" required autocomplete="username" placeholder="e.g. owner" data-no-i18n>
        <label class="form-label">Password</label>
-       <input class="form-control" type="password" name="password" required minlength="6" autocomplete="new-password">
+       <input class="form-control" type="password" name="password" required minlength="8" autocomplete="new-password">
        <label class="form-label">Confirm password</label>
-       <input class="form-control" type="password" name="confirm" required minlength="6" autocomplete="new-password">
+       <input class="form-control" type="password" name="confirm" required minlength="8" autocomplete="new-password">
        <label class="auth-check"><input type="checkbox" name="agree" required><span><span>I have read and agree to the</span> <a href="help.html?doc=terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>, <a href="help.html?doc=privacy" target="_blank" rel="noopener">Privacy Policy</a>, <a href="help.html?doc=refunds" target="_blank" rel="noopener">Refund Policy</a> <span>and</span> <a href="help.html?doc=disclaimer" target="_blank" rel="noopener">Disclaimer</a>.<br><span>I understand that my centre's registration details (not my business data) are shared with Techmin for licensing and support.</span><br><span>I understand that my business data is kept only on my computer and in my own backups. Techmin does not keep a copy and cannot recover it.</span></span></label>
        <button type="submit" class="btn btn-primary">Create Owner Account</button>
        <div class="auth-error" id="gate-owner-error"></div>
@@ -145,7 +145,7 @@ Keep this safe. Use it on the sign-in screen → Forgot password.`,f=new Blob([s
          <label class="form-label">Recovery code or Techmin reset code</label>
          <textarea class="form-control" name="code" rows="2" required data-no-i18n></textarea>
          <label class="form-label">New password</label>
-         <input class="form-control" type="password" name="password" required minlength="6" autocomplete="new-password">
+         <input class="form-control" type="password" name="password" required minlength="8" autocomplete="new-password">
          <button type="submit" class="btn btn-primary">Set New Password</button>
          <div class="auth-error" id="gate-reset-error"></div>
        </form>
@@ -156,8 +156,8 @@ Keep this safe. Use it on the sign-in screen → Forgot password.`,f=new Blob([s
       <div class="modal-body">
         <form class="auth-form" id="chg-pass-form">
           <label class="form-label">Current password</label><input class="form-control" type="password" name="old" required autocomplete="current-password">
-          <label class="form-label">New password</label><input class="form-control" type="password" name="new" required minlength="6" autocomplete="new-password">
-          <label class="form-label">Confirm new password</label><input class="form-control" type="password" name="confirm" required minlength="6" autocomplete="new-password">
+          <label class="form-label">New password</label><input class="form-control" type="password" name="new" required minlength="8" autocomplete="new-password">
+          <label class="form-label">Confirm new password</label><input class="form-control" type="password" name="confirm" required minlength="8" autocomplete="new-password">
           <button type="submit" class="btn btn-primary">Change Password</button>
           <div class="auth-error" id="chg-pass-error"></div>
         </form>

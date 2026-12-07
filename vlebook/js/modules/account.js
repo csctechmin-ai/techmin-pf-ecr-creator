@@ -1,6 +1,6 @@
-import{getRecord as C}from"../core/db.js";import{getAllRecords as A}from"../core/db.js";import{esc as a,formatDate as N}from"../core/utils.js";import{getLicenceState as R,activateLicence as I,refreshRemoteStatus as S}from"../core/licence.js";import{listUsers as T,createUser as U,updateUser as P,setPassword as D,regenerateRecoveryCode as O,getCurrentUser as j,ROLES as m,ROLE_HELP as q}from"../core/auth.js";import{getVendor as M}from"../core/feed.js";import{licenceSummary as w,planName as V,recoveryCodeHTML as B,bindRecoveryCode as G,openChangePasswordDialog as H}from"./gate.js";import{allowNextUnload as _}from"../core/closeguard.js";let u=null,y="";async function $(l){const[s,o,g,b]=await Promise.all([R(),T(),A("staff"),M()]),n=j(),k=o.filter(e=>e.active!==!1).length,d=s.maxUsers||0,c=u?o.find(e=>e.id===u):null,L={ACTIVE:"success",TRIAL:"navy",EXPIRING:"warning",GRACE:"danger",BASIC:"danger"}[s.status]||"danger",x={TRIAL:"Full-version trial",EXPIRING:"Expiring soon",GRACE:"Ended – grace days",BASIC:"Basic mode",ACTIVE:"Active"}[s.status]||"Active",v=String(b.whatsapp||"").replace(/\D/g,""),E=encodeURIComponent(`Hello ${b.name}, please renew my VLE360 licence.
+import{getRecord as C}from"../core/db.js";import{getAllRecords as A}from"../core/db.js";import{esc as a,formatDate as N}from"../core/utils.js";import{getLicenceState as R,activateLicence as S,refreshRemoteStatus as I}from"../core/licence.js";import{listUsers as T,createUser as U,updateUser as O,setPassword as P,regenerateRecoveryCode as q,getCurrentUser as D,ROLES as m,ROLE_HELP as j}from"../core/auth.js";import{getVendor as M}from"../core/feed.js";import{licenceSummary as w,planName as V,recoveryCodeHTML as B,bindRecoveryCode as G,openChangePasswordDialog as H}from"./gate.js";import{allowNextUnload as _}from"../core/closeguard.js";let u=null,y="";async function $(n){const[s,o,g,b]=await Promise.all([R(),T(),A("staff"),M()]),r=D(),k=o.filter(e=>e.active!==!1).length,d=s.maxUsers||0,c=u?o.find(e=>e.id===u):null,L={ACTIVE:"success",TRIAL:"navy",EXPIRING:"warning",GRACE:"danger",BASIC:"danger"}[s.status]||"danger",x={TRIAL:"Full-version trial",EXPIRING:"Expiring soon",GRACE:"Ended – grace days",BASIC:"Basic mode",ACTIVE:"Active"}[s.status]||"Active",v=String(b.whatsapp||"").replace(/\D/g,""),E=encodeURIComponent(`Hello ${b.name}, please renew my VLE360 licence.
 Centre: ${s.centre||""}
-Device Code: ${s.deviceCode}`);l.innerHTML=`
+Device Code: ${s.deviceCode}`);n.innerHTML=`
     <div class="module-header">
       <div class="module-title-group">
         <h1>Users & Licence</h1>
@@ -17,7 +17,8 @@ Device Code: ${s.deviceCode}`);l.innerHTML=`
       <div class="kpi-card navy"><div class="kpi-label">Users</div><div class="kpi-value">${k}${d?` / ${d}`:""}</div><div class="kpi-sub">${d?"Active / allowed by plan":"Unlimited users"}</div></div>
     </div>
 
-    ${n?.role==="OWNER"||!n?'<div id="acc-subscribe"></div>':""}
+    ${r?.role==="OWNER"||!r?'<div id="acc-subscribe"></div>':""}
+    ${r?.role==="OWNER"?'<div id="acc-referral"></div><div id="acc-beta"></div>':""}
 
     <div class="grid-sidebar-right">
       <div class="card">
@@ -40,10 +41,10 @@ Device Code: ${s.deviceCode}`);l.innerHTML=`
       </div>
       <div class="card">
         <div class="card-header"><div class="card-title">My account</div></div>
-        <p style="margin:0 0 10px;">Signed in as <strong data-no-i18n>${a(n?.displayName||"")}</strong> (<span data-no-i18n>${a(n?.username||"")}</span>) · ${a(m[n?.role]||"")}</p>
+        <p style="margin:0 0 10px;">Signed in as <strong data-no-i18n>${a(r?.displayName||"")}</strong> (<span data-no-i18n>${a(r?.username||"")}</span>) · ${a(m[r?.role]||"")}</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" id="acc-change-pass">Change my password</button>
-          ${n?.role==="OWNER"?'<button type="button" class="btn btn-outline btn-sm" id="acc-new-recovery">Make a new recovery code</button>':""}
+          ${r?.role==="OWNER"?'<button type="button" class="btn btn-outline btn-sm" id="acc-new-recovery">Make a new recovery code</button>':""}
         </div>
         <div id="acc-recovery-box" style="margin-top:12px;"></div>
       </div>
@@ -57,7 +58,7 @@ Device Code: ${s.deviceCode}`);l.innerHTML=`
             <thead><tr><th>Name</th><th>User name</th><th>Role</th><th>Linked staff</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
             <tbody>
               ${o.map(e=>`<tr style="${e.active===!1?"opacity:0.55;":""}">
-                <td><strong data-no-i18n>${a(e.displayName)}</strong>${e.id===n?.id?" <small>(you)</small>":""}</td>
+                <td><strong data-no-i18n>${a(e.displayName)}</strong>${e.id===r?.id?" <small>(you)</small>":""}</td>
                 <td data-no-i18n>${a(e.username)}</td>
                 <td><span class="badge ${e.role==="OWNER"?"badge-success":e.role==="MANAGER"?"badge-info":"badge-neutral"}">${a(m[e.role])}</span></td>
                 <td data-no-i18n>${a(g.find(t=>t.id===e.staffId)?.name||"—")}</td>
@@ -69,7 +70,7 @@ Device Code: ${s.deviceCode}`);l.innerHTML=`
           </table>
         </div>
         <ul class="tool-help-list" style="margin-top:12px;">
-          ${Object.entries(q).map(([e,t])=>`<li><strong>${a(m[e])}:</strong> ${a(t)}</li>`).join("")}
+          ${Object.entries(j).map(([e,t])=>`<li><strong>${a(m[e])}:</strong> ${a(t)}</li>`).join("")}
         </ul>
       </div>
       <div class="card">
@@ -79,7 +80,7 @@ Device Code: ${s.deviceCode}`);l.innerHTML=`
           <input class="form-control" name="displayName" required value="${a(c?.displayName||"")}" data-no-i18n>
           <label class="form-label">User name</label>
           <input class="form-control" name="username" required ${c?"disabled":""} value="${a(c?.username||"")}" placeholder="e.g. anjali" data-no-i18n>
-          ${c?"":'<label class="form-label">Password</label><input class="form-control" type="password" name="password" required minlength="6" autocomplete="new-password">'}
+          ${c?"":'<label class="form-label">Password</label><input class="form-control" type="password" name="password" required minlength="8" autocomplete="new-password">'}
           <label class="form-label">Role</label>
           <select class="form-control" name="role">${Object.entries(m).map(([e,t])=>`<option value="${e}" ${(c?.role||"OPERATOR")===e?"selected":""}>${a(t)}</option>`).join("")}</select>
           <label class="form-label">Linked staff (for commission)</label>
@@ -89,4 +90,4 @@ Device Code: ${s.deviceCode}`);l.innerHTML=`
           <div class="auth-error" id="acc-user-error"></div>
         </form>
       </div>
-    </div>`;const h=l.querySelector("#acc-subscribe");if(h){const e=await C("settings","CENTRE_CONFIG")||{};import("./subscribe.js").then(t=>t.renderSubscribe(h,{centre:e,onLicence:()=>setTimeout(()=>$(l),1500)})).catch(()=>{})}const i=e=>l.querySelector(e),r=(e="")=>(y=e,$(l));i("#acc-copy-device").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(s.deviceCode)}catch{}i("#acc-copy-device").textContent="Copied ✓"}),i("#acc-licence-file").addEventListener("change",async e=>{const t=e.target.files?.[0];t&&(i("#acc-licence-form [name=key]").value=(await t.text()).trim())}),i("#acc-licence-form").addEventListener("submit",async e=>{e.preventDefault();try{const t=await I(new FormData(e.target).get("key"));await r(`Licence activated: ${w(t)}. VLE360 will restart in a moment.`),setTimeout(()=>{_(),window.location.reload()},1500)}catch(t){i("#acc-licence-error").textContent=t.message}}),i("#acc-check-online").addEventListener("click",async()=>{const e=await S();await r(e?"Licence checked online.":"Could not reach the internet. Licence will be checked next time you are online.")}),i("#acc-change-pass").addEventListener("click",H),i("#acc-new-recovery")?.addEventListener("click",async()=>{if(!confirm("Make a new recovery code? The old code will stop working."))return;const e=await O(n.id);i("#acc-recovery-box").innerHTML=B(e),G(i("#acc-recovery-box"),e)}),i("#acc-user-new").addEventListener("click",()=>{u=null,r()}),l.querySelectorAll("[data-user-edit]").forEach(e=>e.addEventListener("click",()=>{u=e.getAttribute("data-user-edit"),r()})),l.querySelectorAll("[data-user-reset]").forEach(e=>e.addEventListener("click",async()=>{const t=o.find(f=>f.id===e.getAttribute("data-user-reset")),p=prompt(`New password for ${t.displayName} (at least 6 characters):`);if(p)try{await D(t.id,p,"reset"),await r(`Password reset for ${t.displayName}.`)}catch(f){alert(f.message)}})),i("#acc-user-form").addEventListener("submit",async e=>{e.preventDefault();const t=new FormData(e.target);try{c?(await P(c.id,{displayName:String(t.get("displayName")).trim(),role:t.get("role"),staffId:t.get("staffId")||"",active:t.get("active")==="on"},{maxUsers:d}),await r(`User updated: ${t.get("displayName")}.`)):(await U({displayName:t.get("displayName"),username:t.get("username"),password:t.get("password"),role:t.get("role"),staffId:t.get("staffId")},{maxUsers:d}),await r(`User added: ${t.get("displayName")}.`))}catch(p){i("#acc-user-error").textContent=p.message}})}export{$ as renderAccountModule};
+    </div>`,import("./referral-ui.js").then(e=>{e.renderReferralCard(n.querySelector("#acc-referral")),e.renderBetaCard(n.querySelector("#acc-beta"))}).catch(()=>{});const h=n.querySelector("#acc-subscribe");if(h){const e=await C("settings","CENTRE_CONFIG")||{};import("./subscribe.js").then(t=>t.renderSubscribe(h,{centre:e,onLicence:()=>setTimeout(()=>$(n),1500)})).catch(()=>{})}const i=e=>n.querySelector(e),l=(e="")=>(y=e,$(n));i("#acc-copy-device").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(s.deviceCode)}catch{}i("#acc-copy-device").textContent="Copied ✓"}),i("#acc-licence-file").addEventListener("change",async e=>{const t=e.target.files?.[0];t&&(i("#acc-licence-form [name=key]").value=(await t.text()).trim())}),i("#acc-licence-form").addEventListener("submit",async e=>{e.preventDefault();try{const t=await S(new FormData(e.target).get("key"));await l(`Licence activated: ${w(t)}. VLE360 will restart in a moment.`),setTimeout(()=>{_(),window.location.reload()},1500)}catch(t){i("#acc-licence-error").textContent=t.message}}),i("#acc-check-online").addEventListener("click",async()=>{const e=await I();await l(e?"Licence checked online.":"Could not reach the internet. Licence will be checked next time you are online.")}),i("#acc-change-pass").addEventListener("click",H),i("#acc-new-recovery")?.addEventListener("click",async()=>{if(!confirm("Make a new recovery code? The old code will stop working."))return;const e=await q(r.id);i("#acc-recovery-box").innerHTML=B(e),G(i("#acc-recovery-box"),e)}),i("#acc-user-new").addEventListener("click",()=>{u=null,l()}),n.querySelectorAll("[data-user-edit]").forEach(e=>e.addEventListener("click",()=>{u=e.getAttribute("data-user-edit"),l()})),n.querySelectorAll("[data-user-reset]").forEach(e=>e.addEventListener("click",async()=>{const t=o.find(f=>f.id===e.getAttribute("data-user-reset")),p=prompt(`New password for ${t.displayName} (at least 6 characters):`);if(p)try{await P(t.id,p,"reset"),await l(`Password reset for ${t.displayName}.`)}catch(f){alert(f.message)}})),i("#acc-user-form").addEventListener("submit",async e=>{e.preventDefault();const t=new FormData(e.target);try{c?(await O(c.id,{displayName:String(t.get("displayName")).trim(),role:t.get("role"),staffId:t.get("staffId")||"",active:t.get("active")==="on"},{maxUsers:d}),await l(`User updated: ${t.get("displayName")}.`)):(await U({displayName:t.get("displayName"),username:t.get("username"),password:t.get("password"),role:t.get("role"),staffId:t.get("staffId")},{maxUsers:d}),await l(`User added: ${t.get("displayName")}.`))}catch(p){i("#acc-user-error").textContent=p.message}})}export{$ as renderAccountModule};
