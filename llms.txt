@@ -9,7 +9,7 @@
 - [Income Tax Calculator for Government Employees](https://tools.complypro.co.in/govt-tax-calculator/) (v1.4.0): old vs new regime, Form 16 Part B, Form 12BB
 - [Indian Financial Statements Studio](https://tools.complypro.co.in/fs-studio/) (v3.9): Schedule III statements from a trial balance
 - [Techmin Payroll Manager](https://tools.complypro.co.in/payroll-manager/) (v1.4.0): monthly payroll and payslips
-- [Final Accounts Builder](https://tools.complypro.co.in/final-accounts-builder/) (v2.4.0): Trading, Profit and Loss Account from a trial balance with depreciation schedule and Balance Sheet, T or vertical form, carry-forward
+- [Final Accounts Builder](https://tools.complypro.co.in/final-accounts-builder/) (v2.5.0): Trading, Profit and Loss Account from a trial balance with depreciation schedule and Balance Sheet, T or vertical form, carry-forward
 - [GSTR-7 Return Preparer](https://tools.complypro.co.in/gstr7-utility/) (v1.2.0): GST TDS return JSON
 - [TECHMIN Bank Reconciliation](https://tools.complypro.co.in/bank-reconciliation/) (v2.0.0): bank statement to Tally or book ledger reconciliation for several companies and bank accounts: CSV/XLS/XLSX import and column mapping, explainable matching with scores and reasons, review and exceptions, cheque and suspense tracking, Bank Reconciliation Statement, CSV/HTML/Excel reports, employee profiles, checksummed backups by company, project or employee; free with a one-time registration and e-mailed sign-in code; bank data is processed in the browser and not uploaded
 - [Partnership Deed Maker](https://tools.complypro.co.in/partnership-deed-maker/) (v1.1.0): partnership deed and bank/GST letters; register and sign in, several firms, Rs 599 per deed
