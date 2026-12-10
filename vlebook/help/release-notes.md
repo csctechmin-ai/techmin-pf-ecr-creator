@@ -2,6 +2,11 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.2.1 — 10 December 2026
+
+- **Today's summary by e-mail:** the Owner or a Manager sets, once, the mail service (Gmail / Google Workspace, Outlook, or the mail app), the **sending e-mail ID**, and the **recipients** (plus an optional copy) under *E-mail settings* in the summary window. *E-mail* then opens the summary ready to send from that ID to those addresses; you press Send. The settings stay on the centre's computers and are recorded in the activity log.
+- Email security for Techmin's own domains was tightened (DKIM signing and a stricter DMARC policy). Nothing changes inside VLE360.
+
 ## Version 4.2.0 — 6 December 2026
 
 - **Today's summary** on the Dashboard (Owner and Manager): the day's bills, collections by mode, expenses, dues, jobs, tokens and loyalty points, ready to share on WhatsApp or e-mail. Totals only, no customer names.
