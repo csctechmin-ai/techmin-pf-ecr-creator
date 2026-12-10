@@ -737,3 +737,16 @@ A setting at Techmin's side. Contact Techmin support.
 | Support: *The activity log must be attached to a support ticket. Update VLE360 and try again.* | An older VLE360 tried to send a ticket without the activity log | Reload VLE360 (Ctrl + F5) so version 4.2.0 is used, then send again. |
 | Mini website: a customer sees *no services* for their mobile | Application status is switched off, the mobile number in the bill or job is different, or VLE360 has not synced the list yet (every 15 minutes) | Tick *Let customers check their application status*, check the mobile number on the job, and keep VLE360 open and online for a while. |
 | Today's summary: *"…" is not an e-mail address.* or Gmail opens with another account (4.2.1) | A recipient is mistyped, or the sending Gmail ID is not signed in on this browser | Correct the address in *E-mail settings*; sign in to the sending Gmail account in this browser (or switch the account at the top of Gmail before pressing Send). |
+
+## Version 4.3.0 — two-step sign-in, automatic reminders, usage counts
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *Enter the 6-digit code from your authenticator app.* | Two-step sign-in is on for this user | Open the authenticator app on your phone and type the current code for VLE360. |
+| *The code is wrong or has expired…* | The code was mistyped, already used, older than 30–60 seconds, or the phone's clock is wrong | Type the newest code. Set the phone's date and time to automatic. Wrong codes count towards the sign-in pause. |
+| Lost or changed phone | The codes come from the old phone | Type one of your one-time backup codes in place of the code. Then ask the Owner to *Reset (lost phone)* and set it up again on the new phone. The Owner can use a backup code; if the Owner has none left, contact Techmin support with the Device Code. |
+| *That code does not match…* while setting up | The app's code was typed late or the phone clock is wrong | Set the phone's time to automatic and type the newest code. |
+| *Two-step sign-in is compulsory at this centre. Ask the Owner.* | The Owner made it compulsory | Keep it on; the Owner can reset it for you. |
+| The set-up window cannot be closed after sign-in | Two-step sign-in is compulsory and not yet set up for you | Complete the set-up with your phone. |
+| No automatic renewal reminder after a bill | The service has *Renews every* = 0, the customer has no valid mobile number, the bill was cancelled, or automatic reminders are switched off | Set *Renews every (months)* in Services, add the mobile number, and check Renewal & Expiry Reminders → Settings. |
+| *Help improve VLE360* cannot be changed | Only the Owner decides | Ask the Owner. |

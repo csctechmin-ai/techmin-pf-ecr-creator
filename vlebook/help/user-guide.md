@@ -149,6 +149,19 @@ Expenses, transfers and daily closing (the books in **Books & GST** follow these
 ### Staff Commission
 Set each staff member's commission (percentage or fixed per service, daily or monthly). See what is payable today or this month and record payouts.
 
+### New in version 4.3.0
+**Automatic renewal reminders.** In Services, each service has **Renews every (months)** (0 = no renewal), a **Reminder category** and **Remind before due (days)**. When a service with a renewal period is billed to a customer who has a mobile number (on the bill or in the customer record), VLE360 adds a reminder in Renewal & Expiry Reminders: expiry = bill date + the months set, due date = that date minus the days set. It is marked *Auto*. If the customer is billed for the same service again, the earlier automatic reminder is marked renewed; if a bill is cancelled, the reminders it created are cancelled. Reminders are never sent by themselves; consent and WhatsApp sending work as for reminders you add by hand. The Owner or a Manager can switch automatic reminders off in Renewal & Expiry Reminders → Settings.
+
+**Two-step sign-in.** Any user can turn it on from the user menu (top right) → *Two-step sign-in*, or Users & Licence → *Two-step sign-in*:
+1. Install Google Authenticator or Microsoft Authenticator (free) on the phone.
+2. Scan the QR code shown by VLE360 (or type the setup key).
+3. Type the 6-digit code from the app and press *Turn on*.
+4. Save the 8 one-time backup codes (copy, download or print). They are shown only once; VLE360 keeps only a scrambled form.
+
+From then on, sign-in asks for the password and the current 6-digit code (codes change every 30 seconds and each works once). If the phone is lost, a backup code can be typed in place of the code, once each. The Owner can tick *Make two-step sign-in compulsory for every user*: users without it must set it up right after their next sign-in and cannot turn it off. The Owner can *Reset (lost phone)* a user's two-step sign-in. The secret is kept with the users on the centre's computers (and in backups and sync, like passwords) and is never sent to Techmin. Wrong codes count towards the same pause as wrong passwords. If the phone's clock is wrong, codes do not match: set the phone's time to automatic.
+
+**Help improve VLE360 (anonymous usage counts).** In Settings → *Help improve VLE360*, the Owner can agree to send anonymous usage counts. VLE360 then counts, per day, how many times each screen is opened and each kind of action is done (the action name only, such as BILL_CREATED), and sends finished days to Techmin when online — with the VLE360 version and nothing else: no centre name or ID, device code, user name, customer detail, amount or text. *See exactly what is waiting to be sent* shows the counts. It is off until the Owner agrees and can be switched off at any time; switching it off deletes the counts not yet sent.
+
 ### New in version 4.2.0
 **Today's summary** (Dashboard, Owner and Manager). One button adds up the chosen day: bills and cancelled bills, service charge and government fee, money collected by mode, posted expenses, dues, open and delivered jobs, tokens issued and served, loyalty points, and the expected cash. Share it on WhatsApp, by e-mail or copy it. For e-mail (from 4.2.1), the Owner or a Manager sets once under *E-mail settings* the mail service (Gmail / Google Workspace, Outlook or the mail app), the sending e-mail ID and the recipients (and an optional copy); *E-mail* then opens the summary ready to send from that ID — you press Send. Gmail opens with the chosen account when it is signed in on that browser. It contains totals only, no customer names or numbers. VLE360 does not send it anywhere by itself.
 

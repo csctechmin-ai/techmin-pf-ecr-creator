@@ -60,6 +60,8 @@ PDF & Image Tools and the Document Workbench process files on the centre's compu
 
 **Scan to fill, permanent storage and security (from version 4.2.0).** Scan to fill reads printed text from a photo with a text-recognition engine on the computer. It can misread or miss names, numbers, dates and addresses, and it does not check whether a document is genuine. Keeping data permanently in the browser reduces, but does not remove, the risk of the browser clearing data; Techmin is not responsible for data lost from a computer, a browser or a missing backup. VLE360's security measures (sign-in rules, sign-out when idle, activity log, masked support logs) reduce risk but cannot make a computer safe from malware, theft or a person who knows a password; no software can be guaranteed against being hacked.
 
+**Two-step sign-in and automatic reminders (from version 4.3.0).** Two-step sign-in depends on the correct time on the phone and on the authenticator app chosen by the user; Techmin is not responsible for codes lost with a phone or app. Automatic renewal reminders are calculated only from the renewal period the centre enters for a service; they are a convenience and do not tell the centre or the customer the legal or actual expiry date of any document, policy or licence.
+
 ## 5. Techmin Updates and blog
 
 Notices and blog articles shown in VLE360 are for general information. They may be summaries and may not reflect the latest change in law or procedure. Always confirm with the official source.
