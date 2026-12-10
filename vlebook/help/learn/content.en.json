@@ -1930,7 +1930,8 @@
    "steps": [
     "On the Dashboard click Today's summary.",
     "Choose another day with the date box if needed.",
-    "Click Share on WhatsApp, E-mail or Copy."
+    "Click Share on WhatsApp, E-mail or Copy.",
+    "For e-mail, the Owner or a Manager sets the sending e-mail ID and the recipients once under E-mail settings; E-mail then opens the summary ready to send."
    ],
    "result": "The summary goes where you choose. It contains totals only, no customer names or numbers.",
    "careful": "VLE360 does not send the summary anywhere by itself.",
