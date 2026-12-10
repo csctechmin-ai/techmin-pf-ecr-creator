@@ -151,7 +151,8 @@
     "The Dashboard shows today's income, dues and alerts. Click an alert to open the screen it talks about.",
     "Use the language box at the top to switch between English, हिन्दी and മലയാളം.",
     "Click your name at the top right for Change my password and Sign out.",
-    "The Save button saves all open edits at once. A yellow Backup needed button means data changed since the last backup."
+    "The Save button saves all open edits at once. A yellow Backup needed button means data changed since the last backup.",
+    "Small screen? The top bar hides its less important labels instead of overlapping; point at Save Now to see the save status."
    ],
    "result": "You can open every screen and come back to the Dashboard at any time. After you sign in, VLE360 always opens on the Dashboard.",
    "careful": "Sign out when you leave the counter, so nobody else works under your name.",
@@ -849,7 +850,8 @@
     "Click Choose backup folder and pick a folder inside that service's folder (for example G:\\My Drive\\VLE360 backups).",
     "Choose Every hour and/or fixed times, and JSON and/or TXT.",
     "To restore: Restore → choose the .json or .txt file → Validate → Restore. On a new computer use Restore from backup folder on the first screen.",
-    "Monthly: in Monthly test restore choose your latest backup file and click Test this backup. It is restored into a separate test area, counted and deleted; your data is not touched."
+    "Monthly: in Monthly test restore choose your latest backup file and click Test this backup. It is restored into a separate test area, counted and deleted; your data is not touched.",
+    "“Backup needed” shows only when the data really differs from your last backup; point at it to see which data changed."
    ],
    "result": "Backups are saved automatically, without asking, and every save is in the audit log.",
    "careful": "After VLE360 is reopened, Chrome may ask again for folder access: click Reconnect backup folder. Until then automatic backups are paused. On a new browser you can also use Sign in to my centre with your user name and password.",

@@ -1,6 +1,6 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.3.0",
+ "vlebook_version": "4.3.1",
  "updated": "2026-12-10",
  "languages": [
   "en",
@@ -144,9 +144,10 @@
    "level": "beginner",
    "min": 4,
    "added": "3.4.0",
-   "updated": "3.5.0",
+   "updated": "4.3.1",
    "src": [
     "js/app.js",
+    "js/core/headerfit.js",
     "js/modules/dashboard.js"
    ],
    "img": "dashboard",
@@ -506,9 +507,10 @@
    "level": "beginner",
    "min": 6,
    "added": "3.4.0",
-   "updated": "4.2.0",
+   "updated": "4.3.1",
    "src": [
     "js/core/autobackup.js",
+    "js/core/backupcheck.js",
     "js/core/folderrestore.js",
     "js/core/restoretest.js",
     "js/modules/backup-ui.js",
