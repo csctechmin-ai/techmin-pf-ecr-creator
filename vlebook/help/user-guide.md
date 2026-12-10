@@ -150,6 +150,8 @@ Expenses, transfers and daily closing (the books in **Books & GST** follow these
 Set each staff member's commission (percentage or fixed per service, daily or monthly). See what is payable today or this month and record payouts.
 
 ### New in version 4.3.0
+**Top bar (4.3.1).** On smaller screens, in Hindi or Malayalam, or when several notices are showing, the top bar hides its less important labels one by one (last-saved time, save status text, centre details, licence days, user role, then button labels) instead of letting them overlap the search box. Point at **Save Now** to see the save status and last-saved time; the licence is always in Users & Licence.
+
 **Automatic renewal reminders.** In Services, each service has **Renews every (months)** (0 = no renewal), a **Reminder category** and **Remind before due (days)**. When a service with a renewal period is billed to a customer who has a mobile number (on the bill or in the customer record), VLE360 adds a reminder in Renewal & Expiry Reminders: expiry = bill date + the months set, due date = that date minus the days set. It is marked *Auto*. If the customer is billed for the same service again, the earlier automatic reminder is marked renewed; if a bill is cancelled, the reminders it created are cancelled. Reminders are never sent by themselves; consent and WhatsApp sending work as for reminders you add by hand. The Owner or a Manager can switch automatic reminders off in Renewal & Expiry Reminders → Settings.
 
 **Two-step sign-in.** Any user can turn it on from the user menu (top right) → *Two-step sign-in*, or Users & Licence → *Two-step sign-in*:

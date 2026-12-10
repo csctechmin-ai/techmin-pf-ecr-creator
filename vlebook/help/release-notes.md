@@ -2,6 +2,11 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.3.1 — 10 December 2026
+
+- **“Backup needed” no longer comes back on its own:** after a backup, VLE360 keeps a fingerprint of the backed-up data on this computer. If something is later saved again without really changing (for example a setting saved with the same value), VLE360 compares the data with the backup and removes the reminder. It stays only when the data truly differs; point at **Backup needed** to see what kind of data changed (for example customers, bills).
+- **Top bar no longer overlaps:** the search box and the save status could run into each other on some screen sizes, languages or when several notices (backup folder, sync, backup needed) were showing. The bar now measures itself and hides the less important labels step by step (last-saved time, save status text, centre details, licence days, user role, then button labels) so everything stays on one line without overlapping. The hidden details are still available: point at Save Now to see the save status and last-saved time; the licence is in Users & Licence.
+
 ## Version 4.3.0 — 10 December 2026
 
 - **Automatic renewal reminders:** in Services, set **Renews every (months)** (for example insurance 12, PUC 6), the reminder category and how many days before to remind. When such a service is billed to a customer with a mobile number, VLE360 adds the renewal reminder by itself; the customer's earlier automatic reminder for the same service is marked renewed, and cancelling the bill cancels its reminder. Nothing is sent automatically — you send the WhatsApp message from Renewal & Expiry Reminders as before. The Owner can switch this off in the reminder settings.

@@ -750,3 +750,4 @@ A setting at Techmin's side. Contact Techmin support.
 | The set-up window cannot be closed after sign-in | Two-step sign-in is compulsory and not yet set up for you | Complete the set-up with your phone. |
 | No automatic renewal reminder after a bill | The service has *Renews every* = 0, the customer has no valid mobile number, the bill was cancelled, or automatic reminders are switched off | Set *Renews every (months)* in Services, add the mobile number, and check Renewal & Expiry Reminders → Settings. |
 | *Help improve VLE360* cannot be changed | Only the Owner decides | Ask the Owner. |
+| *Backup needed* stays after a backup | Data really changed after the backup (another user, another computer, or a background update such as a website request) | Point at the button to see which data changed, then click it to back up again. From 4.3.1 a save that changes nothing no longer brings it back. |
