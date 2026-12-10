@@ -235,7 +235,8 @@
     "Add a new service, or Edit an existing one.",
     "Type the government fee (paid to the portal) and your service charge.",
     "If your centre has GST registration, choose the GST rate, the SAC code, and Price + GST or Price includes GST.",
-    "Save. The service now appears when you make a bill."
+    "Save. The service now appears when you make a bill.",
+    "For services that renew, set Renews every (months), the Reminder category and Remind before due (days); billing them then adds the customer’s renewal reminder."
    ],
    "result": "Bills use these amounts automatically. GST is charged only on the service charge, never on the government fee.",
    "careful": "Choosing the correct GST rate and SAC code is the centre's responsibility. Check with your tax adviser.",
@@ -353,7 +354,8 @@
     "Tick 'The customer agreed to receive renewal reminders' only when they agreed.",
     "Check the cards at the top: Overdue, Due today, Next 7 days, Next 30 days.",
     "Open a reminder, choose the message (English, Malayalam, Hindi) and click Open WhatsApp with this message. Press Send in WhatsApp.",
-    "Back in VLE360 click I sent it — mark as sent. When the customer renews, click Mark renewed."
+    "Back in VLE360 click I sent it — mark as sent. When the customer renews, click Mark renewed.",
+    "Automatic reminders (labelled Auto) come from bills of services that renew; switch them on or off in Settings → “Add a renewal reminder automatically…”."
    ],
    "result": "VLE360 records message prepared, WhatsApp opened and sent (confirmed by you). For repeating items a new reminder is created for the next period.",
    "careful": "VLE360 cannot see whether a WhatsApp message was delivered or read and never says so. Without consent no message is prepared.",
@@ -902,7 +904,8 @@
     "Open Users & Licence.",
     "Click Add User, enter the name, user name and password, and choose the role: Owner, Manager, Operator or Accountant.",
     "Use Reset password when a staff member forgets theirs.",
-    "To renew, use Buy or renew on this screen: choose a plan and pay with Razorpay — the licence is applied at once and Techmin's GST invoice is emailed. A key sent by Techmin can still be pasted in Activate Licence."
+    "To renew, use Buy or renew on this screen: choose a plan and pay with Razorpay — the licence is applied at once and Techmin's GST invoice is emailed. A key sent by Techmin can still be pasted in Activate Licence.",
+    "Two-step sign-in card: set it up for yourself; the Owner can make it compulsory for every user and reset it for a user who lost their phone."
    ],
    "result": "Staff can sign in. The top of the screen shows how many days the licence is valid.",
    "careful": "After the trial or licence ends, VLE360 moves to Basic mode — your data is never locked, and only the Owner can sign in. Passwords need 8 or more characters with letters and numbers.",
@@ -929,7 +932,8 @@
     "Choose Appearance (colours, Night mode) and set an auto-lock PIN.",
     "Open the Audit log to search activity by user, screen or date; download the full log as CSV.",
     "Start fresh (Owner only) clears transactions but keeps users, customers, services and settings — type START FRESH to confirm.",
-    "Security check shows what protects your data (OK or Check). Loyalty points sets how customers earn and use points (Owner)."
+    "Security check shows what protects your data (OK or Check). Loyalty points sets how customers earn and use points (Owner).",
+    "Help improve VLE360 (Owner): agree to send anonymous usage counts — screens opened and kinds of action per day, no centre or customer details; you can see what is waiting to be sent and switch it off."
    ],
    "result": "Changes apply at once and are written in the audit log.",
    "careful": "Start fresh cannot be undone except by restoring a backup. Take the offered backup first.",
@@ -1958,7 +1962,8 @@
     "Keep data permanently: Data Ownership & Backup → Keep data permanently…; read the text, tick that you agree, and confirm. Only the Owner can give this consent.",
     "Set the idle time in Settings → Session Lock (15 minutes recommended); without a PIN VLE360 signs out.",
     "Ask users with an older password to change it: 8 or more characters with letters and numbers.",
-    "After 5 wrong passwords sign-in pauses for 1 minute, then 15 minutes on repeated attempts."
+    "After 5 wrong passwords sign-in pauses for 1 minute, then 15 minutes on repeated attempts.",
+    "Turn on two-step sign-in (user menu → Two-step sign-in); the Owner can make it compulsory for every user."
    ],
    "result": "Every check is OK, and every action in VLE360 is written to the activity log.",
    "careful": "No software can promise it cannot be hacked. Malware already on the computer can read the screen. Keep Windows updated, use antivirus and do not install unknown extensions.",
@@ -2021,6 +2026,61 @@
     "a": [
      "When the referred centre pays for 6 months or more",
      "When the centre registers"
+    ],
+    "right": 0
+   }
+  },
+  "two-step": {
+   "title": "Two-step sign-in",
+   "summary": "Sign in with your password and a 6-digit code from your phone, so a stolen password is not enough.",
+   "what": "Two-step sign-in asks for a code from an authenticator app (Google Authenticator or Microsoft Authenticator) after the password. Codes change every 30 seconds. The Owner can make it compulsory for every user.",
+   "why": "Passwords get seen, guessed or shared. With two-step sign-in, nobody can sign in as you without your phone.",
+   "before": [
+    "A smartphone with Google Authenticator or Microsoft Authenticator installed (free)."
+   ],
+   "steps": [
+    "Open the user menu (top right) → Two-step sign-in, or Users & Licence → Two-step sign-in.",
+    "In the app tap + → Scan a QR code, and scan the code VLE360 shows (or type the setup key).",
+    "Type the 6-digit code from the app and press Turn on.",
+    "Save the 8 one-time backup codes (copy, download or print) and press Done.",
+    "Next time, sign in with your password; when asked, type the current code from the app.",
+    "Owner: tick “Make two-step sign-in compulsory for every user”; use “Reset (lost phone)” for a user who lost their phone."
+   ],
+   "result": "The sign-in screen asks for the code after your password; the activity log shows sign-ins “with two-step code”.",
+   "careful": "Keep the backup codes away from the computer. Each backup code works once. Never tell anyone a code — Techmin will never ask for it.",
+   "wrong": "Code refused? Set the phone’s date and time to automatic and type the newest code. Lost phone? Use a backup code, then ask the Owner to reset.",
+   "check": {
+    "q": "Your phone is lost. How do you sign in?",
+    "a": [
+     "Type a one-time backup code in place of the code",
+     "Ask Techmin for the code"
+    ],
+    "right": 0
+   }
+  },
+  "auto-renewal": {
+   "title": "Automatic renewal reminders",
+   "summary": "Billing a service that renews (insurance, PUC, licences) adds the customer’s renewal reminder by itself.",
+   "what": "Each service can have “Renews every (months)”, a reminder category and how many days before to remind. When it is billed to a customer with a mobile number, VLE360 adds the reminder in Renewal & Expiry Reminders, marked Auto.",
+   "why": "Every renewal you remember is a customer who comes back — without typing reminders by hand.",
+   "before": [
+    "Owner or Manager: the services you renew, with their periods (for example insurance 12 months, PUC 6)."
+   ],
+   "steps": [
+    "Open Services, edit a service and set Renews every (months), the Reminder category and Remind before due (days). Save.",
+    "Bill the service as usual to a customer with a mobile number.",
+    "Open Renewal & Expiry Reminders: the new reminder is there with an Auto label.",
+    "When the customer renews (billed again), the old automatic reminder is marked renewed and a new one is added.",
+    "To stop it, untick “Add a renewal reminder automatically…” in Renewal & Expiry Reminders → Settings."
+   ],
+   "result": "Renewal reminders appear on their own; you send the WhatsApp message when they are due, as before.",
+   "careful": "The date is only the period you entered for the service; check the real expiry on the customer’s document. Nothing is sent to the customer by itself.",
+   "wrong": "No reminder? Check “Renews every” is above 0, the customer has a valid mobile number, the bill was not cancelled and the setting is on.",
+   "check": {
+    "q": "What happens to the automatic reminder if the bill is cancelled?",
+    "a": [
+     "It is cancelled too",
+     "It stays active"
     ],
     "right": 0
    }
@@ -2230,6 +2290,14 @@
   "test-restore": {
    "term": "Test restore",
    "def": "Opening a backup file into a separate test area to prove it can be restored, without touching your data. Do it once a month."
+  },
+  "two-step": {
+   "term": "Two-step sign-in",
+   "def": "Signing in with the password and a 6-digit code from an authenticator app on your phone. The code changes every 30 seconds."
+  },
+  "backup-code": {
+   "term": "Backup code",
+   "def": "One of 8 one-time codes given when you turn on two-step sign-in; type it in place of the 6-digit code if your phone is lost. Each works once."
   }
  },
  "faq": {
@@ -2380,6 +2448,14 @@
   "oldfiles": {
    "q": "Can I open an old .doc or a PDF in Document Studio?",
    "a": "Yes: Open a Word or PDF file. The text comes across; pictures, columns and exact layout do not. A scanned PDF has no text and cannot be opened this way."
+  },
+  "lostphone": {
+   "q": "I lost the phone with my authenticator app. How do I sign in?",
+   "a": "Type one of your one-time backup codes in place of the 6-digit code. Then ask the Owner to reset your two-step sign-in (Users & Licence → Two-step sign-in → Reset) and set it up on the new phone."
+  },
+  "usage": {
+   "q": "What do the anonymous usage counts send to Techmin?",
+   "a": "Only if the Owner agrees: per day, how many times each screen was opened and each kind of action was done, with the date and VLE360 version. No centre name or ID, device code, user name, customer detail, amount or text. See it in Settings → Help improve VLE360."
   }
  }
 }

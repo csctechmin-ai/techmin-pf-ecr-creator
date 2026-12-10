@@ -905,6 +905,7 @@ async function vVleB() {
     '<p class="small mut">Revoke only if you think the key was exposed: every VLE360 then rejects licences of this key at its next check-in, and those centres need a replacement licence.' + (st.revoked_kids ? ' Revoked keys: ' + esc(st.revoked_kids) : '') + '</p></div>';
   $('#vbgo').onclick = () => { VB.from = $('#vbf').value; VB.to = $('#vbt').value; vVleB(); };
   vbReferrals(); // 4.2.0
+  vbUsage(); // 4.3.0
   $('#vbcsv').onclick = () => {
     const cols = ['invoice_no', 'invoice_date', 'buyer_name', 'buyer_gstin', 'buyer_state_code', 'buyer_state', 'sac', 'taxable', 'cgst', 'sgst', 'igst', 'round_off', 'total', 'plan', 'cycle', 'period_from', 'period_to', 'payment_id', 'order_id', 'centre_id'];
     const cell = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -936,6 +937,14 @@ async function vbReferrals() {
     if (ref == null) return;
     try { await call('admin.vle_referral_paid', { id: b.dataset.refpaid, paid_ref: ref }); vVleB(); } catch (e) { msg(e.message, 'bad'); }
   });
+}
+
+// ---------- 4.3.0: anonymous usage counts (from centres whose Owner agreed; no centre identity) ----------
+async function vbUsage() {
+  let r;
+  try { r = await call('admin.vle_usage', { days: 30 }); } catch (e) { return; }
+  const row = (k) => r.items.filter(i => i.kind === k).slice(0, 40).map(i => '<tr><td><code>' + esc(i.name) + '</code></td><td style="text-align:right">' + i.count + '</td></tr>').join('') || '<tr><td colspan="2" class="mut">No data yet.</td></tr>';
+  $('#m').insertAdjacentHTML('beforeend', '<div class="card"><h3>Usage — last 30 days (anonymous)</h3><p class="small mut">Totals across all centres whose Owner agreed. No centre, device or user is recorded. Days with data: ' + r.days_with_data + '.</p><div style="display:flex;gap:16px;flex-wrap:wrap"><div class="tw" style="flex:1;min-width:260px"><table><thead><tr><th>Screen opened</th><th>Times</th></tr></thead><tbody>' + row('screen') + '</tbody></table></div><div class="tw" style="flex:1;min-width:260px"><table><thead><tr><th>Action</th><th>Times</th></tr></thead><tbody>' + row('action') + '</tbody></table></div></div></div>');
 }
 
 // ---------- tab: Income Opportunities — service requests from centres (3.9) — needs VLEBookServices.gs ----------
@@ -1014,7 +1023,9 @@ function svcDetailDraw(r) {
   const L = svcLinesForm(r.items);
   const docBtn = d => '<button class="btn alt" data-sdoc="' + esc(d.doc_id) + '"' + (d.deleted ? ' disabled' : '') + '>📎 ' + esc(d.name) + '</button>';
   const c = r.centre || {};
-  $('#m').innerHTML = '<h1>' + esc(r.ref) + ' ' + svcB(r.status, r.status_text) + '</h1><div id="flash"></div>' +
+  // 4.3.0: a live refresh redraws this view; keep the last message (e.g. a refusal) instead of wiping it
+  const keep = $('#flash') && $('#flash').textContent ? { t: $('#flash').textContent, k: $('#flash').className } : null;
+  $('#m').innerHTML = '<h1>' + esc(r.ref) + ' ' + svcB(r.status, r.status_text) + '</h1><div id="flash"' + (keep ? ' class="' + esc(keep.k) + '"' : '') + '>' + (keep ? esc(keep.t) : '') + '</div>' +
     '<p><button class="btn alt" id="sback">‹ Back to the queue</button></p>' +
     '<div class="row"><div class="card"><h3>Centre (verified from the registry)</h3><dl><dt>Centre</dt><dd>' + esc(c.centre_name || r.centre_name) + '</dd><dt>VLE360 ID</dt><dd>' + esc(c.centre_id || r.centre_id) + '</dd><dt>Owner</dt><dd>' + esc(c.owner_name || r.owner_name) + '</dd><dt>Mobile</dt><dd>' + esc(c.mobile || r.mobile) + '</dd><dt>Email</dt><dd>' + esc(c.email || r.email) + '</dd><dt>Place</dt><dd>' + esc([c.district, c.state].filter(Boolean).join(', ')) + '</dd><dt>Plan</dt><dd>' + esc(c.plan || '-') + '</dd><dt>Sent by</dt><dd>' + esc(r.submitted_by) + ' · consent ' + dt(r.consent_at) + '</dd><dt>Submitted</dt><dd>' + dt(r.created_at) + '</dd><dt>Requested by</dt><dd>' + esc(r.due_date || '—') + '</dd><dt>Handler</dt><dd>Techmin (admin)</dd></dl></div>' +
     '<div class="card"><h3>Requirement from the centre</h3><p style="white-space:pre-wrap">' + esc(r.requirement) + '</p><h3>Documents</h3>' + (r.documents.length ? r.documents.map(d => '<div style="margin:4px 0">' + docBtn(d) + ' <span class="small mut">' + esc(d.by) + ' · ' + dt(d.at) + ' · ' + (d.size / 1048576).toFixed(1) + ' MB' + (d.version > 1 ? ' · v' + d.version : '') + (d.deleted ? ' · deleted (retention)' : '') + '</span></div>').join('') : '<p class="mut">None.</p>') +

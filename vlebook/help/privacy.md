@@ -15,6 +15,7 @@ This Privacy Policy explains what personal data **{{entity}}** ("Techmin", "we")
 
 - **Only if the Owner publishes a Mini Website** (from version 4.0): the public profile and service list go to Techmin to be shown on the centre's page; visitors' appointment requests and enquiries pass through Techmin only until VLE360 collects them (section 3).
 - **Support tickets** (from version 4.2): every ticket carries the activity log of the last 30 days with names, mobile, Aadhaar, PAN, IFSC, UPI, e-mail and account numbers masked; **application status** on a published mini website sends Techmin only a one-way code of the mobile number with service names and status (section 3).
+- **Anonymous usage counts** (from version 4.3, only if the Owner agrees): daily counts of screens opened and kinds of action, with the date and version only — nothing that identifies the centre (section 3).
 
 ## 2. Data stored only on your computer
 
@@ -84,6 +85,11 @@ Techmin may also see the IP address and technical details of each request, as lo
 - **Referral programme and beta testers.** If a centre enters another centre's referral code, Techmin stores both centre IDs, the new centre's name, the date, the payment that qualified (amount, months, licence number) and the reward status, and shows the referring centre the name and status. The beta-tester choice is stored with the Centre's registration.
 - **Renewal reminders.** Techmin sends reminder e-mails to the Centre's registered e-mail address 15, 7 and 1 day(s) before a paid plan ends, from info@techmincsc.in, and keeps a record of each reminder sent.
 - **Stays on the Centre's computer, never sent to Techmin:** the recycle bin (copies of deleted entries, kept 30 days unless the Owner changes it), loyalty points, *Today's summary* (shared only where the user chooses), backup test-restore results, the Owner's consent to keep data permanently (with time, user and the text agreed), and **Scan to fill** — the document photo is read on the computer, is not uploaded or kept, and Aadhaar numbers are never filled in or saved.
+
+**Additions in version 4.3.0.**
+- **Anonymous usage counts (only with the Owner's consent).** If the Owner agrees in Settings → Help improve VLE360, VLE360 counts on the computer how many times each screen is opened and each kind of action is done per day (the action's name only, for example BILL_CREATED), and sends finished days to Techmin. Each sending contains only the date, the VLE360 version and those names and numbers — no centre name or ID, device code, user name, customer or business details, amounts or text. Techmin adds the numbers up across all centres to decide what to improve; it does not store the network address with them. The Owner can see what is waiting to be sent and switch it off at any time; counts not yet sent are then deleted. The consent (date, Owner and text) is kept on the centre's computer.
+- **Two-step sign-in** keeps each user's secret key and the scrambled backup codes with the user records on the centre's computers (and in its backups and sync). They are never sent to Techmin.
+- **Automatic renewal reminders** are created on the centre's computer from its own bills; nothing is sent to Techmin.
 
 ## 4. Why we use it (purposes and legal basis)
 

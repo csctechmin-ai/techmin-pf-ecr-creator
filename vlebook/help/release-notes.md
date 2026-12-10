@@ -2,6 +2,14 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.3.0 — 10 December 2026
+
+- **Automatic renewal reminders:** in Services, set **Renews every (months)** (for example insurance 12, PUC 6), the reminder category and how many days before to remind. When such a service is billed to a customer with a mobile number, VLE360 adds the renewal reminder by itself; the customer's earlier automatic reminder for the same service is marked renewed, and cancelling the bill cancels its reminder. Nothing is sent automatically — you send the WhatsApp message from Renewal & Expiry Reminders as before. The Owner can switch this off in the reminder settings.
+- **Two-step sign-in for every user:** each user can turn on sign-in with the password **and** a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator and similar), with 8 one-time backup codes. The Owner can make it compulsory for every user and reset it for a user who lost their phone (Users & Licence → Two-step sign-in, or the user menu → Two-step sign-in).
+- **Help improve VLE360 (anonymous usage counts):** with the Owner's consent (Settings → Help improve VLE360), VLE360 sends Techmin once a day how many times each screen was opened and each kind of action was done, with the date and version only — no centre name or ID, device code, user names, customer details, amounts or text. Off until the Owner agrees; can be switched off at any time; you can see what is waiting to be sent.
+- **Techmin console:** a message (for example a refusal) no longer disappears when the request view refreshes itself.
+- **Legal documents updated** (version 1.32): Privacy Policy (anonymous usage counts), Terms and Disclaimer (two-step sign-in).
+
 ## Version 4.2.1 — 10 December 2026
 
 - **Today's summary by e-mail:** the Owner or a Manager sets, once, the mail service (Gmail / Google Workspace, Outlook, or the mail app), the **sending e-mail ID**, and the **recipients** (plus an optional copy) under *E-mail settings* in the summary window. *E-mail* then opens the summary ready to send from that ID to those addresses; you press Send. The settings stay on the centre's computers and are recorded in the activity log.

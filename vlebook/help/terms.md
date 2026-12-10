@@ -91,6 +91,8 @@ These Terms & Conditions ("Terms") are an agreement between **{{entity}}** (a pr
 
 **Loyalty points, consent and support (from version 4.2.0).** A loyalty scheme run in VLE360 is the centre's own offer to its customers: the centre decides its rule, honours the points and tells customers the rule; Techmin does not fund or guarantee points. Only the Owner may give consent to keep data permanently in the browser; that consent is the Owner's decision and does not replace the centre's duty to keep backups. Support tickets always include the masked activity log described in the Privacy Policy; by sending a ticket the centre agrees to share it with Techmin for solving that problem. Scan to fill and other reading tools may misread text: the user must check every value against the original document before saving it.
 
+**Two-step sign-in (from version 4.3.0).** Each user is responsible for the phone and the backup codes used for two-step sign-in and must not share them. If the Owner makes it compulsory, every user must set it up. Techmin cannot see or recover a user's two-step secret; a lost phone is handled with a backup code or by the Owner's reset, and an Owner without any backup code follows Techmin's identity check through support.
+
 ## 5. Notices and communications
 
 By using VLE360 you agree that Techmin may show notices inside the software, send push notifications to computers where notifications are allowed, and contact the registered mobile number or email about your licence, renewals, payments, security and important updates. You can turn push notifications off at any time in your browser or in VLE360.

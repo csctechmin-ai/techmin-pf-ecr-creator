@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.2.1",
- "updated": "2026-12-06",
+ "vlebook_version": "4.3.0",
+ "updated": "2026-12-10",
  "languages": [
   "en",
   "hi",
@@ -30,7 +30,8 @@
    "whatsnew-dash",
    "quicksize",
    "day-summary",
-   "security-check"
+   "security-check",
+   "two-step"
   ],
   "daily": [
    "services",
@@ -62,7 +63,8 @@
    "ops-customers",
    "recycle-bin",
    "loyalty",
-   "scan-to-fill"
+   "scan-to-fill",
+   "auto-renewal"
   ],
   "advanced": [
    "billing-edit",
@@ -198,7 +200,7 @@
    "level": "daily",
    "min": 5,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.3.0",
    "src": [
     "js/modules/services.js"
    ],
@@ -253,7 +255,7 @@
    "level": "daily",
    "min": 6,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.3.0",
    "src": [
     "js/modules/reminders.js",
     "js/core/reminders.js"
@@ -548,7 +550,7 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.2.0",
+   "updated": "4.3.0",
    "src": [
     "js/modules/account.js",
     "js/core/licence.js",
@@ -563,10 +565,12 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.2.0",
+   "updated": "4.3.0",
    "src": [
+    "js/core/auditlog.js",
+    "js/core/usage.js",
     "js/modules/settings.js",
-    "js/core/auditlog.js"
+    "js/modules/usage-ui.js"
    ]
   },
   {
@@ -1024,7 +1028,7 @@
    "level": "beginner",
    "min": 5,
    "added": "4.2.0",
-   "updated": "4.2.0",
+   "updated": "4.3.0",
    "src": [
     "js/core/security.js",
     "js/modules/storage-consent.js",
@@ -1060,6 +1064,36 @@
     "js/modules/referral-ui.js"
    ],
    "img": "referral"
+  },
+  {
+   "id": "two-step",
+   "cat": "safety",
+   "nav": "account",
+   "level": "beginner",
+   "min": 5,
+   "added": "4.3.0",
+   "updated": "4.3.0",
+   "src": [
+    "js/core/totp.js",
+    "js/modules/twostep-ui.js",
+    "js/core/auth.js"
+   ],
+   "img": "two-step"
+  },
+  {
+   "id": "auto-renewal",
+   "cat": "money",
+   "nav": "reminders",
+   "level": "daily",
+   "min": 4,
+   "added": "4.3.0",
+   "updated": "4.3.0",
+   "src": [
+    "js/core/autorenew.js",
+    "js/modules/services.js",
+    "js/modules/reminders.js"
+   ],
+   "img": "auto-renewal"
   }
  ],
  "nav_lesson": {
@@ -1144,7 +1178,9 @@
   "loyalty-point",
   "recycle-bin",
   "referral-code",
-  "test-restore"
+  "test-restore",
+  "two-step",
+  "backup-code"
  ],
  "faq": [
   "newlook",
@@ -1183,7 +1219,9 @@
   "recycle",
   "ticketlog",
   "persist",
-  "oldfiles"
+  "oldfiles",
+  "lostphone",
+  "usage"
  ],
  "tours": {
   "tour-screen": [
