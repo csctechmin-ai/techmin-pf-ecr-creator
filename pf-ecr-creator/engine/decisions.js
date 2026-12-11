@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 var R=(typeof require!=='undefined'&&typeof module!=='undefined')?require('./rules.js'):root.TPFRules;
-var STATE={CONFIRMED:'confirmed',OPERATIONAL:'operationally_confirmed',PENDING_LEGAL:'pending_legal',PENDING_PORTAL:'pending_portal',MANUAL:'manual_review'};
+var STATE={CONFIRMED:'confirmed',OPERATIONAL:'operationally_confirmed',PENDING_LEGAL:'pending_legal',PENDING_PORTAL:'pending_portal',MANUAL:'manual_review',WORKING:'working_rate'};
 function canAutomate(s){return s===STATE.CONFIRMED||s===STATE.OPERATIONAL}
 /* September 2026 two-segment working paper. Proration by calendar days is the product's working assumption (pending_portal). */
 function septemberWorking(i){
@@ -17,8 +17,7 @@ function septemberWorking(i){
  });
  if(!segs.length)return null;
  var tot={employeePF:0,eps:0,employerEPF:0};segs.forEach(function(s){tot.employeePF+=s.employeePF;tot.eps+=s.eps;tot.employerEPF+=s.employerEPF});
- var gv=R.govtEps({y:y,m:m,pfWages:i.pfWages,age58:i.age58});
- return {rule:'EPF-TRANS-SEP26',state:STATE.PENDING_PORTAL,segments:segs,total:tot,centralGovtEPS:gv.amount,consolidatedEcr:true,autoExport:false,warning:'ECR-W207 retained: confirm EPFO ECR handling before using these figures'};
+ return {rule:'EPF-TRANS-SEP26',state:STATE.PENDING_PORTAL,segments:segs,total:tot,centralGovtEPS:null,centralGovtEpsNote:'September 2026 treatment (17-30 Sep) is not verified: not calculated, not prorated, not assumed',consolidatedEcr:true,autoExport:false,warning:'ECR-W207 retained: confirm EPFO ECR handling before using these figures'};
 }
 /* Existing member above ceiling: store actual wages and standard wages separately; never deactivate. */
 function aboveCeiling(i){
@@ -49,15 +48,15 @@ function epsEligibility(i){
 }
 /* Separate ledger items. EDLI/admin stay pending: never derived from EPF. */
 function ledger(i){
- var c=R.contribution(i),gv=R.govtEps({y:i.y,m:i.m,pfWages:i.pfWages,epsWages:i.epsWages,age58:i.age58});
+ var c=R.contribution(i),ym=i.y+'-'+String(i.m).padStart(2,'0'),edliOn=true,gv=R.govtEps({y:i.y,m:i.m,pfWages:i.pfWages,epsWages:i.epsWages,age58:i.age58,notEps:i.notEps});
  return {
   employeePF:{value:c.employeePF,rule:'EPF-CEIL-2026',state:STATE.CONFIRMED},
   employerEPF:{value:c.employerEPF,rule:'EPF-CEIL-2026',state:STATE.CONFIRMED},
   employerEPS:{value:c.eps,rule:'EPF-CEIL-2026',state:STATE.CONFIRMED},
-  centralGovtEPS:{value:gv.amount,base:gv.base,ceiling:gv.ceiling,rule:'EPS-GOV-116',state:STATE.OPERATIONAL,note:'G.S.R. 890(E): 1.16% of EPS wages up to 15,000 (max 174). Separate Government ledger; not an employee or employer charge'},
+  centralGovtEPS:{value:gv.amount,base:gv.base,ceiling:gv.ceiling,rule:gv.pending?'EPS-GOV-SEP26':'EPS-GOV-116',state:gv.pending?STATE.PENDING_LEGAL:(gv.applicable?STATE.OPERATIONAL:STATE.CONFIRMED),informationOnly:true,excludedFromEcrTotals:true,note:gv.applicable?'Central Government EPS support: not employer payable; not deducted from the employee; not part of ECR or challan totals; not a separately identifiable member passbook credit. Arithmetic is illustrative.':(gv.reason||'')},
   edliBase:{value:c.edliBase,rule:'EDLI-BASE-2026',state:STATE.OPERATIONAL,note:'Wage base per G.S.R. 526(E) para 5(1); Gazette paragraph text to be read by reviewer'},
-  edliContribution:{value:null,base:c.edliBase,rule:'EDLI-RATE-2026',state:STATE.PENDING_LEGAL,note:'Rate not yet notified/verified; not assumed'},
-  epfAdmin:{value:null,rule:'EPF-ADMIN-2026',state:STATE.PENDING_LEGAL},
+  edliContribution:{value:edliOn?R.pct(c.edliBase,R.param('edli_rate_bp',ym+'-28').value,10000):null,base:c.edliBase,rate:'0.50% working rate',rule:'EDLI-RATE-2026',state:STATE.WORKING,note:'Employer item. Working rate pending confirmation against the notification; not part of the ECR file'},
+  epfAdmin:{value:edliOn?R.pct(c.epfBase,R.param('epf_admin_rate_bp',ym+'-28').value,10000):null,base:c.epfBase,rate:'0.50% working rate',rule:'EPF-ADMIN-2026',state:STATE.WORKING,note:'Employer item. Minimum charge, establishment conditions and rounding to be verified; not part of the ECR file'},
   edliAdmin:{value:null,rule:'EDLI-ADMIN-2026',state:STATE.PENDING_LEGAL}
  };
 }
@@ -78,7 +77,7 @@ function makeOverride(o){
 /* Rule-change impact report: what changes for a set of members in one wage month versus the previous rule set (no Government share, EDLI base undefined). */
 function impactReport(members,y,m){
  var out={ruleSet:R.RULE_SET_VERSION,wageMonth:y+'-'+String(m).padStart(2,'0'),members:members.length,govtEpsTotal:0,govtEpsMax:0,above15kButCappedForGovt:0,employeeEmployerContributionChange:0,edliBaseTotal:0,newlyEligibleEps:0,notExtended:0,pendingItems:['EDLI rate','EDLI administrative charge','EPF administrative charge','ECR-W207 portal validation'],lockedMonthsRecalculated:0};
- members.forEach(function(x){var l=ledger({pfWages:x.pfWages,epsWages:x.epsWages,age58:x.age58,y:y,m:m});out.govtEpsTotal+=l.centralGovtEPS.value;if(l.centralGovtEPS.value>out.govtEpsMax)out.govtEpsMax=l.centralGovtEPS.value;if(x.pfWages>15000)out.above15kButCappedForGovt++;out.edliBaseTotal+=l.edliBase.value;
+ members.forEach(function(x){var l=ledger({pfWages:x.pfWages,epsWages:x.epsWages,age58:x.age58,y:y,m:m});var gvv=l.centralGovtEPS.value||0;out.govtEpsTotal+=gvv;if(gvv>out.govtEpsMax)out.govtEpsMax=gvv;if(x.pfWages>15000)out.above15kButCappedForGovt++;out.edliBaseTotal+=l.edliBase.value;
   if(x.epsFacts){var d=epsEligibility(Object.assign({y:y,m:m},x.epsFacts)).decision;if(d==='eligible_transition')out.newlyEligibleEps++;if(d==='not_extended')out.notExtended++}});
  return out;
 }

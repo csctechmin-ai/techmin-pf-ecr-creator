@@ -116,7 +116,43 @@
    },
    "expect": {
     "employeePF": 2360,
-    "govt": 174
+    "govt": null
+   }
+  },
+  {
+   "id": "T-GOV-4",
+   "rule": "EPS-GOV-SEP26",
+   "given": {
+    "pfWages": 25000,
+    "y": 2026,
+    "m": 9
+   },
+   "expect": {
+    "govt": null
+   }
+  },
+  {
+   "id": "T-EDLI-3",
+   "rule": "EDLI-RATE-2026",
+   "given": {
+    "pfWages": 25000,
+    "y": 2026,
+    "m": 10
+   },
+   "expect": {
+    "edli": 125
+   }
+  },
+  {
+   "id": "T-EDLI-4",
+   "rule": "EPF-ADMIN-2026",
+   "given": {
+    "pfWages": 25000,
+    "y": 2026,
+    "m": 10
+   },
+   "expect": {
+    "epfAdmin": 125
    }
   }
  ]
