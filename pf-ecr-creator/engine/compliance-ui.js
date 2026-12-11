@@ -20,7 +20,7 @@ async function sha(text){try{var b=await crypto.subtle.digest('SHA-256',new Text
 function record(kind,wm,name,text,count){sha(text).then(function(h){var d=D();d.filings.push({kind:kind,wageMonth:wm,file:name,at:new Date().toISOString(),hash:h,rows:count,version:d.filings.filter(function(f){return f.kind===kind&&f.wageMonth===wm}).length+1,status:'Generated (draft)'});changed();renderAll()})}
 var _dl=download;download=function(name,content,type){_dl(name,content,type);if(/^Techmin_ECR_DRAFT_\d{6}\.txt$/.test(String(name))&&typeof content==='string'){var m=String(name).match(/(\d{4})(\d{2})/);record('Monthly ECR',m[1]+'-'+m[2],name,content,content.split(/\r?\n/).filter(Boolean).length)}};
 /* tabs */
-var TABS=[['arr','Arrear ECR'],['exit','Bulk Exit'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar']];
+var TABS=[['arr','Arrear ECR'],['exit','Bulk Exit'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar'],['sub','Subscription']];
 var bar=$('tabs'),main=$('view'),ref=bar.querySelector('[data-tab="data"]');
 TABS.forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.tab=t[0];b.textContent=t[1];bar.insertBefore(b,ref);TABNAMES.push(t[0]);
  var sec=document.createElement('section');sec.className='view';sec.dataset.view=t[0];sec.hidden=true;sec.id='cm-'+t[0];main.appendChild(sec)});
@@ -117,7 +117,30 @@ function renderCal(){var d=D();var now=new Date(),start=(now.getFullYear()-(now.
  $('cm-cal').innerHTML=DISC+'<div class="panel"><h2>Compliance calendar: '+e(key())+'</h2><p class="hint">Shows, for each wage month, whether an ECR has been generated here and whether a payment with evidence is on record. Due date shown is the 15th of the following month; confirm against the current EPFO notification, and note that interest and damages rules are not applied by this tool.</p>'+tbl([['wageMonth','Wage month'],['due','Due date'],['ecr','Monthly ECR'],['payment','Payment'],['overdue','Alert',function(c){return e(c.overdue?'Overdue or incomplete':'')}]],cal)+'</div>'
  +'<div class="panel"><h3>Filing register</h3>'+tbl([['kind','Type'],['wageMonth','Wage month'],['file','File'],['at','Generated at'],['hash','Hash (SHA-256, first 16)'],['rows','Rows'],['version','Version'],['status','Status']],d.filings.slice().reverse())+'</div>';
 }
-function renderAll(){var t=(document.querySelector('#tabs [aria-selected="true"]')||{dataset:{}}).dataset.tab;({arr:renderArr,exit:renderExit,chl:renderChl,rep:renderRep,cal:renderCal})[t]&&({arr:renderArr,exit:renderExit,chl:renderChl,rep:renderRep,cal:renderCal})[t]()}
-try{var raw0=localStorage.getItem('techmin-pf-ecr-creator-v1');if(raw0){var o0=JSON.parse(raw0);if(o0&&o0.cm)CM=clean(o0.cm)}}catch(x){}
 
+/* ---------- Subscription (price, status and payment are decided by the Techmin service; Razorpay handles the payment) ---------- */
+var SUB={state:null,ent:null,err:'',loading:false};
+function G_(){return window.TGATE}
+function rs(n){return 'Rs '+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function loadSub(){var G=G_();if(!G||!G.api||!G.signedIn||!G.signedIn()){SUB.err='Sign in to see your subscription.';return Promise.resolve()}SUB.loading=true;return G.api('sub.status').then(function(r){SUB.state=r.status;SUB.ent=r.entitlement;SUB.err=''}).catch(function(x){SUB.err=(x&&x.message)||'Could not read the subscription.'}).then(function(){SUB.loading=false;renderAll()})}
+function locked(){return !!(SUB.state&&SUB.state.enforced&&!SUB.state.active)}
+function loadCheckout(){return new Promise(function(ok,no){if(window.Razorpay)return ok();var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.async=true;s.onload=ok;s.onerror=function(){no({message:'[SB-PAY-020] The payment window could not be loaded. Check your connection or any blocker and try again.'})};document.head.appendChild(s)})}
+function payNow(){var G=G_(),msg=$('subMsg'),btn=$('subPay');btn.disabled=true;msg.textContent='';var order;
+ G.api('sub.order').then(function(o){order=o;return loadCheckout()}).then(function(){var rz=new window.Razorpay({key:order.key_id,amount:order.amount,currency:order.currency,order_id:order.order_id,name:'Techmin HR Solutions',description:order.description,prefill:{name:order.name,email:order.email,contact:order.contact},theme:{color:'#0B7A8A'},
+  handler:function(r){msg.textContent='Confirming your payment...';G.api('sub.pay_confirm',{order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature}).then(function(c){SUB.state=c.status;msg.textContent='Payment received. A receipt has been e-mailed to you.';note('Subscription','Payment confirmed','');renderAll()}).catch(function(x){msg.textContent=(x.message||'The payment could not be confirmed.')+(x.code?' ['+x.code+']':'')})},
+  modal:{ondismiss:function(){btn.disabled=false}}});rz.on('payment.failed',function(r){msg.textContent=(r.error&&r.error.description)||'The payment failed. You were not charged, or the amount will be returned by your bank.';btn.disabled=false});rz.open()}).catch(function(x){btn.disabled=false;msg.textContent=(x.message||'Payment could not be started.')+(x.code?' ['+x.code+']':'')})}
+function renderSub(){var st=SUB.state,h=DISC+'<div class="panel"><h2>Subscription</h2>';
+ if(!st){h+='<p class="hint">'+e(SUB.err||(SUB.loading?'Loading...':'Checking your subscription...'))+'</p><button class="btn" id="subRef" type="button">Refresh</button></div>';$('cm-sub').innerHTML=h;var b=$('subRef');if(b)b.onclick=loadSub;return}
+ var p=st.price;h+='<p class="hint">PF Compliance Manager modules (Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar): '+rs(p.base)+' + GST '+rs(p.gst)+' + round off '+rs(p.round_off)+' = <b>'+rs(p.total)+' per month</b>. Prepaid, no automatic renewal. Payments are made through Razorpay; Techmin never sees card, UPI or bank details.</p>';
+ if(st.comp)h+='<div class="status good"><b>Complimentary subscription.</b> This account has a permanent subscription at no cost.</div>';
+ else if(st.paid)h+='<div class="status good"><b>Active</b> until '+e(String(st.paid_until).slice(0,10))+'. Renewal opens 7 days before that date.</div>';
+ else h+='<div class="status">'+(st.enforced?'<b>Not active.</b> The modules are locked until you subscribe.':'<b>Introductory period.</b> The modules are free to use for now; a subscription will be required later.')+'</div>';
+ if(!st.comp)h+='<div class="row"><button class="btn pri" id="subPay" type="button">Pay '+rs(p.total).replace('.00','')+' for 1 month</button></div><p id="subMsg" class="small"></p>';
+ h+='<p class="small">Receipts are e-mailed after each payment. Refunds and cancellation follow the Payment, Refund and Cancellation policy under Help and policies. Questions: info@techmincsc.in.</p></div>';
+ $('cm-sub').innerHTML=h;var pb=$('subPay');if(pb)pb.onclick=payNow}
+function lockHtml(){return DISC+'<div class="panel"><h2>Subscription needed</h2><p class="hint">This module needs an active subscription ('+rs(SUB.state.price.total).replace('.00','')+' per month including GST). Your data is safe and remains available in backups.</p><button class="btn pri" type="button" id="goSub">View subscription</button></div>'}
+document.addEventListener('tg-auth',function(){loadSub()});
+setTimeout(loadSub,1500);
+function renderAll(){var t=(document.querySelector('#tabs [aria-selected="true"]')||{dataset:{}}).dataset.tab;var f={arr:renderArr,exit:renderExit,chl:renderChl,rep:renderRep,cal:renderCal,sub:renderSub}[t];if(!f)return;if(t!=='sub'&&locked()){$('cm-'+t).innerHTML=lockHtml();var g=$('goSub');if(g)g.onclick=function(){showTab('sub')};return}f()}
+try{var raw0=localStorage.getItem('techmin-pf-ecr-creator-v1');if(raw0){var o0=JSON.parse(raw0);if(o0&&o0.cm)CM=clean(o0.cm)}}catch(x){}
 })();
