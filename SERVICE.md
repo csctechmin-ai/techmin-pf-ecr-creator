@@ -18,6 +18,8 @@ From version 1.16.0 the data the tool saves in the browser (establishments, wage
 
 After sign-in the tool opens on a Home page (establishments, open month, due dates, next steps, recent activity, plan), with a left menu and a top bar.
 
+Version 1.17.0 adds a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (they would be generic, because payroll status never reaches Techmin, and need the owner's consent before real e-mails go out) and several staff on one firm subscription (see `docs/MULTI-USER-FIRM-PLAN.md`).
+
 ## Support
 Support button in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
 
