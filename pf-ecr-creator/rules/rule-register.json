@@ -1,0 +1,17 @@
+{
+ "register":"Statutory rule register (from Professional Implementation Note, 11 Dec 2026)",
+ "states":{"confirmed":"May calculate automatically","operationally_confirmed":"May automate with traceability","pending_legal":"Do not silently calculate or activate","pending_portal":"Show warning; retain reviewed working paper","manual_review":"Require evidence or authorised override"},
+ "rules":[
+  {"id":"EPF-CEIL-2026","subject":"Wage ceiling Rs 25,000 from 17 Sep 2026","source":"S.O. 5109(E) 17 Sep 2026","state":"confirmed","effective_from":"2026-09-17"},
+  {"id":"EPF-TRANS-SEP26","subject":"September 2026 split","source":"S.O. 5109(E); EPFO ECR specification","state":"pending_portal","note":"Effective date confirmed; two-period working paper produced; ECR-W207 retained until portal tested"},
+  {"id":"EDLI-BASE-2026","subject":"EDLI wage base (Code wages s.2(88), ceiling s.2(89))","source":"G.S.R. 526(E) 29 Jun 2026 para 5(1)","state":"pending_legal","note":"Verify exact base"},
+  {"id":"EDLI-RATE-2026","subject":"EDLI rate","source":"G.S.R. 526(E)","state":"pending_legal","note":"Do not assume historical 0.5%"},
+  {"id":"EPF-ADMIN-2026","subject":"EPF administrative charge","source":"G.S.R. 525(E) paras 28-29","state":"pending_legal"},
+  {"id":"EDLI-ADMIN-2026","subject":"EDLI administrative charge","source":"G.S.R. 526(E)","state":"pending_legal","note":"Do not copy EPF formula"},
+  {"id":"EPF-OVER25K","subject":"Existing member above ceiling","source":"G.S.R. 525(E) paras 18(3), 19","state":"operationally_confirmed","note":"Retain membership; standard and voluntary contributions separate"},
+  {"id":"EPS-GOV-116","subject":"Central Government 1.16% EPS share","source":"G.S.R. 527(E) para 4(2)","state":"pending_legal","note":"Separate ledger; not deducted from employee or employer; ceiling/sum per Central Government"},
+  {"id":"EPS-ENTRY-2026","subject":"New joiner EPS eligibility","source":"G.S.R. 527(E) para 7(1)","state":"manual_review"},
+  {"id":"EPS-CONT-2026","subject":"Existing EPS continuity","source":"G.S.R. 527(E) para 7","state":"operationally_confirmed","note":"No termination solely due to wage increase"}
+ ],
+ "release_gate":"A rule is activated only after legal review, calculation tests and file/portal tests pass; reviewer and approval date required."
+}
