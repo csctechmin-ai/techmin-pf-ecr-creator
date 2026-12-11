@@ -27,7 +27,7 @@ window.TGTOOLS = {
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
   "v": "1.14.0",
-  "date": "11 December 2026",
+  "date": "12 December 2026",
   "head": "Prepare your EPF ECR text file from a payroll Excel sheet",
   "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. Arrear ECR, Bulk Exit, Challans, reports and a calendar are in the PF Compliance Manager modules (Rs 294 a month). Your payroll data stays in your browser.",
   "feats": [
@@ -50,6 +50,22 @@ window.TGTOOLS = {
    [
     "Audit log and backup",
     "See what changed, and back up or restore your work."
+   ],
+   [
+    "Wage ceiling Rs. 25,000 from 17 September 2026",
+    "Effective-dated ceiling with a working paper for the September split. Pending rules are shown, never guessed."
+   ],
+   [
+    "Arrear ECR and Bulk Exit (modules)",
+    "Arrear returns by original wage month, and exit files with reason codes. Rs 294 a month with the other modules."
+   ],
+   [
+    "Challans, reconciliation, reports and calendar (modules)",
+    "Payment register with TRRN and evidence, reconciliation, CSV reports, a filing register and a compliance calendar."
+   ],
+   [
+    "Support tickets",
+    "A Support button sends your ticket with the audit log of your actions (no UAN or wage figures)."
    ]
   ],
   "steps": [
