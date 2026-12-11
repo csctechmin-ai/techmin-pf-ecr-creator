@@ -89,7 +89,7 @@ $('tbBurger').onclick=function(){side.classList.contains('open')?closeDrawer():o
 /* ---------- subscription text ---------- */
 function SUBS(){try{return window.TPFCM&&window.TPFCM.sub()&&window.TPFCM.sub().state||null}catch(x){return null}}
 function dayBefore(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return '';var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]-1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
-function subLine(){var s=SUBS();if(!s)return 'Checking your plan...';if(s.comp)return '<b>Complimentary plan</b>';if(s.paid)return '<b>Active</b> until '+e(dmy(s.paid_until))+(s.est_qty?' ('+s.est_qty+' establishment'+(s.est_qty>1?'s':'')+')':'');if(s.enforced)return '<b>Not active.</b> Subscribe to continue.';return '<b>Free until '+e(dmy(dayBefore(s.enforce_from)))+'</b>, then Rs '+e(String((s.price&&s.price.total)||294).replace('.00',''))+' a month for each establishment, incl. GST'}
+function subLine(){var s=SUBS();if(!s)return 'Checking your plan...';if(s.comp)return '<b>Complimentary plan</b>, all establishments unlocked';var n=(s.ests||[]).length;if(n&&s.paid_count!=null)return '<b>'+s.paid_count+' of '+n+' establishment'+(n===1?'':'s')+' paid</b>'+(s.unpaid_count?', '+s.unpaid_count+' locked':'');if(s.enforced)return '<b>Not active.</b> Subscribe to continue.';return '<b>Free until '+e(dmy(dayBefore(s.enforce_from)))+'</b>, then Rs '+e(String((s.price&&s.price.total)||294).replace('.00',''))+' a month for each establishment, incl. GST'}
 function paintFoot(){var f=$('snFoot');if(f)f.innerHTML='<div class="sn-plan"><small>Your plan</small><div>'+subLine()+'</div></div><div class="sn-ver">Version 1.18.0</div>'}
 
 /* ---------- Home ---------- */

@@ -91,7 +91,8 @@ function handle_(action, b) {
     case 'gstr2b.me': case 'tool.me': toolSet_(b); return g2bMe_(b);
     case 'gstr2b.logout': case 'tool.logout': toolSet_(b); return lock_(function () { return g2bLogout_(b); });
     case 'sub.status': toolSet_(b); return subStatus_(b);
-    case 'sub.quote': toolSet_(b); var qrow = g2bSessionRow_(b.token), qq = subQuote_(b, qrow); return { quote: { mode: qq.mode, qty: qq.qty, add: qq.add, days: qq.days, until: qq.until || '', price: qq.price } };
+    case 'sub.sync': toolSet_(b); return lock_(function () { return subStatus_(b); });
+    case 'sub.quote': toolSet_(b); var qrow = g2bSessionRow_(b.token), qq = subQuote_(b, qrow); return { quote: { qty: qq.qty, ids: qq.ids, lines: qq.lines.map(function (l) { return { id: l.id, name: l.name, until: l.until }; }), price: qq.price } };
     case 'sub.order': toolSet_(b); return lock_(function () { return subOrder_(b); });
     case 'sub.pay_confirm': toolSet_(b); return lock_(function () { return subPayConfirm_(b); });
     case 'tool.ticket': toolSet_(b); return lock_(function () { return ticketCreate_(b); });
@@ -1225,13 +1226,50 @@ function gstActivityRows_() {
    - enforcement is OFF until script property SUB_ENFORCE contains the product (for example PF_ECR_CREATOR); until then the tool stays free and this only reports status
    - payment is prepaid for one month, is not auto-renewed, and is confirmed only after the Razorpay signature, payment status and amount are checked; a payment ID is used once */
 SHEETS.Tool_Subs = ['product', 'email', 'comp', 'comp_note', 'paid_until', 'order_id', 'payment_id', 'updated', 'est_qty', 'order_qty'];
-var SUB_MAXEST = 100;   // most establishments one subscription can cover
-/* the fee is Rs 249 (plus GST) for each establishment for one month; the quantity is a count only, never payroll data */
+/* one row for every establishment of an account: its own paid-until date, so each establishment is paid, unpaid or expired on its own */
+SHEETS.Tool_Est = ['product', 'email', 'est_id', 'name', 'paid_until', 'last_receipt', 'last_paid', 'last_payment_id', 'removed', 'first_seen', 'updated'];
+/* one row for every establishment on every payment, for the console */
+SHEETS.Tool_Est_Pay = ['receipt_no', 'date', 'email', 'est_id', 'est_name', 'period_from', 'period_to', 'base', 'payment_id'];
+var SUB_MAXEST = 100;   // most establishments one account can have
+/* the fee is Rs 249 (plus GST) for each establishment for one month. Only the establishment's id and name are sent to Techmin, never employee or payroll data */
 function priceFromBase_(base, qty) {
   var gst = round2_(base * GST_PERCENT / 100), exact = base + gst, total = Math.round(exact);
   return { base: base, gst_percent: GST_PERCENT, gst: gst, round_off: round2_(total - exact), total: total, currency: 'INR', unit: 'month', per: 'establishment', unit_base: TOOLS[TP].sub, qty: qty, label: TOOLS[TP].label };
 }
 function subQty_(q) { return Math.max(1, Math.min(SUB_MAXEST, Math.floor(Number(q) || 1))); }
+function estClean_(list) {
+  var seen = {}, out = [];
+  (Array.isArray(list) ? list : []).slice(0, SUB_MAXEST).forEach(function (x) {
+    var id = String(x && x.id || '').trim(), name = String(x && x.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!/^[A-Za-z0-9_-]{4,40}$/.test(id) || seen[id]) return;
+    seen[id] = 1; out.push({ id: id, name: name || id });
+  });
+  return out;
+}
+function estRows_(email) {
+  return readAll_('Tool_Est').filter(function (r) { return String(r.product) === TP && String(r.email).toLowerCase() === email; });
+}
+function estUpsert_(email, id, patch) {
+  var sh = sheet_('Tool_Est'), cols = SHEETS.Tool_Est, cur = estRows_(email).filter(function (r) { return String(r.est_id) === id; })[0];
+  patch.updated = new Date().toISOString();
+  if (!cur) { var rec = { product: TP, email: email, est_id: id, first_seen: patch.updated }; Object.keys(patch).forEach(function (k) { rec[k] = patch[k]; }); sh.appendRow(cols.map(function (k) { return rec[k] === undefined ? '' : rec[k]; })); return; }
+  Object.keys(patch).forEach(function (k) { var c = cols.indexOf(k); if (c >= 0) sh.getRange(cur.row, c + 1).setValue(patch[k]); });
+}
+/* the account's list of establishments is kept the same as the tool's; one that is gone is marked removed (its payment history stays) */
+function estSync_(email, list) {
+  var have = estRows_(email), want = estClean_(list), ids = {};
+  want.forEach(function (w) { ids[w.id] = 1; var r = have.filter(function (h) { return String(h.est_id) === w.id; })[0]; if (!r) estUpsert_(email, w.id, { name: w.name }); else if (String(r.name) !== w.name || String(r.removed) === 'YES') estUpsert_(email, w.id, { name: w.name, removed: '' }); });
+  have.forEach(function (h) { if (!ids[String(h.est_id)] && String(h.removed) !== 'YES') estUpsert_(email, String(h.est_id), { removed: 'YES' }); });
+}
+function estList_(email, comp) {
+  var legacy = subFind_(email), lu = legacy && legacy.paid_until ? String(legacy.paid_until) : '';
+  var all = estRows_(email), tracked = all.some(function (r) { return !!r.last_paid; });   // legacy dates apply only to an account that has never paid per establishment
+  return all.filter(function (r) { return String(r.removed) !== 'YES'; }).map(function (r) {
+    var until = comp ? '' : (r.paid_until ? String(r.paid_until) : (lu && !tracked ? lu : ''));   // an account paid before establishments were tracked keeps its old paid-until date for them
+    var paid = comp || (!!until && new Date(until).getTime() > Date.now());
+    return { id: String(r.est_id), name: String(r.name), paid: paid, paid_until: until, comp: !!comp, ever_paid: !!until || !!r.last_paid };
+  });
+}
 function subPrice_(qty) {
   var base = TOOLS[TP].sub;
   if (!base) throw err_('SB-SUB-000', 'This tool has no subscription.');
@@ -1239,18 +1277,6 @@ function subPrice_(qty) {
   return priceFromBase_(base * n, n);
 }
 /* what a payment would be: a full month for every establishment (first payment or renewal), or, while a paid month is running, only the establishments added since, for the days left */
-function subQuote_(b, row) {
-  var st = subState_(row.email), cur = subFind_(row.email), want = subQty_(b && b.est_qty);
-  if (st.comp) throw err_('SB-SUB-002', 'Your account has a complimentary subscription. No payment is needed.');
-  var remain = st.paid ? new Date(st.paid_until).getTime() - Date.now() : 0, have = st.paid ? (Number(cur && cur.est_qty) || 1) : 0;
-  if (st.paid && remain > RENEW_WINDOW_DAYS * 86400000) {
-    if (want <= have) throw err_('SB-SUB-003', 'Your subscription is active until ' + String(st.paid_until).slice(0, 10) + ' for ' + have + ' establishment' + (have > 1 ? 's' : '') + '. Renewal opens ' + RENEW_WINDOW_DAYS + ' days before that date.');
-    var add = want - have, days = Math.min(30, Math.max(1, Math.ceil(remain / 86400000))), base = Math.min(TOOLS[TP].sub * add, Math.ceil(TOOLS[TP].sub * add * days / 30));
-    return { mode: 'topup', qty: want, add: add, days: days, base: base, price: priceFromBase_(base, want), until: String(st.paid_until).slice(0, 10) };
-  }
-  var pr = subPrice_(want);
-  return { mode: 'renew', qty: want, add: 0, days: 30, base: pr.base, price: pr };
-}
 function subFind_(email) {
   var all = readAll_('Tool_Subs');
   for (var i = 0; i < all.length; i++) if (String(all[i].email).toLowerCase() === email && String(all[i].product) === TP) return all[i];
@@ -1275,39 +1301,61 @@ function subIsComp_(email) {
 function subEnforceFrom_() { var v = prop_('SUB_ENFORCE_FROM') || '2026-12-20'; var d = new Date(v + 'T00:00:00+05:30'); return isNaN(d.getTime()) ? new Date('2026-12-20T00:00:00+05:30') : d; }
 function subEnforced_() { var l = prop_('SUB_ENFORCE').toUpperCase().split(/[\s,;]+/); if (l.indexOf('OFF') >= 0) return false; if (l.indexOf(TP) >= 0) return true; return Date.now() >= subEnforceFrom_().getTime(); }
 function subState_(email) {
-  var comp = subIsComp_(email), r = subFind_(email), until = r && r.paid_until ? String(r.paid_until) : '';
-  var paid = !!until && new Date(until).getTime() > Date.now();
-  return { active: comp || paid, comp: comp, paid: paid, paid_until: comp ? '' : until, enforced: subEnforced_(), enforce_from: Utilities.formatDate(subEnforceFrom_(), 'Asia/Kolkata', 'yyyy-MM-dd'), price: subPrice_(1), est_qty: comp ? 0 : (paid ? (Number(r && r.est_qty) || 1) : 0), server_time: new Date().toISOString() };
+  var comp = subIsComp_(email), ests = estList_(email, comp), r = subFind_(email), until = r && r.paid_until ? String(r.paid_until) : '';
+  var latest = ests.reduce(function (m, e) { return e.paid_until && e.paid_until > m ? e.paid_until : m; }, '');
+  if (latest) until = latest;
+  var paidCount = ests.filter(function (e) { return e.paid; }).length, paid = ests.length ? paidCount > 0 : (!!until && new Date(until).getTime() > Date.now());
+  return { active: comp || paid, comp: comp, paid: paid, paid_until: comp ? '' : until, enforced: subEnforced_(), enforce_from: Utilities.formatDate(subEnforceFrom_(), 'Asia/Kolkata', 'yyyy-MM-dd'), price: subPrice_(1), ests: ests, paid_count: comp ? ests.length : paidCount, unpaid_count: comp ? 0 : ests.length - paidCount, server_time: new Date().toISOString() };
 }
 function subEntitlement_(email, st) {
   if (!prop_('SIGN_PRIVATE_KEY')) return null;
-  var payload = JSON.stringify({ v: 1, k: 'sub:' + TOOLS[TP].k, email: email, comp: st.comp, est: st.est_qty, until: st.comp ? 'permanent' : st.paid_until, iat: Date.now() });
+  var payload = JSON.stringify({ v: 2, k: 'sub:' + TOOLS[TP].k, email: email, comp: st.comp, ests: st.ests.filter(function (e) { return e.paid; }).map(function (e) { return { id: e.id, until: st.comp ? 'permanent' : e.paid_until }; }), until: st.comp ? 'permanent' : st.paid_until, iat: Date.now() });
   return { payload: payload, sig: sign_(payload) };
 }
 function subStatus_(b) {
-  var row = g2bSessionRow_(b.token), st = subState_(row.email);
+  var row = g2bSessionRow_(b.token);
+  if (Array.isArray(b.ests)) estSync_(row.email, b.ests);
+  var st = subState_(row.email);
   return { status: st, entitlement: st.active ? subEntitlement_(row.email, st) : null };
 }
+/* which establishments a payment covers, and what it costs: a full month for each, starting now (unpaid or expired) or when the paid month ends (renewal in the last 7 days) */
+function subQuote_(b, row) {
+  var st = subState_(row.email);
+  if (st.comp) throw err_('SB-SUB-002', 'Your account has a complimentary subscription. No payment is needed.');
+  if (Array.isArray(b.ests)) estSync_(row.email, b.ests), st = subState_(row.email);
+  var want = {}, ids = [].concat(b.est_ids || []).map(String);
+  ids.forEach(function (i) { want[i] = 1; });
+  var lines = [], now = Date.now();
+  st.ests.forEach(function (e) {
+    if (!want[e.id]) return;
+    var remain = e.paid ? new Date(e.paid_until).getTime() - now : 0;
+    if (e.paid && remain > RENEW_WINDOW_DAYS * 86400000) throw err_('SB-SUB-003', '"' + e.name + '" is paid until ' + String(e.paid_until).slice(0, 10) + '. Renewal opens ' + RENEW_WINDOW_DAYS + ' days before that date.');
+    var from = e.paid ? new Date(e.paid_until) : new Date(now);
+    lines.push({ id: e.id, name: e.name, from: from.toISOString(), until: addMonths_(from, 1).toISOString() });
+  });
+  if (!lines.length) throw err_('SB-SUB-009', 'Choose at least one establishment to pay for.');
+  return { ids: lines.map(function (l) { return l.id; }), lines: lines, qty: lines.length, price: subPrice_(lines.length) };
+}
 function subOrder_(b) {
-  var row = g2bSessionRow_(b.token), st = subState_(row.email);
+  var row = g2bSessionRow_(b.token);
   var q = subQuote_(b, row), p = q.price, keyId = prop_('RAZORPAY_KEY_ID'), secret = prop_('RAZORPAY_KEY_SECRET');
   if (!keyId || !secret) throw err_('SB-SUB-001', 'Online payment is not set up yet. Please contact Techmin.');
   var receipt = TOOLS[TP].subcode + '-' + Utilities.getUuid().slice(0, 8).toUpperCase();
   var res = UrlFetchApp.fetch('https://api.razorpay.com/v1/orders', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: 'Basic ' + Utilities.base64Encode(keyId + ':' + secret) },
-    payload: JSON.stringify({ amount: p.total * 100, currency: 'INR', receipt: receipt, notes: { product: TP, email: row.email, kind: 'subscription', mode: q.mode, establishments: String(q.qty) } }) });
+    payload: JSON.stringify({ amount: p.total * 100, currency: 'INR', receipt: receipt, notes: { product: TP, email: row.email, kind: 'subscription', establishments: String(q.qty) } }) });
   var data = JSON.parse(res.getContentText() || '{}');
   if (res.getResponseCode() >= 300 || !data.id) { log_(row.email, 'sub_order_fail', String(res.getContentText()).slice(0, 150), b); throw err_('SB-SUB-004', 'The payment could not be started. Please try again in a few minutes.'); }
-  subUpsert_(row.email, { order_id: data.id, order_qty: [q.mode, q.qty, q.add, q.days, q.base].join('|') });
-  log_(row.email, 'sub_order', data.id + ', ' + q.mode + ', ' + q.qty + ' establishment(s), Rs ' + p.total, b);
-  return { order_id: data.id, key_id: keyId, amount: p.total * 100, currency: 'INR', name: row.name, email: row.email, contact: row.mobile, price: p, quote: { mode: q.mode, qty: q.qty, add: q.add, days: q.days }, description: TOOLS[TP].label + (q.mode === 'topup' ? ' - ' + q.add + ' more establishment(s) until ' + q.until : ' subscription, 1 month for ' + q.qty + ' establishment' + (q.qty > 1 ? 's' : '')) };
+  subUpsert_(row.email, { order_id: data.id, order_qty: q.ids.join(',') });
+  log_(row.email, 'sub_order', data.id + ', ' + q.qty + ' establishment(s), Rs ' + p.total, b);
+  return { order_id: data.id, key_id: keyId, amount: p.total * 100, currency: 'INR', name: row.name, email: row.email, contact: row.mobile, price: p, quote: { qty: q.qty, ids: q.ids, names: q.lines.map(function (l) { return l.name; }) }, description: TOOLS[TP].label + ' subscription, 1 month for ' + q.qty + ' establishment' + (q.qty > 1 ? 's' : '') };
 }
 function subPayConfirm_(b) {
   var row = g2bSessionRow_(b.token), email = row.email, cur = subFind_(email);
   var orderId = String(b.order_id || ''), payId = String(b.payment_id || ''), sig = String(b.signature || '');
   if (paymentSeen_(payId)) return { status: subState_(email) };
   if (!cur || !orderId || !payId || !sig || orderId !== String(cur.order_id)) throw err_('SB-SUB-005', 'The payment details do not match. If money was deducted, write to Techmin with the payment ID.');
-  var secret = prop_('RAZORPAY_KEY_SECRET'), oq = String(cur.order_qty || 'renew|1|0|30|' + TOOLS[TP].sub).split('|'), o = { mode: oq[0], qty: subQty_(oq[1]), add: Number(oq[2]) || 0, days: Number(oq[3]) || 30, base: Number(oq[4]) || TOOLS[TP].sub }, p = priceFromBase_(o.base, o.qty);
+  var secret = prop_('RAZORPAY_KEY_SECRET'), ids = String(cur.order_qty || '').split(',').filter(String), p = priceFromBase_(TOOLS[TP].sub * Math.max(1, ids.length), Math.max(1, ids.length));
   if (hex_(Utilities.computeHmacSha256Signature(orderId + '|' + payId, secret)) !== sig) { log_(email, 'sub_sig_fail', payId, b); throw err_('SB-SUB-006', 'The payment could not be verified. If money was deducted, write to Techmin with the payment ID.'); }
   var method = '';
   try {
@@ -1318,7 +1366,8 @@ function subPayConfirm_(b) {
     if (pay.status && pay.status !== 'captured' && pay.status !== 'authorized') throw err_('SB-SUB-008', 'The payment is not complete yet. If money was deducted, it will be confirmed shortly; otherwise try again.');
     method = pay.method || '';
   } catch (x) { if (x.code) throw x; }
-  return { status: subRecordPayment_(row, orderId, payId, method, 'razorpay', o) };
+  if (!ids.length) throw err_('SB-SUB-005', 'The payment details do not match. If money was deducted, write to Techmin with the payment ID.');
+  return { status: subRecordPayment_(row, orderId, payId, method, 'razorpay', ids) };
 }
 function subReceiptNo_() {
   var props = PropertiesService.getScriptProperties(), key = 'RECEIPT_SEQ_' + TOOLS[TP].subcode, n = Number(props.getProperty(key) || '0') + 1;
@@ -1326,29 +1375,49 @@ function subReceiptNo_() {
   var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1, fy = m >= 4 ? y : y - 1;
   return TOOLS[TP].subcode + '/' + fy + '-' + String((fy + 1) % 100).padStart(2, '0') + '/' + String(n).padStart(4, '0');
 }
-function subRecordPayment_(row, orderId, payId, method, via, o) {
-  var email = row.email, cur = subFind_(email), now = new Date();
-  o = o || { mode: 'renew', qty: subQty_(cur && cur.est_qty), add: 0, days: 30, base: TOOLS[TP].sub * subQty_(cur && cur.est_qty) };
-  var p = priceFromBase_(o.base, o.qty), running = cur && cur.paid_until && new Date(cur.paid_until).getTime() > now.getTime();
-  var from = o.mode === 'topup' ? now : (running ? new Date(cur.paid_until) : now), until = o.mode === 'topup' ? new Date(cur.paid_until) : addMonths_(from, 1), no = subReceiptNo_();
-  subUpsert_(email, { paid_until: until.toISOString(), payment_id: payId, order_id: orderId, est_qty: o.qty });
-  sheet_('Payments').appendRow([no, now.toISOString(), email, row.firm || row.name, row.gstin || '', orderId, payId, p.base, p.gst, p.round_off, p.total, method || via, 'PAID', from.toISOString().slice(0, 10), until.toISOString().slice(0, 10)]);
-  log_(email, 'sub_payment', payId + ', Rs ' + p.total + ', until ' + until.toISOString().slice(0, 10), null, via === 'razorpay' ? undefined : 'admin');
+function subRecordPayment_(row, orderId, payId, method, via, ids) {
+  var email = row.email, now = new Date(), st = subState_(email), byId = {};
+  st.ests.forEach(function (e) { byId[e.id] = e; });
+  var lines = [];
+  ids.forEach(function (id) {
+    var e = byId[id]; if (!e) return;
+    var from = e.paid && e.paid_until ? new Date(e.paid_until) : now;
+    lines.push({ id: id, name: e.name, from: from, until: addMonths_(from, 1) });
+  });
+  if (!lines.length) throw err_('SB-SUB-009', 'Choose at least one establishment to pay for.');
+  var n = lines.length, p = priceFromBase_(TOOLS[TP].sub * n, n), no = subReceiptNo_(), last = lines.reduce(function (m, l) { return l.until > m ? l.until : m; }, lines[0].until);
+  lines.forEach(function (l) {
+    estUpsert_(email, l.id, { paid_until: l.until.toISOString(), last_receipt: no, last_paid: now.toISOString(), last_payment_id: payId });
+    sheet_('Tool_Est_Pay').appendRow([no, now.toISOString(), email, l.id, l.name, l.from.toISOString().slice(0, 10), l.until.toISOString().slice(0, 10), TOOLS[TP].sub, payId]);
+  });
+  var cur = subFind_(email), curU = cur && cur.paid_until ? new Date(cur.paid_until) : null;
+  subUpsert_(email, { paid_until: (curU && curU > last ? curU : last).toISOString(), payment_id: payId, order_id: orderId, est_qty: n });
+  sheet_('Payments').appendRow([no, now.toISOString(), email, row.firm || row.name, row.gstin || '', orderId, payId, p.base, p.gst, p.round_off, p.total, method || via, 'PAID', lines[0].from.toISOString().slice(0, 10), last.toISOString().slice(0, 10)]);
+  log_(email, 'sub_payment', payId + ', Rs ' + p.total + ', ' + lines.map(function (l) { return l.name; }).join(' / ').slice(0, 100), null, via === 'razorpay' ? undefined : 'admin');
+  var list = lines.map(function (l) { return '  - ' + l.name + ': ' + dmy_(l.from) + ' to ' + dmy_(l.until) + ', Rs ' + TOOLS[TP].sub.toFixed(2); }).join('\n');
+  var unpaid = subState_(email).ests.filter(function (e) { return !e.paid; });
   var text = 'PAYMENT RECEIPT\n' + Array(61).join('-') + '\nReceipt no.: ' + no + '\nDate: ' + dmy_(now) + '\nReceived from: ' + (row.firm || row.name) + (row.gstin ? ' (GSTIN ' + row.gstin + ')' : '') + '\nE-mail: ' + email +
-    '\nFor: ' + TOOLS[TP].label + (o.mode === 'topup' ? ' - ' + o.add + ' additional establishment(s), ' : ' monthly subscription for ' + o.qty + ' establishment' + (o.qty > 1 ? 's' : '') + ' at Rs ' + p.unit_base + ' each, ') + 'service period ' + dmy_(from) + ' to ' + dmy_(until) + '\n  Subscription fee: Rs ' + p.base.toFixed(2) + '\n  GST @' + p.gst_percent + '%: Rs ' + p.gst.toFixed(2) + '\n  Round off: Rs ' + p.round_off.toFixed(2) + '\n  Total received: Rs ' + p.total.toFixed(2) +
+    '\nFor: ' + TOOLS[TP].label + ', monthly subscription for ' + n + ' establishment' + (n > 1 ? 's' : '') + ' at Rs ' + p.unit_base + ' each:\n' + list + '\n  Subscription fee: Rs ' + p.base.toFixed(2) + '\n  GST @' + p.gst_percent + '%: Rs ' + p.gst.toFixed(2) + '\n  Round off: Rs ' + p.round_off.toFixed(2) + '\n  Total received: Rs ' + p.total.toFixed(2) +
     '\nPayment ID: ' + payId + '\nReceived by: ' + (prop_('SELLER_NAME') || 'Techmin HR Solutions (a brand of Techmin Wealth Partners)') + ' (GSTIN ' + (prop_('SELLER_GSTIN') || '32AEQPV4581H1ZZ') + ')\n' +
+    (unpaid.length ? 'Establishments still unpaid (locked until paid): ' + unpaid.map(function (e) { return e.name; }).join(', ') + '\n' : '') +
     'This receipt is generated by the software; a GST tax invoice follows in a separate e-mail. The subscription is prepaid, does not renew automatically and is covered by the Terms and the Refund policy.\n';
   var html = '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(text) + '</pre>';
   mail_(email, 'Payment receipt ' + no, text, html);
-  try { var inv = subInvoiceText_(no, row, p, payId, now, from, until, o); mail_(email, 'Tax invoice ' + no, inv, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(inv) + '</pre>'); } catch (ie) { log_(email, 'invoice_error', String(ie && ie.message || ie).slice(0, 120), null, 'system'); }
-  mail_(ownerEmail_(), TOOLS[TP].label + ' subscription received: ' + (row.firm || row.name) + ' (Rs ' + p.total + ')', text, html);
+  try { var inv = subInvoiceText_(no, row, p, payId, now, lines); mail_(email, 'Tax invoice ' + no, inv, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(inv) + '</pre>'); } catch (ie) { log_(email, 'invoice_error', String(ie && ie.message || ie).slice(0, 120), null, 'system'); }
+  mail_(ownerEmail_(), TOOLS[TP].label + ' subscription received: ' + (row.firm || row.name) + ' (Rs ' + p.total + ', ' + lines.map(function (l) { return l.name; }).join(', ') + ')', text, html);
   return subState_(email);
 }
 function subAdminList_(b) {
-  var subs = readAll_('Tool_Subs').filter(function (r) { return String(r.product) === TP; }).map(function (r) { return { email: r.email, comp: String(r.comp) === 'YES', comp_note: r.comp_note, paid_until: r.paid_until, est_qty: r.est_qty, updated: r.updated }; });
+  var estAll = readAll_('Tool_Est').filter(function (r) { return String(r.product) === TP; }), now = Date.now();
+  var subs = readAll_('Tool_Subs').filter(function (r) { return String(r.product) === TP; }).map(function (r) {
+    var em = String(r.email).toLowerCase(), comp = String(r.comp) === 'YES';
+    var ests = estAll.filter(function (e) { return String(e.email).toLowerCase() === em; }).map(function (e) { var u = e.paid_until ? String(e.paid_until) : ''; return { id: e.est_id, name: e.name, removed: String(e.removed) === 'YES', status: comp ? 'COMPLIMENTARY' : (!u ? 'UNPAID' : (new Date(u).getTime() > now ? 'PAID' : 'EXPIRED')), paid_until: u, last_receipt: e.last_receipt, last_paid: e.last_paid }; });
+    return { email: r.email, comp: comp, comp_note: r.comp_note, paid_until: r.paid_until, establishments: ests, updated: r.updated };
+  });
   var pays = readAll_('Payments').filter(function (r) { return String(r.receipt_no).indexOf(TOOLS[TP].subcode + '/') === 0; }).slice(-300).reverse();
-  var active = subs.filter(function (r) { return r.comp || (r.paid_until && new Date(r.paid_until).getTime() > Date.now()); }).length;
-  return { price: subPrice_(), enforced: subEnforced_(), owner_comp: ownerEmail_(), subscriptions: subs, payments: pays, summary: { subscribers: subs.length, active: active }, dashboard: subDashboard_() };
+  var estPays = readAll_('Tool_Est_Pay').slice(-600).reverse();
+  var active = subs.filter(function (r) { return r.comp || r.establishments.some(function (e) { return e.status === 'PAID'; }) || (r.paid_until && new Date(r.paid_until).getTime() > now); }).length;
+  return { price: subPrice_(), enforced: subEnforced_(), owner_comp: ownerEmail_(), subscriptions: subs, payments: pays, establishment_payments: estPays, summary: { subscribers: subs.length, active: active }, dashboard: subDashboard_() };
 }
 function subAdminComp_(b) {
   var email = cleanEmail_(b.email), on = b.comp === true || b.comp === 'YES';
@@ -1361,42 +1430,50 @@ function subAdminAddMonth_(b) {
   var email = cleanEmail_(b.email), row = g2bFind_(email), ref = String(b.reference || '').trim().slice(0, 60);
   if (!row) throw err_('SB-SUB-011', 'No such account for this tool.');
   if (!ref) throw err_('SB-SUB-012', 'Enter the payment reference (UTR / receipt).');
-  return { status: subRecordPayment_(row, subFind_(email) ? subFind_(email).order_id || 'MANUAL' : 'MANUAL', 'MANUAL-' + ref, 'manual', 'manual') };
+  var ids = [].concat(b.est_ids || []).map(String).filter(String);
+  if (!ids.length) ids = subState_(email).ests.filter(function (e) { return !e.paid; }).map(function (e) { return e.id; });
+  var cur = subFind_(email);
+  return { status: subRecordPayment_(row, cur ? cur.order_id || 'MANUAL' : 'MANUAL', 'MANUAL-' + ref, 'manual', 'manual', ids) };
 }
 
 /* ---------------------------------------------------------------- GST tax invoice e-mail and renewal reminders (PF ECR File Creator subscription) */
-function subInvoiceText_(no, row, p, payId, now, from, until, o) {
-  o = o || { mode: 'renew', qty: 1, add: 0 };
+function subInvoiceText_(no, row, p, payId, now, lines) {
   var sellerName = prop_('SELLER_NAME') || 'Techmin HR Solutions (a brand of Techmin Wealth Partners)', sellerAddr = prop_('SELLER_ADDRESS') || '1/676D AK Building, Marampally, Aluva, Kerala 683105', sellerGstin = prop_('SELLER_GSTIN') || '32AEQPV4581H1ZZ';
   var g = String(row.gstin || '').toUpperCase(), intra = !g || g.slice(0, 2) === '32', half = round2_(p.gst / 2);
   var tax = intra ? '  CGST @' + (p.gst_percent / 2) + '%: Rs ' + half.toFixed(2) + '\n  SGST @' + (p.gst_percent / 2) + '%: Rs ' + round2_(p.gst - half).toFixed(2) : '  IGST @' + p.gst_percent + '%: Rs ' + p.gst.toFixed(2);
+  var items = lines.map(function (l, i) { return '  ' + (i + 1) + '. ' + l.name + ' - ' + TOOLS[TP].label + ' subscription, service period ' + dmy_(l.from) + ' to ' + dmy_(l.until) + ': Rs ' + TOOLS[TP].sub.toFixed(2); }).join('\n');
   return 'TAX INVOICE\n' + Array(61).join('-') + '\nInvoice no.: ' + no + '\nDate: ' + dmy_(now) + '\nSeller: ' + sellerName + ', ' + sellerAddr + ' (GSTIN ' + sellerGstin + ')\nBuyer: ' + (row.firm || row.name) + (row.address ? ', ' + row.address : '') + (g ? ' (GSTIN ' + g + ')' : ' (unregistered)') +
-    '\nPlace of supply: ' + (intra ? 'Kerala (32)' : g.slice(0, 2)) + '\nDescription: ' + TOOLS[TP].label + (o.mode === 'topup' ? ' - ' + o.add + ' additional establishment(s) at Rs ' + p.unit_base + ' a month each, pro rata,' : ' subscription for ' + o.qty + ' establishment' + (o.qty > 1 ? 's' : '') + ' at Rs ' + p.unit_base + ' a month each,') + ' service period ' + dmy_(from) + ' to ' + dmy_(until) + '\nSAC: 997331\n  Taxable value: Rs ' + p.base.toFixed(2) + '\n' + tax + '\n  Round off: Rs ' + p.round_off.toFixed(2) + '\n  Invoice total: Rs ' + p.total.toFixed(2) +
+    '\nPlace of supply: ' + (intra ? 'Kerala (32)' : g.slice(0, 2)) + '\nDescription (one line for each establishment, Rs ' + p.unit_base + ' a month each):\n' + items + '\nSAC: 997331\n  Taxable value: Rs ' + p.base.toFixed(2) + '\n' + tax + '\n  Round off: Rs ' + p.round_off.toFixed(2) + '\n  Invoice total: Rs ' + p.total.toFixed(2) +
     '\nPayment ID: ' + payId + '\nReverse charge: No\nThis is a computer-generated invoice. The subscription is prepaid for the period shown and does not renew automatically. Terms and the Refund policy apply.\n';
 }
 function subReminders_() {
   var prev = TP; TP = 'PF_ECR_CREATOR';
   try {
-    var props = PropertiesService.getScriptProperties(), now = Date.now();
-    readAll_('Tool_Subs').forEach(function (r) {
-      if (String(r.product) !== TP || String(r.comp) === 'YES' || !r.paid_until) return;
-      var left = (new Date(r.paid_until).getTime() - now) / 86400000;
-      if (left > 7) return;
-      var key = 'SUBREM_' + String(r.email).toLowerCase(), d = String(r.paid_until).slice(0, 10), stage = left > 0 ? 'soon' : 'ended';
+    var props = PropertiesService.getScriptProperties(), now = Date.now(), by = {};
+    readAll_('Tool_Est').forEach(function (r) {
+      if (String(r.product) !== TP || String(r.removed) === 'YES' || !r.paid_until) return;
+      var em = String(r.email).toLowerCase(); if (subIsComp_(em)) return;
+      var left = (new Date(r.paid_until).getTime() - now) / 86400000; if (left > 7) return;
+      var d = String(r.paid_until).slice(0, 10), stage = left > 0 ? 'soon' : 'ended', key = 'SUBREM_' + em + '_' + r.est_id;
       if (props.getProperty(key) === d + ':' + stage) return;
-      var p = subPrice_(), row = g2bFind_(r.email) || {};
-      mail_(r.email, left > 0 ? 'Your ' + TOOLS[TP].label + ' subscription ends on ' + d : 'Your ' + TOOLS[TP].label + ' subscription has ended',
-        'Hello ' + (row.name || '') + ',\n\n' + (left > 0 ? 'Your subscription ends on ' + d + '.' : 'Your subscription ended on ' + d + ' and the tool is locked until you renew.') + ' To continue, sign in at https://tools.complypro.co.in/pf-ecr-creator/ and renew. The fee is Rs ' + p.base + ' + GST for each establishment for one month (Rs ' + p.total + ' including GST for one establishment; the total is shown before you pay). Payment is through Razorpay; it does not renew automatically. Your data stays in your browser.\n\nTechmin HR Solutions\n');
-      props.setProperty(key, d + ':' + stage);
-      log_(r.email, 'sub_reminder', d + ' ' + stage, null, 'system');
+      (by[em] = by[em] || []).push({ key: key, tag: d + ':' + stage, text: r.name + ' (' + (left > 0 ? 'ends on ' : 'ended on ') + d + ')' });
+    });
+    Object.keys(by).forEach(function (em) {
+      var p = subPrice_(), row = g2bFind_(em) || {};
+      mail_(em, 'Your ' + TOOLS[TP].label + ' subscription needs renewal',
+        'Hello ' + (row.name || '') + ',\n\nThese establishments need a renewal; an establishment that is not renewed is locked:\n' + by[em].map(function (x) { return '  - ' + x.text; }).join('\n') + '\n\nSign in at https://tools.complypro.co.in/pf-ecr-creator/ and renew them on the Subscription tab. The fee is Rs ' + p.base + ' + GST for each establishment for one month (Rs ' + p.total + ' including GST each). Payment is through Razorpay; it does not renew automatically. Your data stays in your browser.\n\nTechmin HR Solutions\n');
+      by[em].forEach(function (x) { props.setProperty(x.key, x.tag); });
+      log_(em, 'sub_reminder', by[em].length + ' establishment(s)', null, 'system');
     });
   } finally { TP = prev; }
 }
 function subDashboard_() {
-  var subs = readAll_('Tool_Subs').filter(function (r) { return String(r.product) === TP; }), now = Date.now(), c = { complimentary: 0, paid_active: 0, expiring_7d: 0, expired: 0 };
-  subs.forEach(function (r) {
-    if (String(r.comp) === 'YES') { c.complimentary++; return; }
-    if (!r.paid_until) return;
+  var subs = readAll_('Tool_Subs').filter(function (r) { return String(r.product) === TP; }), now = Date.now(), c = { complimentary: 0, paid_active: 0, expiring_7d: 0, expired: 0, unpaid: 0, establishments: 0 };
+  var comp = {}; subs.forEach(function (r) { if (String(r.comp) === 'YES') { c.complimentary++; comp[String(r.email).toLowerCase()] = 1; } });
+  readAll_('Tool_Est').forEach(function (r) {
+    if (String(r.product) !== TP || String(r.removed) === 'YES' || comp[String(r.email).toLowerCase()]) return;
+    c.establishments++;
+    if (!r.paid_until) { c.unpaid++; return; }
     var t = new Date(r.paid_until).getTime();
     if (t > now) { c.paid_active++; if (t - now <= 7 * 86400000) c.expiring_7d++; } else c.expired++;
   });
