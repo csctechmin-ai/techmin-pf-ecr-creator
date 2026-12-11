@@ -26,7 +26,7 @@ window.TGTOOLS = {
  },
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
-  "v": "1.9.0",
+  "v": "1.13.0",
   "date": "11 December 2026",
   "head": "Prepare your EPF ECR text file from a payroll Excel sheet",
   "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. Your payroll data stays in your browser.",
