@@ -3,7 +3,7 @@
 > Free, browser-based compliance tools for India from Techmin Wealth Partners and Techmin HR Solutions. Nine free tools (GSTR-2B Reconciliation, GSTR-7 Return Preparer, TECHMIN Bank Reconciliation, PF ECR, ESIC, Statutory Payroll Planner, Payroll Manager, Government Employees Income Tax Calculator, Financial Statements Studio) need a one-time free registration with an e-mailed sign-in code, no payment; the other tools open without sign-up. Data stays in the user's browser. The EPFO Member Registration File Generator is free to prepare and check, with a prepaid monthly subscription (Rs 176) for the TXT download. Working aids, not legal or tax advice.
 
 ## Tools
-- [PF ECR File Creator](https://tools.complypro.co.in/pf-ecr-creator/) (v1.7.0): Excel payroll to EPFO ECR text file, Establishments menu, wage months per establishment that can be locked, history, auto-save and backup
+- [PF ECR File Creator](https://tools.complypro.co.in/pf-ecr-creator/) (v1.8.0): Excel payroll to EPFO ECR text file, Establishments menu, wage months per establishment that can be locked, history, auto-save and backup
 - [ESIC Monthly Contribution Creator](https://tools.complypro.co.in/esic-mc-creator/) (v2.3.0): ESIC contribution file and report
 - [Statutory Payroll Planner](https://tools.complypro.co.in/payroll-planner/) (v1.4.0): salary structure comparison with EPF, ESI, gratuity, bonus, PT
 - [Income Tax Calculator for Government Employees](https://tools.complypro.co.in/govt-tax-calculator/) (v1.4.0): old vs new regime, Form 16 Part B, Form 12BB
