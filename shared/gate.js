@@ -138,7 +138,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) no("email", "Enter a valid e-mail address.");
       if (!el.accept.checked) no("accept", "Please tick the box to accept the Terms of use and Privacy policy.");
       if (bad) return;
-      busy(go, true); call("tool.register", Object.assign({ accept: true }, v)).then(function (r) { view(box, "code", { email: v.email, masked: r.email_masked, purpose: "register", minutes: r.code_minutes }); }, function (x) { busy(go, false); setErr(x.field ? "r_" + x.field : "r_accept", x.message); if (!x.field && !/^GR-ACC-(004|011|012)$/.test(x.code || "")) fail(x); });
+      busy(go, true); call("tool.register", Object.assign({ accept: true }, v)).then(function (r) { view(box, "code", { email: v.email, masked: r.email_masked, purpose: "register", minutes: r.code_minutes }); }, function (x) { busy(go, false); if (x.code === "GR-ACC-004") { view(box, "login", { email: v.email }); toast("This e-mail is already registered. Press Send me a code to sign in.", "ok"); return; } setErr(x.field ? "r_" + x.field : "r_accept", x.message); if (!x.field && !/^GR-ACC-(004|011|012)$/.test(x.code || "")) fail(x); });
     }, "primary");
     box.appendChild(tabs(box, "register"));
     box.appendChild(h("p", { class: "tg-small", text: T.paid ? "Registration is free and takes a minute. We e-mail a 6-digit code to confirm your address. Each report costs Rs " + T.paid.total + " (Rs " + T.paid.price + " + 18% GST, rounded), paid when you download that report." : "Registration is free and takes a minute. We e-mail a 6-digit code to confirm your address." }));
