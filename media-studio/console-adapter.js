@@ -35,7 +35,20 @@
 
   /* ---- service calls (same wire format as shared/gate.js) ---- */
   class ServiceError extends Error { constructor(code, message, field) { super(message); this.code = code; this.field = field; } }
+  /* Apps Script now and then fails a request (often the first after a quiet spell); the browser reports it as a
+     network error. Like shared/gate.js, retry once after 2.5 s, but only where a retry cannot do harm:
+     tool.location is de-duplicated by event_id; a repeated tool.login_start is answered "code sent a moment ago". */
+  const RETRY_SAFE = { "tool.login_start": 1, "tool.me": 1, "tool.logout": 1, "tool.location": 1 };
   async function call(action, body) {
+    try { return await call1(action, body); }
+    catch (e) {
+      if (e.code !== "NET" || !RETRY_SAFE[action]) throw e;
+      await new Promise(r => setTimeout(r, 2500));
+      try { return await call1(action, body); }
+      catch (e2) { if (action === "tool.login_start" && e2.code === "GR-ACC-005") return { resent: false }; throw e2; }
+    }
+  }
+  async function call1(action, body) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), cfg.requestTimeoutMs);
     let text;
     try {
