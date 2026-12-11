@@ -13,11 +13,12 @@ function septemberWorking(i){
   if(!(y===2026&&m===9)){return}
   var days=s.to-s.from+1,wages=R.roundHalfUp(i.pfWages*days,dim),base=Math.min(wages,Math.round(s.ceil*days/dim));
   var emp=R.pct(base,12,100),eps=i.age58?0:R.pct(base,833,10000);
-  segs.push({from:y+'-09-'+String(s.from).padStart(2,'0'),to:y+'-09-'+String(s.to).padStart(2,'0'),days:days,wages:wages,ceiling:s.ceil,base:base,employeePF:emp,eps:eps,employerEPF:emp-eps});
+  segs.push({edliBase:base,from:y+'-09-'+String(s.from).padStart(2,'0'),to:y+'-09-'+String(s.to).padStart(2,'0'),days:days,wages:wages,ceiling:s.ceil,base:base,employeePF:emp,eps:eps,employerEPF:emp-eps});
  });
  if(!segs.length)return null;
  var tot={employeePF:0,eps:0,employerEPF:0};segs.forEach(function(s){tot.employeePF+=s.employeePF;tot.eps+=s.eps;tot.employerEPF+=s.employerEPF});
- return {rule:'EPF-TRANS-SEP26',state:STATE.PENDING_PORTAL,segments:segs,total:tot,autoExport:false,warning:'ECR-W207 retained: confirm EPFO ECR handling before using these figures'};
+ var gv=R.govtEps({y:y,m:m,pfWages:i.pfWages,age58:i.age58});
+ return {rule:'EPF-TRANS-SEP26',state:STATE.PENDING_PORTAL,segments:segs,total:tot,centralGovtEPS:gv.amount,consolidatedEcr:true,autoExport:false,warning:'ECR-W207 retained: confirm EPFO ECR handling before using these figures'};
 }
 /* Existing member above ceiling: store actual wages and standard wages separately; never deactivate. */
 function aboveCeiling(i){
@@ -27,23 +28,35 @@ function aboveCeiling(i){
   epsFollowsEpf:false,state:actual>c?STATE.MANUAL:STATE.CONFIRMED,
   note:actual>c?'Higher-wage treatment needs membership history and option/approval evidence':null};
 }
-/* EPS eligibility decision per Note section 6. */
+/* EPS eligibility. G.S.R. 847(E) (effective 17 Sep 2026) para 7(1)(iii); existing EPS members continue (EPS-CONT-2026).
+   Facts: existingEpsMember, existingEpfNotEps + wagesOnNotificationDate, newJoiner + wagesAtEntry, excludedEmployee, priorEpsMembership (true/false/undefined), age58. */
 function epsEligibility(i){
  var c=R.ceilingForMonth(i.y,i.m).ceiling;
  if(i.existingEpsMember)return {rule:'EPS-CONT-2026',decision:'continue',state:STATE.OPERATIONAL,reason:'Existing EPS member; not terminated solely because wages exceed ceiling'};
- if(i.existingEpfNotEps)return {rule:'EPS-ENTRY-2026',decision:'review',state:STATE.MANUAL,reason:'Transition review required under EPFO instructions'};
- if(i.newJoiner){return i.wagesAtEntry<=c?{rule:'EPS-ENTRY-2026',decision:'assess',state:STATE.MANUAL,reason:'Wages at entry within ceiling; assess para 7(1)(i) and other conditions'}:{rule:'EPS-ENTRY-2026',decision:'do_not_enrol',state:STATE.MANUAL,reason:'Wages above ceiling at entry; do not auto-enrol; flag any other route for review'};}
+ if(i.existingEpfNotEps){
+  var w=i.wagesOnNotificationDate;
+  if(w==null)return {rule:'EPS-ENTRY-2026',decision:'review',state:STATE.MANUAL,reason:'Wages on the notification date (17 Sep 2026) are needed for the para 7(1)(iii) transition'};
+  if(w<=25000)return {rule:'EPS-ENTRY-2026',decision:'eligible_transition',state:STATE.OPERATIONAL,reason:'Existing EPF member not in EPS; wages on 17 Sep 2026 at or below the revised ceiling (G.S.R. 847(E) para 7(1)(iii))'};
+  return {rule:'EPS-ENTRY-2026',decision:'not_extended',state:STATE.MANUAL,reason:'Wages on 17 Sep 2026 exceeded 25,000: the transition provision is not extended automatically; evidence or authorised override needed'};
+ }
+ if(i.newJoiner){
+  if(i.excludedEmployee)return {rule:'EPS-ENTRY-2026',decision:'do_not_enrol',state:STATE.MANUAL,reason:'Excluded-employee provision applies; do not enrol'};
+  if(i.priorEpsMembership===undefined||i.priorEpsMembership===null)return {rule:'EPS-ENTRY-2026',decision:'review',state:STATE.MANUAL,reason:'Prior EPS/EPF membership check (UAN history) not done'};
+  if(i.priorEpsMembership)return {rule:'EPS-ENTRY-2026',decision:'review',state:STATE.MANUAL,reason:'Prior EPS membership found: continuity or exit history must be checked before enrolment'};
+  return i.wagesAtEntry<=c?{rule:'EPS-ENTRY-2026',decision:'assess',state:STATE.MANUAL,reason:'Wages at entry within ceiling; no exclusion, no prior membership; assess para 7(1) and other conditions'}:{rule:'EPS-ENTRY-2026',decision:'do_not_enrol',state:STATE.MANUAL,reason:'Wages above ceiling at entry; do not auto-enrol; flag any other route for review'};
+ }
  return {rule:'EPS-ENTRY-2026',decision:'review',state:STATE.MANUAL,reason:'Membership facts missing'};
 }
 /* Separate ledger items. EDLI/admin stay pending: never derived from EPF. */
 function ledger(i){
- var c=R.contribution(i);
+ var c=R.contribution(i),gv=R.govtEps({y:i.y,m:i.m,pfWages:i.pfWages,epsWages:i.epsWages,age58:i.age58});
  return {
   employeePF:{value:c.employeePF,rule:'EPF-CEIL-2026',state:STATE.CONFIRMED},
   employerEPF:{value:c.employerEPF,rule:'EPF-CEIL-2026',state:STATE.CONFIRMED},
   employerEPS:{value:c.eps,rule:'EPF-CEIL-2026',state:STATE.CONFIRMED},
-  centralGovtEPS:{value:null,illustrative:i.age58?0:R.pct(c.epsBase||Math.min(i.pfWages,c.ceiling),116,10000),rule:'EPS-GOV-116',state:STATE.PENDING_LEGAL,note:'Separate Government ledger; not an employee or employer charge'},
-  edliContribution:{value:null,base:c.edliBase,rule:'EDLI-RATE-2026',state:STATE.PENDING_LEGAL},
+  centralGovtEPS:{value:gv.amount,base:gv.base,ceiling:gv.ceiling,rule:'EPS-GOV-116',state:STATE.OPERATIONAL,note:'G.S.R. 890(E): 1.16% of EPS wages up to 15,000 (max 174). Separate Government ledger; not an employee or employer charge'},
+  edliBase:{value:c.edliBase,rule:'EDLI-BASE-2026',state:STATE.OPERATIONAL,note:'Wage base per G.S.R. 526(E) para 5(1); Gazette paragraph text to be read by reviewer'},
+  edliContribution:{value:null,base:c.edliBase,rule:'EDLI-RATE-2026',state:STATE.PENDING_LEGAL,note:'Rate not yet notified/verified; not assumed'},
   epfAdmin:{value:null,rule:'EPF-ADMIN-2026',state:STATE.PENDING_LEGAL},
   edliAdmin:{value:null,rule:'EDLI-ADMIN-2026',state:STATE.PENDING_LEGAL}
  };
@@ -62,6 +75,13 @@ function makeOverride(o){
  ['user','establishment','wageMonth','employee','field','oldValue','newValue','reason'].forEach(function(k){if(o[k]===undefined||o[k]===''||o[k]===null)throw new Error('Override requires '+k)});
  return {user:o.user,at:o.at||new Date().toISOString(),establishment:o.establishment,wageMonth:o.wageMonth,employee:o.employee,field:o.field,oldValue:o.oldValue,newValue:o.newValue,reason:o.reason,evidence:o.evidence||'',scope:'this record only'};
 }
-var api={STATE:STATE,canAutomate:canAutomate,septemberWorking:septemberWorking,aboveCeiling:aboveCeiling,epsEligibility:epsEligibility,ledger:ledger,workingPaper:workingPaper,makeOverride:makeOverride};
+/* Rule-change impact report: what changes for a set of members in one wage month versus the previous rule set (no Government share, EDLI base undefined). */
+function impactReport(members,y,m){
+ var out={ruleSet:R.RULE_SET_VERSION,wageMonth:y+'-'+String(m).padStart(2,'0'),members:members.length,govtEpsTotal:0,govtEpsMax:0,above15kButCappedForGovt:0,employeeEmployerContributionChange:0,edliBaseTotal:0,newlyEligibleEps:0,notExtended:0,pendingItems:['EDLI rate','EDLI administrative charge','EPF administrative charge','ECR-W207 portal validation'],lockedMonthsRecalculated:0};
+ members.forEach(function(x){var l=ledger({pfWages:x.pfWages,epsWages:x.epsWages,age58:x.age58,y:y,m:m});out.govtEpsTotal+=l.centralGovtEPS.value;if(l.centralGovtEPS.value>out.govtEpsMax)out.govtEpsMax=l.centralGovtEPS.value;if(x.pfWages>15000)out.above15kButCappedForGovt++;out.edliBaseTotal+=l.edliBase.value;
+  if(x.epsFacts){var d=epsEligibility(Object.assign({y:y,m:m},x.epsFacts)).decision;if(d==='eligible_transition')out.newlyEligibleEps++;if(d==='not_extended')out.notExtended++}});
+ return out;
+}
+var api={impactReport:impactReport,STATE:STATE,canAutomate:canAutomate,septemberWorking:septemberWorking,aboveCeiling:aboveCeiling,epsEligibility:epsEligibility,ledger:ledger,workingPaper:workingPaper,makeOverride:makeOverride};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TPFDecisions=api;
 })(typeof window!=='undefined'?window:globalThis);

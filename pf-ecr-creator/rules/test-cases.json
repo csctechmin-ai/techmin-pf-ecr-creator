@@ -1,0 +1,123 @@
+{
+ "test_cases": [
+  {
+   "id": "T-GOV-1",
+   "rule": "EPS-GOV-116",
+   "given": {
+    "pfWages": 25000,
+    "y": 2026,
+    "m": 10
+   },
+   "expect": {
+    "govt": 174
+   }
+  },
+  {
+   "id": "T-GOV-2",
+   "rule": "EPS-GOV-116",
+   "given": {
+    "pfWages": 12000,
+    "y": 2026,
+    "m": 10
+   },
+   "expect": {
+    "govt": 139
+   }
+  },
+  {
+   "id": "T-GOV-3",
+   "rule": "EPS-GOV-116",
+   "given": {
+    "pfWages": 25000,
+    "y": 2026,
+    "m": 10,
+    "age58": true
+   },
+   "expect": {
+    "govt": 0
+   }
+  },
+  {
+   "id": "T-EDLI-1",
+   "rule": "EDLI-BASE-2026",
+   "given": {
+    "pfWages": 40000,
+    "y": 2026,
+    "m": 10
+   },
+   "expect": {
+    "edliBase": 25000
+   }
+  },
+  {
+   "id": "T-EDLI-2",
+   "rule": "EDLI-BASE-2026",
+   "given": {
+    "pfWages": 40000,
+    "y": 2026,
+    "m": 8
+   },
+   "expect": {
+    "edliBase": 15000
+   }
+  },
+  {
+   "id": "T-ELG-1",
+   "rule": "EPS-ENTRY-2026",
+   "given": {
+    "existingEpfNotEps": true,
+    "wagesOnNotificationDate": 22000
+   },
+   "expect": {
+    "decision": "eligible_transition"
+   }
+  },
+  {
+   "id": "T-ELG-2",
+   "rule": "EPS-ENTRY-2026",
+   "given": {
+    "existingEpfNotEps": true,
+    "wagesOnNotificationDate": 30000
+   },
+   "expect": {
+    "decision": "not_extended"
+   }
+  },
+  {
+   "id": "T-ELG-3",
+   "rule": "EPS-ENTRY-2026",
+   "given": {
+    "newJoiner": true,
+    "wagesAtEntry": 20000,
+    "excludedEmployee": true
+   },
+   "expect": {
+    "decision": "do_not_enrol"
+   }
+  },
+  {
+   "id": "T-ELG-4",
+   "rule": "EPS-ENTRY-2026",
+   "given": {
+    "newJoiner": true,
+    "wagesAtEntry": 20000
+   },
+   "expect": {
+    "decision": "review"
+   }
+  },
+  {
+   "id": "T-SEP-1",
+   "rule": "EPF-TRANS-SEP26",
+   "given": {
+    "pfWages": 25000,
+    "y": 2026,
+    "m": 9
+   },
+   "expect": {
+    "employeePF": 2360,
+    "govt": 174
+   }
+  }
+ ]
+}

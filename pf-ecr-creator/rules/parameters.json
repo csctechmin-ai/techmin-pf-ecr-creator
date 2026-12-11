@@ -1,9 +1,84 @@
 {
- "parameters":[
-  {"key":"wage_ceiling","value":15000,"effective_from":"1900-01-01","effective_to":"2026-09-16","source":"Prior scheme provisions (superseded)","status":"Confirmed"},
-  {"key":"wage_ceiling","value":25000,"effective_from":"2026-09-17","effective_to":null,"source":"SRC-001, SRC-002","status":"Confirmed"},
-  {"key":"employee_pf_rate","value":0.12,"effective_from":"1900-01-01","effective_to":null,"source":"EPF Scheme","status":"Confirmed"},
-  {"key":"eps_rate","value":0.0833,"effective_from":"1900-01-01","effective_to":null,"source":"SRC-002","status":"Confirmed"},
-  {"key":"pf_age_limit_eps","value":58,"effective_from":"1900-01-01","effective_to":null,"source":"EPS 1995","status":"Pending Legal Verification"}
+ "parameters": [
+  {
+   "key": "wage_ceiling",
+   "value": 15000,
+   "effective_from": "1900-01-01",
+   "effective_to": "2026-09-16",
+   "source": "Prior scheme provisions (superseded)",
+   "status": "Confirmed"
+  },
+  {
+   "key": "wage_ceiling",
+   "value": 25000,
+   "effective_from": "2026-09-17",
+   "effective_to": null,
+   "source": "SRC-001, SRC-002",
+   "status": "Confirmed"
+  },
+  {
+   "key": "employee_pf_rate",
+   "value": 0.12,
+   "effective_from": "1900-01-01",
+   "effective_to": null,
+   "source": "EPF Scheme",
+   "status": "Confirmed"
+  },
+  {
+   "key": "eps_rate",
+   "value": 0.0833,
+   "effective_from": "1900-01-01",
+   "effective_to": null,
+   "source": "SRC-002",
+   "status": "Confirmed"
+  },
+  {
+   "key": "pf_age_limit_eps",
+   "value": 58,
+   "effective_from": "1900-01-01",
+   "effective_to": null,
+   "source": "EPS 1995",
+   "status": "Pending Legal Verification"
+  },
+  {
+   "key": "govt_eps_ceiling",
+   "value": 15000,
+   "effective_from": "1900-01-01",
+   "effective_to": null,
+   "source": "G.S.R. 890(E) 15 Oct 2026 (retrospective from 17 Sep 2026), para 4(2)",
+   "status": "Operationally confirmed"
+  },
+  {
+   "key": "govt_eps_rate",
+   "value": 0.0116,
+   "effective_from": "1900-01-01",
+   "effective_to": null,
+   "source": "G.S.R. 890(E); owner citation",
+   "status": "Operationally confirmed"
+  },
+  {
+   "key": "edli_rate",
+   "value": null,
+   "effective_from": null,
+   "effective_to": null,
+   "source": "Not notified/verified",
+   "status": "Pending Legal Verification"
+  },
+  {
+   "key": "edli_admin_charge",
+   "value": null,
+   "effective_from": null,
+   "effective_to": null,
+   "source": "Not verified",
+   "status": "Pending Legal Verification"
+  },
+  {
+   "key": "epf_admin_charge",
+   "value": null,
+   "effective_from": null,
+   "effective_to": null,
+   "source": "G.S.R. 525(E) paras 28-29, not verified",
+   "status": "Pending Legal Verification"
+  }
  ]
 }

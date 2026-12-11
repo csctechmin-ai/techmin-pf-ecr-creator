@@ -1,18 +1,117 @@
 {
  "register": "Techmin PF Compliance Manager - statutory source register",
- "version": "1.0",
- "retrieved": "2026-12-11",
+ "version": "1.1",
+ "retrieved": "2026-12-12",
  "note": "Only items marked Confirmed may drive a calculation without a warning. Pending Legal Verification items stay as user-visible warnings.",
  "sources": [
-  {"id":"SRC-001","title":"PIB release: Union Cabinet approves raising EPFO wage ceiling from Rs 15,000 to Rs 25,000 (EPF, EPS, EDLI)","issuer":"Ministry of Labour and Employment / PIB","date":"2026-09-16","url":"https://www.labour.gov.in/static/uploads/2026/09/4f607a88c5342aeb980c6b999997caab.pdf","status":"Confirmed","facts":["Ceiling Rs 15,000 -> Rs 25,000 per month","Applies to EPF, EPS and EDLI","Effective 17 September 2026","Access subject to applicable statutory and scheme provisions"]},
-  {"id":"SRC-002","title":"PIB release PRID=2314111: key changes effective September 2026","issuer":"PIB","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2314111","status":"Confirmed","facts":["EPF contribution on Rs 25,000 or actual wages, whichever is lower","EPS maximum contribution 8.33% of Rs 25,000 'where applicable'","Employees previously excluded only because wages exceeded Rs 15,000 may enrol where wages do not exceed Rs 25,000, subject to other eligibility conditions","Gazette notification dated 17 September 2026 (number not stated on page)"]},
-  {"id":"SRC-003","title":"EPFO Goa guidelines for employers (PIB PRID=2313790)","issuer":"EPFO Regional Office Goa via PIB","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313790","status":"Confirmed","facts":["Update payroll and compliance systems with effect from 17 September 2026","Contributions on revised ceiling","Enrol workers earning between Rs 15,000 and Rs 25,000","File ECR on time"]},
-  {"id":"SRC-004","title":"Gazette Notification S.O. 5109(E) dated 17 September 2026 (secondary reports)","issuer":"Ministry of Labour and Employment","status":"Pending Legal Verification","facts":["Reported to supersede S.O. 2702(E) of 29 May 2026"],"action":"Obtain the Gazette text and confirm number, clauses and transitional provisions"}
+  {
+   "id": "SRC-001",
+   "title": "PIB release: Union Cabinet approves raising EPFO wage ceiling from Rs 15,000 to Rs 25,000 (EPF, EPS, EDLI)",
+   "issuer": "Ministry of Labour and Employment / PIB",
+   "date": "2026-09-16",
+   "url": "https://www.labour.gov.in/static/uploads/2026/09/4f607a88c5342aeb980c6b999997caab.pdf",
+   "status": "Confirmed",
+   "facts": [
+    "Ceiling Rs 15,000 -> Rs 25,000 per month",
+    "Applies to EPF, EPS and EDLI",
+    "Effective 17 September 2026",
+    "Access subject to applicable statutory and scheme provisions"
+   ]
+  },
+  {
+   "id": "SRC-002",
+   "title": "PIB release PRID=2314111: key changes effective September 2026",
+   "issuer": "PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2314111",
+   "status": "Confirmed",
+   "facts": [
+    "EPF contribution on Rs 25,000 or actual wages, whichever is lower",
+    "EPS maximum contribution 8.33% of Rs 25,000 'where applicable'",
+    "Employees previously excluded only because wages exceeded Rs 15,000 may enrol where wages do not exceed Rs 25,000, subject to other eligibility conditions",
+    "Gazette notification dated 17 September 2026 (number not stated on page)"
+   ]
+  },
+  {
+   "id": "SRC-003",
+   "title": "EPFO Goa guidelines for employers (PIB PRID=2313790)",
+   "issuer": "EPFO Regional Office Goa via PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313790",
+   "status": "Confirmed",
+   "facts": [
+    "Update payroll and compliance systems with effect from 17 September 2026",
+    "Contributions on revised ceiling",
+    "Enrol workers earning between Rs 15,000 and Rs 25,000",
+    "File ECR on time"
+   ]
+  },
+  {
+   "id": "SRC-004",
+   "title": "Gazette Notification S.O. 5109(E) dated 17 September 2026 (secondary reports)",
+   "issuer": "Ministry of Labour and Employment",
+   "status": "Pending Legal Verification",
+   "facts": [
+    "Reported to supersede S.O. 2702(E) of 29 May 2026"
+   ],
+   "action": "Obtain the Gazette text and confirm number, clauses and transitional provisions"
+  },
+  {
+   "id": "SRC-005",
+   "title": "G.S.R. 526(E), Employees' Deposit Linked Insurance Scheme, 2026 (29 Jun 2026)",
+   "status": "Owner citation; secondary report read",
+   "facts": [
+    "Wage base in para 5(1) (text not read)",
+    "Secondary report: contribution rate to be notified separately; admin charges payable but no rate stated"
+   ],
+   "url": "https://www.scconline.com/blog/post/2026/07/03/employees-deposit-linked-insurance-scheme-2026-key-changes/",
+   "action": "Read Gazette para 5(1); notified rate and admin charge to be verified before activation"
+  },
+  {
+   "id": "SRC-006",
+   "title": "G.S.R. 890(E) dated 15 Oct 2026, EPS 2026 amendment (para 4(2))",
+   "status": "Owner citation; secondary report read",
+   "facts": [
+    "Ceiling for Central Government contribution Rs 15,000",
+    "Deemed in force from 17 Sep 2026"
+   ],
+   "url": "https://www.scconline.com/blog/post/2026/10/17/employees-pension-scheme-2026-wage-ceiling-fixed-at-15000/",
+   "action": "Confirm 1.16% rate from Gazette text"
+  },
+  {
+   "id": "SRC-007",
+   "title": "G.S.R. 847(E), EPS 2026 amendment, para 7(1)(iii) (dated 25 Sep 2026 per secondary report)",
+   "status": "Owner citation; secondary report read",
+   "facts": [
+    "New clause (iii): EPF members not in EPS eligible where wages at or below the notified ceiling",
+    "Deemed in force from 17 Sep 2026"
+   ],
+   "url": "https://www.scconline.com/blog/post/2026/09/30/employees-pension-scheme-2026-amendment-epf-members-explained/",
+   "action": "Confirm transition wording, excluded-employee and prior-membership provisions from the Gazette"
+  }
  ],
- "open_points":[
-  {"id":"OP-1","topic":"September 2026 wage month split (1-16 Sep at 15,000; 17-30 Sep at 25,000)","status":"Pending Legal Verification","handling":"Tool warns (ECR-W207); no automatic split"},
-  {"id":"OP-2","topic":"EDLI wage base and EDLI/admin charge base","status":"Pending Legal Verification","handling":"EDLI wages entered by user; ceiling check only"},
-  {"id":"OP-3","topic":"Existing members whose wages exceed Rs 25,000","status":"Pending Legal Verification","handling":"Warn, never silently cap"},
-  {"id":"OP-4","topic":"Government EPS 1.16% limit and new-joiner EPS eligibility above ceiling","status":"Pending Legal Verification","handling":"Not computed"}
+ "open_points": [
+  {
+   "id": "OP-1",
+   "topic": "September 2026 wage month split (1-16 Sep at 15,000; 17-30 Sep at 25,000)",
+   "status": "Pending Legal Verification",
+   "handling": "Tool warns (ECR-W207); no automatic split"
+  },
+  {
+   "id": "OP-2",
+   "topic": "EDLI wage base and EDLI/admin charge base",
+   "status": "EDLI base implemented; rate and admin charge pending",
+   "handling": "Base min(wages, ceiling); rate and charges not calculated"
+  },
+  {
+   "id": "OP-3",
+   "topic": "Existing members whose wages exceed Rs 25,000",
+   "status": "Pending Legal Verification",
+   "handling": "Warn, never silently cap"
+  },
+  {
+   "id": "OP-4",
+   "topic": "Government EPS 1.16% limit and new-joiner EPS eligibility above ceiling",
+   "status": "Government share and eligibility implemented per owner citations",
+   "handling": "Computed in separate ledger; Gazette text to be read by reviewer"
+  }
  ]
 }
