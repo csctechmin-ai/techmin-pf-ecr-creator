@@ -53,11 +53,11 @@
   }
   function call1(action, body) {
     if (!enabled()) return Promise.reject({ code: "TG-NET-002", message: "The account service is not set up yet." });
-    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 75000);
     return fetch(CFG.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action, product: PRODUCT }, body || {})), redirect: "follow", credentials: "omit", signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.text(); })
       .then(function (t) { clearTimeout(to); var j; try { j = JSON.parse(t); } catch (e) { throw { code: "TG-NET-003", message: "The service sent an unexpected reply. Please try again." }; } if (!j.ok) throw { code: (j.error && j.error.code) || "TG-ACC-999", message: (j.error && j.error.message) || "Something went wrong.", field: j.error && j.error.field }; return j.data; },
-        function (e) { clearTimeout(to); throw e && e.code ? e : { code: "TG-NET-001", message: "Could not reach the Techmin service. Check your internet connection and try again." }; });
+        function (e) { clearTimeout(to); if (e && e.name === "AbortError") throw { code: "TG-NET-004", message: "The service took too long to reply. Your step may already have been saved: press Sign in to continue, or try again." }; throw e && e.code ? e : { code: "TG-NET-001", message: "Could not reach the Techmin service. Check your internet connection and try again." }; });
   }
   function fail(e) { toast((e && e.message ? e.message : "Something went wrong.") + (e && e.code ? " [" + e.code + "]" : ""), "err"); }
 
