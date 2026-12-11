@@ -26,8 +26,8 @@ let ok=0,bad=0;const t=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
 function mk(email){let r=call({action:'tool.register',name:'Asha',firm:'Asha Traders',gstin:'',mobile:'9876543210',email,role:'Employer',accept:true});if(!r.ok){console.log('reg',JSON.stringify(r));return null}
  const code=/(\d{6})/.exec(mails.filter(m=>m.to===email&&/sign-in code|verification code|code is|\bis \d{6}/i.test(m.body)).pop().body)[1];r=call({action:'tool.verify',email,code});if(!r.ok){console.log('ver',JSON.stringify(r));return null}return r.data.token}
 const tk=mk('user@example.com');t('user token',!!tk);
-let r=call({action:'sub.status',token:tk});t('status inactive',r.ok&&r.data.status.active===false&&r.data.status.enforced===false&&r.data.status.price.total===294&&r.data.status.price.gst===44.82&&r.data.status.price.round_off===0.18);
-r=call({action:'sub.order',token:tk});if(!r.ok)t('order 29400',r.ok&&r.data.amount===29400);const oid=r.data.order_id;
+let r=call({action:'sub.status',token:tk,ests:[{id:'est-aaaa1',name:'A1'}]});t('status inactive',r.ok&&r.data.status.active===false&&r.data.status.enforced===false&&r.data.status.price.total===294&&r.data.status.price.gst===44.82&&r.data.status.price.round_off===0.18);
+r=call({action:'sub.order',token:tk,est_ids:['est-aaaa1']});t('order ok',r.ok);if(r.ok)t('order 29400',r.ok&&r.data.amount===29400);const oid=r.data.order_id;
 payAmount=29400;payStatus='captured';
 r=call({action:'sub.pay_confirm',token:tk,order_id:oid,payment_id:'pay_s1',signature:'bad'});t('bad sig',!r.ok&&r.error.code==='SB-SUB-006');
 let sig=crypto.createHmac('sha256','sekret').update(oid+'|pay_s1').digest('hex');
@@ -37,7 +37,7 @@ const days=(new Date(r.data.status.paid_until)-Date.now())/864e5;t('one month',d
 r=call({action:'sub.pay_confirm',token:tk,order_id:oid,payment_id:'pay_s1',signature:sig});t('replay safe',r.ok&&r.data.status.active);
 t('payments rows 1',ss.sheets.Payments.rows.filter(x=>String(x[0]).startsWith('PFCM/')).length===1);
 t('receipt mailed',mails.some(m=>/Payment receipt PFCM\//.test(m.subject)&&m.to==='user@example.com'));
-r=call({action:'sub.order',token:tk});t('no early renewal',!r.ok&&r.error.code==='SB-SUB-003');
+r=call({action:'sub.order',token:tk,est_ids:['est-aaaa1']});t('no early renewal',!r.ok&&r.error.code==='SB-SUB-003');
 r=call({action:'sub.status',token:tk});t('entitlement signed',r.ok&&r.data.entitlement&&JSON.parse(r.data.entitlement.payload).k==='sub:PF_ECR_CREATOR');
 // owner: permanent zero cost
 const tko=mk('vinodnkunni@gmail.com');t('owner token',!!tko);
@@ -49,7 +49,7 @@ r=call({action:'admin.sub_comp',key:'adm1n',email:'user@example.com',comp:true,n
 r=call({action:'admin.sub_list',key:'adm1n'});t('list',r.ok&&r.data.payments.length===1&&r.data.subscriptions.some(x=>x.comp));
 r=call({action:'admin.sub_comp',key:'adm1n',email:'user@example.com',comp:false});t('revoke comp',r.ok&&r.data.comp===false);
 r=call({action:'admin.sub_add_month',key:'adm1n',email:'user@example.com',reference:''});t('ref required',!r.ok);
-r=call({action:'admin.sub_add_month',key:'adm1n',email:'user@example.com',reference:'UTR123'});t('manual month',r.ok&&r.data.status.paid);
+r=call({action:'admin.sub_add_month',key:'adm1n',email:'user@example.com',reference:'UTR123',est_ids:['est-aaaa1']});t('manual month',r.ok&&r.data.status.paid);
 props.SUB_ENFORCE='PF_ECR_CREATOR';r=call({action:'sub.status',token:tk});t('enforce flag',r.data.status.enforced===true);
 props.SUB_ENFORCE='PF_ECR_CREATOR OFF';r=call({action:'sub.status',token:tk});t('OFF switch wins',r.data.status.enforced===false);
 props.SUB_ENFORCE='';r=call({action:'sub.status',token:tk});t('not enforced before date',r.data.status.enforced===false&&r.data.status.enforce_from==='2099-01-01');
@@ -73,35 +73,55 @@ r=call({action:'sub.status',token:'x'.repeat(50)});t('bad token',!r.ok);
 
 // invoice, reminders, dashboard
 vm.runInContext("TP='PF_ECR_CREATOR'",ctx);
-const inv=vm.runInContext("subInvoiceText_('PFCM/2026-27/0001',{name:'A',firm:'Acme',gstin:'32ABCDE1234F1Z5'},subPrice_(),'pay_1',new Date(),new Date(),new Date())",ctx);
+const inv=vm.runInContext("subInvoiceText_('PFCM/2026-27/0001',{name:'A',firm:'Acme',gstin:'32ABCDE1234F1Z5'},subPrice_(),'pay_1',new Date(),[{name:'A1',from:new Date(),until:new Date()}])",ctx);
 t('invoice intra-state CGST+SGST',/CGST @9%: Rs 22.41/.test(inv)&&/SGST @9%: Rs 22.41/.test(inv)&&/SAC: 997331/.test(inv)&&/Invoice total: Rs 294.00/.test(inv));
-const inv2=vm.runInContext("subInvoiceText_('X',{name:'A',gstin:'29ABCDE1234F1Z5'},subPrice_(),'p',new Date(),new Date(),new Date())",ctx);
+const inv2=vm.runInContext("subInvoiceText_('X',{name:'A',gstin:'29ABCDE1234F1Z5'},subPrice_(),'p',new Date(),[{name:'A1',from:new Date(),until:new Date()}])",ctx);
 t('invoice inter-state IGST',/IGST @18%: Rs 44.82/.test(inv2)&&!/CGST/.test(inv2));
 const dsh=vm.runInContext("subDashboard_()",ctx);t('dashboard fields',typeof dsh.revenue_total==='number'&&typeof dsh.tickets_open==='number'&&dsh.complimentary>=0);
 const before=mails.length;vm.runInContext("subUpsert_('soon@x.com',{paid_until:new Date(Date.now()+3*86400000).toISOString()});subReminders_();subReminders_();",ctx);
 t('reminder sent once',mails.length-before<=1);
-/* ---- per establishment pricing ---- */
+const TOK={'vinodnkunni@gmail.com':tko,'vinoddecpl@gmail.com':tk2};
+/* ---- per establishment: each one is paid or unpaid on its own ---- */
 {
 const P=n=>vm.runInContext("subPrice_("+n+")",ctx);
-t('1 establishment Rs 294',P(1).base===249&&P(1).total===294&&P(1).qty===1);
+const sig=(o,p)=>crypto.createHmac('sha256',props.RAZORPAY_KEY_SECRET).update(o+'|'+p).digest('hex');
+t('1 establishment Rs 294',P(1).base===249&&P(1).total===294);
 t('2 establishments Rs 588',P(2).base===498&&P(2).gst===89.64&&P(2).total===588);
 t('5 establishments Rs 1469',P(5).base===1245&&P(5).total===1469);
-t('quantity below 1 becomes 1',P(0).qty===1&&P(0).total===294);
-t('quantity capped at 100',P(1000).qty===100);
 const tk2=mk('two@example.com');
-let q=call({action:'sub.quote',token:tk2,est_qty:2});t('quote renew 2',q.ok&&q.data.quote.mode==='renew'&&q.data.quote.price.total===588);
-let o=call({action:'sub.order',token:tk2,est_qty:2});t('order 58800',o.ok&&o.data.amount===58800);
-payAmount=58800;payStatus='captured';
-let c=call({action:'sub.pay_confirm',token:tk2,order_id:o.data.order_id,payment_id:'pay_two',signature:crypto.createHmac('sha256',props.RAZORPAY_KEY_SECRET).update(o.data.order_id+'|pay_two').digest('hex')});
-t('paid for 2',c.ok&&c.data.status.paid===true&&c.data.status.est_qty===2);
-const inv=mails.filter(m=>m.to==='two@example.com'&&/Tax invoice/.test(m.subject)).pop();t('invoice states 2 establishments at Rs 249',!!inv&&/2 establishments at Rs 249/.test(inv.body)&&/Taxable value: Rs 498\.00/.test(inv.body));
-q=call({action:'sub.quote',token:tk2,est_qty:2});t('same count while active is refused',!q.ok&&q.error.code==='SB-SUB-003');
-q=call({action:'sub.quote',token:tk2,est_qty:3});t('top-up quote for 1 more',q.ok&&q.data.quote.mode==='topup'&&q.data.quote.add===1&&q.data.quote.price.base<=249&&q.data.quote.price.base>=1);
-const tb=q.data.quote.price.total;o=call({action:'sub.order',token:tk2,est_qty:3});t('top-up order amount',o.ok&&o.data.amount===tb*100);
-payAmount=tb*100;const before=c.data.status.paid_until;
-c=call({action:'sub.pay_confirm',token:tk2,order_id:o.data.order_id,payment_id:'pay_top',signature:crypto.createHmac('sha256',props.RAZORPAY_KEY_SECRET).update(o.data.order_id+'|pay_top').digest('hex')});
-t('top-up keeps the end date and raises the count',c.ok&&c.data.status.est_qty===3&&c.data.status.paid_until===before);
-const tk3=mk('three@example.com');o=call({action:'sub.order',token:tk3,est_qty:2});payAmount=58800;
-const bad=call({action:'sub.pay_confirm',token:tk3,order_id:o.data.order_id,payment_id:'pay_x',signature:crypto.createHmac('sha256',props.RAZORPAY_KEY_SECRET).update(o.data.order_id+'|pay_x').digest('hex')});t('paid amount matches order',bad.ok);
+let r2=call({action:'sub.status',token:tk2,ests:[{id:'est-a0001',name:'A1 Traders'},{id:'est-a0002',name:'A2 Stores'},{id:'bad id!',name:'x'}]});
+t('two establishments listed, bad id ignored',r2.ok&&r2.data.status.ests.length===2&&r2.data.status.unpaid_count===2&&!r2.data.status.active);
+let o=call({action:'sub.order',token:tk2,est_ids:['est-a0001']});t('order for A1 only Rs 294',o.ok&&o.data.amount===29400);
+payAmount=29400;payStatus='captured';
+let c=call({action:'sub.pay_confirm',token:tk2,order_id:o.data.order_id,payment_id:'pay_a1',signature:sig(o.data.order_id,'pay_a1')});
+const e=x=>c.data.status.ests.find(y=>y.id===x);
+t('A1 paid, A2 unpaid',c.ok&&e('est-a0001').paid&&!e('est-a0002').paid&&c.data.status.unpaid_count===1&&c.data.status.paid_count===1);
+const ent=JSON.parse(call({action:'sub.status',token:tk2}).data.entitlement.payload);t('entitlement lists only A1',ent.ests.length===1&&ent.ests[0].id==='est-a0001');
+const inv1=mails.filter(m=>m.to==='two@example.com'&&/Tax invoice/.test(m.subject)).pop();t('invoice names A1 only',/A1 Traders/.test(inv1.body)&&!/A2 Stores/.test(inv1.body)&&/Rs 249.00/.test(inv1.body));
+const rc=mails.filter(m=>m.to==='two@example.com'&&/Payment receipt/.test(m.subject)).pop();t('receipt says A2 is unpaid',/still unpaid[^\n]*A2 Stores/.test(rc.body));
+let q=call({action:'sub.quote',token:tk2,est_ids:['est-a0001']});t('A1 cannot be paid early again',!q.ok&&q.error.code==='SB-SUB-003');
+q=call({action:'sub.quote',token:tk2,est_ids:[]});t('nothing chosen is refused',!q.ok&&q.error.code==='SB-SUB-009');
+o=call({action:'sub.order',token:tk2,est_ids:['est-a0002']});t('order for A2 Rs 294',o.ok&&o.data.amount===29400);
+payAmount=29400;c=call({action:'sub.pay_confirm',token:tk2,order_id:o.data.order_id,payment_id:'pay_a2',signature:sig(o.data.order_id,'pay_a2')});
+t('A2 now paid, none unpaid',c.ok&&c.data.status.unpaid_count===0&&c.data.status.paid_count===2);
+const tk3=mk('three@example.com');call({action:'sub.status',token:tk3,ests:[{id:'est-b0001',name:'B1'},{id:'est-b0002',name:'B2'}]});
+o=call({action:'sub.order',token:tk3,est_ids:['est-b0001','est-b0002']});t('two at once Rs 588',o.ok&&o.data.amount===58800);
+payAmount=100;const bad=call({action:'sub.pay_confirm',token:tk3,order_id:o.data.order_id,payment_id:'pay_x',signature:sig(o.data.order_id,'pay_x')});t('wrong amount refused',!bad.ok&&bad.error.code==='SB-SUB-007');
+payAmount=58800;const good=call({action:'sub.pay_confirm',token:tk3,order_id:o.data.order_id,payment_id:'pay_y',signature:sig(o.data.order_id,'pay_y')});t('both paid with one payment',good.ok&&good.data.status.paid_count===2);
+const other=call({action:'sub.order',token:tk3,est_ids:['est-a0001']});t('cannot pay another account\'s establishment',!other.ok&&other.error.code==='SB-SUB-009');
+// removed establishment keeps its history, unpaid removed one does not lock anything
+call({action:'sub.status',token:tk2,ests:[{id:'est-a0001',name:'A1 Traders'}]});
+const l=call({action:'admin.sub_list',key:'adm1n'});const acc=l.data.subscriptions.find(x=>x.email==='two@example.com');
+t('console shows A1 paid and A2 removed with history',acc.establishments.find(x=>x.id==='est-a0001').status==='PAID'&&acc.establishments.find(x=>x.id==='est-a0002').removed===true);
+t('console lists establishment payments',l.data.establishment_payments.length>=4&&l.data.establishment_payments.some(x=>x.est_name==='A2 Stores'));
+t('dashboard counts unpaid',typeof l.data.dashboard.unpaid==='number'&&l.data.dashboard.establishments>=1);
+// unpaid in console
+const tk4=mk('four@example.com');call({action:'sub.status',token:tk4,ests:[{id:'est-c0001',name:'C1'},{id:'est-c0002',name:'C2'}]});
+o=call({action:'sub.order',token:tk4,est_ids:['est-c0001']});payAmount=29400;call({action:'sub.pay_confirm',token:tk4,order_id:o.data.order_id,payment_id:'pay_c1',signature:sig(o.data.order_id,'pay_c1')});
+const l2=call({action:'admin.sub_list',key:'adm1n'}).data.subscriptions.find(x=>x.email==='four@example.com');
+t('console: C1 PAID and C2 UNPAID',l2.establishments.find(x=>x.id==='est-c0001').status==='PAID'&&l2.establishments.find(x=>x.id==='est-c0002').status==='UNPAID');
+// permanently unlocked owner accounts
+for(const em of ['vinodnkunni@gmail.com','vinoddecpl@gmail.com']){const k=TOK[em];const rr=call({action:'sub.status',token:k,ests:[{id:'est-o0001',name:'Own 1'},{id:'est-o0002',name:'Own 2'},{id:'est-o0003',name:'Own 3'}]});
+ t(em+' all establishments unlocked',rr.ok&&rr.data.status.comp&&rr.data.status.ests.length===3&&rr.data.status.ests.every(x=>x.paid)&&rr.data.status.unpaid_count===0&&JSON.parse(rr.data.entitlement.payload).ests.length===3)}
 }
 console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);
