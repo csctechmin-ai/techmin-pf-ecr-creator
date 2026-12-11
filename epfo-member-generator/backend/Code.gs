@@ -93,6 +93,8 @@ function handle_(action, b) {
     case 'sub.status': toolSet_(b); return subStatus_(b);
     case 'sub.order': toolSet_(b); return lock_(function () { return subOrder_(b); });
     case 'sub.pay_confirm': toolSet_(b); return lock_(function () { return subPayConfirm_(b); });
+    case 'tool.ticket': toolSet_(b); return lock_(function () { return ticketCreate_(b); });
+    case 'admin.ticket_list': return admin_(b, function (x) { toolSet_(x); return ticketAdminList_(x); });
     case 'admin.sub_list': return admin_(b, function (x) { toolSet_(x); return subAdminList_(x); });
     case 'admin.sub_comp': return admin_(b, function (x) { toolSet_(x); return lock_(function () { return subAdminComp_(x); }); });
     case 'admin.sub_add_month': return admin_(b, function (x) { toolSet_(x); return lock_(function () { return subAdminAddMonth_(x); }); });
@@ -1238,19 +1240,21 @@ function subUpsert_(email, patch) {
   if (!cur) { var rec = { product: TP, email: email }; Object.keys(patch).forEach(function (k) { rec[k] = patch[k]; }); sh.appendRow(cols.map(function (k) { return rec[k] === undefined ? '' : rec[k]; })); return; }
   Object.keys(patch).forEach(function (k) { var c = cols.indexOf(k); if (c >= 0) sh.getRange(cur.row, c + 1).setValue(patch[k]); });
 }
+var SUB_FREE = ['vinodnkunni@gmail.com', 'vinoddecpl@gmail.com'];   // permanent complimentary accounts
 function subIsComp_(email) {
   email = String(email || '').toLowerCase();
-  if (email === String(ownerEmail_()).toLowerCase()) return true;
+  if (email === String(ownerEmail_()).toLowerCase() || SUB_FREE.indexOf(email) >= 0) return true;
   var list = prop_('COMP_EMAILS').toLowerCase().split(/[\s,;]+/);
   if (list.indexOf(email) >= 0) return true;
   var r = subFind_(email);
   return !!r && String(r.comp) === 'YES';
 }
-function subEnforced_() { return prop_('SUB_ENFORCE').split(/[\s,;]+/).indexOf(TP) >= 0; }
+function subEnforceFrom_() { var v = prop_('SUB_ENFORCE_FROM') || '2026-12-20'; var d = new Date(v + 'T00:00:00+05:30'); return isNaN(d.getTime()) ? new Date('2026-12-20T00:00:00+05:30') : d; }
+function subEnforced_() { var l = prop_('SUB_ENFORCE').toUpperCase().split(/[\s,;]+/); if (l.indexOf('OFF') >= 0) return false; if (l.indexOf(TP) >= 0) return true; return Date.now() >= subEnforceFrom_().getTime(); }
 function subState_(email) {
   var comp = subIsComp_(email), r = subFind_(email), until = r && r.paid_until ? String(r.paid_until) : '';
   var paid = !!until && new Date(until).getTime() > Date.now();
-  return { active: comp || paid, comp: comp, paid: paid, paid_until: comp ? '' : until, enforced: subEnforced_(), price: subPrice_(), server_time: new Date().toISOString() };
+  return { active: comp || paid, comp: comp, paid: paid, paid_until: comp ? '' : until, enforced: subEnforced_(), enforce_from: Utilities.formatDate(subEnforceFrom_(), 'Asia/Kolkata', 'yyyy-MM-dd'), price: subPrice_(), server_time: new Date().toISOString() };
 }
 function subEntitlement_(email, st) {
   if (!prop_('SIGN_PRIVATE_KEY')) return null;
@@ -1334,4 +1338,31 @@ function subAdminAddMonth_(b) {
   if (!row) throw err_('SB-SUB-011', 'No such account for this tool.');
   if (!ref) throw err_('SB-SUB-012', 'Enter the payment reference (UTR / receipt).');
   return { status: subRecordPayment_(row, subFind_(email) ? subFind_(email).order_id || 'MANUAL' : 'MANUAL', 'MANUAL-' + ref, 'manual', 'manual') };
+}
+
+/* ---------------------------------------------------------------- support tickets (with the user's audit log) */
+SHEETS.Tool_Tickets = ['ticket_id', 'created', 'product', 'email', 'name', 'firm', 'category', 'subject', 'message', 'audit_lines', 'audit', 'version', 'status'];
+var TICKET_CATS = ['Question', 'Problem', 'Payment', 'Suggestion', 'Other'];
+function ticketCreate_(b) {
+  var row = g2bSessionRow_(b.token), email = row.email, sh = sheet_('Tool_Tickets');
+  var cat = String(b.category || ''), subj = String(b.subject || '').replace(/\s+/g, ' ').trim(), msg = String(b.message || '').trim();
+  if (TICKET_CATS.indexOf(cat) < 0) throw err_('SUP-E001', 'Choose what the ticket is about.');
+  if (subj.length < 3 || subj.length > 120) throw err_('SUP-E002', 'Write a short subject (3 to 120 characters).');
+  if (msg.length < 10 || msg.length > 4000) throw err_('SUP-E003', 'Describe the problem in 10 to 4,000 characters.');
+  var rows = sh.getDataRange().getValues(), since = Date.now() - 3600000, n = 0;
+  for (var i = 1; i < rows.length; i++) if (String(rows[i][3]).toLowerCase() === email && new Date(rows[i][1]).getTime() > since) n++;
+  if (n >= 5) throw err_('SUP-E004', 'Five tickets were sent in the last hour. Please wait before sending another.');
+  var au = Array.isArray(b.audit) ? b.audit.slice(-200).map(function (x) { return String(x).replace(/[\r\n]+/g, ' ').slice(0, 200); }) : [], auText = au.join('\n').slice(0, 40000);
+  var u = g2bFind_(email) || {}, id = 'TKT-' + TOOLS[TP].subcode + '-' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyMMdd') + '-' + ('000' + rows.length).slice(-4);
+  sh.appendRow([id, new Date().toISOString(), TP, email, u.name || '', u.firm || '', cat, subj, msg, au.length, auText, String(b.version || '').slice(0, 20), 'OPEN']);
+  log_(email, 'ticket', id + ' ' + cat, null, undefined);
+  var text = 'Ticket ' + id + '\nTool: ' + TOOLS[TP].label + ' ' + String(b.version || '') + '\nFrom: ' + (u.name || '') + ' <' + email + '>, ' + (u.firm || '') + '\nAbout: ' + cat + '\nSubject: ' + subj + '\n\n' + msg + '\n\nAudit log sent with the ticket (' + au.length + ' lines):\n' + auText.slice(0, 20000);
+  mail_(ownerEmail_(), '[' + id + '] ' + subj, text, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(text) + '</pre>');
+  var ack = 'Your ticket ' + id + ' was received.\nSubject: ' + subj + '\nWe will reply to this e-mail address. The audit log of your actions (' + au.length + ' lines, with no payroll figures) was attached to the ticket to help us.\n\nTechmin HR Solutions';
+  try { mail_(email, 'Ticket ' + id + ' received', ack, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(ack) + '</pre>'); } catch (x) { /* the ticket is saved even if the acknowledgement fails */ }
+  return { ticket_id: id };
+}
+function ticketAdminList_() {
+  var rows = readAll_('Tool_Tickets').filter(function (r) { return String(r.product) === TP; }).slice(-200).reverse();
+  return { tickets: rows };
 }

@@ -13,11 +13,12 @@ const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encode
  ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({s,setMimeType(){return this},getContent(){return s}})},
  Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(a,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),
   computeHmacSha256Signature:(v,k)=>[...crypto.createHmac('sha256',k).update(v).digest()].map(b=>b>127?b-256:b),
-  computeRsaSha256Signature:(v,k)=>[...crypto.sign('sha256',Buffer.from(v),k)].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID(),base64Encode:s=>Buffer.from(s).toString('base64'),formatDate:(d)=>d.toISOString()},
+  computeRsaSha256Signature:(v,k)=>[...crypto.sign('sha256',Buffer.from(v),k)].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID(),base64Encode:s=>Buffer.from(s).toString('base64'),formatDate:(d,tz,f)=>{const i=new Date(d.getTime()+19800000).toISOString();const y=i.slice(0,4),mo=i.slice(5,7),da=i.slice(8,10);return f==='yyMMdd'?y.slice(2)+mo+da:f==='yyyy-MM-dd'?y+'-'+mo+'-'+da:f==='dd/MM/yyyy HH:mm'?da+'/'+mo+'/'+y+' '+i.slice(11,16):d.toISOString()}},
  UrlFetchApp:{fetch(u,o){fetchLog.push(u);if(u.endsWith('/orders')){const b=JSON.parse(o.payload);ctx.lastOrder='order_'+Math.random().toString(36).slice(2,8);payOrder=ctx.lastOrder;return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:ctx.lastOrder,amount:b.amount})}}
   return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:'pay_1',order_id:payOrder,amount:payAmount,status:payStatus,method:'upi'})}}}
 };
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('/home/claude/techmin-pf-ecr-creator/epfo-member-generator/backend/Code.gs','utf8'),ctx);
+props.SUB_ENFORCE_FROM='2099-01-01';
 const call=(b)=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(Object.assign({product:'PF_ECR_CREATOR'},b))}}).getContent());
 
 let ok=0,bad=0;const t=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
@@ -26,7 +27,7 @@ function mk(email){let r=call({action:'tool.register',name:'Asha',firm:'Asha Tra
  const code=/(\d{6})/.exec(mails.filter(m=>m.to===email&&/sign-in code|verification code|code is|\bis \d{6}/i.test(m.body)).pop().body)[1];r=call({action:'tool.verify',email,code});if(!r.ok){console.log('ver',JSON.stringify(r));return null}return r.data.token}
 const tk=mk('user@example.com');t('user token',!!tk);
 let r=call({action:'sub.status',token:tk});t('status inactive',r.ok&&r.data.status.active===false&&r.data.status.enforced===false&&r.data.status.price.total===294&&r.data.status.price.gst===44.82&&r.data.status.price.round_off===0.18);
-r=call({action:'sub.order',token:tk});if(!r.ok)console.log(JSON.stringify(r));t('order 29400',r.ok&&r.data.amount===29400);const oid=r.data.order_id;
+r=call({action:'sub.order',token:tk});if(!r.ok)t('order 29400',r.ok&&r.data.amount===29400);const oid=r.data.order_id;
 payAmount=29400;payStatus='captured';
 r=call({action:'sub.pay_confirm',token:tk,order_id:oid,payment_id:'pay_s1',signature:'bad'});t('bad sig',!r.ok&&r.error.code==='SB-SUB-006');
 let sig=crypto.createHmac('sha256','sekret').update(oid+'|pay_s1').digest('hex');
@@ -50,5 +51,23 @@ r=call({action:'admin.sub_comp',key:'adm1n',email:'user@example.com',comp:false}
 r=call({action:'admin.sub_add_month',key:'adm1n',email:'user@example.com',reference:''});t('ref required',!r.ok);
 r=call({action:'admin.sub_add_month',key:'adm1n',email:'user@example.com',reference:'UTR123'});t('manual month',r.ok&&r.data.status.paid);
 props.SUB_ENFORCE='PF_ECR_CREATOR';r=call({action:'sub.status',token:tk});t('enforce flag',r.data.status.enforced===true);
+props.SUB_ENFORCE='PF_ECR_CREATOR OFF';r=call({action:'sub.status',token:tk});t('OFF switch wins',r.data.status.enforced===false);
+props.SUB_ENFORCE='';r=call({action:'sub.status',token:tk});t('not enforced before date',r.data.status.enforced===false&&r.data.status.enforce_from==='2099-01-01');
+props.SUB_ENFORCE_FROM='2026-12-20';r=call({action:'sub.status',token:tk});t('default date shown',r.data.status.enforce_from==='2026-12-20');
+props.SUB_ENFORCE_FROM='2020-01-01';r=call({action:'sub.status',token:tk});t('enforced after date',r.data.status.enforced===true);
+const tk2=mk('vinoddecpl@gmail.com');r=call({action:'sub.status',token:tk2});t('second free account',r.ok&&r.data.status.active&&r.data.status.comp&&r.data.status.enforced===true);
+r=call({action:'sub.order',token:tk2});t('second free never charged',!r.ok&&r.error.code==='SB-SUB-002');
+props.SUB_ENFORCE_FROM='2099-01-01';
+// support tickets with audit log
+r=call({action:'tool.ticket',token:tk,category:'Bad',subject:'Hello there',message:'Something is wrong here'});t('ticket category',!r.ok&&r.error.code==='SUP-E001');
+r=call({action:'tool.ticket',token:tk,category:'Problem',subject:'Hi',message:'Something is wrong here'});t('ticket subject',!r.ok&&r.error.code==='SUP-E002');
+r=call({action:'tool.ticket',token:tk,category:'Problem',subject:'Arrear file error',message:'Too short',audit:['2026-12-11 Upload: clicked'],version:'1.14.0'});t('ticket short message',!r.ok&&r.error.code==='SUP-E003');
+r=call({action:'tool.ticket',token:tk,category:'Problem',subject:'Arrear file error',message:'The arrear file shows an error on row 3',audit:['2026-12-11 10:00 Upload: clicked Upload','2026-12-11 10:01 Arrear: generated'],version:'1.14.0'});t('ticket created',r.ok&&/^TKT-PFCM-\d{6}-\d{4}$/.test(r.data.ticket_id));
+t('ticket to owner with audit',mails.some(m=>m.to==='vinodnkunni@gmail.com'&&/Arrear file error/.test(m.subject)&&/Upload: clicked Upload/.test(m.body)));
+t('ticket ack to user',mails.some(m=>m.to==='user@example.com'&&/received/.test(m.subject)));
+r=call({action:'admin.ticket_list',key:'adm1n'});t('admin ticket list',r.ok&&r.data.tickets.length===1&&r.data.tickets[0].audit_lines===2);
+r=call({action:'admin.ticket_list',key:'bad'});t('ticket list needs key',!r.ok);
+for(let i=0;i<5;i++)r=call({action:'tool.ticket',token:tk,category:'Question',subject:'Another question '+i,message:'Please explain the challan tab'});
+t('ticket rate limit',!r.ok&&r.error.code==='SUP-E004');
 r=call({action:'sub.status',token:'x'.repeat(50)});t('bad token',!r.ok);
 console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);
