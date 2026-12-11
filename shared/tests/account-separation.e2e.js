@@ -14,12 +14,12 @@ const gate=fs.readFileSync(__dirname+'/../gate.js','utf8').replace('function ver
  const qB=await B.evaluate(()=>({dialog:!!document.querySelector('.tg-modal'),title:(document.querySelector('.tg-mh h2')||{}).textContent,own:TGOWNER(),scopedMain:localStorage.getItem('techmin-esic-mc-creator-v1')}));
  console.log('B',JSON.stringify(qB));
  // B says No
- await B.evaluate(()=>{[...document.querySelectorAll('.tg-modal button')].find(x=>/No, it is not/.test(x.textContent)).click()});
+ await B.evaluate(()=>{[...document.querySelectorAll('.tg-modal button')].find(x=>/Not mine/.test(x.textContent)).click()});
  await B.reload();await B.waitForTimeout(4200);console.log('B after No: dialog again?',await B.evaluate(()=>!!document.querySelector('.tg-modal')));
  // account A says Yes
  let A=await open('a@x.in');await A.waitForTimeout(4200);
  console.log('A dialog',await A.evaluate(()=>!!document.querySelector('.tg-modal')));
- await A.evaluate(()=>{[...document.querySelectorAll('.tg-modal button')].find(x=>/Yes, it is/.test(x.textContent)).click()});
+ await A.evaluate(()=>{[...document.querySelectorAll('.tg-modal button')].find(x=>/Import into/.test(x.textContent)).click()});
  await A.waitForTimeout(2500);
  const raw=await A.evaluate(async()=>({keys:Object.keys(localStorage).filter(k=>k.indexOf('techmin-esic')===0),dbs:(await indexedDB.databases()).map(d=>d.name).filter(n=>/esic/.test(n))}));
  console.log('A after yes',JSON.stringify(raw));
