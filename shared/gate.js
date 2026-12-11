@@ -7,6 +7,11 @@
   var CFG = window.TGCFG || { api: "" }, T = (window.TGTOOLS || {})[PRODUCT];
   if (!PRODUCT || !T) return;
   var LS = "tg-account-" + PRODUCT, root = document.documentElement;
+  /* Account scope: every tool keeps its saved data under a key made from the signed-in e-mail, so two people using one browser never see each other's data. */
+  function hash53(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, c; for (i = 0; i < str.length; i++) { c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+  function scopeOf(email) { return email ? "u" + hash53(String(email).trim().toLowerCase()) : ""; }
+  function peekEmail() { try { var s0 = JSON.parse(localStorage.getItem(LS) || "null"); return s0 && s0.token && s0.account && s0.account.email ? s0.account.email : ""; } catch (e) { return ""; } }
+  window.TGOWNER = function () { if (!enabled()) return ""; var em = (window.TGATE && window.TGATE.account && window.TGATE.account() && window.TGATE.account().email) || peekEmail(); return em ? scopeOf(em) : "none"; };
   var st = { token: "", account: null, pass: null, ok: false };
 
   /* ---------- small helpers ---------- */
@@ -63,6 +68,7 @@
 
   /* ---------- locking the tool until signed in ---------- */
   var saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) {}
+  var SCOPE0 = window.TGOWNER();
   var hasSaved = !!(enabled() && saved && saved.token && saved.account && saved.pass);
   if (enabled() && !hasSaved) root.classList.add("tg-locked");
   var ready = hasSaved ? verifyPass(saved.pass, saved.account.email).then(function () { st.token = saved.token; st.account = saved.account; st.pass = saved.pass; st.ok = true; }, function () { try { localStorage.removeItem(LS); } catch (e) {} root.classList.add("tg-locked"); }) : Promise.resolve();
@@ -71,8 +77,8 @@
   function signedIn() { return !enabled() || st.ok; }
   function signOut(silent) {
     var t = st.token; st.token = ""; st.account = null; st.pass = null; st.ok = false; save();
-    if (t) call("tool.logout", { token: t }).catch(function () {});
-    root.classList.add("tg-locked"); window.scrollTo(0, 0); mount(); if (!silent) toast("Signed out.", "ok"); fire("out");
+    var lo = t ? call("tool.logout", { token: t }).catch(function () {}) : Promise.resolve();
+    root.classList.add("tg-locked"); try { sessionStorage.setItem("tg-msg", silent ? "Your sign-in ended. Sign in again to continue." : "Signed out."); } catch (e) {} var rl = function () { location.reload(); }; lo.then(rl, rl); setTimeout(rl, 2500); return;
   }
   function refresh() {
     if (!st.token) return;
@@ -91,7 +97,7 @@
   }
   function field(id, label, input, note) { return h("div", { class: "tg-fld" }, h("label", { for: id, text: label }), input, note ? h("small", { text: note }) : null, h("div", { class: "tg-ferr", id: id + "_e" })); }
   function setErr(id, m) { var e = document.getElementById(id + "_e"); if (e) e.textContent = m || ""; }
-  function done(r) { return setSession(r).then(function () { closeDlg(); root.classList.remove("tg-locked"); mount(); window.scrollTo(0, 0); toast("Signed in as " + r.account.name + ".", "ok"); fire("in"); }); }
+  function done(r) { return setSession(r).then(function () { if (window.TGOWNER() !== SCOPE0) { try { sessionStorage.setItem("tg-welcome", r.account.name || ""); } catch (e) {} location.reload(); return; } closeDlg(); root.classList.remove("tg-locked"); mount(); window.scrollTo(0, 0); toast("Signed in as " + r.account.name + ".", "ok"); fire("in"); }); }
   var CODEERR = /^GR-ACC-0(08|09)$/;
 
   function openAuth(mode) {
@@ -244,7 +250,7 @@
     if (!st.ok) document.body.appendChild(home()); else if (!T.paid) document.body.appendChild(chip());
   }
 
-  function start() { ready.then(function () { if (!st.ok) root.classList.add("tg-locked"); mount(); if (st.ok) { refresh(); fire("in"); } }); }
+  function start() { ready.then(function () { try { var m0 = sessionStorage.getItem("tg-msg"), w0 = sessionStorage.getItem("tg-welcome"); sessionStorage.removeItem("tg-msg"); sessionStorage.removeItem("tg-welcome"); if (m0) setTimeout(function () { toast(m0, "ok"); }, 400); else if (w0 !== null && st.ok) setTimeout(function () { toast("Signed in as " + (w0 || (st.account && st.account.name) || "") + ".", "ok"); }, 400); } catch (e) {} if (!st.ok) root.classList.add("tg-locked"); mount(); if (st.ok) { refresh(); fire("in"); } }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   function api(action, body) {
     if (!st.token) return Promise.reject({ code: "TG-ACC-001", message: "Please sign in again." });

@@ -166,7 +166,7 @@ function openSupport(){var G=G_();if(!G||!G.signedIn||!G.signedIn()){try{G.openA
   if(sub.length<3){out.textContent='[SUP-E002] Write a short subject (at least 3 characters).';return}
   if(msg.length<10){out.textContent='[SUP-E003] Describe the problem in at least 10 characters.';return}
   b.disabled=true;out.textContent='Sending...';
-  G.api('tool.ticket',{category:document.getElementById('spCat').value,subject:sub,message:msg,audit:auditLines(),version:'1.15.0'}).then(function(r){note('Support','Support ticket sent',r.ticket_id);o.querySelector('div').innerHTML='<h2 style="margin:0 0 8px;font-size:18px">Ticket sent</h2><p>Your ticket number is <b>'+e(r.ticket_id)+'</b>. A confirmation was e-mailed to you and we will reply to the same address.</p><p style="text-align:right;margin:12px 0 0"><button type="button" class="btn pri" id="spDone">Close</button></p>';document.getElementById('spDone').onclick=function(){o.remove()}}).catch(function(x){b.disabled=false;out.textContent=(x&&x.message||'The ticket could not be sent.')+(x&&x.code?' ['+x.code+']':'')})}}
+  G.api('tool.ticket',{category:document.getElementById('spCat').value,subject:sub,message:msg,audit:auditLines(),version:'1.16.0'}).then(function(r){note('Support','Support ticket sent',r.ticket_id);o.querySelector('div').innerHTML='<h2 style="margin:0 0 8px;font-size:18px">Ticket sent</h2><p>Your ticket number is <b>'+e(r.ticket_id)+'</b>. A confirmation was e-mailed to you and we will reply to the same address.</p><p style="text-align:right;margin:12px 0 0"><button type="button" class="btn pri" id="spDone">Close</button></p>';document.getElementById('spDone').onclick=function(){o.remove()}}).catch(function(x){b.disabled=false;out.textContent=(x&&x.message||'The ticket could not be sent.')+(x&&x.code?' ['+x.code+']':'')})}}
 function addSupportBtn(){if(document.getElementById('cmSupportBtn'))return;var b=document.createElement('button');b.type='button';b.id='cmSupportBtn';b.className='btn pri noprint';b.textContent='Support';b.title='Send a support ticket with your audit log';b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:2147482000;box-shadow:0 4px 14px rgba(0,0,0,.3)';b.onclick=openSupport;document.body.appendChild(b)}
 addSupportBtn();
 document.addEventListener('tg-auth',function(){loadSub()});
@@ -183,5 +183,6 @@ function fullLock(){renewBar();var sb=document.getElementById('cmSupportBtn'),id
  document.getElementById('flPay').onclick=function(){payNow('flPay','flMsg')};
 }
 function renderAll(){fullLock();var t=(document.querySelector('#tabs [aria-selected="true"]')||{dataset:{}}).dataset.tab;var f={arr:renderArr,exit:renderExit,chl:renderChl,rep:renderRep,cal:renderCal,sub:renderSub}[t];if(!f)return;if(t!=='sub'&&locked()){$('cm-'+t).innerHTML=lockHtml();var g=$('goSub');if(g)g.onclick=function(){showTab('sub')};return}f()}
-try{var raw0=localStorage.getItem('techmin-pf-ecr-creator-v1');if(raw0){var o0=JSON.parse(raw0);if(o0&&o0.cm)CM=clean(o0.cm)}}catch(x){}
+try{var raw0=localStorage.getItem('techmin-pf-ecr-creator-v1'+(function(){try{var q=window.TGOWNER?window.TGOWNER():'';return q?'-'+q:''}catch(e){return ''}})());if(raw0){var o0=JSON.parse(raw0);if(o0&&o0.cm)CM=clean(o0.cm)}}catch(x){}
+window.TPFCM={get:function(){return CM},sub:function(){return SUB},loadSub:loadSub};
 })();

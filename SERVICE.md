@@ -14,6 +14,10 @@ After each payment: receipt and GST tax invoice (SAC 997331) by e-mail. Renewal 
 ## Data
 Payroll data is processed in the user's browser and is not sent to Techmin. The service stores registration, payment and support-ticket records only (see the Privacy policy). A support ticket carries the audit log of actions (no UAN or wage figures).
 
+From version 1.16.0 the data the tool saves in the browser (establishments, wage months, audit log, save location) is kept under the signed-in e-mail, so a different account in the same browser profile sees none of it. Signing in or out reloads the page. Data saved by earlier versions is hidden until one account confirms it is theirs. Use a separate browser profile for each person.
+
+After sign-in the tool opens on a Home page (establishments, open month, due dates, next steps, recent activity, plan), with a left menu and a top bar.
+
 ## Support
 Support button in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
 

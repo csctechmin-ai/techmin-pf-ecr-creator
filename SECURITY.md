@@ -69,3 +69,7 @@ Use the contact in `.well-known/security.txt`.
 - Limit: gating of the tool in the page is a deterrent only; entitlement and payment records are enforced by the service.
 
 - Billing service (v20 of the Apps Script service): a GST tax invoice e-mail follows each receipt; renewal reminders run inside the existing daily trigger (state kept per e-mail in script properties SUBREM_*); the Console dashboard is returned only to calls carrying the admin key. Page calls wait up to 75 seconds; a timeout shows TG-NET-004.
+
+## Added in December 2026: saved data is private to each sign-in (PF ECR File Creator 1.16.0)
+
+Earlier versions saved establishments, wage months, the audit log and the save-file link in the browser under fixed names, so a second person who signed in on the same browser profile could see the first person's data. From 1.16.0 every saved item carries a scope made from the signed-in e-mail (`TGOWNER()` in `shared/gate.js`, used by `shared/ws.js` and the tool). Signing in as a different account, or signing out, reloads the page so that nothing stays in memory. Data left from older versions is never shown automatically: the first account to sign in is asked once whether it is theirs. The data still never leaves the browser; Techmin servers receive no payroll data. A browser profile that is shared and signed in is still a shared computer: use separate browser profiles for separate people, and sign out when you finish.

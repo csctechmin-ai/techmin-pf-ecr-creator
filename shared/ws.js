@@ -170,9 +170,11 @@
   var S = { on: false, mode: "",  db: null, dir: null, dirState: "none", asked: false, lastSig: "", saveT: null, dirT: null, lastSaved: null, lastDl: 0, auto: true,
             audit: [], seq: 0, ready: false, err: false, lastKey: "", lastKeyT: 0, pend: {} };
   var AUMAX = 2000;
+  /* Tools that set scoped:true keep their storage names under the signed-in account, so another person using this browser never sees this data. */
+  function SID() { var o = ""; try { o = cfg.scoped && window.TGOWNER ? window.TGOWNER() : ""; } catch (e) {} return cfg.id + (o ? "-" + o : ""); }
   function kv() {
     if (S.db) return Promise.resolve(S.db);
-    return new Promise(function (res, rej) { try { var r = indexedDB.open("techmin-ws-" + cfg.id, 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { S.db = r.result; res(S.db); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } });
+    return new Promise(function (res, rej) { try { var r = indexedDB.open("techmin-ws-" + SID(), 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { S.db = r.result; res(S.db); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } });
   }
   function kvGet(k) { return kv().then(function (d) { return new Promise(function (res, rej) { var q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; }); }); }
   function kvSet(k, v) { return kv().then(function (d) { return new Promise(function (res, rej) { var q = d.transaction("kv", "readwrite").objectStore("kv").put(v, k); q.onsuccess = function () { res(); }; q.onerror = function () { rej(q.error); }; }); }); }
@@ -245,7 +247,7 @@
   }
   function chooseFolder() {
     if (!FSOK) { toast("This browser cannot save to a chosen folder. Your data is kept in this browser; use Download backup regularly."); return Promise.resolve(false); }
-    return window.showDirectoryPicker({ mode: "readwrite", id: "techmin-" + cfg.id }).then(function (h) {
+    return window.showDirectoryPicker({ mode: "readwrite", id: ("techmin-" + SID()).slice(0, 32) }).then(function (h) {
       S.dir = h; S.dirState = "ok"; return kvSet("dir", h).then(function () { alog("Save", "Save folder chosen", h.name); return folderWrite().then(function () { status(); return true; }); });
     }, function (e) { if (e && e.name !== "AbortError") toast("[WS-E503] That folder could not be used: " + (e.message || e.name)); return false; });
   }
@@ -259,7 +261,7 @@
   function downloadAll() {
     S.force = true; var o = wsObject();
     download("Techmin_" + safe(cfg.id) + "_Backup_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(o, null, 1));
-    S.lastDl = Date.now(); try { localStorage.setItem("tws-" + cfg.id + "-dl", String(S.lastDl)); } catch (e) {}
+    S.lastDl = Date.now(); try { localStorage.setItem("tws-" + SID() + "-dl", String(S.lastDl)); } catch (e) {}
     alog("Backup", "Backup of all " + cfg.nouns + " downloaded", o.workspace.records.length + " " + cfg.nouns); status();
   }
   function restoreFile(file) {
@@ -341,7 +343,7 @@
     m.addEventListener("change", function (e) {
       var x = e.target.getAttribute("data-x");
       if (x === "restore") { restoreFile(e.target.files[0]); e.target.value = ""; }
-      if (x === "auto") { S.auto = e.target.checked; try { localStorage.setItem("tws-" + cfg.id + "-auto", S.auto ? "1" : "0"); } catch (er) {} alog("Save", "Auto save turned " + (S.auto ? "on" : "off"), ""); if (S.auto) persistNow(); }
+      if (x === "auto") { S.auto = e.target.checked; try { localStorage.setItem("tws-" + SID() + "-auto", S.auto ? "1" : "0"); } catch (er) {} alog("Save", "Auto save turned " + (S.auto ? "on" : "off"), ""); if (S.auto) persistNow(); }
     });
     m.querySelector(".tws-q").addEventListener("input", function (e) { filt = e.target.value.trim(); panelRefresh(); });
     panelRefresh(); m.querySelector('[data-x="close"]').focus();
@@ -363,7 +365,7 @@
     try { var d = document.documentElement, b = document.body; if (d.classList.contains("tg-locked") || (b && b.classList.contains("tg-locked"))) return true; } catch (e) {}
     try { return !!(cfg && cfg.hold && cfg.hold()); } catch (e) { return false; }
   }
-  function setupKey() { return "tws-" + cfg.id + "-setup"; }
+  function setupKey() { return "tws-" + SID() + "-setup"; }
   function setupDone() { try { return localStorage.getItem(setupKey()) === "1"; } catch (e) { return true; } }
   function wizard() {
     if (document.querySelector(".tws-wiz")) return;
@@ -381,7 +383,7 @@
     var ack = m.querySelector("#tws-wz-ack");
     function fin(how) {
       if (!ack.checked) { var er = m.querySelector(".tws-err"); er.hidden = false; ack.focus(); return false; }
-      try { localStorage.setItem(setupKey(), "1"); localStorage.setItem("tws-" + cfg.id + "-asked", "1"); } catch (e) {}
+      try { localStorage.setItem(setupKey(), "1"); localStorage.setItem("tws-" + SID() + "-asked", "1"); } catch (e) {}
       try { alog("Save", "Set-up completed", how); } catch (e) {}
       m.remove(); return true;
     }
@@ -396,7 +398,7 @@
   function tryWizard() { if (setupDone()) return; if (lockedNow()) { setTimeout(tryWizard, 1000); return; } wizard(); }
   function bootStandalone() {
     S.on = true;
-    try { S.lastDl = Number(localStorage.getItem("tws-" + cfg.id + "-dl")) || 0; S.auto = localStorage.getItem("tws-" + cfg.id + "-auto") !== "0"; S.asked = localStorage.getItem("tws-" + cfg.id + "-asked") === "1"; } catch (e) {}
+    try { S.lastDl = Number(localStorage.getItem("tws-" + SID() + "-dl")) || 0; S.auto = localStorage.getItem("tws-" + SID() + "-auto") !== "0"; S.asked = localStorage.getItem("tws-" + SID() + "-asked") === "1"; } catch (e) {}
     recorder();
     var tries = Promise.resolve();
     tries = kvGet("ws").then(function (o) {
