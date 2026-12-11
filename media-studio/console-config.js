@@ -19,8 +19,8 @@ window.TECHMIN_CONSOLE_CONFIG = {
 
   // Optional sign-in with the same e-mailed code as the other Techmin tools.
   signIn: true,
-  termsUrl: "https://tools.complypro.co.in/legal/terms.html",
-  privacyUrl: "https://tools.complypro.co.in/legal/privacy.html",
+  termsUrl: "./terms.html",          // Media Studio's own terms (not the CMA / Project Report terms in /legal/)
+  privacyUrl: "./privacy.html",
 
   purpose: "to understand in which regions of India the free tools are used",
   coordinateDecimals: 2,
