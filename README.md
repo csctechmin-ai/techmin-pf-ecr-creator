@@ -16,6 +16,7 @@ Published at https://tools.complypro.co.in/
 | Project Report Generator | `project-report/` | 2.0.0 |
 | GST Refund Preparer (inverted tax structure) | `gst-refund/` | 1.0.19 |
 | VLEBook (CSC, Akshaya and e-Seva centres) | `vlebook/` | 2.10.3 (multi-file app; early access; 14-day trial then paid licence; help, release notes, terms, privacy, refund policy and disclaimer at `vlebook/help.html`) |
+| TECHMIN Media Studio | `media-studio/` | 1.0.3 development beta (multi-file browser-only app using FFmpeg WebAssembly; wrapper files self-hosted in `media-studio/vendor/`, engine core loaded from jsDelivr and SHA-256 verified; no sign-in; licence notices at `media-studio/THIRD_PARTY_NOTICES.html`) |
 
 Each folder holds a single self-contained `index.html` and the release notes and error codes PDF for that version.
 Every tool has an **Error codes** tab that lists each message code, its cause and its solution.
@@ -37,6 +38,7 @@ All 11 tools: several establishments, clients or companies; a JSON backup of one
 
 Your data stays on your computer or in this browser. Keeping backups is your responsibility. Techmin is not responsible for any loss of data.
 
+
 ### 4 December 2026: Partnership Deed Maker 1.1.0
 
 Register and sign in, several firms in one account, auto-save, backup of all firms or of one firm, the backup notice, and a new look. The price of Rs 599 is for ONE partnership deed. The workspace bar on EPFO Member Registration and GSTR-2B Reconciliation is now hidden until you are signed in.
@@ -44,3 +46,7 @@ Register and sign in, several firms in one account, auto-save, backup of all fir
 ### 4 December 2026: set-up window after sign-in
 
 Every Techmin tool except CA Office Manager and VLE360 now shows one window, "Set up where your work is kept", once per browser after you sign in (tools without sign-in show it on first open). It explains that data stays on your computer, offers a folder where the browser allows it, and requires a tick on "I understand that keeping and checking backups is my responsibility". The old, differently worded save-location prompts no longer open by themselves; the folder can still be chosen from each tool's save-location or data button. Bank Reconciliation keeps its own identical window.
+
+### 11 December 2026: TECHMIN Media Studio 1.0.3 (beta)
+
+New tool at `media-studio/`: convert, trim, compress, merge, watermark and edit audio, video and image files in the browser with FFmpeg WebAssembly. Files are not uploaded and no sign-up is needed. The FFmpeg wrapper and worker are self-hosted in `media-studio/vendor/` (browsers only start workers from the page's own site). The 32 MB engine core is loaded from jsDelivr and refused unless its SHA-256 matches `media-studio/studio-config.js`. Guide and release notes: `media-studio/TECHMIN_Media_Studio_User_Guide_Release_Notes_v1.0.3.pdf`. Licence notices: `media-studio/THIRD_PARTY_NOTICES.html` (the engine core is a GPL build). Location sharing for Techmin Console is built but switched off: no endpoint exists yet, and the site's `Permissions-Policy` header also blocks geolocation. Homepage: new Media card and filter, counts now 19 tools / 14 free, structured data, FAQ, sitemap and `llms.txt` updated. `_routes.json` excludes `/media-studio` from the VLE360 page function.
