@@ -826,7 +826,7 @@ function g2bVerify_(b) {
   log_(email, 'g2b_verified', 'e-mail verified', b);
   queueMail_(ownerEmail_(), toolLabel_() + ' registration completed: ' + row.name, 'The user verified the e-mail. Registration is complete.\n\n' + g2bProfileText_(row) + 'Time: ' + stamp_(new Date()) + '\n');
   queueMail_(email, 'Welcome to ' + toolLabel_(),
-    'Hello ' + row.name + ',\n\nYour registration is complete. ' + (rptPaid_() ? 'Registration is free; each report costs Rs ' + TOOLS[TP].price + ' plus 18% GST (rounded to the nearest rupee), paid when you download that report.' : 'The tool is free.') + '\n\nTo sign in at any time, open ' + TOOLS[TP].url + ' and press Sign in. A 6-digit code will be sent to this e-mail address.\n\nYour own data stays in your browser; the registration details above are all we keep.\n\nTechmin Wealth Partners / Techmin HR Solutions');
+    'Hello ' + row.name + ',\n\nYour registration is complete. ' + (rptPaid_() ? 'Registration is free; each report costs Rs ' + TOOLS[TP].price + ' plus 18% GST (rounded to the nearest rupee), paid when you download that report.' : (TOOLS[TP].sub ? 'Registration is free. From ' + dmy_(subEnforceFrom_()) + ' the tool needs a subscription of Rs ' + subPrice_().total + ' a month including GST, paid in advance through Razorpay with no automatic renewal. Until then it is free to use.' : 'The tool is free.')) + '\n\nTo sign in at any time, open ' + TOOLS[TP].url + ' and press Sign in. A 6-digit code will be sent to this e-mail address.\n\nYour own data stays in your browser; the registration details above are all we keep.\n\nTechmin Wealth Partners / Techmin HR Solutions');
   return g2bSession_(row);
 }
 

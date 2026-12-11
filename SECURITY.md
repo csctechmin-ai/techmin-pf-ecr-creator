@@ -67,3 +67,5 @@ Use the contact in `.well-known/security.txt`.
 - A challan can only be marked paid, part-paid or reconciled with a TRRN, a payment date and payment evidence.
 - Service source folders and the rule engine carry X-Robots-Tag noindex.
 - Limit: gating of the tool in the page is a deterrent only; entitlement and payment records are enforced by the service.
+
+- Billing service (v20 of the Apps Script service): a GST tax invoice e-mail follows each receipt; renewal reminders run inside the existing daily trigger (state kept per e-mail in script properties SUBREM_*); the Console dashboard is returned only to calls carrying the admin key. Page calls wait up to 75 seconds; a timeout shows TG-NET-004.
