@@ -12,6 +12,13 @@
   X-Permitted-Cross-Domain-Policies: none
   Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'
 
+# TECHMIN Media Studio (11 Dec 2026): optional, consent-first location sharing for usage-by-region statistics.
+# Remove the site-wide Permissions-Policy for this folder only and allow geolocation for this origin; every
+# other page keeps geolocation=().
+/media-studio/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()
+
 /sw.js
   Cache-Control: no-cache
 
