@@ -747,8 +747,10 @@ function g2bFind_(email) {
   return null;
 }
 function g2bUpdate_(rowNo, patch) {
-  var sh = sheet_('Tool_Users'), cols = SHEETS.Tool_Users;
-  Object.keys(patch).forEach(function (k) { var c = cols.indexOf(k); if (c >= 0) sh.getRange(rowNo, c + 1).setValue(patch[k]); });
+  /* one read and one write for the whole row (was one service call for every column, which added seconds before the code e-mail was sent) */
+  var sh = sheet_('Tool_Users'), cols = SHEETS.Tool_Users, rng = sh.getRange(rowNo, 1, 1, cols.length), vals = rng.getValues();
+  Object.keys(patch).forEach(function (k) { var c = cols.indexOf(k); if (c >= 0) vals[0][c] = patch[k]; });
+  rng.setValues(vals);
 }
 function g2bAppend_(rec) { rec.product = TP; sheet_('Tool_Users').appendRow(SHEETS.Tool_Users.map(function (k) { return rec[k] === undefined ? '' : rec[k]; })); }
 function g2bHash_(s, salt) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + '|' + String(s) + '|' + TP)); }
