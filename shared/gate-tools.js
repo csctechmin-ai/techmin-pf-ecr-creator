@@ -69,22 +69,11 @@ window.TGTOOLS = {
    ]
   ],
   "steps": [
-   [
-    "Register and sign in",
-    "Give your details once, confirm your e-mail with a code."
-   ],
-   [
-    "Upload your payroll Excel",
-    "Use the PF Data sheet with the eight input columns."
-   ],
-   [
-    "Review the validation",
-    "Fix flagged rows and see the contribution totals."
-   ],
-   [
-    "Download",
-    "ECR text draft and summary PDF."
-   ]
+   ["Register and sign in", "Give your details once, confirm your e-mail with a code."],
+   ["Subscribe", "Free until 19 December 2026. From 20 December 2026, Rs 294 a month including GST covers every activity."],
+   ["Upload your payroll Excel", "Use the PF Data sheet with the eight input columns."],
+   ["Review the validation", "Fix flagged rows and see the contribution totals and the working paper."],
+   ["Download", "ECR text draft and summary PDF. Arrear ECR, Bulk Exit, Challans, reports and the calendar are in the same tool."]
   ],
   "sub": {"price": "249.00", "gst": "44.82", "round": "0.18", "total": 294, "from": "20 December 2026", "mods": "monthly ECR, Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar and every other activity"},
   "faq": [
