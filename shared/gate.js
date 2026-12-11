@@ -69,6 +69,47 @@
   /* ---------- locking the tool until signed in ---------- */
   var saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) {}
   var SCOPE0 = window.TGOWNER();
+  /* Account separation for every tool that uses this gate: the names of everything a tool saves in this browser (localStorage keys and IndexedDB databases) get the signed-in account added, so a second account never sees the first one's data. Tools do not need to change. */
+  var SEEN = { ls: {}, idb: {} }, NATIVE = null, SCOPED = me.getAttribute("data-scope") !== "own" && enabled() && typeof Storage !== "undefined";
+  if (SCOPED) (function () {
+    var SKIP = /^(tg-|tp:|pdm_)/, P = Storage.prototype, g = P.getItem, st0 = P.setItem, rm = P.removeItem, key0 = P.key, clr = P.clear, IF = window.IDBFactory && IDBFactory.prototype, op = IF && IF.open, del = IF && IF.deleteDatabase, dbs = IF && IF.databases;
+    function sfx() { var o = window.TGOWNER(); return o ? "~" + o : ""; }
+    function isLocal(t) { try { return t === window.localStorage; } catch (e) { return false; } }
+    function mapKey(k) { k = String(k); if (SKIP.test(k)) return k; var q = sfx(); if (!q || k.slice(-q.length) === q) return k; SEEN.ls[k] = 1; return k + q; }
+    function mapDb(n) { n = String(n); var q = sfx(); if (!q || n.slice(-q.length) === q) return n; SEEN.idb[n] = 1; return n + q; }
+    P.getItem = function (k) { return g.call(this, isLocal(this) ? mapKey(k) : k); };
+    P.setItem = function (k, v) { return st0.call(this, isLocal(this) ? mapKey(k) : k, v); };
+    P.removeItem = function (k) { return rm.call(this, isLocal(this) ? mapKey(k) : k); };
+    P.clear = function () { if (!isLocal(this)) return clr.call(this); var q = sfx(), del2 = [], i, k; for (i = 0; i < this.length; i++) { k = key0.call(this, i); if (k && !SKIP.test(k) && q && k.slice(-q.length) === q) del2.push(k); } del2.forEach(function (x) { rm.call(window.localStorage, x); }); };
+    if (IF) { IF.open = function (n, v) { return v === undefined ? op.call(this, mapDb(n)) : op.call(this, mapDb(n), v); }; IF.deleteDatabase = function (n) { return del.call(this, mapDb(n)); }; }
+    var DBS0 = null; try { if (dbs) dbs.call(indexedDB).then(function (l) { DBS0 = (l || []).map(function (x) { return x.name; }); }, function () {}); } catch (e) {}
+    NATIVE = { get: function (k) { try { return g.call(window.localStorage, k); } catch (e) { return null; } }, set: function (k, v) { try { st0.call(window.localStorage, k, v); } catch (e) {} }, rm: function (k) { try { rm.call(window.localStorage, k); } catch (e) {} }, key: function (i) { return key0.call(window.localStorage, i); }, len: function () { return window.localStorage.length; }, op: op, del: del, sfx: sfx, dbs0: function () { return DBS0; }, dbs: function () { return dbs ? dbs.call(indexedDB).then(function (l) { return (l || []).map(function (x) { return x.name; }); }) : Promise.resolve([]); } };
+  })();
+  /* Data saved by earlier versions has no owner. It stays hidden; the account that signs in is asked once whether it is theirs. */
+  function legacyCheck() {
+    if (!NATIVE || !st.ok) return; var o = window.TGOWNER(); if (!o || o === "none") return;
+    var dk = "tg-legacy-no-" + PRODUCT + "-" + o; if (NATIVE.get(dk)) return;
+    var q = NATIVE.sfx(), names = Object.keys(SEEN.ls).filter(function (n) { return !/theme$/i.test(n); }), items = [], i, k;
+    for (i = 0; i < NATIVE.len(); i++) { k = NATIVE.key(i); if (!k || /^(tg-|tp:|pdm_)/.test(k) || k.indexOf("~u") > 0 || /theme$/i.test(k)) continue; if (names.some(function (n) { return k === n || k.indexOf(n + "-") === 0; }) && NATIVE.get(k + q) === null) items.push(k); }
+    var d0 = NATIVE.dbs0(), idbs = Object.keys(SEEN.idb).filter(function (n) { return d0 && d0.indexOf(n) >= 0 && d0.indexOf(n + q) < 0; });
+    if (!items.length && !idbs.length) return;
+    var body = h("div", null, h("p", { text: "Before accounts were separated, this browser saved this tool's data without recording whose it was. It is not shown to anyone automatically." }), h("p", null, h("b", { text: "Is this your data? " }), "If you press Yes, it moves into your account and is removed from the shared place. If you press No, it stays hidden and is never shown in this account."), h("div", { class: "tg-row" }, btn("Yes, it is mine", function () { migrate(items, idbs, q); }, "primary"), btn("No, it is not mine", function () { NATIVE.set(dk, "1"); closeDlg(); })));
+    modal("Data from an earlier version is in this browser", body);
+  }
+  function migrate(items, idbs, q) {
+    items.forEach(function (k) { var v = NATIVE.get(k); if (v !== null) { NATIVE.set(k + q, v); NATIVE.rm(k); } });
+    var jobs = idbs.map(function (n) { return new Promise(function (res) {
+      try { var r = NATIVE.op.call(indexedDB, n); r.onerror = function () { res(); }; r.onsuccess = function () { var src = r.result, names = Array.prototype.slice.call(src.objectStoreNames);
+        if (!names.length) { src.close(); res(); return; }
+        var t = NATIVE.op.call(indexedDB, n + q); t.onerror = function () { src.close(); res(); };
+        t.onsuccess = function () { var dst = t.result, both = names.filter(function (x) { return dst.objectStoreNames.contains(x); });
+          if (!both.length) { src.close(); dst.close(); res(); return; }
+          var rt = src.transaction(both, "readonly"), data = {}, left = both.length;
+          both.forEach(function (sn) { data[sn] = []; var c = rt.objectStore(sn).openCursor(); c.onsuccess = function () { var cur = c.result; if (cur) { data[sn].push([cur.key, cur.value]); cur.continue(); } else if (--left === 0) write(); }; c.onerror = function () { if (--left === 0) write(); }; });
+          function write() { try { var wt = dst.transaction(both, "readwrite"); both.forEach(function (sn) { var s2 = wt.objectStore(sn); data[sn].forEach(function (e2) { try { if (s2.keyPath) s2.put(e2[1]); else s2.put(e2[1], e2[0]); } catch (x) {} }); }); wt.oncomplete = function () { src.close(); dst.close(); var dr = NATIVE.del.call(indexedDB, n); dr.onsuccess = dr.onerror = dr.onblocked = function () { res(); }; }; wt.onerror = function () { src.close(); dst.close(); res(); }; } catch (x) { res(); } }
+        }; }; } catch (e) { res(); } }); });
+    Promise.all(jobs).then(function () { try { sessionStorage.setItem("tg-msg", "Your earlier data now belongs to this account."); } catch (e) {} location.reload(); });
+  }
   var hasSaved = !!(enabled() && saved && saved.token && saved.account && saved.pass);
   if (enabled() && !hasSaved) root.classList.add("tg-locked");
   var ready = hasSaved ? verifyPass(saved.pass, saved.account.email).then(function () { st.token = saved.token; st.account = saved.account; st.pass = saved.pass; st.ok = true; }, function () { try { localStorage.removeItem(LS); } catch (e) {} root.classList.add("tg-locked"); }) : Promise.resolve();
@@ -250,7 +291,7 @@
     if (!st.ok) document.body.appendChild(home()); else if (!T.paid) document.body.appendChild(chip());
   }
 
-  function start() { ready.then(function () { try { var m0 = sessionStorage.getItem("tg-msg"), w0 = sessionStorage.getItem("tg-welcome"); sessionStorage.removeItem("tg-msg"); sessionStorage.removeItem("tg-welcome"); if (m0) setTimeout(function () { toast(m0, "ok"); }, 400); else if (w0 !== null && st.ok) setTimeout(function () { toast("Signed in as " + (w0 || (st.account && st.account.name) || "") + ".", "ok"); }, 400); } catch (e) {} if (!st.ok) root.classList.add("tg-locked"); mount(); if (st.ok) { refresh(); fire("in"); } }); }
+  function start() { ready.then(function () { try { var m0 = sessionStorage.getItem("tg-msg"), w0 = sessionStorage.getItem("tg-welcome"); sessionStorage.removeItem("tg-msg"); sessionStorage.removeItem("tg-welcome"); if (m0) setTimeout(function () { toast(m0, "ok"); }, 400); else if (w0 !== null && st.ok) setTimeout(function () { toast("Signed in as " + (w0 || (st.account && st.account.name) || "") + ".", "ok"); }, 400); } catch (e) {} if (!st.ok) root.classList.add("tg-locked"); mount(); if (st.ok) { refresh(); fire("in"); setTimeout(legacyCheck, 3500); } }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   function api(action, body) {
     if (!st.token) return Promise.reject({ code: "TG-ACC-001", message: "Please sign in again." });
