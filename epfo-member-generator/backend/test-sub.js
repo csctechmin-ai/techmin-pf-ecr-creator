@@ -80,4 +80,28 @@ t('invoice inter-state IGST',/IGST @18%: Rs 44.82/.test(inv2)&&!/CGST/.test(inv2
 const dsh=vm.runInContext("subDashboard_()",ctx);t('dashboard fields',typeof dsh.revenue_total==='number'&&typeof dsh.tickets_open==='number'&&dsh.complimentary>=0);
 const before=mails.length;vm.runInContext("subUpsert_('soon@x.com',{paid_until:new Date(Date.now()+3*86400000).toISOString()});subReminders_();subReminders_();",ctx);
 t('reminder sent once',mails.length-before<=1);
+/* ---- per establishment pricing ---- */
+{
+const P=n=>vm.runInContext("subPrice_("+n+")",ctx);
+t('1 establishment Rs 294',P(1).base===249&&P(1).total===294&&P(1).qty===1);
+t('2 establishments Rs 588',P(2).base===498&&P(2).gst===89.64&&P(2).total===588);
+t('5 establishments Rs 1469',P(5).base===1245&&P(5).total===1469);
+t('quantity below 1 becomes 1',P(0).qty===1&&P(0).total===294);
+t('quantity capped at 100',P(1000).qty===100);
+const tk2=mk('two@example.com');
+let q=call({action:'sub.quote',token:tk2,est_qty:2});t('quote renew 2',q.ok&&q.data.quote.mode==='renew'&&q.data.quote.price.total===588);
+let o=call({action:'sub.order',token:tk2,est_qty:2});t('order 58800',o.ok&&o.data.amount===58800);
+payAmount=58800;payStatus='captured';
+let c=call({action:'sub.pay_confirm',token:tk2,order_id:o.data.order_id,payment_id:'pay_two',signature:crypto.createHmac('sha256',props.RAZORPAY_KEY_SECRET).update(o.data.order_id+'|pay_two').digest('hex')});
+t('paid for 2',c.ok&&c.data.status.paid===true&&c.data.status.est_qty===2);
+const inv=mails.filter(m=>m.to==='two@example.com'&&/Tax invoice/.test(m.subject)).pop();t('invoice states 2 establishments at Rs 249',!!inv&&/2 establishments at Rs 249/.test(inv.body)&&/Taxable value: Rs 498\.00/.test(inv.body));
+q=call({action:'sub.quote',token:tk2,est_qty:2});t('same count while active is refused',!q.ok&&q.error.code==='SB-SUB-003');
+q=call({action:'sub.quote',token:tk2,est_qty:3});t('top-up quote for 1 more',q.ok&&q.data.quote.mode==='topup'&&q.data.quote.add===1&&q.data.quote.price.base<=249&&q.data.quote.price.base>=1);
+const tb=q.data.quote.price.total;o=call({action:'sub.order',token:tk2,est_qty:3});t('top-up order amount',o.ok&&o.data.amount===tb*100);
+payAmount=tb*100;const before=c.data.status.paid_until;
+c=call({action:'sub.pay_confirm',token:tk2,order_id:o.data.order_id,payment_id:'pay_top',signature:crypto.createHmac('sha256',props.RAZORPAY_KEY_SECRET).update(o.data.order_id+'|pay_top').digest('hex')});
+t('top-up keeps the end date and raises the count',c.ok&&c.data.status.est_qty===3&&c.data.status.paid_until===before);
+const tk3=mk('three@example.com');o=call({action:'sub.order',token:tk3,est_qty:2});payAmount=58800;
+const bad=call({action:'sub.pay_confirm',token:tk3,order_id:o.data.order_id,payment_id:'pay_x',signature:crypto.createHmac('sha256',props.RAZORPAY_KEY_SECRET).update(o.data.order_id+'|pay_x').digest('hex')});t('paid amount matches order',bad.ok);
+}
 console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);

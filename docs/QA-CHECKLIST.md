@@ -6,7 +6,7 @@ Run these after each release. They need real accounts, real money or a real EPFO
 1. Register a new account. Confirm the verification code arrives and sign-in works.
 2. Before 20 December 2026: confirm the tool is free and the renewal wording is correct.
 3. After the enforcement date: confirm the locked screen shows only Pay and sign-in.
-4. Pay Rs 294 once (Razorpay). Confirm: the receipt e-mail, the GST tax invoice e-mail (SAC 997331, CGST and SGST for Kerala or no GSTIN, IGST for others), and the tool unlocks.
+4. Pay Rs 294 for one establishment (Razorpay); repeat with two establishments (Rs 588) and test the pro-rata top-up. Confirm: the receipt e-mail, the GST tax invoice e-mail (SAC 997331, CGST and SGST for Kerala or no GSTIN, IGST for others), and the tool unlocks.
 5. Seven days before and after the end date, confirm the reminder e-mails arrive.
 6. Console: open the subscriptions tab with the ADMIN_KEY. Check the tiles against the sheet.
 

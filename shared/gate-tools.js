@@ -26,10 +26,10 @@ window.TGTOOLS = {
  },
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
-  "v": "1.17.0",
+  "v": "1.18.0",
   "date": "12 December 2026",
   "head": "Prepare your EPF ECR text file from a payroll Excel sheet",
-  "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. From 20 December 2026 the whole tool, including Arrear ECR, Bulk Exit, Challans, reports and a calendar, is Rs 294 a month including GST. Your payroll data stays in your browser.",
+  "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. From 20 December 2026 the whole tool, including Arrear ECR, Bulk Exit, Challans, reports and a calendar, is Rs 294 a month for each establishment including GST. Your payroll data stays in your browser.",
   "feats": [
    [
     "UAN and wage checks",
@@ -57,7 +57,7 @@ window.TGTOOLS = {
    ],
    [
     "Arrear ECR and Bulk Exit (modules)",
-    "Arrear returns by original wage month, and exit files with reason codes. Rs 294 a month with the other modules."
+    "Arrear returns by original wage month, and exit files with reason codes. Rs 294 a month for one establishment (Rs 249 + GST for each establishment) with the other modules."
    ],
    [
     "Challans, reconciliation, reports and calendar (modules)",
@@ -70,12 +70,12 @@ window.TGTOOLS = {
   ],
   "steps": [
    ["Register and sign in", "Give your details once, confirm your e-mail with a code."],
-   ["Subscribe", "Free until 19 December 2026. From 20 December 2026, Rs 294 a month including GST covers every activity."],
+   ["Subscribe", "Free until 19 December 2026. From 20 December 2026, Rs 294 a month for each establishment including GST for each establishment covers every activity."],
    ["Upload your payroll Excel", "Use the PF Data sheet with the eight input columns."],
    ["Review the validation", "Fix flagged rows and see the contribution totals and the working paper."],
    ["Download", "ECR text draft and summary PDF. Arrear ECR, Bulk Exit, Challans, reports and the calendar are in the same tool."]
   ],
-  "sub": {"price": "249.00", "gst": "44.82", "round": "0.18", "total": 294, "from": "20 December 2026", "mods": "monthly ECR, Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar and every other activity"},
+  "sub": {"price": "249.00", "gst": "44.82", "round": "0.18", "total": 294, "per": "each establishment", "from": "20 December 2026", "mods": "monthly ECR, Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar and every other activity"},
   "faq": [
    [
     "Is my payroll data uploaded?",
@@ -83,7 +83,7 @@ window.TGTOOLS = {
    ],
    [
     "What is free and what costs money?",
-    "Registration is free. From 20 December 2026 the whole tool (monthly ECR, Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar and every other activity) costs Rs 294 a month including GST, prepaid through Razorpay with no automatic renewal, for every account that is not complimentary."
+    "Registration is free. From 20 December 2026 the whole tool (monthly ECR, Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar and every other activity) costs Rs 294 a month for each establishment including GST for each establishment (two establishments Rs 588, and so on), prepaid through Razorpay with no automatic renewal, for every account that is not complimentary."
    ],
    [
     "Is the ECR file ready to upload to EPFO?",

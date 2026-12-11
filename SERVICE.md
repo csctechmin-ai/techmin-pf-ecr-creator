@@ -4,7 +4,7 @@ Provider: Techmin HR Solutions, a brand of Techmin Wealth Partners, Aluva, Keral
 
 ## Plan
 - Registration: free, sign-in by e-mailed code, no password.
-- Subscription: Rs 249.00 + GST 18% Rs 44.82 + round off Rs 0.18 = Rs 294.00 per month, for every activity in the tool. Prepaid through Razorpay, one month at a time, no automatic renewal, receipt by e-mail, GST tax invoice (SAC 997331) on request.
+- Subscription: Rs 249.00 + GST 18% Rs 44.82 + round off Rs 0.18 = Rs 294.00 per month for one establishment, for every activity in the tool; the amount is multiplied by the number of establishments in the tool (two establishments Rs 588), a count only, never names or employee data. Adding one in a paid month is charged pro rata for the days left. Prepaid through Razorpay, one month at a time, no automatic renewal, receipt by e-mail, GST tax invoice (SAC 997331) on request.
 - Free until 20 December 2026. From that date, accounts that are not complimentary need an active month. Complimentary accounts: vinodnkunni@gmail.com, vinoddecpl@gmail.com and accounts granted in the Techmin Console.
 - Without an active month: everything except sign-in and payment is blocked; data stays in the user's browser.
 
@@ -18,7 +18,7 @@ From version 1.16.0 the data the tool saves in the browser (establishments, wage
 
 After sign-in the tool opens on a Home page (establishments, open month, due dates, next steps, recent activity, plan), with a left menu and a top bar.
 
-Version 1.17.0 adds a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (generic, because payroll status never reaches Techmin, and needing the owner's consent before real e-mails go out). Several staff on one subscription is not offered.
+Version 1.18.0 adds a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (generic, because payroll status never reaches Techmin, and needing the owner's consent before real e-mails go out). Several staff on one subscription is not offered.
 
 ## Support
 Support button in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
