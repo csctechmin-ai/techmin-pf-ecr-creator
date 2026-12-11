@@ -1,0 +1,18 @@
+{
+ "register": "Techmin PF Compliance Manager - statutory source register",
+ "version": "1.0",
+ "retrieved": "2026-12-11",
+ "note": "Only items marked Confirmed may drive a calculation without a warning. Pending Legal Verification items stay as user-visible warnings.",
+ "sources": [
+  {"id":"SRC-001","title":"PIB release: Union Cabinet approves raising EPFO wage ceiling from Rs 15,000 to Rs 25,000 (EPF, EPS, EDLI)","issuer":"Ministry of Labour and Employment / PIB","date":"2026-09-16","url":"https://www.labour.gov.in/static/uploads/2026/09/4f607a88c5342aeb980c6b999997caab.pdf","status":"Confirmed","facts":["Ceiling Rs 15,000 -> Rs 25,000 per month","Applies to EPF, EPS and EDLI","Effective 17 September 2026","Access subject to applicable statutory and scheme provisions"]},
+  {"id":"SRC-002","title":"PIB release PRID=2314111: key changes effective September 2026","issuer":"PIB","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2314111","status":"Confirmed","facts":["EPF contribution on Rs 25,000 or actual wages, whichever is lower","EPS maximum contribution 8.33% of Rs 25,000 'where applicable'","Employees previously excluded only because wages exceeded Rs 15,000 may enrol where wages do not exceed Rs 25,000, subject to other eligibility conditions","Gazette notification dated 17 September 2026 (number not stated on page)"]},
+  {"id":"SRC-003","title":"EPFO Goa guidelines for employers (PIB PRID=2313790)","issuer":"EPFO Regional Office Goa via PIB","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313790","status":"Confirmed","facts":["Update payroll and compliance systems with effect from 17 September 2026","Contributions on revised ceiling","Enrol workers earning between Rs 15,000 and Rs 25,000","File ECR on time"]},
+  {"id":"SRC-004","title":"Gazette Notification S.O. 5109(E) dated 17 September 2026 (secondary reports)","issuer":"Ministry of Labour and Employment","status":"Pending Legal Verification","facts":["Reported to supersede S.O. 2702(E) of 29 May 2026"],"action":"Obtain the Gazette text and confirm number, clauses and transitional provisions"}
+ ],
+ "open_points":[
+  {"id":"OP-1","topic":"September 2026 wage month split (1-16 Sep at 15,000; 17-30 Sep at 25,000)","status":"Pending Legal Verification","handling":"Tool warns (ECR-W207); no automatic split"},
+  {"id":"OP-2","topic":"EDLI wage base and EDLI/admin charge base","status":"Pending Legal Verification","handling":"EDLI wages entered by user; ceiling check only"},
+  {"id":"OP-3","topic":"Existing members whose wages exceed Rs 25,000","status":"Pending Legal Verification","handling":"Warn, never silently cap"},
+  {"id":"OP-4","topic":"Government EPS 1.16% limit and new-joiner EPS eligibility above ceiling","status":"Pending Legal Verification","handling":"Not computed"}
+ ]
+}
