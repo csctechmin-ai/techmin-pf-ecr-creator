@@ -1358,6 +1358,7 @@ function ticketCreate_(b) {
   log_(email, 'ticket', id + ' ' + cat, null, undefined);
   var text = 'Ticket ' + id + '\nTool: ' + TOOLS[TP].label + ' ' + String(b.version || '') + '\nFrom: ' + (u.name || '') + ' <' + email + '>, ' + (u.firm || '') + '\nAbout: ' + cat + '\nSubject: ' + subj + '\n\n' + msg + '\n\nAudit log sent with the ticket (' + au.length + ' lines):\n' + auText.slice(0, 20000);
   mail_(ownerEmail_(), '[' + id + '] ' + subj, text, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(text) + '</pre>');
+  if (String(ownerEmail_()).toLowerCase() !== 'vinodnkunni@gmail.com') { try { mail_('vinodnkunni@gmail.com', '[' + id + '] ' + subj, text, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(text) + '</pre>'); } catch (e) {} }
   var ack = 'Your ticket ' + id + ' was received.\nSubject: ' + subj + '\nWe will reply to this e-mail address. The audit log of your actions (' + au.length + ' lines, with no payroll figures) was attached to the ticket to help us.\n\nTechmin HR Solutions';
   try { mail_(email, 'Ticket ' + id + ' received', ack, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(ack) + '</pre>'); } catch (x) { /* the ticket is saved even if the acknowledgement fails */ }
   return { ticket_id: id };

@@ -6,7 +6,7 @@ Provider: Techmin HR Solutions, a brand of Techmin Wealth Partners, Aluva, Keral
 - Registration: free, sign-in by e-mailed code, no password.
 - Subscription: Rs 249.00 + GST 18% Rs 44.82 + round off Rs 0.18 = Rs 294.00 per month, for every activity in the tool. Prepaid through Razorpay, one month at a time, no automatic renewal, receipt by e-mail, GST tax invoice (SAC 997331) on request.
 - Free until 20 December 2026. From that date, accounts that are not complimentary need an active month. Complimentary accounts: vinodnkunni@gmail.com, vinoddecpl@gmail.com and accounts granted in the Techmin Console.
-- Without an active month: tool locked; saved data can still be downloaded; support tickets stay open.
+- Without an active month: everything except sign-in and payment is blocked; data stays in the user's browser.
 
 ## Data
 Payroll data is processed in the user's browser and is not sent to Techmin. The service stores registration, payment and support-ticket records only (see the Privacy policy). A support ticket carries the audit log of actions (no UAN or wage figures).

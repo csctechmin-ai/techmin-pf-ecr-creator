@@ -8,7 +8,10 @@ var PARAMS=[
  {key:'eps_rate',value:0.0833,from:'1900-01-01',to:null,status:'Confirmed'},
  /* G.S.R. 890(E), 15 Oct 2026, retrospective from 17 Sep 2026: Government EPS share 1.16% of wages up to Rs 15,000 (never on 25,000) */
  {key:'govt_eps_ceiling',value:15000,from:'1900-01-01',to:null,status:'Operationally confirmed'},
- {key:'govt_eps_rate_bp',value:116,from:'1900-01-01',to:null,status:'Operationally confirmed'}
+ {key:'govt_eps_rate_bp',value:116,from:'1900-01-01',to:null,status:'Operationally confirmed'},
+ /* Working rates from the Techmin rate note of 11 Dec 2026: to be confirmed against the notification; never part of the ECR file */
+ {key:'edli_rate_bp',value:50,from:'1900-01-01',to:null,status:'Working rate'},
+ {key:'epf_admin_rate_bp',value:50,from:'1900-01-01',to:null,status:'Working rate'}
 ];
 var RULE_SET_VERSION='2026-12-12.1';
 function iso(d){return typeof d==='string'?d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -53,10 +56,14 @@ function contribution(i){
 }
 /* Central Government EPS share (G.S.R. 890(E)). Own ledger: never part of employee or employer contribution. */
 function govtEps(i){
- if(i.age58)return {base:0,amount:0,ceiling:param('govt_eps_ceiling',i.y+'-'+String(i.m).padStart(2,'0')+'-28').value};
+ var key=i.y*100+i.m;
+ if(key<202609)return {base:0,amount:null,ceiling:15000,applicable:false,reason:'before 17 September 2026'};
+ if(key===202609)return {base:0,amount:null,ceiling:15000,applicable:false,pending:true,reason:'September 2026 transition treatment not verified'};
+ if(i.notEps)return {base:0,amount:null,ceiling:15000,applicable:false,reason:'member is not an EPS member'};
+ if(i.age58)return {base:0,amount:0,applicable:true,ceiling:param('govt_eps_ceiling',i.y+'-'+String(i.m).padStart(2,'0')+'-28').value};
  var ceil=param('govt_eps_ceiling',i.y+'-'+String(i.m).padStart(2,'0')+'-28').value,bp=param('govt_eps_rate_bp',i.y+'-'+String(i.m).padStart(2,'0')+'-28').value;
  var w=i.epsWages==null?i.pfWages:i.epsWages,base=Math.max(0,Math.min(w,ceil));
- return {base:base,amount:pct(base,bp,10000),ceiling:ceil};
+ return {base:base,amount:pct(base,bp,10000),ceiling:ceil,applicable:true};
 }
 /* Snapshot of the rules in force for a wage month; stored when a month is locked so it is never silently recalculated. */
 function snapshot(y,m){var c=ceilingForMonth(y,m);return {ruleSet:RULE_SET_VERSION,wageMonth:y+'-'+String(m).padStart(2,'0'),ceiling:c.endCeiling,startCeiling:c.startCeiling,transition:c.transition,govtEpsCeiling:param('govt_eps_ceiling',y+'-'+String(m).padStart(2,'0')+'-28').value,govtEpsRateBp:116}}

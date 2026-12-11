@@ -56,52 +56,78 @@
   {
    "id": "EDLI-RATE-2026",
    "subject": "EDLI rate",
-   "source": "G.S.R. 526(E)",
-   "state": "pending_legal",
-   "note": "Pending until the applicable Central Government notification is verified",
+   "source": "Techmin EPF & EDLI rate note, 11 Dec 2026; G.S.R. 526(E) to be verified",
+   "state": "working_rate",
+   "note": "Employer item, informational; calculate and show as working rate; never in ECR file",
    "history": [
     {
      "source": "G.S.R. 526(E)",
      "state": "pending_legal",
      "note": "Do not assume historical 0.5%",
      "superseded_on": "2026-12-12"
+    },
+    {
+     "source": "G.S.R. 526(E)",
+     "state": "pending_legal",
+     "note": "Pending until the applicable Central Government notification is verified",
+     "superseded_on": "2026-12-12"
     }
    ],
    "paragraph": "n/a",
-   "verification": "Rate \"to be notified separately\" (secondary report). Not assumed; do not use 0.5%."
+   "verification": "Working rate supplied by owner; applicable Central Government notification not verified",
+   "rate": "0.50%",
+   "tests": [
+    "T-EDLI-3"
+   ]
   },
   {
    "id": "EPF-ADMIN-2026",
    "subject": "EPF administrative charge",
    "source": "G.S.R. 525(E) paras 28-29",
-   "state": "pending_legal",
+   "state": "working_rate",
    "history": [
     {
      "source": "G.S.R. 525(E) paras 28-29",
      "state": "pending_legal",
      "note": null,
      "superseded_on": "2026-12-12"
+    },
+    {
+     "source": "G.S.R. 525(E) paras 28-29",
+     "state": "pending_legal",
+     "note": "Pending; separately configurable",
+     "superseded_on": "2026-12-12"
     }
    ],
-   "verification": "Not verified",
-   "note": "Pending; separately configurable"
+   "verification": "Working rate supplied by owner; minimum charge, establishment conditions and rounding not verified",
+   "note": "Employer item; informational; never in ECR file",
+   "rate": "0.50%",
+   "tests": [
+    "T-EDLI-4"
+   ]
   },
   {
    "id": "EDLI-ADMIN-2026",
    "subject": "EDLI administrative charge",
    "source": "G.S.R. 526(E)",
    "state": "pending_legal",
-   "note": "Separately configurable and pending. Not copied from EPF.",
+   "note": "Keep configurable and Pending legal verification. 0% is the previous structure only; not hard-coded as the 2026 position.",
    "history": [
     {
      "source": "G.S.R. 526(E)",
      "state": "pending_legal",
      "note": "Do not copy EPF formula",
      "superseded_on": "2026-12-12"
+    },
+    {
+     "source": "G.S.R. 526(E)",
+     "state": "pending_legal",
+     "note": "Separately configurable and pending. Not copied from EPF.",
+     "superseded_on": "2026-12-12"
     }
    ],
    "paragraph": "n/a",
-   "verification": "No rate or formula verified"
+   "verification": "2026 Scheme position not verified"
   },
   {
    "id": "EPF-OVER25K",
@@ -115,12 +141,18 @@
    "subject": "Central Government 1.16% EPS share",
    "source": "G.S.R. 890(E) dated 15 Oct 2026 (amends EPS 2026 para 4(2))",
    "state": "operationally_confirmed",
-   "note": "Government share = 1.16% of EPS wages capped at 15,000 (max 174 per member per month). Never on 25,000. Own ledger, not part of employee or employer contribution.",
+   "note": "1.16% of EPS wages capped at 15,000 (max 174) from October 2026 (informational). Not employer payable, not deducted from employees, excluded from ECR and challan totals, not a member passbook credit. Not calculated for non-EPS members. Before 17 Sep 2026 no amended treatment.",
    "history": [
     {
      "source": "G.S.R. 527(E) para 4(2)",
      "state": "pending_legal",
      "note": "Separate ledger; not deducted from employee or employer; ceiling/sum per Central Government",
+     "superseded_on": "2026-12-12"
+    },
+    {
+     "source": "G.S.R. 890(E) dated 15 Oct 2026 (amends EPS 2026 para 4(2))",
+     "state": "operationally_confirmed",
+     "note": "Government share = 1.16% of EPS wages capped at 15,000 (max 174 per member per month). Never on 25,000. Own ledger, not part of employee or employer contribution.",
      "superseded_on": "2026-12-12"
     }
    ],
@@ -165,6 +197,17 @@
    "source": "G.S.R. 527(E) para 7",
    "state": "operationally_confirmed",
    "note": "No termination solely due to wage increase"
+  },
+  {
+   "id": "EPS-GOV-SEP26",
+   "subject": "Government EPS support for 17-30 September 2026",
+   "source": "G.S.R. 890(E); EPFO treatment not verified",
+   "state": "pending_legal",
+   "effective_from": "2026-09-17",
+   "verification": "Pro-rata, full-month, fund-level or other method not verified. Not calculated, not prorated, not assumed.",
+   "tests": [
+    "T-GOV-4"
+   ]
   }
  ],
  "release_gate": "A rule is activated only after legal review, calculation tests and file/portal tests pass; reviewer and approval date required.",
@@ -178,13 +221,16 @@
    "EPF-OVER25K"
   ],
   "pending_legal": [
-   "EDLI-RATE-2026",
    "EDLI-ADMIN-2026",
-   "EPF-ADMIN-2026"
+   "EPS-GOV-SEP26"
   ],
   "portal_validation_warnings": [
    "ECR-W207 (September consolidated ECR)",
    "EPFO file layouts accepted as drafts by the owner on 11 Dec 2026"
+  ],
+  "working_rates": [
+   "EDLI-RATE-2026 (0.50%)",
+   "EPF-ADMIN-2026 (0.50%)"
   ]
  },
  "rule_set_version": "2026-12-12.1",

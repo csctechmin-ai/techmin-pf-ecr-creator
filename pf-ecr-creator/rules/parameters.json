@@ -58,11 +58,11 @@
   },
   {
    "key": "edli_rate",
-   "value": null,
-   "effective_from": null,
+   "value": 0.005,
+   "effective_from": "1900-01-01",
    "effective_to": null,
-   "source": "Not notified/verified",
-   "status": "Pending Legal Verification"
+   "source": "Techmin rate note 11 Dec 2026; notification to be verified",
+   "status": "Working rate"
   },
   {
    "key": "edli_admin_charge",
@@ -73,12 +73,12 @@
    "status": "Pending Legal Verification"
   },
   {
-   "key": "epf_admin_charge",
-   "value": null,
-   "effective_from": null,
+   "key": "epf_admin_rate",
+   "value": 0.005,
+   "effective_from": "1900-01-01",
    "effective_to": null,
-   "source": "G.S.R. 525(E) paras 28-29, not verified",
-   "status": "Pending Legal Verification"
+   "source": "Techmin rate note 11 Dec 2026; minimum charge to be verified",
+   "status": "Working rate"
   }
  ]
 }
