@@ -16,7 +16,7 @@ Published at https://tools.complypro.co.in/
 | Project Report Generator | `project-report/` | 2.0.0 |
 | GST Refund Preparer (inverted tax structure) | `gst-refund/` | 1.0.19 |
 | VLEBook (CSC, Akshaya and e-Seva centres) | `vlebook/` | 2.10.3 (multi-file app; early access; 14-day trial then paid licence; help, release notes, terms, privacy, refund policy and disclaimer at `vlebook/help.html`) |
-| TECHMIN Media Studio | `media-studio/` | 1.0.3 development beta (multi-file browser-only app using FFmpeg WebAssembly; wrapper files self-hosted in `media-studio/vendor/`, engine core loaded from jsDelivr and SHA-256 verified; no sign-in; licence notices at `media-studio/THIRD_PARTY_NOTICES.html`) |
+| TECHMIN Media Studio | `media-studio/` | 1.0.4 development beta (multi-file browser-only app using FFmpeg WebAssembly; wrapper files self-hosted in `media-studio/vendor/`, engine core loaded from jsDelivr and SHA-256 verified; no sign-in; licence notices at `media-studio/THIRD_PARTY_NOTICES.html`) |
 
 Each folder holds a single self-contained `index.html` and the release notes and error codes PDF for that version.
 Every tool has an **Error codes** tab that lists each message code, its cause and its solution.
@@ -50,3 +50,7 @@ Every Techmin tool except CA Office Manager and VLE360 now shows one window, "Se
 ### 11 December 2026: TECHMIN Media Studio 1.0.3 (beta)
 
 New tool at `media-studio/`: convert, trim, compress, merge, watermark and edit audio, video and image files in the browser with FFmpeg WebAssembly. Files are not uploaded and no sign-up is needed. The FFmpeg wrapper and worker are self-hosted in `media-studio/vendor/` (browsers only start workers from the page's own site). The 32 MB engine core is loaded from jsDelivr and refused unless its SHA-256 matches `media-studio/studio-config.js`. Guide and release notes: `media-studio/TECHMIN_Media_Studio_User_Guide_Release_Notes_v1.0.3.pdf`. Licence notices: `media-studio/THIRD_PARTY_NOTICES.html` (the engine core is a GPL build). Location sharing for Techmin Console is built but switched off: no endpoint exists yet, and the site's `Permissions-Policy` header also blocks geolocation. Homepage: new Media card and filter, counts now 19 tools / 14 free, structured data, FAQ, sitemap and `llms.txt` updated. `_routes.json` excludes `/media-studio` from the VLE360 page function.
+
+### 11 December 2026: TECHMIN Media Studio 1.0.4 (beta) — optional location sharing
+
+Media Studio is now registered with the Techmin account service as product `MEDIA_STUDIO` (Apps Script "EPFO Member Generator service", Version 16). In the location panel a user can optionally sign in with the usual e-mailed code and, after a consent tick and the browser's permission, share an approximate location for usage-by-region statistics. The browser and the server both round coordinates to 2 decimals (about 1 km). Rows go to the `Tool_Locations` sheet and are deleted after 180 days by the daily trigger. New actions: `tool.location`, `admin.tool_locations`. Privacy page: `media-studio/privacy.html`. The media tools still need no sign-up. **Location stays unavailable until the Cloudflare `Permissions-Policy` rule allows geolocation for `/media-studio/`** (see `docs/CLOUDFLARE_SECURITY.md`); until then the panel says so and sends nothing.

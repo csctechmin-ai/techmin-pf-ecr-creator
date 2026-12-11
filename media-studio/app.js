@@ -1,5 +1,5 @@
 /*
- * TECHMIN MEDIA STUDIO 1.0.3 — application controller.
+ * TECHMIN MEDIA STUDIO 1.0.4 — application controller.
  * Depends on: studio-config.js, media-validation.js, media-commands.js, engine.js, console-adapter.js
  * Media stays in this tab: files are read locally and processed by FFmpeg WebAssembly.
  */
@@ -204,7 +204,7 @@
     if (!$("diagnostics").open) return;
     const caps = Engine.capabilities;
     const lines = [
-      `Studio build: 1.0.3`, `User agent: ${navigator.userAgent}`,
+      `Studio build: 1.0.4`, `User agent: ${navigator.userAgent}`,
       `Secure context: ${window.isSecureContext} · Device memory hint: ${navigator.deviceMemory ? navigator.deviceMemory + " GB" : "n/a"} · CPU threads: ${navigator.hardwareConcurrency || "n/a"}`,
       `Engine loaded: ${Engine.loaded} · Source: ${Engine.source || "—"}`,
       `Encoders: ${caps ? ["libx264", "mpeg4", "libvpx", "libopus", "libvorbis", "libmp3lame", "aac", "flac", "libwebp", "png", "mjpeg", "gif"].map(e => `${e}${caps.encoders.includes(e) ? "✓" : "✗"}`).join(" ") : "—"}`,
@@ -604,7 +604,7 @@
   });
 
   /* ---------- Techmin Console (optional) ---------- */
-  window.TechminConsoleAdapter.init({ consentBox: $("locationConsent"), button: $("requestLocation"), statusEl: $("locationStatus"), audit });
+  try { window.TechminConsoleAdapter.init({ root: $("locationPanel"), audit }); } catch (e) { $("locationStatus").textContent = "Techmin Console is unavailable. Media tools work normally."; }
 
   /* ---------- Start ---------- */
   updateOperationUI();

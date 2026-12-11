@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://tools.complypro.co.in; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://script.google.com https://script.googleusercontent.com; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="theme-color" content="#101827">
-  <title>Techmin Media Studio 1.0.3 | Your Media. Your Formats. Your Control.</title>
+  <title>Techmin Media Studio 1.0.4 | Your Media. Your Formats. Your Control.</title>
   <meta name="description" content="Convert, trim, compress and edit your own audio, video and image files in your browser. Free, no upload: TECHMIN MEDIA STUDIO processes media locally with FFmpeg WebAssembly.">
   <link rel="canonical" href="https://tools.complypro.co.in/media-studio/">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -36,7 +36,7 @@
     "applicationCategory":"MultimediaApplication",
     "operatingSystem":"Any (modern web browser)",
     "browserRequirements":"Requires JavaScript and WebAssembly",
-    "softwareVersion":"1.0.3",
+    "softwareVersion":"1.0.4",
     "offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},
     "description":"A browser-based workspace for converting and editing audio, video and image files that users own or are authorised to use. Files are processed locally."
   }
@@ -226,9 +226,11 @@
       </div>
 
       <div class="location-panel" id="locationPanel">
-        <strong>Optional: location access &amp; Techmin Console activity record</strong>
-        <p>Location is optional and only used for Techmin Console records. If you consent and your browser allows it, the studio sends your approximate coordinates, their accuracy and the permission result to Techmin Console. It never sends your media. All media tools work if you decline.</p>
-        <label class="location-consent"><input type="checkbox" id="locationConsent"> I consent to share my current browser location with Techmin Console for this session.</label>
+        <strong>Optional: share your location with Techmin Console</strong>
+        <p>Location is optional and is used only to understand in which regions of India the free tools are used. If you sign in with your Techmin account, tick the box and allow it in your browser, the studio sends your approximate location (rounded to about 1 km), the permission result and the time to Techmin Console with your account e-mail. Records are deleted after 180 days. Your media files are never sent. All media tools work without signing in. <a href="./privacy.html">Privacy details</a>.</p>
+        <div class="console-auth" id="consoleAuth"></div>
+        <p class="console-who" hidden>Signed in as <b id="consoleWho"></b> <button class="small-action" type="button" id="consoleSignOut">Sign out</button></p>
+        <label class="location-consent"><input type="checkbox" id="locationConsent"> I consent to share my approximate location (about 1 km) with Techmin Console, linked to my account, for usage-by-region statistics. It is kept for 180 days.</label>
         <div class="location-actions"><button class="button button-secondary" id="requestLocation" type="button" disabled>Allow location access</button><span id="locationStatus" class="location-status" role="status" aria-live="polite">Checking Techmin Console connection…</span></div>
       </div>
 
@@ -250,7 +252,7 @@
     </section>
   </main>
 
-  <footer><a class="brand footer-brand" href="#"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-copy"><strong>TECHMIN</strong><small>MEDIA STUDIO</small></span></a><p>© <span id="year"></span> Techmin. Built for responsible media workflows. Build 1.0.3 · <a href="./THIRD_PARTY_NOTICES.html">Open-source notices</a></p><a href="https://tools.complypro.co.in/" target="_blank" rel="noopener noreferrer">More Techmin tools ↗</a></footer>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-copy"><strong>TECHMIN</strong><small>MEDIA STUDIO</small></span></a><p>© <span id="year"></span> Techmin. Built for responsible media workflows. Build 1.0.4 · <a href="./privacy.html">Privacy</a> · <a href="./THIRD_PARTY_NOTICES.html">Open-source notices</a></p><a href="https://tools.complypro.co.in/" target="_blank" rel="noopener noreferrer">More Techmin tools ↗</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">TECHMIN MEDIA STUDIO needs JavaScript and WebAssembly to process media in your browser.</p></noscript>
   <script src="./studio-config.js" defer></script>

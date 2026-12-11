@@ -1,38 +1,30 @@
 /*
- * Techmin Console integration bridge — configuration only.
+ * Techmin Console integration bridge — configuration (no secrets here).
  *
- * Fill this in ONLY with values supplied by the Techmin Console developer.
- * Until locationEventUrl is a confirmed HTTPS endpoint, the location feature stays
- * disabled and the media tools work normally. Never put a permanent secret/API key here.
- * See docs/TECHMIN-CONSOLE-INTEGRATION.md for what each field means.
+ * Connected 11 December 2026 to the existing Techmin account service (Google Apps Script web app that
+ * already serves registration and sign-in for the other Techmin tools). Media Studio is product MEDIA_STUDIO.
+ * Owner decisions (11-12-2026): optional sign-in only for location sharing; purpose "usage by region";
+ * coordinates rounded to 2 decimals (about 1 km) in the browser AND on the server; kept 180 days.
+ * See docs/TECHMIN-CONSOLE-INTEGRATION.md.
  */
 window.TECHMIN_CONSOLE_CONFIG = {
-  // Master switch. The adapter also stays off while locationEventUrl is empty.
   enabled: true,
 
-  // Example only (NOT a confirmed endpoint): "https://tools.complypro.co.in/api/console/media-studio/location-events"
-  locationEventUrl: "",
+  // "apps-script": plain-text POST {action, product, ...} to the account service; identity comes from the
+  // server-side session token, never from the browser. (The "rest" transport is kept for a future JSON API.)
+  transport: "apps-script",
+  locationEventUrl: "https://script.google.com/macros/s/AKfycbzzCppbKy8WM9_qZWwFoFUHymF0MpqltPJKSbcEAjFwpMp4Gb9zFz0YM5WxgxmPjOrIIg/exec",
+  product: "MEDIA_STUDIO",
+  appVersion: "1.0.4",
 
-  // Optional: async () => short-lived token from the authenticated Console runtime (sent as Bearer).
-  getAuthToken: null,
+  // Optional sign-in with the same e-mailed code as the other Techmin tools.
+  signIn: true,
+  termsUrl: "https://tools.complypro.co.in/legal/terms.html",
+  privacyUrl: "https://tools.complypro.co.in/legal/privacy.html",
 
-  // Optional: async () => CSRF token, if the Console uses cookie authentication.
-  getCsrfToken: null,
-  csrfHeaderName: "X-CSRF-Token",
-
-  // Optional: async () => ({ userId: "..." }) — include ONLY if the backend contract asks the
-  // browser to send an identifier. The proposed contract derives identity server-side.
-  getUserIdentity: null,
-
-  // Send cookies with the request (needed for cookie-session authentication).
-  sendCredentials: true,
-
-  // Round coordinates to this many decimal places before sending (null = as reported by the
-  // browser). 3 decimals is roughly 100 m. Use the precision the approved policy permits.
-  coordinateDecimals: null,
-
-  // Also send an event when permission is denied / unavailable / timed out (no coordinates).
+  purpose: "to understand in which regions of India the free tools are used",
+  coordinateDecimals: 2,
+  keepDays: 180,
   reportDeniedEvents: true,
-
-  requestTimeoutMs: 15000
+  requestTimeoutMs: 30000
 };
