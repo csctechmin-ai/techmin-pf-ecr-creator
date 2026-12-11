@@ -95,3 +95,12 @@ Deployed on 4 December 2026 as version 13 of the existing web-app deployment ("B
 - No bank data, amounts, narrations, account numbers, company names or file contents are ever sent to the service. Detail strings pass through `cleanDetail_`, which masks long digit runs and limits the length.
 - Rollback: Deploy → Manage deployments → Edit → choose version 12 → Deploy. The tool then shows "Unknown product" (EP-ACC-000) at sign-in, and the other tools keep working.
 
+
+
+## Subscription per establishment (versions 21 to 23, 12 December 2026)
+Deployed on 12 December 2026 as versions 21, 22 and 23 of the existing web-app deployment (same URL). Each establishment is paid, unpaid or expired on its own (Rs 249 + GST a month each).
+- New sheets, created automatically on first use: **Tool_Est** (one row per establishment of an account: id, name, paid_until, last receipt, removed flag) and **Tool_Est_Pay** (one row per establishment on every payment, for the console). No setup run is needed.
+- Routes: `sub.sync` and `sub.status` accept the list of establishments (id and name only); `sub.order` takes `est_ids` and charges Rs 294 for each; `sub.quote` returns the lines and price; `admin.sub_list` returns each account's establishments with PAID, UNPAID, EXPIRED or COMPLIMENTARY, the user's name and the payments by establishment; `admin.sub_add_month` takes `est_ids`.
+- Receipts and GST tax invoices list each establishment; renewal reminders name the establishments. Complimentary accounts (vinodnkunni@gmail.com, vinoddecpl@gmail.com) have every establishment unlocked.
+- Version 22 writes an account row with one read and one write (faster sign-in codes). Version 23 adds the user's name to the console list.
+- The live script also holds the media-studio location functions that are not in this file; paste only the subscription and sign-in sections when updating, as was done here.
