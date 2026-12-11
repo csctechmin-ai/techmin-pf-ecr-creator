@@ -1414,7 +1414,8 @@ function subAdminList_(b) {
   var subs = readAll_('Tool_Subs').filter(function (r) { return String(r.product) === TP; }).map(function (r) {
     var em = String(r.email).toLowerCase(), comp = String(r.comp) === 'YES';
     var ests = estAll.filter(function (e) { return String(e.email).toLowerCase() === em; }).map(function (e) { var u = e.paid_until ? String(e.paid_until) : ''; return { id: e.est_id, name: e.name, removed: String(e.removed) === 'YES', status: comp ? 'COMPLIMENTARY' : (!u ? 'UNPAID' : (new Date(u).getTime() > now ? 'PAID' : 'EXPIRED')), paid_until: u, last_receipt: e.last_receipt, last_paid: e.last_paid }; });
-    return { email: r.email, comp: comp, comp_note: r.comp_note, paid_until: r.paid_until, establishments: ests, updated: r.updated };
+    var u = g2bFind_(em) || {};
+    return { email: r.email, user_name: String(u.name || ''), comp: comp, comp_note: r.comp_note, paid_until: r.paid_until, establishments: ests, updated: r.updated };
   });
   var pays = readAll_('Payments').filter(function (r) { return String(r.receipt_no).indexOf(TOOLS[TP].subcode + '/') === 0; }).slice(-300).reverse();
   var estPays = readAll_('Tool_Est_Pay').slice(-600).reverse();
