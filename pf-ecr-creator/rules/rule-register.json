@@ -1,17 +1,192 @@
 {
- "register":"Statutory rule register (from Professional Implementation Note, 11 Dec 2026)",
- "states":{"confirmed":"May calculate automatically","operationally_confirmed":"May automate with traceability","pending_legal":"Do not silently calculate or activate","pending_portal":"Show warning; retain reviewed working paper","manual_review":"Require evidence or authorised override"},
- "rules":[
-  {"id":"EPF-CEIL-2026","subject":"Wage ceiling Rs 25,000 from 17 Sep 2026","source":"S.O. 5109(E) 17 Sep 2026","state":"confirmed","effective_from":"2026-09-17"},
-  {"id":"EPF-TRANS-SEP26","subject":"September 2026 split","source":"S.O. 5109(E); EPFO ECR specification","state":"pending_portal","note":"Effective date confirmed; two-period working paper produced; ECR-W207 retained until portal tested"},
-  {"id":"EDLI-BASE-2026","subject":"EDLI wage base (Code wages s.2(88), ceiling s.2(89))","source":"G.S.R. 526(E) 29 Jun 2026 para 5(1)","state":"pending_legal","note":"Verify exact base"},
-  {"id":"EDLI-RATE-2026","subject":"EDLI rate","source":"G.S.R. 526(E)","state":"pending_legal","note":"Do not assume historical 0.5%"},
-  {"id":"EPF-ADMIN-2026","subject":"EPF administrative charge","source":"G.S.R. 525(E) paras 28-29","state":"pending_legal"},
-  {"id":"EDLI-ADMIN-2026","subject":"EDLI administrative charge","source":"G.S.R. 526(E)","state":"pending_legal","note":"Do not copy EPF formula"},
-  {"id":"EPF-OVER25K","subject":"Existing member above ceiling","source":"G.S.R. 525(E) paras 18(3), 19","state":"operationally_confirmed","note":"Retain membership; standard and voluntary contributions separate"},
-  {"id":"EPS-GOV-116","subject":"Central Government 1.16% EPS share","source":"G.S.R. 527(E) para 4(2)","state":"pending_legal","note":"Separate ledger; not deducted from employee or employer; ceiling/sum per Central Government"},
-  {"id":"EPS-ENTRY-2026","subject":"New joiner EPS eligibility","source":"G.S.R. 527(E) para 7(1)","state":"manual_review"},
-  {"id":"EPS-CONT-2026","subject":"Existing EPS continuity","source":"G.S.R. 527(E) para 7","state":"operationally_confirmed","note":"No termination solely due to wage increase"}
+ "register": "Statutory rule register (from Professional Implementation Note, 11 Dec 2026)",
+ "states": {
+  "confirmed": "May calculate automatically",
+  "operationally_confirmed": "May automate with traceability",
+  "pending_legal": "Do not silently calculate or activate",
+  "pending_portal": "Show warning; retain reviewed working paper",
+  "manual_review": "Require evidence or authorised override"
+ },
+ "rules": [
+  {
+   "id": "EPF-CEIL-2026",
+   "subject": "Wage ceiling Rs 25,000 from 17 Sep 2026",
+   "source": "S.O. 5109(E) 17 Sep 2026",
+   "state": "confirmed",
+   "effective_from": "2026-09-17"
+  },
+  {
+   "id": "EPF-TRANS-SEP26",
+   "subject": "September 2026 split",
+   "source": "S.O. 5109(E); EPFO ECR specification",
+   "state": "pending_portal",
+   "note": "Legally confirmed: effective date. Portal-validation warning ECR-W207 kept separately until a real portal test.",
+   "history": [
+    {
+     "source": "S.O. 5109(E); EPFO ECR specification",
+     "state": "pending_portal",
+     "note": "Effective date confirmed; two-period working paper produced; ECR-W207 retained until portal tested",
+     "superseded_on": "2026-12-12"
+    }
+   ],
+   "verification": "Period-wise apportionment by calendar days (1-16 Sep at 15,000; 17-30 Sep at 25,000); one consolidated September ECR; official ECR handling and portal test outstanding"
+  },
+  {
+   "id": "EDLI-BASE-2026",
+   "subject": "EDLI wage base (Code wages s.2(88), ceiling s.2(89))",
+   "source": "G.S.R. 526(E), EDLI Scheme 2026, para 5(1)",
+   "state": "operationally_confirmed",
+   "note": "EDLI base = wages up to the notified ceiling for the month. Reviewer must read para 5(1) text. Rate and admin charge remain pending.",
+   "history": [
+    {
+     "source": "G.S.R. 526(E) 29 Jun 2026 para 5(1)",
+     "state": "pending_legal",
+     "note": "Verify exact base",
+     "superseded_on": "2026-12-12"
+    }
+   ],
+   "effective_from": "2026-09-17",
+   "paragraph": "5(1)",
+   "verification": "Citation supplied by the owner on 12 Dec 2026; Gazette text not independently read by the tool author; secondary report: contribution on Code wages subject to the notified ceiling (25,000 from 17 Sep 2026, SRC-001)",
+   "tests": [
+    "T-EDLI-1",
+    "T-EDLI-2"
+   ]
+  },
+  {
+   "id": "EDLI-RATE-2026",
+   "subject": "EDLI rate",
+   "source": "G.S.R. 526(E)",
+   "state": "pending_legal",
+   "note": "Pending until the applicable Central Government notification is verified",
+   "history": [
+    {
+     "source": "G.S.R. 526(E)",
+     "state": "pending_legal",
+     "note": "Do not assume historical 0.5%",
+     "superseded_on": "2026-12-12"
+    }
+   ],
+   "paragraph": "n/a",
+   "verification": "Rate \"to be notified separately\" (secondary report). Not assumed; do not use 0.5%."
+  },
+  {
+   "id": "EPF-ADMIN-2026",
+   "subject": "EPF administrative charge",
+   "source": "G.S.R. 525(E) paras 28-29",
+   "state": "pending_legal",
+   "history": [
+    {
+     "source": "G.S.R. 525(E) paras 28-29",
+     "state": "pending_legal",
+     "note": null,
+     "superseded_on": "2026-12-12"
+    }
+   ],
+   "verification": "Not verified",
+   "note": "Pending; separately configurable"
+  },
+  {
+   "id": "EDLI-ADMIN-2026",
+   "subject": "EDLI administrative charge",
+   "source": "G.S.R. 526(E)",
+   "state": "pending_legal",
+   "note": "Separately configurable and pending. Not copied from EPF.",
+   "history": [
+    {
+     "source": "G.S.R. 526(E)",
+     "state": "pending_legal",
+     "note": "Do not copy EPF formula",
+     "superseded_on": "2026-12-12"
+    }
+   ],
+   "paragraph": "n/a",
+   "verification": "No rate or formula verified"
+  },
+  {
+   "id": "EPF-OVER25K",
+   "subject": "Existing member above ceiling",
+   "source": "G.S.R. 525(E) paras 18(3), 19",
+   "state": "operationally_confirmed",
+   "note": "Retain membership; standard and voluntary contributions separate"
+  },
+  {
+   "id": "EPS-GOV-116",
+   "subject": "Central Government 1.16% EPS share",
+   "source": "G.S.R. 890(E) dated 15 Oct 2026 (amends EPS 2026 para 4(2))",
+   "state": "operationally_confirmed",
+   "note": "Government share = 1.16% of EPS wages capped at 15,000 (max 174 per member per month). Never on 25,000. Own ledger, not part of employee or employer contribution.",
+   "history": [
+    {
+     "source": "G.S.R. 527(E) para 4(2)",
+     "state": "pending_legal",
+     "note": "Separate ledger; not deducted from employee or employer; ceiling/sum per Central Government",
+     "superseded_on": "2026-12-12"
+    }
+   ],
+   "paragraph": "4(2)",
+   "effective_from": "2026-09-17",
+   "notified_on": "2026-10-15",
+   "retrospective": true,
+   "verification": "Citation supplied by the owner on 12 Dec 2026; Gazette text not independently read by the tool author; secondary report confirms 15,000 ceiling and deemed effect from 17 Sep 2026; the 1.16% rate rests on the owner citation",
+   "tests": [
+    "T-GOV-1",
+    "T-GOV-2",
+    "T-GOV-3"
+   ]
+  },
+  {
+   "id": "EPS-ENTRY-2026",
+   "subject": "New joiner EPS eligibility",
+   "source": "G.S.R. 847(E), effective 17 Sep 2026, EPS 2026 para 7(1)(iii)",
+   "state": "operationally_confirmed",
+   "history": [
+    {
+     "source": "G.S.R. 527(E) para 7(1)",
+     "state": "manual_review",
+     "note": null,
+     "superseded_on": "2026-12-12"
+    }
+   ],
+   "paragraph": "7(1)(iii)",
+   "effective_from": "2026-09-17",
+   "verification": "Citation supplied by the owner on 12 Dec 2026; Gazette text not independently read by the tool author; secondary report confirms new clause (iii) widening eligibility to wages at or below the notified ceiling and deemed effect from 17 Sep 2026",
+   "note": "Existing EPF members not in EPS with wages on 17 Sep 2026 at or below 25,000: eligible by transition. Wages above 25,000: not extended automatically. New entrants: excluded-employee and prior-membership checks first, then manual assessment.",
+   "tests": [
+    "T-ELG-1",
+    "T-ELG-2",
+    "T-ELG-3",
+    "T-ELG-4"
+   ]
+  },
+  {
+   "id": "EPS-CONT-2026",
+   "subject": "Existing EPS continuity",
+   "source": "G.S.R. 527(E) para 7",
+   "state": "operationally_confirmed",
+   "note": "No termination solely due to wage increase"
+  }
  ],
- "release_gate":"A rule is activated only after legal review, calculation tests and file/portal tests pass; reviewer and approval date required."
+ "release_gate": "A rule is activated only after legal review, calculation tests and file/portal tests pass; reviewer and approval date required.",
+ "legal_vs_portal": {
+  "legally_confirmed_or_owner_cited": [
+   "EPF-CEIL-2026",
+   "EDLI-BASE-2026",
+   "EPS-GOV-116",
+   "EPS-ENTRY-2026",
+   "EPS-CONT-2026",
+   "EPF-OVER25K"
+  ],
+  "pending_legal": [
+   "EDLI-RATE-2026",
+   "EDLI-ADMIN-2026",
+   "EPF-ADMIN-2026"
+  ],
+  "portal_validation_warnings": [
+   "ECR-W207 (September consolidated ECR)",
+   "EPFO file layouts accepted as drafts by the owner on 11 Dec 2026"
+  ]
+ },
+ "rule_set_version": "2026-12-12.1",
+ "policy": "Historical rule entries are kept in each rule history; nothing is deleted. A locked wage month stores the rule snapshot used and is not recalculated."
 }

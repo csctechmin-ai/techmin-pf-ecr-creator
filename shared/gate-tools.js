@@ -26,10 +26,10 @@ window.TGTOOLS = {
  },
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
-  "v": "1.14.0",
+  "v": "1.15.0",
   "date": "12 December 2026",
   "head": "Prepare your EPF ECR text file from a payroll Excel sheet",
-  "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. Arrear ECR, Bulk Exit, Challans, reports and a calendar are in the PF Compliance Manager modules (Rs 294 a month). Your payroll data stays in your browser.",
+  "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. From 20 December 2026 the whole tool, including Arrear ECR, Bulk Exit, Challans, reports and a calendar, is Rs 294 a month including GST. Your payroll data stays in your browser.",
   "feats": [
    [
     "UAN and wage checks",
@@ -86,7 +86,7 @@ window.TGTOOLS = {
     "ECR text draft and summary PDF."
    ]
   ],
-  "sub": {"price": "249.00", "gst": "44.82", "round": "0.18", "total": 294, "from": "20 December 2026", "mods": "Arrear ECR, Bulk Exit, Challans, Reconcile and reports, and Calendar"},
+  "sub": {"price": "249.00", "gst": "44.82", "round": "0.18", "total": 294, "from": "20 December 2026", "mods": "monthly ECR, Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar and every other activity"},
   "faq": [
    [
     "Is my payroll data uploaded?",
@@ -94,7 +94,7 @@ window.TGTOOLS = {
    ],
    [
     "What is free and what costs money?",
-    "Registration and the monthly ECR creator are free. The PF Compliance Manager modules (Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar) cost Rs 294 a month including GST, prepaid through Razorpay with no automatic renewal, from 20 December 2026 for existing users."
+    "Registration is free. From 20 December 2026 the whole tool (monthly ECR, Arrear ECR, Bulk Exit, Challans, Reconcile and reports, Calendar and every other activity) costs Rs 294 a month including GST, prepaid through Razorpay with no automatic renewal, for every account that is not complimentary."
    ],
    [
     "Is the ECR file ready to upload to EPFO?",
