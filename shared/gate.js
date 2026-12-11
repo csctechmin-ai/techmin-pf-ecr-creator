@@ -85,16 +85,36 @@
     var DBS0 = null; try { if (dbs) dbs.call(indexedDB).then(function (l) { DBS0 = (l || []).map(function (x) { return x.name; }); }, function () {}); } catch (e) {}
     NATIVE = { get: function (k) { try { return g.call(window.localStorage, k); } catch (e) { return null; } }, set: function (k, v) { try { st0.call(window.localStorage, k, v); } catch (e) {} }, rm: function (k) { try { rm.call(window.localStorage, k); } catch (e) {} }, key: function (i) { return key0.call(window.localStorage, i); }, len: function () { return window.localStorage.length; }, op: op, del: del, sfx: sfx, dbs0: function () { return DBS0; }, dbs: function () { return dbs ? dbs.call(indexedDB).then(function (l) { return (l || []).map(function (x) { return x.name; }); }) : Promise.resolve([]); } };
   })();
-  /* Data saved by earlier versions has no owner. It stays hidden; the account that signs in is asked once whether it is theirs. */
-  function legacyCheck() {
-    if (!NATIVE || !st.ok) return; var o = window.TGOWNER(); if (!o || o === "none") return;
-    var dk = "tg-legacy-no-" + PRODUCT + "-" + o; if (NATIVE.get(dk)) return;
+  /* Data saved by earlier versions has no owner. It stays hidden. If every sign-in seen in this browser is the current account it is moved in with a notice; otherwise the account is shown what was found and asked. */
+  var EMAILRE = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
+  function evidenceEmails() { var set = {}, i, k, m; try { for (i = 0; i < window.localStorage.length; i++) { k = window.localStorage.key(i); if (!k || k.indexOf("~u") > 0 || /^tg-account-/.test(k)) continue; m = k.match(EMAILRE); if (m) m.forEach(function (e) { set[e.toLowerCase()] = 1; }); } } catch (e) {} return Object.keys(set); }
+  function legacyState() {
+    if (!NATIVE || !st.ok) return null; var o = window.TGOWNER(); if (!o || o === "none") return null;
     var q = NATIVE.sfx(), names = Object.keys(SEEN.ls).filter(function (n) { return !/theme$/i.test(n); }), items = [], i, k;
     for (i = 0; i < NATIVE.len(); i++) { k = NATIVE.key(i); if (!k || /^(tg-|tp:|pdm_)/.test(k) || k.indexOf("~u") > 0 || /theme$/i.test(k)) continue; if (names.some(function (n) { return k === n || k.indexOf(n + "-") === 0; }) && NATIVE.get(k + q) === null) items.push(k); }
     var d0 = NATIVE.dbs0(), idbs = Object.keys(SEEN.idb).filter(function (n) { return d0 && d0.indexOf(n) >= 0 && d0.indexOf(n + q) < 0; });
-    if (!items.length && !idbs.length) return;
-    var body = h("div", null, h("p", { text: "Before accounts were separated, this browser saved this tool's data without recording whose it was. It is not shown to anyone automatically." }), h("p", null, h("b", { text: "Is this your data? " }), "If you press Yes, it moves into your account and is removed from the shared place. If you press No, it stays hidden and is never shown in this account."), h("div", { class: "tg-row" }, btn("Yes, it is mine", function () { migrate(items, idbs, q); }, "primary"), btn("No, it is not mine", function () { NATIVE.set(dk, "1"); closeDlg(); })));
-    modal("Data from an earlier version is in this browser", body);
+    return items.length || idbs.length ? { items: items, idbs: idbs, q: q, o: o } : null;
+  }
+  function summarize(ls) {
+    var b = { date: "", est: "", rows: 0, kb: 0 };
+    ls.items.forEach(function (k) { var v = NATIVE.get(k) || ""; b.kb += v.length; try { var o = JSON.parse(v); if (o && typeof o === "object") { if (typeof o.savedAt === "string" && o.savedAt > b.date) b.date = o.savedAt; if (o.workspace && Array.isArray(o.workspace.records) && o.workspace.records.length) b.est = o.workspace.records.map(function (r) { return r.name; }).slice(0, 3).join(", "); else if (o.establishment && o.establishment.name) b.est = o.establishment.name; if (Array.isArray(o.rows)) b.rows = Math.max(b.rows, o.rows.length); } } catch (e) {} });
+    var d = b.date ? new Date(b.date) : null, parts = [];
+    if (d && !isNaN(d)) parts.push("saved on " + d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }));
+    if (b.est) parts.push("for " + b.est); if (b.rows) parts.push(b.rows + " employee row" + (b.rows === 1 ? "" : "s"));
+    parts.push("about " + Math.max(1, Math.round(b.kb / 1024)) + " KB" + (ls.idbs.length ? " plus saved files" : ""));
+    return parts.join(", ");
+  }
+  function legacyAsk(ls, fromMenu) {
+    var dk = "tg-legacy-no-" + PRODUCT + "-" + ls.o, em = (st.account && st.account.email) || "this account";
+    var row = h("div", { class: "tg-row" }, btn("Import into this account", function () { migrate(ls.items, ls.idbs, ls.q); }, "primary"), btn("Not mine", function () { NATIVE.set(dk, "1"); closeDlg(); }));
+    if (fromMenu) row.appendChild(btn("Delete it from this browser", function () { if (window.confirm("Delete this earlier data from this browser? This cannot be undone. Make sure you have a backup if you need it.")) { ls.items.forEach(function (k) { NATIVE.rm(k); }); var d = ls.idbs.length; ls.idbs.forEach(function (n) { var r = NATIVE.del.call(indexedDB, n); r.onsuccess = r.onerror = r.onblocked = function () { if (--d <= 0) { closeDlg(); toast("The earlier data was deleted from this browser.", "ok"); } }; }); if (!d) { closeDlg(); toast("The earlier data was deleted from this browser.", "ok"); } } }, "small"));
+    modal("Earlier data found in this browser", h("div", null, h("p", null, "This browser holds data from before accounts were kept apart: ", h("b", { text: summarize(ls) + "." })), h("p", { text: "It has no owner on record, so it is not shown to anyone until you decide. Import it only if it is yours; it then becomes part of " + em + " and is removed from the shared place." }), row));
+  }
+  function legacyCheck() {
+    var ls = legacyState(); if (!ls) return; var dk = "tg-legacy-no-" + PRODUCT + "-" + ls.o; if (NATIVE.get(dk)) return;
+    var ev = evidenceEmails(), me = ((st.account && st.account.email) || "").toLowerCase();
+    if (ev.length && me && ev.every(function (e) { return e === me; })) { migrate(ls.items, ls.idbs, ls.q); return; }
+    legacyAsk(ls, false);
   }
   function migrate(items, idbs, q) {
     items.forEach(function (k) { var v = NATIVE.get(k); if (v !== null) { NATIVE.set(k + q, v); NATIVE.rm(k); } });
@@ -117,8 +137,8 @@
   function fire(w) { try { document.dispatchEvent(new CustomEvent("tg-auth", { detail: { state: w, account: st.account } })); } catch (e) {} }
   function signedIn() { return !enabled() || st.ok; }
   function signOut(silent) {
-    var t = st.token; st.token = ""; st.account = null; st.pass = null; st.ok = false; save();
-    var lo = t ? call("tool.logout", { token: t }).catch(function () {}) : Promise.resolve();
+    var co = clearOnOut(), own = window.TGOWNER(), t = st.token; st.token = ""; st.account = null; st.pass = null; st.ok = false; save();
+    var wipe = co ? wipeMine(own) : Promise.resolve(); var lo = Promise.all([t ? call("tool.logout", { token: t }).catch(function () {}) : null, wipe]);
     root.classList.add("tg-locked"); try { sessionStorage.setItem("tg-msg", silent ? "Your sign-in ended. Sign in again to continue." : "Signed out."); } catch (e) {} var rl = function () { location.reload(); }; lo.then(rl, rl); setTimeout(rl, 2500); return;
   }
   function refresh() {
@@ -277,9 +297,11 @@
     var menu = h("div", { class: "tg-menu", role: "menu", hidden: "hidden" },
       h("div", { class: "tg-mh" }, h("b", { text: nm }), h("small", { text: (st.account && (st.account.firm || st.account.email)) || "" })),
       h("button", { type: "button", class: "tg-mi", role: "menuitem", text: "Help and policies", onclick: function () { close(); docs("new"); } }),
+      h("button", { type: "button", class: "tg-mi", role: "menuitem", id: "tg-mi-legacy", hidden: "hidden", text: "Earlier data in this browser", onclick: function () { close(); if (window.TGATE) window.TGATE.legacyOpen(); } }),
+      h("button", { type: "button", class: "tg-mi", role: "menuitem", id: "tg-mi-clear", text: "", onclick: function () { var on = clearOnOut(); if (!on && !window.confirm("When you sign out, this tool's saved data for your account is removed from this browser. Download a backup first if you need one. Turn this on?")) return; setClearOut(!on); close(); toast(!on ? "On. Your data will be removed from this browser when you sign out." : "Off. Your data stays in this browser after you sign out.", "ok"); } }),
       h("button", { type: "button", class: "tg-mi", role: "menuitem", text: "Sign out", onclick: function () { close(); signOut(); } }));
     function close() { menu.hidden = true; tog.setAttribute("aria-expanded", "false"); }
-    tog.addEventListener("click", function (e) { e.stopPropagation(); var open = menu.hidden; menu.hidden = !open; tog.setAttribute("aria-expanded", String(open)); if (open) { var f = menu.querySelector(".tg-mi"); if (f) f.focus(); } });
+    tog.addEventListener("click", function (e) { e.stopPropagation(); var open = menu.hidden; var lg = menu.querySelector("#tg-mi-legacy"), cl = menu.querySelector("#tg-mi-clear"); if (lg) lg.hidden = !(window.TGATE && window.TGATE.legacyExists()); if (cl) cl.textContent = "Remove my data from this browser when I sign out: " + (clearOnOut() ? "On" : "Off"); menu.hidden = !open; tog.setAttribute("aria-expanded", String(open)); if (open) { var f = menu.querySelector(".tg-mi"); if (f) f.focus(); } });
     document.addEventListener("click", function (e) { if (!c.contains(e.target)) close(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { close(); tog.focus(); } });
     c.appendChild(tog); c.appendChild(menu);
@@ -299,5 +321,20 @@
   }
   /* counts only (a date, a category and a number) from the tool's audit log; never any business data */
   window.TGSYNC = function (toolId, counts) { if (!st.ok || !st.token) return Promise.resolve(); return api("tool.activity", { counts: counts }); };
-  window.TGATE = { api: api, product: PRODUCT, tool: T, h: h, btn: btn, busy: busy, toast: toast, modal: modal, closeDlg: closeDlg, docs: docs, fail: fail, docHTML: DOC, signedIn: signedIn, openAuth: openAuth, signOut: signOut, account: function () { return st.account; } };
+  /* "Remove my data from this browser when I sign out": deletes only this tool's saved items for this account */
+  function CO() { return "tg-clearout-" + PRODUCT + "-" + (window.TGOWNER() || ""); }
+  function clearOnOut() { try { return window.localStorage.getItem(CO()) === "1"; } catch (e) { return false; } }
+  function setClearOut(v) { try { if (v) window.localStorage.setItem(CO(), "1"); else window.localStorage.removeItem(CO()); } catch (e) {} }
+  function wipeMine(o) {
+    o = o || window.TGOWNER(); if (!o || o === "none") return Promise.resolve();
+    var re = new RegExp("[-~]" + o + "(-|$)"), ends = function (k) { return re.test(k); };
+    var X = window.TGCLEAR || {}, lsP = (X.ls || []).slice(), idbP = (X.idb || []).slice();
+    Object.keys(SEEN.ls).forEach(function (n) { lsP.push(n); }); Object.keys(SEEN.idb).forEach(function (n) { idbP.push(n); });
+    var del = [], i, k, ls = window.localStorage;
+    for (i = 0; i < ls.length; i++) { k = ls.key(i); if (k && !/^(tg-|tp:|pdm_)/.test(k) && ends(k) && lsP.some(function (p) { return k.indexOf(p) === 0; })) del.push(k); }
+    del.forEach(function (x) { try { if (NATIVE) NATIVE.rm(x); else ls.removeItem(x); } catch (e) {} });
+    if (!window.indexedDB || !indexedDB.databases) return Promise.resolve();
+    return indexedDB.databases().then(function (l) { return Promise.all((l || []).map(function (d) { var n = d.name || ""; if (!ends(n) || !idbP.some(function (p) { return n.indexOf(p) === 0; })) return null; return new Promise(function (res) { var r = (NATIVE ? NATIVE.del : IDBFactory.prototype.deleteDatabase).call(indexedDB, n); r.onsuccess = r.onerror = r.onblocked = function () { res(); }; setTimeout(res, 1500); }); })); }, function () {});
+  }
+  window.TGATE = { api: api, product: PRODUCT, tool: T, h: h, btn: btn, busy: busy, toast: toast, modal: modal, closeDlg: closeDlg, docs: docs, fail: fail, docHTML: DOC, signedIn: signedIn, openAuth: openAuth, signOut: signOut, account: function () { return st.account; }, evidence: evidenceEmails, clearOnSignOut: clearOnOut, setClearOnSignOut: setClearOut, legacyOpen: function () { var ls = legacyState(); if (ls) legacyAsk(ls, true); return !!ls; }, legacyExists: function () { return !!legacyState(); } };
 })();
