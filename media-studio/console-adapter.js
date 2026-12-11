@@ -35,18 +35,24 @@
 
   /* ---- service calls (same wire format as shared/gate.js) ---- */
   class ServiceError extends Error { constructor(code, message, field) { super(message); this.code = code; this.field = field; } }
-  /* Apps Script now and then fails a request (often the first after a quiet spell); the browser reports it as a
-     network error. Like shared/gate.js, retry once after 2.5 s, but only where a retry cannot do harm:
-     tool.location is de-duplicated by event_id; a repeated tool.login_start is answered "code sent a moment ago". */
-  const RETRY_SAFE = { "tool.login_start": 1, "tool.me": 1, "tool.logout": 1, "tool.location": 1 };
+  /* Google's Apps Script front end sometimes rejects a request before the script runs (measured on 11-12-2026:
+     roughly 1 in 3 requests from one browser; quick reply without CORS headers, no execution logged). The browser
+     reports it as a network error. Retry up to 2 more times (after 1.5 s and 3 s). This is safe for every action:
+     a rejected attempt did nothing on the server; if an attempt did run, a repeated code request is answered
+     "code sent a moment ago" (treated as success) and tool.location is de-duplicated by event_id. */
+  const RETRY_DELAYS = [1500, 3000];
   async function call(action, body) {
-    try { return await call1(action, body); }
-    catch (e) {
-      if (e.code !== "NET" || !RETRY_SAFE[action]) throw e;
-      await new Promise(r => setTimeout(r, 2500));
+    let lastErr;
+    for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
+      if (attempt) await new Promise(r => setTimeout(r, RETRY_DELAYS[attempt - 1]));
       try { return await call1(action, body); }
-      catch (e2) { if (action === "tool.login_start" && e2.code === "GR-ACC-005") return { resent: false }; throw e2; }
+      catch (e) {
+        if (attempt && e.code === "GR-ACC-005" && (action === "tool.login_start" || action === "tool.register")) return { resent: false };
+        if (e.code !== "NET") throw e;
+        lastErr = e;
+      }
     }
+    throw lastErr;
   }
   async function call1(action, body) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), cfg.requestTimeoutMs);
