@@ -52,8 +52,4 @@ Every page already carries its own strict Content Security Policy in a meta tag.
 - Open a paid tool, register, make a Rs 1 test payment on the Razorpay test key and confirm Checkout still opens (it fails if a header CSP blocks `checkout.razorpay.com`).
 
 ## TECHMIN Media Studio: location exception (11 December 2026)
-Media Studio 1.0.4 can share an approximate location after sign-in and consent. The site-wide `Permissions-Policy` sets `geolocation=()`, which blocks it. Add one more **Modify Response Header** rule, placed **after** the site-wide rule:
-- When incoming requests match: `starts_with(http.request.uri.path, "/media-studio/")`
-- Set static header `Permissions-Policy` = `camera=(), microphone=(), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()`
-
-Every other page keeps `geolocation=()`. Check: open /media-studio/; the location panel shows the sign-in form instead of "not available on this site yet".
+The site is served by Cloudflare Pages, which applies `_headers`. Media Studio 1.0.4 can share an approximate location after sign-in and consent, so `_headers` has a `/media-studio/*` block. It removes the site-wide `Permissions-Policy` (`! Permissions-Policy`) and sets one with `geolocation=(self)`. Every other page keeps `geolocation=()` and the Razorpay `payment=` rule. This was verified with `wrangler pages dev` before deployment. If the site is ever served only through a Cloudflare proxy instead, create the same exception as a Modify Response Header rule matching `starts_with(http.request.uri.path, "/media-studio/")`.
