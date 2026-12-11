@@ -21,7 +21,7 @@
 - [GSTR-2B Reconciliation](https://tools.complypro.co.in/gstr2b-reco/) (v1.4.0): free GSTR-2B vs purchase books reconciliation (Tally, Busy, Excel): matched, mismatched, amended and missing invoices, ITC statement, section 17(5) review, section 16(4) deadlines, Rule 37 180-day check, supplier follow-up messages, dashboard with KPIs and charts, supplier-wise analysis, tax-head-wise analysis (IGST, CGST, SGST, Cess), Excel/PDF/Word reports; free with a one-time registration and e-mailed sign-in code; files are processed in the browser
 - [MSME Tools](https://tools.complypro.co.in/msme-tools/) (v1.0.2): delayed-payment interest, section 43B(h) checker, notices and documents
 
-- [TECHMIN Media Studio](https://tools.complypro.co.in/media-studio/) (v1.0.3, development beta): convert, trim, compress, merge, watermark and edit your own audio, video and image files in the browser with FFmpeg WebAssembly (MP4, WebM, MP3, WAV, M4A, FLAC, OGG, JPEG, PNG, WebP, GIF); files are not uploaded; free, no sign-up
+- [TECHMIN Media Studio](https://tools.complypro.co.in/media-studio/) (v1.0.4, development beta): convert, trim, compress, merge, watermark and edit your own audio, video and image files in the browser with FFmpeg WebAssembly (MP4, WebM, MP3, WAV, M4A, FLAC, OGG, JPEG, PNG, WebP, GIF); files are not uploaded; free, no sign-up; optional location sharing (about 1 km, kept 180 days) only after a free Techmin sign-in and consent
 
 ## Contact
 info@techmincsc.in, +91 77361 86827, Aluva, Kerala
