@@ -1,0 +1,164 @@
+/* Application shell: left menu, top bar and the Home page shown after sign-in. Presentation only; all data and rules stay in the tool. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+var P={
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ est:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',
+ create:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/>',
+ arr:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
+ exit:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 11h6"/>',
+ chl:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',
+ rep:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+ cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
+ sub:'<path d="M3 6h18v12H3zM3 10h18M7 15h3"/>',
+ data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ rel:'<path d="M4 5a1 1 0 0 1 1-1h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 5a1 1 0 0 0-1-1h-6"/><path d="M20 5v12h-7"/>',
+ err:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
+ disc:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',check:'<path d="M5 12l5 5 9-10"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+ theme:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>'
+};
+function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'}
+var MENU=[
+ [null,[['home','Home']]],
+ ['Compliance',[['est','Establishments'],['create','Create ECR'],['arr','Arrear ECR'],['exit','Bulk Exit'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar']]],
+ ['Account',[['sub','Subscription'],['data','Data and backup'],['audit','Audit log']]],
+ ['Help',[['rel','Release notes and guide'],['err','Error codes'],['disc','Disclaimer']]]
+];
+var TITLE={};MENU.forEach(function(g){g[1].forEach(function(i){TITLE[i[0]]=i[1]})});
+var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dmy(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+' '+MS[+m[2]-1]+' '+m[1]:''}
+function ymLabel(ym){var m=String(ym||'').match(/^(\d{4})-(\d{2})/);return m?MON[+m[2]-1]+' '+m[1]:''}
+function G(){return window.TGATE||null}
+function acct(){try{var g=G();return (g&&g.account&&g.account())||null}catch(x){return null}}
+
+/* ---------- build the frame ---------- */
+document.body.classList.add('shell');
+var logo=document.querySelector('img.logo'),logoSrc=logo?logo.getAttribute('src'):'';
+var side=document.createElement('aside');side.id='sidenav';side.className='noprint';side.setAttribute('aria-label','Main menu');
+var h='<div class="sn-brand"><span class="sn-logo"><img src="'+e(logoSrc)+'" alt="Techmin HR Solutions"></span><span class="sn-name"><b>PF ECR File Creator</b></span></div><nav class="sn-menu" id="snMenu">';
+MENU.forEach(function(g){if(g[0])h+='<div class="sn-group">'+e(g[0])+'</div>';g[1].forEach(function(i){h+='<button type="button" class="sn-item" data-go="'+i[0]+'">'+ic(i[0])+'<span>'+e(i[1])+'</span></button>'})});
+h+='</nav><div class="sn-foot" id="snFoot"></div>';
+side.innerHTML=h;
+var scrim=document.createElement('div');scrim.id='snScrim';scrim.className='noprint';
+var top=document.createElement('header');top.id='topbar';top.className='noprint';
+top.innerHTML='<button type="button" class="tb-ico tb-burger" id="tbBurger" aria-label="Open menu" aria-controls="sidenav" aria-expanded="false">'+ic('menu')+'</button>'+
+ '<div class="tb-title"><small>PF ECR File Creator</small><div class="tb-h" role="heading" aria-level="2" id="tbTitle">Home</div></div><div class="tb-right" id="tbRight">'+
+ '<div class="tb-menu" id="tbNewWrap"><button type="button" class="tb-new" id="tbNew" aria-haspopup="menu" aria-expanded="false">'+ic('plus')+'<span>New</span></button><div class="tb-pop" id="tbNewPop" role="menu" hidden></div></div>'+
+ '<button type="button" class="tb-ico" id="tbHelp" title="Release notes and guide" aria-label="Release notes and guide">'+ic('help')+'</button>'+
+ '<div class="tb-menu" id="tbUserWrap"><button type="button" class="tb-user" id="tbUser" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"><span class="tb-av" id="tbAv">?</span><span class="tb-un" id="tbUn"></span>'+ic('chev','sm')+'</button><div class="tb-pop right" id="tbUserPop" role="menu" hidden></div></div></div>';
+document.body.insertBefore(side,document.body.firstChild);document.body.insertBefore(scrim,side.nextSibling);
+var band=document.querySelector('.band');document.body.insertBefore(top,band?band:scrim.nextSibling);
+var right=$('tbRight');
+/* keep the existing controls and their behaviour: they just move into the top bar */
+var sv=$('saveBar');if(sv)right.insertBefore(sv,$('tbNewWrap'));
+var fsc=$('fsChip');if(fsc){fsc.classList.add('tb-chip');right.insertBefore(fsc,sv||$('tbNewWrap'))}
+var thm=$('themeBtn');
+var main=$('view');
+var sec=document.createElement('section');sec.className='view';sec.dataset.view='home';sec.id='cm-home';sec.hidden=true;main.insertBefore(sec,main.firstChild);
+if(TABNAMES.indexOf('home')<0)TABNAMES.push('home');
+
+/* ---------- menus ---------- */
+function closePops(){['tbNewPop','tbUserPop'].forEach(function(i){var p=$(i);if(p&&!p.hidden){p.hidden=true;var b=p.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')}})}
+function pop(btnId,popId,build){var b=$(btnId),p=$(popId);b.addEventListener('click',function(ev){ev.stopPropagation();var open=p.hidden;closePops();if(open){build();p.hidden=false;b.setAttribute('aria-expanded','true');var f=p.querySelector('button,a');if(f)f.focus()}});}
+document.addEventListener('click',function(ev){if(!ev.target.closest('.tb-menu'))closePops()});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){closePops();closeDrawer()}});
+pop('tbNew','tbNewPop',function(){
+ var it=[['est','New establishment','est'],['create','Monthly ECR','create'],['arr','Arrear ECR','arr'],['exit','Bulk exit','exit'],['chl','Challan entry','chl']];
+ $('tbNewPop').innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-go="'+x[0]+'">'+ic(x[2])+'<span>'+x[1]+'</span></button>'}).join('')});
+pop('tbUser','tbUserPop',function(){
+ var a=acct()||{},st=subLine();
+ var p=$('tbUserPop');p.innerHTML='<div class="tb-uh"><b>'+e(a.name||'Signed in')+'</b><small>'+e(a.firm||'')+'</small><small>'+e(a.email||'')+'</small></div><div class="tb-plan">'+st+'</div>'+
+  '<button type="button" role="menuitem" data-go="sub">'+ic('sub')+'<span>Subscription</span></button><button type="button" role="menuitem" id="tmTheme">'+ic('theme')+'<span>Switch light or dark theme</span></button><button type="button" role="menuitem" id="tmPolicy">'+ic('disc')+'<span>Help and policies</span></button><div class="tb-sep"></div><button type="button" role="menuitem" id="tmOut"><span>Sign out</span></button>';
+ var d=$('donateBtn');if(d){var a2=document.createElement('a');a2.className='tb-link';a2.href=d.href;a2.target='_blank';a2.rel='noopener noreferrer';a2.textContent='Support Techmin with a donation';p.insertBefore(a2,$('tmOut').previousElementSibling)}
+ $('tmTheme').onclick=function(){closePops();if(thm)thm.click()};
+ $('tmPolicy').onclick=function(){closePops();var g=G();if(g&&g.docs)g.docs('new')};
+ $('tmOut').onclick=function(){closePops();var g=G();if(g&&g.signOut)g.signOut()}});
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-go]');if(!b||!document.body.contains(b))return;ev.preventDefault();closePops();var t=b.dataset.go;showTab(t);if(b.closest('#tbNewPop')&&t==='est'){setTimeout(function(){var n=$('estName');if(n)n.focus()},60)}});
+$('tbHelp').onclick=function(){showTab('rel')};
+function openDrawer(){side.classList.add('open');scrim.classList.add('on');$('tbBurger').setAttribute('aria-expanded','true')}
+function closeDrawer(){side.classList.remove('open');scrim.classList.remove('on');var b=$('tbBurger');if(b)b.setAttribute('aria-expanded','false')}
+$('tbBurger').onclick=function(){side.classList.contains('open')?closeDrawer():openDrawer()};scrim.onclick=closeDrawer;
+
+/* ---------- subscription text ---------- */
+function SUBS(){try{return window.TPFCM&&window.TPFCM.sub()&&window.TPFCM.sub().state||null}catch(x){return null}}
+function dayBefore(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return '';var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]-1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
+function subLine(){var s=SUBS();if(!s)return 'Checking your plan...';if(s.comp)return '<b>Complimentary plan</b>';if(s.paid)return '<b>Active</b> until '+e(dmy(s.paid_until));if(s.enforced)return '<b>Not active.</b> Subscribe to continue.';return '<b>Free until '+e(dmy(dayBefore(s.enforce_from)))+'</b>, then Rs '+e(String((s.price&&s.price.total)||294).replace('.00',''))+' a month incl. GST'}
+function paintFoot(){var f=$('snFoot');if(f)f.innerHTML='<div class="sn-plan"><small>Your plan</small><div>'+subLine()+'</div></div><div class="sn-ver">Version 1.16.0</div>'}
+
+/* ---------- Home ---------- */
+function cm(){try{return window.TPFCM.get()}catch(x){return {}}}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addM(ym,n){var y=+ym.slice(0,4),m=+ym.slice(5)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')}
+function greeting(){var h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+function estRows(){var out=[],ps=periodsNow();
+ (function(){try{return (typeof twsOn!=='undefined'&&twsOn)?TWS.list():[{id:'cur',name:(establishment&&establishment.name)||'Establishment',current:true}]}catch(x){return []}})().forEach(function(x){var st=null;if(x.current){st={establishment:establishment,month:$('month').value,year:$('year').value,rows:rows,locks:locks,periods:ps}}else{try{st=TWS.stateOf(x.id)}catch(z){}}
+  var s=st||{};var est=s.establishment||{};out.push({id:x.id,name:x.name,code:est.code||'',month:s.month,year:s.year,emp:(s.rows||[]).length,locked:Object.keys(s.locks||{}).length,current:!!x.current})});
+ return out}
+function stepList(ym){
+ var c=cm()[(establishment&&establishment.code)||'(no establishment code)']||{filings:[],challans:[]};
+ var hasEst=!!(establishment&&establishment.code&&establishment.name);
+ var up=rows.length>0,val=up&&validated;
+ var filed=(c.filings||[]).some(function(f){return f.kind==='Monthly ECR'&&f.wageMonth===ym});
+ var paid=(c.challans||[]).some(function(x){return x.wageMonth===ym});
+ return [
+  {k:'Add the establishment',d:'Name, EPF code and address of the employer.',done:hasEst,go:'est',btn:'Add establishment'},
+  {k:'Upload payroll for '+ymLabel(ym),d:'An Excel or CSV sheet with one row for each employee.',done:up,go:'create',btn:'Upload payroll'},
+  {k:'Review and validate',d:'Fix errors and read the warnings before you create the file.',done:val,go:'create',btn:'Review records'},
+  {k:'Create the ECR file',d:'Download the draft text file and the contribution summary.',done:filed,go:'create',btn:'Create ECR'},
+  {k:'Record the challan payment',d:'Note the TRRN and payment date so the month can be reconciled.',done:paid,go:'chl',btn:'Record payment'}]}
+function renderHome(){
+ var s=$('cm-home');if(!s)return;
+ var a=acct()||{},first=String(a.name||'').trim().split(/\s+/)[0]||'there';
+ var mo=+$('month').value||0,yr=+$('year').value||0,ym=(yr&&mo)?yr+'-'+String(mo).padStart(2,'0'):'';
+ var ps=periodsNow(),c=cm()[(establishment&&establishment.code)||'(no establishment code)']||{filings:[],challans:[]};
+ var cal=[];try{if(ym)cal=TPFMods.calendar(addM(ym,-1),4,c.challans||[],c.filings||[],today())}catch(x){}
+ var cur=cal.filter(function(r){return r.wageMonth===ym})[0];
+ var steps=stepList(ym),doneN=steps.filter(function(x){return x.done}).length,nextI=steps.findIndex(function(x){return !x.done});
+ var ests=estRows(),locked=Object.keys(locks).length,saved=Object.keys(ps).length;
+ var overdue=cal.filter(function(r){return r.overdue});
+ var h='<div class="hm-hello"><div><h2>'+greeting()+', '+e(first)+'</h2><p>'+(establishment&&establishment.name?e(establishment.name)+(establishment.code?' <span class="hm-dot"></span> EPF code '+e(establishment.code):''):'No establishment is open yet')+'</p></div>'+
+  '<div class="hm-cta">'+(nextI>=0?'<button type="button" class="btn pri" data-go="'+steps[nextI].go+'">'+e(steps[nextI].btn)+'</button>':'<button type="button" class="btn pri" data-go="create">Create ECR</button>')+'</div></div>';
+ if(overdue.length)h+='<div class="hm-alert" role="status"><b>'+overdue.length+' filing'+(overdue.length>1?'s are':' is')+' past the due date.</b> '+overdue.map(function(r){return e(ymLabel(r.wageMonth))}).join(', ')+'. <button type="button" class="linkbtn" data-go="cal">Open the calendar</button></div>';
+ h+='<div class="hm-kpis">'+
+  kpi('est','Establishments',String(ests.length),ests.length===1?'1 EPF code':ests.length+' EPF codes')+
+  kpi('create','Employees in '+(ym?MS[mo-1]+' '+yr:'the open month'),String(rows.length),rows.length?(validated?'Records validated':'Not validated yet'):'No payroll uploaded')+
+  kpi('cal','ECR for '+(ym?MS[mo-1]+' '+yr:'this month'),cur?(cur.ecr==='ECR generated'?'Created':'Pending'):'-',cur?('Due '+dmy(cur.due)):'Choose a month',cur&&cur.overdue?'bad':'')+
+  kpi('data','Wage months locked',String(locked),'of '+saved+' saved')+'</div>';
+ h+='<div class="hm-cols"><div class="hm-main">';
+ h+='<section class="hm-card"><div class="hm-ch"><h3>Next steps for '+e(ym?ymLabel(ym):'this month')+'</h3><span class="hm-prog" aria-label="'+doneN+' of '+steps.length+' steps done">'+doneN+' of '+steps.length+' done</span></div><div class="hm-bar" aria-hidden="true"><i style="width:'+Math.round(doneN*100/steps.length)+'%"></i></div><ol class="hm-steps">'+
+  steps.map(function(x,i){return '<li class="'+(x.done?'done':(i===nextI?'now':''))+'"><span class="hm-tick">'+(x.done?ic('check'):String(i+1))+'</span><div><b>'+e(x.k)+'</b><small>'+e(x.d)+'</small></div>'+(x.done?'<span class="hm-ok">Done</span>':(i===nextI?'<button type="button" class="btn sm pri" data-go="'+x.go+'">'+e(x.btn)+'</button>':''))+'</li>'}).join('')+'</ol></section>';
+ h+='<section class="hm-card"><div class="hm-ch"><h3>Due dates</h3><button type="button" class="linkbtn" data-go="cal">Full calendar</button></div>'+(cal.length?'<div class="tablewrap"><table class="hm-t"><thead><tr><th>Wage month</th><th>Due</th><th>ECR</th><th>Payment</th></tr></thead><tbody>'+cal.map(function(r){return '<tr><td>'+e(ymLabel(r.wageMonth))+'</td><td>'+e(dmy(r.due))+'</td><td>'+badge(r.ecr==='ECR generated','Created','Pending')+'</td><td>'+badge(/^Paid/.test(r.payment),'Recorded','Pending')+(r.overdue?' <span class="pill bad">Overdue</span>':'')+'</td></tr>'}).join('')+'</tbody></table></div><p class="hm-note">Due date is the 15th of the following month. Check it against the current EPFO notification.</p>':'<p class="hm-empty">Choose the wage month in Create ECR to see its due dates.</p>')+'</section>';
+ h+='<section class="hm-card"><div class="hm-ch"><h3>Your establishments</h3><button type="button" class="linkbtn" data-go="est">Manage</button></div>'+(ests.length?'<div class="tablewrap"><table class="hm-t"><thead><tr><th>Establishment</th><th>EPF code</th><th>Open month</th><th class="r">Employees</th><th class="r">Locked</th><th></th></tr></thead><tbody>'+ests.map(function(x){return '<tr><td>'+e(x.name)+(x.current?' <span class="pill">Open</span>':'')+'</td><td class="num">'+e(x.code)+'</td><td>'+(x.month&&x.year?e(MS[+x.month-1]+' '+x.year):'-')+'</td><td class="r num">'+x.emp+'</td><td class="r num">'+x.locked+'</td><td class="r">'+(x.current?'<button type="button" class="btn sm" data-go="create">Continue</button>':'<button type="button" class="btn sm" data-open="'+e(x.id)+'">Work on this</button>')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="hm-empty">You have not added an establishment yet. <button type="button" class="linkbtn" data-go="est">Add your first one</button>.</p>')+'</section>';
+ h+='</div><div class="hm-side">';
+ h+='<section class="hm-card"><div class="hm-ch"><h3>Quick actions</h3></div><div class="hm-qa">'+[['create','Monthly ECR','Upload, validate, download'],['arr','Arrear ECR','Revised wages for earlier months'],['exit','Bulk exit','Date and reason of leaving'],['chl','Challans','Payment register'],['rep','Reconcile and reports','Match ECR with payment']].map(function(q){return '<button type="button" data-go="'+q[0]+'">'+ic(q[0])+'<span><b>'+q[1]+'</b><small>'+q[2]+'</small></span></button>'}).join('')+'</div></section>';
+ h+='<section class="hm-card"><div class="hm-ch"><h3>Subscription</h3></div><p class="hm-plan">'+subLine()+'</p><button type="button" class="btn sm" data-go="sub">View plan</button></section>';
+ h+='<section class="hm-card"><div class="hm-ch"><h3>Recent activity</h3><button type="button" class="linkbtn" data-go="audit">Audit log</button></div>'+recent()+'</section>';
+ h+='<section class="hm-card hm-priv"><h3>Your data stays with you</h3><p>Payroll data is saved in this browser under your sign-in, and never sent to Techmin. Download a backup after each working session.</p><button type="button" class="btn sm" data-go="data">Data and backup</button></section>';
+ h+='</div></div>';
+ s.innerHTML=h;
+ Array.prototype.forEach.call(s.querySelectorAll('[data-open]'),function(b){b.onclick=function(){try{TWS.open(b.dataset.open)}catch(x){}setTimeout(function(){showTab('create')},120)}});
+}
+function kpi(i,l,v,sub,tone){return '<div class="hm-kpi'+(tone?' '+tone:'')+'"><span class="hm-ki">'+ic(i)+'</span><div><small>'+e(l)+'</small><b>'+e(v)+'</b><em>'+e(sub)+'</em></div></div>'}
+function badge(ok,y,n){return '<span class="pill '+(ok?'good':'warn')+'">'+(ok?y:n)+'</span>'}
+function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit.slice(-5).reverse():[];if(!l.length)return '<p class="hm-empty">Nothing yet. Your actions will be listed here.</p>';
+ return '<ul class="hm-act">'+l.map(function(x){var d=new Date(x.t);return '<li><b>'+e(x.a)+'</b><small>'+e(x.c)+' <span class="hm-dot"></span> '+(isNaN(d)?'':d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</small></li>'}).join('')+'</ul>'}
+
+/* ---------- navigation state ---------- */
+function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
+var _show=showTab;showTab=function(t){if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer()};
+document.addEventListener('tg-auth',function(){paintUser()});
+var _ap=apply;apply=function(o){_ap(o);var v=$('cm-home');if(v&&!v.hidden)renderHome()};
+function paintUser(){var a=acct();var n=(a&&a.name)||'';$('tbAv').textContent=(n.trim().charAt(0)||'?').toUpperCase();$('tbUn').textContent=n.trim().split(/\s+/)[0]||''}
+paintUser();paintFoot();
+/* keep Home fresh while it is open and when the plan details arrive */
+setInterval(function(){var v=document.querySelector('[data-view="home"]');if(v&&!v.hidden&&!document.hidden&&!document.querySelector('#cm-home :focus'))renderHome();paintFoot();paintUser()},4000);
+try{if(window.TPFCM&&TPFCM.loadSub&&!SUBS())TPFCM.loadSub().then(function(){paintFoot();var v=$('cm-home');if(v&&!v.hidden)renderHome()},function(){})}catch(x){}
+/* landing: Home after sign-in, unless the address names a section */
+showTab('home');
+})();
