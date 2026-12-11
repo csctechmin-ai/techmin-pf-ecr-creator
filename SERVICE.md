@@ -1,0 +1,24 @@
+# PF ECR File Creator: service description
+
+Provider: Techmin HR Solutions, a brand of Techmin Wealth Partners, Aluva, Kerala (GSTIN 32AEQPV4581H1ZZ). Contact: info@techmincsc.in.
+
+## Plan
+- Registration: free, sign-in by e-mailed code, no password.
+- Subscription: Rs 249.00 + GST 18% Rs 44.82 + round off Rs 0.18 = Rs 294.00 per month, for every activity in the tool. Prepaid through Razorpay, one month at a time, no automatic renewal, receipt by e-mail, GST tax invoice (SAC 997331) on request.
+- Free until 20 December 2026. From that date, accounts that are not complimentary need an active month. Complimentary accounts: vinodnkunni@gmail.com, vinoddecpl@gmail.com and accounts granted in the Techmin Console.
+- Without an active month: tool locked; saved data can still be downloaded; support tickets stay open.
+
+## Data
+Payroll data is processed in the user's browser and is not sent to Techmin. The service stores registration, payment and support-ticket records only (see the Privacy policy). A support ticket carries the audit log of actions (no UAN or wage figures).
+
+## Support
+Support button in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
+
+## Availability
+The service is provided as is, on a best-effort basis, with no uptime guarantee. Rules, files and layouts are working aids and must be checked against current EPFO instructions.
+
+## Statutory rule control
+Rules are in rules/rule-register.json with source, paragraph, verification status, effective date, test cases and history. The Central Government EPS share is a separate ledger and never part of employee or employer contributions. Pending items (EDLI rate, EDLI and EPF administrative charges, ECR-W207) are never invented. A rule is activated only after legal review, calculation tests and file/portal tests. Locked months are not recalculated.
+
+## Error codes
+Listed in the tool's Error codes tab. Families: ECR (file and data), WS (establishments), SUP (support), SB/SUB (subscription and payment), RUL (statutory rules).
