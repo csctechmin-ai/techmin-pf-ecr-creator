@@ -1,0 +1,9 @@
+{
+ "parameters":[
+  {"key":"wage_ceiling","value":15000,"effective_from":"1900-01-01","effective_to":"2026-09-16","source":"Prior scheme provisions (superseded)","status":"Confirmed"},
+  {"key":"wage_ceiling","value":25000,"effective_from":"2026-09-17","effective_to":null,"source":"SRC-001, SRC-002","status":"Confirmed"},
+  {"key":"employee_pf_rate","value":0.12,"effective_from":"1900-01-01","effective_to":null,"source":"EPF Scheme","status":"Confirmed"},
+  {"key":"eps_rate","value":0.0833,"effective_from":"1900-01-01","effective_to":null,"source":"SRC-002","status":"Confirmed"},
+  {"key":"pf_age_limit_eps","value":58,"effective_from":"1900-01-01","effective_to":null,"source":"EPS 1995","status":"Pending Legal Verification"}
+ ]
+}
