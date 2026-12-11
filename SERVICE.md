@@ -8,6 +8,9 @@ Provider: Techmin HR Solutions, a brand of Techmin Wealth Partners, Aluva, Keral
 - Free until 20 December 2026. From that date, accounts that are not complimentary need an active month. Complimentary accounts: vinodnkunni@gmail.com, vinoddecpl@gmail.com and accounts granted in the Techmin Console.
 - Without an active month: everything except sign-in and payment is blocked; data stays in the user's browser.
 
+## Billing
+After each payment: receipt and GST tax invoice (SAC 997331) by e-mail. Renewal reminder 7 days before the month ends and when it has ended. Techmin Console: subscriptions dashboard, complimentary grants, manual month, invoice print.
+
 ## Data
 Payroll data is processed in the user's browser and is not sent to Techmin. The service stores registration, payment and support-ticket records only (see the Privacy policy). A support ticket carries the audit log of actions (no UAN or wage figures).
 

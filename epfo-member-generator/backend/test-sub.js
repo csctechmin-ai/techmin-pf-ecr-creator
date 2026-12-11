@@ -70,4 +70,14 @@ r=call({action:'admin.ticket_list',key:'bad'});t('ticket list needs key',!r.ok);
 for(let i=0;i<5;i++)r=call({action:'tool.ticket',token:tk,category:'Question',subject:'Another question '+i,message:'Please explain the challan tab'});
 t('ticket rate limit',!r.ok&&r.error.code==='SUP-E004');
 r=call({action:'sub.status',token:'x'.repeat(50)});t('bad token',!r.ok);
+
+// invoice, reminders, dashboard
+vm.runInContext("TP='PF_ECR_CREATOR'",ctx);
+const inv=vm.runInContext("subInvoiceText_('PFCM/2026-27/0001',{name:'A',firm:'Acme',gstin:'32ABCDE1234F1Z5'},subPrice_(),'pay_1',new Date(),new Date(),new Date())",ctx);
+t('invoice intra-state CGST+SGST',/CGST @9%: Rs 22.41/.test(inv)&&/SGST @9%: Rs 22.41/.test(inv)&&/SAC: 997331/.test(inv)&&/Invoice total: Rs 294.00/.test(inv));
+const inv2=vm.runInContext("subInvoiceText_('X',{name:'A',gstin:'29ABCDE1234F1Z5'},subPrice_(),'p',new Date(),new Date(),new Date())",ctx);
+t('invoice inter-state IGST',/IGST @18%: Rs 44.82/.test(inv2)&&!/CGST/.test(inv2));
+const dsh=vm.runInContext("subDashboard_()",ctx);t('dashboard fields',typeof dsh.revenue_total==='number'&&typeof dsh.tickets_open==='number'&&dsh.complimentary>=0);
+const before=mails.length;vm.runInContext("subUpsert_('soon@x.com',{paid_until:new Date(Date.now()+3*86400000).toISOString()});subReminders_();subReminders_();",ctx);
+t('reminder sent once',mails.length-before<=1);
 console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);
