@@ -59,4 +59,4 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - Employee Master: add an employee with a date of birth 58+ years ago, load the month: the row is marked above 58. Enter a future date of birth: refused (EMP-E111).
 - Home, Filing status: press Update on an old month, choose Filed, enter a TRRN: the pill becomes Filed with the TRRN. Choose Ignore without a reason: refused. Clear returns the month to automatic.
 - With earlier months open, generate a monthly ECR: the gate shows FIL-W501 and needs the acknowledgement.
-- Inside an establishment, the menu shows Establishment home and All establishments; All establishments lists every establishment and keeps your menu. Before choosing an establishment the Working on bar is hidden.
+- Inside an establishment, nothing about other establishments is shown (no switcher, no overview rows). Opening the Establishments page from a link asks you to log out first.

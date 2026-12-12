@@ -10,7 +10,7 @@ window.TPFSel={get:function(){var v=null;try{v=sessionStorage.getItem(SELK)}catc
  set:function(id){try{sessionStorage.setItem(SELK,id||curId())}catch(x){}try{document.dispatchEvent(new Event('tpf-sel'))}catch(x){}},
  clear:function(){try{sessionStorage.removeItem(SELK)}catch(x){}try{document.dispatchEvent(new Event('tpf-sel'))}catch(x){}}};
 function selId(){return window.TPFSel.get()}
-function navHtml(){var h='';(selId()?MENU_SEL:MENU_PRE).forEach(function(g){if(g[0]){h+='<div class="sn-group">'+e(g[0]==='Establishment'&&establishment&&establishment.name?establishment.name:g[0])+'</div>'}g[1].forEach(function(i){h+='<button type="button" class="sn-item" data-go="'+i[0]+'">'+ic(i[0]==='estchg'?'est':i[0]==='acct'?'home':i[0])+'<span>'+e(i[1])+'</span></button>'})});return h}
+function navHtml(){var h='';(selId()?MENU_SEL:MENU_PRE).forEach(function(g){if(g[0]){h+='<div class="sn-group">'+e(g[0]==='Establishment'&&establishment&&establishment.name?establishment.name:g[0])+'</div>'}g[1].forEach(function(i){h+='<button type="button" class="sn-item" data-go="'+i[0]+'">'+ic(i[0]==='estchg'?'est':i[0])+'<span>'+e(i[1])+'</span></button>'})});return h}
 var P={
  home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  est:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',
@@ -35,10 +35,10 @@ function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" ari
 var MENU_ACCOUNT=[['Account',[['sub','Subscription'],['bill','Billing'],['data','Data and backup'],['audit','Audit log']]],
  ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['support','Support'],['err','Error codes'],['disc','Disclaimer']]]];
 var MENU_PRE=[[null,[['home','Home'],['est','Establishments']]]].concat(MENU_ACCOUNT);
-var MENU_SEL=[[null,[['home','Establishment home'],['acct','All establishments']]],['Establishment',[['emp','Employee Master'],['create','Monthly ECR'],['arr','Arrear ECR'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar'],['estchg','Log out of this establishment']]]].concat(MENU_ACCOUNT);
+var MENU_SEL=[[null,[['home','Establishment home']]],['Establishment',[['emp','Employee Master'],['create','Monthly ECR'],['arr','Arrear ECR'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar'],['estchg','Log out of this establishment']]]].concat(MENU_ACCOUNT);
 var GATED=['emp','create','arr','exit','chl','rep','cal'];
 var MENU=MENU_SEL;
-var TITLE={exit:'Exit ECR',est:'Establishments',estchg:'Log out'};[MENU_PRE,MENU_SEL].forEach(function(M0){M0.forEach(function(g){g[1].forEach(function(i){if(!TITLE[i[0]]||i[0]==='home')TITLE[i[0]]=i[1]})})});TITLE.home='Home';TITLE.acct='All establishments';
+var TITLE={exit:'Exit ECR',est:'Establishments',estchg:'Log out'};[MENU_PRE,MENU_SEL].forEach(function(M0){M0.forEach(function(g){g[1].forEach(function(i){if(!TITLE[i[0]]||i[0]==='home')TITLE[i[0]]=i[1]})})});TITLE.home='Home';
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function dmy(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+' '+MS[+m[2]-1]+' '+m[1]:''}
@@ -228,14 +228,14 @@ function renderAccountHome(s){
  var q=$('accQ');if(q){var lst=list;paintAcc(lst);q.oninput=function(){ACC.q=q.value;paintAcc(lst)};$('accNeed').onchange=function(){ACC.need=this.checked;paintAcc(lst)}}}
 function renderHome(){
  var s=$('cm-home');if(!s)return;
- if(!selId()||window.TPFAcct){renderAccountHome(s);return}
+ if(!selId()){renderAccountHome(s);return}
  var a=acct()||{},first=String(a.name||'').trim().split(/\s+/)[0]||'there';
  var mo=+$('month').value||0,yr=+$('year').value||0,ym=(yr&&mo)?yr+'-'+String(mo).padStart(2,'0'):'';
  var ps=periodsNow(),c=cm()[(establishment&&establishment.code)||'(no establishment code)']||{filings:[],challans:[]};
  var cal=[];try{if(ym)cal=TPFMods.calendar(addM(ym,-1),4,c.challans||[],c.filings||[],today(),c.marks)}catch(x){}
  var cur=cal.filter(function(r){return r.wageMonth===ym})[0];
  var steps=stepList(ym),doneN=steps.filter(function(x){return x.done}).length,nextI=steps.findIndex(function(x){return !x.done});
- var ests=estRows(),locked=Object.keys(locks).length,saved=Object.keys(ps).length;
+ var ests=estRows().filter(function(x){return x.current}),locked=Object.keys(locks).length,saved=Object.keys(ps).length;
  var overdue=cal.filter(function(r){return r.overdue});
  var h='<div class="hm-hello"><div><h2>'+greeting()+', '+e(first)+'</h2><p>'+(establishment&&establishment.name?e(establishment.name)+(establishment.code?' <span class="hm-dot"></span> EPF code '+e(establishment.code):''):'No establishment is open yet')+'</p></div>'+
   '<div class="hm-cta">'+(nextI>=0?'<button type="button" class="btn pri" data-go="'+steps[nextI].go+'">'+e(steps[nextI].btn)+'</button>':'<button type="button" class="btn pri" data-go="create">Create ECR</button>')+'</div></div>';
@@ -277,9 +277,9 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
 function rebuildNav(){try{document.documentElement.classList.toggle('est-none',!selId())}catch(x){}var m=$('snMenu');if(m)m.innerHTML=navHtml();var cur=document.querySelector('[data-view]:not([hidden])');if(cur)mark(cur.dataset.view);paintEstChip()}
 function paintEstChip(){var c=$('tbEst');if(!c)return;var sId=selId();c.hidden=!sId;if(sId)c.innerHTML='<span>'+e(establishment.name||'Establishment')+(establishment.code?' <small>'+e(establishment.code)+'</small>':'')+'</span> <button type="button" class="linkbtn" data-go="estchg">Log out</button>'}
-var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFLogout();return}window.TPFAcct=(t==='acct'&&!!selId());if(t==='acct')t='home';rebuildNav();
+var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFLogout();return}if(t==='est'&&selId()){try{toast('You are working on "'+(establishment&&establishment.name||'this establishment')+'". Log out first to see or open another establishment.')}catch(x){}t='home'}rebuildNav();
  var gateMsg=false;if(GATED.indexOf(t)>=0&&!selId()){t='est';gateMsg=true}
- if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);if(window.TPFAcct)mark('acct');closeDrawer();if(gateMsg){try{estMsg('Choose the establishment you want to work on first, then use Work on this.',false)}catch(x){}}};
+ if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer();if(gateMsg){try{estMsg('Choose the establishment you want to work on first, then use Work on this.',false)}catch(x){}}};
 document.addEventListener('tpf-sel',function(){rebuildNav();var v=$('cm-home');if(v&&!v.hidden)renderHome()});
 document.addEventListener('tg-auth',function(){paintUser()});
 var _ap=apply;apply=function(o){_ap(o);var v=$('cm-home');if(v&&!v.hidden)renderHome()};
