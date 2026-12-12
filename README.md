@@ -4,7 +4,7 @@ Published at https://tools.complypro.co.in/
 
 | Tool | Folder | Version |
 |---|---|---|
-| PF ECR File Creator | `pf-ecr-creator/` | 1.20.0 (Employee Master, establishment-first menu, Exit ECR tasks, M/E/A file names; whole-tool subscription Rs 294 a month for each establishment from 20 Dec 2026; rule register in `rules/`; service description in `SERVICE.md`) |
+| PF ECR File Creator | `pf-ecr-creator/` | 1.21.0 (audit chain, backup checksums, employee checks, month roll; Employee Master, establishment-first menu, Exit ECR tasks, M/E/A file names; whole-tool subscription Rs 294 a month for each establishment from 20 Dec 2026; rule register in `rules/`; service description in `SERVICE.md`) |
 | ESIC Monthly Contribution Creator | `esic-mc-creator/` | 2.3.0 |
 | Statutory Payroll Planner | `payroll-planner/` | 1.2.0 |
 | Income Tax Calculator for Government Employees | `govt-tax-calculator/` | 1.2.0 |

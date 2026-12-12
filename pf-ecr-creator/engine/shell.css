@@ -138,3 +138,16 @@ html.tg-locked body.shell{padding-left:0!important}
 .tb-est{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:2px 8px;border-radius:999px;background:var(--soft,#eef4f7);font-size:12px}
 .tb-est[hidden]{display:none}
 .tb-est small{opacity:.7}
+tr.flash td{background:#FFF3C4!important;transition:background 1s}
+@media (max-width:640px){
+ #cm-emp table,#cm-emp thead,#cm-emp tbody,#cm-emp tr,#cm-emp td{display:block;width:100%}
+ #cm-emp thead{position:absolute;left:-9999px}
+ #cm-emp tr{border:1px solid var(--line,#d5dee6);border-radius:8px;margin:0 0 8px;padding:6px 8px}
+ #cm-emp td{border:0;padding:2px 0}
+ #cm-emp td:nth-child(2)::before{content:"UAN: ";opacity:.7}
+ #cm-emp td:nth-child(3)::before{content:"Member ID: ";opacity:.7}
+ #cm-emp td:nth-child(5)::before{content:"Joined: ";opacity:.7}
+ #cm-emp td:nth-child(6)::before{content:"Exit: ";opacity:.7}
+ #cm-emp td:nth-child(7)::before{content:"Status: ";opacity:.7}
+}
+.hm-t th[data-sort]{cursor:pointer}.hm-t th[data-sort]:focus-visible{outline:2px solid var(--accent,#0a6)}

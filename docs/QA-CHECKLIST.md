@@ -33,3 +33,14 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - ECR: load eligible, month of exit included and later months excluded, comparison alerts, percentage revision preview, errors block file, warnings need acceptance.
 - FILE: names M, E, A + EPF code, dialog with full SHA-256, register keeps hash, rule version, totals, user.
 - DATA: backup and restore carry the master; older v3 files open.
+
+## PF ECR File Creator 1.21.0
+- Run `node tests/e2e/smoke.e2e.js` (all PASS).
+- AUDIT: Check audit log integrity shows AUD-I001; edit one entry in storage and it shows AUD-W001.
+- BACKUP: downloaded backup has integrity.sum; Check a backup file reports BKP-I001; change a character and it reports BKP-W001; Home shows last backup and the 7 day or 50 change reminder.
+- CHECKS: Employee checks lists CHK-W401 to W407 and downloads CSV.
+- ROLL: Start next month opens the month, loads eligible employees, shows the comparison.
+- ROW: Go to row scrolls to and highlights the row; beyond 100 rows it shows the UAN and name.
+- COLUMNS: a file with different headings asks for a match once; a second file with the same headings loads without asking.
+- HOME: search, sort, needing action filter; counts only.
+- KEYS: dialogs close with Escape, Tab stays inside, focus returns. Phone width shows Employee Master as cards.

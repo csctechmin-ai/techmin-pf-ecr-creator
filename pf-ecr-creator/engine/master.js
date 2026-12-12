@@ -240,6 +240,25 @@
     return { ok: true, name: p + c + '.txt', prefix: p, code: c };
   }
 
+  /* employee checks that go beyond the file format. Warnings only: nothing is changed. */
+  function checks(master, others, rows, wm) {
+    var out = [], byU = {}, mids = {}; rows = rows || [];
+    function add(code, uan, name, msg) { out.push({ code: code, uan: uan || '', name: name || '', message: '[' + code + '] ' + msg }); }
+    rows.forEach(function (r) { byU[String(r.uan).trim()] = r; });
+    master.employees.forEach(function (e) { var m = str(e.memberId, 30).toUpperCase(); if (m) { (mids[m] = mids[m] || []).push(e); } });
+    Object.keys(mids).forEach(function (m) { if (mids[m].length > 1) mids[m].forEach(function (e) { add('CHK-W402', e.uan, e.name, 'Member ID ' + m + ' is used by ' + mids[m].length + ' employees in this establishment.'); }); });
+    var othersBy = {}; (others || []).forEach(function (o) { (o.master && o.master.employees || []).forEach(function (e) { if (e.status !== 'Exited' && !e.doe) (othersBy[e.uan] = othersBy[e.uan] || []).push(o.name || o.code); }); });
+    master.employees.forEach(function (e) { if (e.status !== 'Exited' && !e.doe && othersBy[e.uan]) add('CHK-W401', e.uan, e.name, 'This UAN is also active in another establishment (' + othersBy[e.uan].join(', ') + '). Check for a transfer that was not recorded as an exit.'); });
+    var inMaster = {}; master.employees.forEach(function (e) { inMaster[e.uan] = e; });
+    rows.forEach(function (r) { var u = String(r.uan).trim(), e = inMaster[u];
+      if (!e) { add('CHK-W403', u, r.name, 'This employee is in the wage month but not in the Employee Master.'); return; }
+      var st = monthStatus(e, wm);
+      if (st === 'not joined yet') add('CHK-W405', u, r.name, 'Date of joining ' + dmy(e.doj) + ' is after this wage month.');
+      if (st === 'exited earlier') add('CHK-W407', u, r.name, 'Exited on ' + dmy(e.doe) + ', before this wage month.');
+      if (r.ageAbove58 && numv(r.pension) > 0) add('CHK-W406', u, r.name, 'Marked above 58, so pension wages are exported as 0 although ' + r.pension + ' is entered.'); });
+    eligible(master, wm).forEach(function (e) { if (!byU[e.uan]) add('CHK-W404', e.uan, e.name, 'Eligible this month but not in the wage month. Load it or record the exit.'); });
+    return out;
+  }
   /* masking for screens and general reports */
   function maskName(n) { n = String(n || ''); return n.length <= 2 ? n.slice(0, 1) + '*' : n.slice(0, 2) + '*'.repeat(Math.min(8, n.length - 2)); }
   function summary(master, wm) {
@@ -251,6 +270,6 @@
   var api = { SCHEMA: SCHEMA, EXIT_CODES: EXIT_CODES, TASK_STATES: TASK_STATES, OPEN_STATES: OPEN_STATES, CRITICAL: CRITICAL, parseDate: parseDate, dmy: dmy, ym: ym, uanOk: uanOk, maskUan: maskUan, maskName: maskName,
     newMaster: newMaster, cleanMaster: cleanMaster, find: find, validateEmployee: validateEmployee, addEmployee: addEmployee, editEmployee: editEmployee, upsertTask: upsertTask, markExit: markExit, setTask: setTask,
     openTasks: openTasks, taskCounts: taskCounts, monthStatus: monthStatus, eligible: eligible, exitedBefore: exitedBefore, rowsToLoad: rowsToLoad, compare: compare, revisePreview: revisePreview,
-    fromRows: fromRows, applyMigration: applyMigration, importPreview: importPreview, commitImport: commitImport, ecrFileName: ecrFileName, codeForFile: codeForFile, summary: summary };
+    fromRows: fromRows, applyMigration: applyMigration, importPreview: importPreview, commitImport: commitImport, ecrFileName: ecrFileName, checks: checks, codeForFile: codeForFile, summary: summary };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TPFMaster = api;
 })(typeof window !== 'undefined' ? window : globalThis);
