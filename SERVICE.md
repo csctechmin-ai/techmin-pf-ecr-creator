@@ -18,7 +18,7 @@ From version 1.16.0 the data the tool saves in the browser (establishments, wage
 
 After sign-in the tool opens on a Home page (establishments, open month, due dates, next steps, recent activity, plan), with a left menu and a top bar.
 
-Version 1.19.0 adds a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (generic, because payroll status never reaches Techmin, and needing the owner's consent before real e-mails go out). Several staff on one subscription is not offered.
+Version 1.19.0 added a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (generic, because payroll status never reaches Techmin, and needing the owner's consent before real e-mails go out). Several staff on one subscription is not offered.
 
 ## Support
 Auto save (switch in the Save menu of the top bar, on by default) saves every change to the browser and the save file. Support (left menu, Help, Support) in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
@@ -34,3 +34,10 @@ Listed in the tool's Error codes tab. Families: ECR (file and data), WS (establi
 
 ## Home page additions (1.19.0)
 Home shows the filing status of each establishment for the last three wage months (Filed = ECR created and challan payment recorded, both from the user's own browser data), with challan due dates (15th of the following month) and overdue marks. It also lists the latest posts of https://www.complypro.co.in/. The tool asks the Techmin service for these posts (route `blog.list`, public, cached for an hour); no user data is sent with that request. A notice appears when the rule set changes, and a guided tour is offered to a new account (Help, Take the tour). Sign-in shows a 60-second countdown before a new code can be requested, and a notice when the service is slow to reply.
+
+## Employee Master and establishment-first work (1.20.0)
+- The tool is organised around one selected establishment. Before a choice only Home, Establishments, Account and Help show; after "Work on this" the menu adds Employee Master, Monthly ECR, Arrear ECR, Challans, Reconcile and reports and Calendar. Home before a choice lists all establishments with counts only.
+- Employee Master (UAN, Member ID, name, date of joining, date of exit, exit reason, status, change history) is stored in the browser inside the existing snapshot (field `cm`, per EPF code) and travels with backups and the save file. Nothing about employees is sent to Techmin; the only things that reach Techmin are the establishment name, an internal random id and counts for billing, as before.
+- Exit: employees are marked exited in the Employee Master. One pending Exit ECR task is made for each employee (states pending, generated, completed, needs correction, dismissed with a reason). Recording an exit never marks the Exit ECR filed. An exited employee is in the month of exit and in no later wage month.
+- File names set by the tool: `M<code>.txt` (monthly), `E<code>.txt` (exit), `A<code>.txt` (arrear); only letters and digits of the EPF code are used. A dialog shows type, establishment, period, name and the full SHA-256 before the download. The Monthly ECR file cannot be created while validation errors remain; warnings must be accepted and the acceptance is recorded.
+- Subscription, billing, payment verification and invoice flow are unchanged. No backend change in 1.20.0.
