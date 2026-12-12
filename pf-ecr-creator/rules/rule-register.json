@@ -51,7 +51,8 @@
    "tests": [
     "T-EDLI-1",
     "T-EDLI-2"
-   ]
+   ],
+   "verification_check": "Checked 12 Dec 2026 against the Scheme text (SRC-V01): para 5(1) confirmed."
   },
   {
    "id": "EDLI-RATE-2026",
@@ -78,7 +79,8 @@
    "rate": "0.50%",
    "tests": [
     "T-EDLI-3"
-   ]
+   ],
+   "verification_check": "Checked 12 Dec 2026 (SRC-V01): the Scheme text leaves the rate to a Central Government notification and states no number; no such notification found. Stays a working rate."
   },
   {
    "id": "EPF-ADMIN-2026",
@@ -127,7 +129,8 @@
     }
    ],
    "paragraph": "n/a",
-   "verification": "2026 Scheme position not verified"
+   "verification": "2026 Scheme position not verified",
+   "verification_check": "Checked 12 Dec 2026 (SRC-V01): the Scheme text leaves the rate to a Central Government notification; none found. Stays pending legal verification."
   },
   {
    "id": "EPF-OVER25K",
@@ -165,7 +168,8 @@
     "T-GOV-1",
     "T-GOV-2",
     "T-GOV-3"
-   ]
+   ],
+   "verification_check": "Checked 12 Dec 2026 (SRC-V02): G.S.R. 890(E) of 15 Oct 2026, wage limit Rs 15,000 and effect from 17 Sep 2026 confirmed; the 1.16% rate is not in the copy read."
   },
   {
    "id": "EPS-ENTRY-2026",
@@ -189,7 +193,8 @@
     "T-ELG-2",
     "T-ELG-3",
     "T-ELG-4"
-   ]
+   ],
+   "verification_check": "Checked 12 Dec 2026 (SRC-V03): G.S.R. 847(E) of 25 Sep 2026 confirmed from a summary; para 7(1)(iii) text not read."
   },
   {
    "id": "EPS-CONT-2026",

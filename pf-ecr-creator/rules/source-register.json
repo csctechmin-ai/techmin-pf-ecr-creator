@@ -1,6 +1,6 @@
 {
  "register": "Techmin PF Compliance Manager - statutory source register",
- "version": "1.1",
+ "version": "1.2",
  "retrieved": "2026-12-12",
  "note": "Only items marked Confirmed may drive a calculation without a warning. Pending Legal Verification items stay as user-visible warnings.",
  "sources": [
@@ -86,6 +86,47 @@
    ],
    "url": "https://www.scconline.com/blog/post/2026/09/30/employees-pension-scheme-2026-amendment-epf-members-explained/",
    "action": "Confirm transition wording, excluded-employee and prior-membership provisions from the Gazette"
+  },
+  {
+   "id": "SRC-V01",
+   "title": "G.S.R. 525(E), 526(E), 527(E) dated 29 June 2026: EPF, EDLI and EPS Schemes 2026 (gazette PDF copies read)",
+   "issuer": "Ministry of Labour and Employment (copies hosted by employmentlaw.lkslaw.com)",
+   "url": "https://employmentlaw.lkslaw.com/social-security-schemes-2026",
+   "status": "Confirmed (numbers and dates)",
+   "checked": "2026-12-12",
+   "facts": [
+    "G.S.R. 525(E) EPF Scheme 2026, G.S.R. 526(E) EDLI Scheme 2026, G.S.R. 527(E) EPS Scheme 2026, all 29 June 2026",
+    "EDLI para 5(1): contribution on wages as defined in s.2(88) of the Code, subject to the wage ceiling in s.2(89)",
+    "EDLI para 5(2): the rate of contribution is to be notified by the Central Government; the Scheme text states no number",
+    "EDLI para 6(1) and EPF paras 28(2), 29(1): administrative charge is a percentage of wages, rate to be notified by the Central Government; no number in the Scheme text",
+    "EPF para 18(2): employer contribution 12% of wages"
+   ],
+   "action": "A separate Central Government notification of the EDLI contribution rate and the administrative charge rates was not found. The 0.5% working rates stay Working rate / Pending legal verification."
+  },
+  {
+   "id": "SRC-V02",
+   "title": "G.S.R. 890(E) dated 15 October 2026 amending EPS 2026 para 4(2) (gazette PDF copy read)",
+   "issuer": "Ministry of Labour and Employment (copy on taxheal.com)",
+   "url": "https://www.taxheal.com/wp-content/uploads/2026/10/277193.pdf",
+   "status": "Confirmed (number, date, wage limit, effective date)",
+   "checked": "2026-12-12",
+   "facts": [
+    "Para 4(2)(i): Central Government contribution on wages up to Rs 15,000 a month",
+    "In force from 17 September 2026",
+    "The copy read does not itself state the 1.16% rate; the rate stays as supplied by the owner and secondary reports"
+   ]
+  },
+  {
+   "id": "SRC-V03",
+   "title": "G.S.R. 847(E) dated 25 September 2026 amending EPS 2026 para 7(1) (secondary summary)",
+   "issuer": "Ministry of Labour and Employment (summary on labourcodes360.com)",
+   "url": "https://labourcodes360.com/gazette/employees-pension-scheme-2026-amendment-to-paragraph-7-1-on-eps-membership-eligi-cmumweh4d0026qk4fwecpma2i",
+   "status": "Number, date and effective date confirmed from a summary; paragraph text not read",
+   "checked": "2026-12-12",
+   "facts": [
+    "G.S.R. 847(E), notified 25 September 2026, effective 17 September 2026, amends para 7(1) on EPS membership eligibility"
+   ],
+   "action": "Read the Gazette text of para 7(1)(iii) and the transition wording before changing EPS-ENTRY-2026 from operationally confirmed to Confirmed."
   }
  ],
  "open_points": [

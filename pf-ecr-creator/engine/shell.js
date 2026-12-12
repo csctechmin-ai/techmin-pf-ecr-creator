@@ -12,7 +12,7 @@ var P={
  chl:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',
  rep:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
  cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
- sub:'<path d="M3 6h18v12H3zM3 10h18M7 15h3"/>',
+ sub:'<path d="M3 6h18v12H3zM3 10h18M7 15h3"/>',bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
  data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  rel:'<path d="M4 5a1 1 0 0 1 1-1h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 5a1 1 0 0 0-1-1h-6"/><path d="M20 5v12h-7"/>',
@@ -26,7 +26,7 @@ function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" ari
 var MENU=[
  [null,[['home','Home']]],
  ['Compliance',[['est','Establishments'],['create','Create ECR'],['arr','Arrear ECR'],['exit','Bulk Exit'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar']]],
- ['Account',[['sub','Subscription'],['data','Data and backup'],['audit','Audit log']]],
+ ['Account',[['sub','Subscription'],['bill','Billing'],['data','Data and backup'],['audit','Audit log']]],
  ['Help',[['rel','Release notes and guide'],['err','Error codes'],['disc','Disclaimer']]]
 ];
 var TITLE={};MENU.forEach(function(g){g[1].forEach(function(i){TITLE[i[0]]=i[1]})});
