@@ -47,3 +47,9 @@ Home shows the filing status of each establishment for the last three wage month
 - Monthly ECR has Employee checks (CHK-W401 to W407), Start next month, and Go to row on validation issues. Payroll files with different column names are matched once and remembered per establishment (browser only).
 - Home before an establishment is chosen can be searched and sorted and shows last-month status with counts only.
 - Not built, by decision: interest and damages calculator (rates must come from an EPFO notification), e-mail reminders, usage analytics, multi-device sync. No backend change.
+
+## Filing reminders (1.22.0)
+- On the 13th of each month (two days before the 15th, IST) the existing daily trigger (`dailyReminders`) sends one e-mail from info@techmincsc.in to every active registered user of the PF ECR File Creator who has not stopped it and has not already had that month's. If the daily mail limit is reached, the rest go on the 14th. The mail is identical for everyone and says that Techmin does not know the filing status; it contains the user's name only.
+- Opt-out: a link in every e-mail (page `/pf-ecr-creator/unsubscribe/`, token derived from the e-mail and a server secret) and a switch under Subscription in the tool. Routes `rem.get`, `rem.set`, `rem.unsub`; sheet `Tool_Prefs` (product, email, remind, updated, last_sent).
+- Sender: `GmailApp` with `from: info@techmincsc.in`, which needs that address as a Send-As alias of the account that owns the script (admin@techmincsc.in). If it is not set up, the mail goes from the script owner's address with Reply-To info@techmincsc.in and the run log says so (`rem_run`, "from-address fallback").
+- Editor helpers: `remindersDryRun()` counts recipients and lists the aliases, sending nothing; `remindersSendTest()` sends one sample to the owner only.

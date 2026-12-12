@@ -44,3 +44,9 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - COLUMNS: a file with different headings asks for a match once; a second file with the same headings loads without asking.
 - HOME: search, sort, needing action filter; counts only.
 - KEYS: dialogs close with Escape, Tab stays inside, focus returns. Phone width shows Employee Master as cards.
+
+## PF ECR File Creator 1.22.0 (reminders)
+- Subscription shows the reminder switch (default on); switching it off and on reports the new state.
+- From the editor, `remindersDryRun()` shows the recipient count and the aliases (info@techmincsc.in must be listed); `remindersSendTest()` sends one sample to the owner and shows the From address.
+- The stop link opens `/pf-ecr-creator/unsubscribe/`, shows the address and, after Stop reminders, confirms; a changed token shows REM-E001.
+- A second run in the same month sends nothing; the 12th and the 15th send nothing; the 13th sends.

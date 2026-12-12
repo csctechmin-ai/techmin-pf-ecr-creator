@@ -91,6 +91,9 @@ function handle_(action, b) {
     case 'gstr2b.me': case 'tool.me': toolSet_(b); return g2bMe_(b);
     case 'gstr2b.logout': case 'tool.logout': toolSet_(b); return lock_(function () { return g2bLogout_(b); });
     case 'blog.list': return blogList_(b);
+    case 'rem.get': return remGet_(b);
+    case 'rem.set': return lock_(function () { return remSetRoute_(b); });
+    case 'rem.unsub': return lock_(function () { return remUnsub_(b); });
     case 'sub.status': toolSet_(b); return subStatus_(b);
     case 'sub.billing': toolSet_(b); return subBilling_(b);
     case 'sub.invoice_pdf': toolSet_(b); return subInvoicePdfRoute_(b);
@@ -487,6 +490,7 @@ function adminAudit_(b) {
 /* ------------------------------------------------------------------ renewal reminders (daily trigger) */
 function dailyReminders() {
   try { subReminders_(); } catch (e) { /* never block the other reminders */ }
+  try { filingReminders_(); } catch (e) { /* never block the other reminders */ }
   var now = Date.now();
   readAll_('Accounts').forEach(function (a) {
     if (!a.paid_until || a.status !== 'ACTIVE' || String(a.reminded_for) === String(a.paid_until)) return;
@@ -718,6 +722,77 @@ function setup() {
   Logger.log('Sheet: ' + ss_().getUrl());
 }
 
+
+/* REMINDERS-START ------------------------------------------------------------------ filing reminders (PF ECR File Creator)
+   Two days before the 15th (the 13th, IST) every registered user of the tool gets one generic e-mail from info@techmincsc.in.
+   The e-mail knows nothing about payroll or filing status: it is the same for everyone. Each e-mail carries a one-click unsubscribe link,
+   and the user can switch it on or off inside the tool. Sent by the existing daily trigger (dailyReminders), once for each month. */
+SHEETS.Tool_Prefs = ['product', 'email', 'remind', 'updated', 'last_sent'];
+var REM_PRODUCT = 'PF_ECR_CREATOR', REM_FROM = 'info@techmincsc.in', REM_DUE_DAY = 15, REM_BEFORE = 2, REM_BATCH = 450;
+function remToken_(email) { var k = prop_('ADMIN_KEY'); if (!k) return ''; return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'rem|' + String(email).toLowerCase() + '|' + k)).slice(0, 32); }
+function remPref_(email) { var all = readAll_('Tool_Prefs'), e = String(email).toLowerCase(); for (var i = 0; i < all.length; i++) if (String(all[i].product) === REM_PRODUCT && String(all[i].email).toLowerCase() === e) return all[i]; return null; }
+function remSet_(email, on) {
+  var sh = sheet_('Tool_Prefs'), cur = remPref_(email), e = String(email).toLowerCase();
+  if (cur) sh.getRange(cur.row, 1, 1, 5).setValues([[REM_PRODUCT, e, on ? 'yes' : 'no', new Date().toISOString(), cur.last_sent || '']]);
+  else sh.appendRow([REM_PRODUCT, e, on ? 'yes' : 'no', new Date().toISOString(), '']);
+}
+function remMonthName_(ym) { return Utilities.formatDate(new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 15, 6)), 'Asia/Kolkata', 'MMMM yyyy'); }
+function remPrevYm_(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { y--; m = 12; } return y + '-' + ('0' + m).slice(-2); }
+function remUrl_(email) { return 'https://tools.complypro.co.in/pf-ecr-creator/unsubscribe/?e=' + encodeURIComponent(email) + '&t=' + remToken_(email); }
+function remBody_(name, ym, email) {
+  var wage = remMonthName_(remPrevYm_(ym)), due = '15 ' + remMonthName_(ym);
+  var text = 'Hello ' + (name || 'there') + ',\n\nThis is a reminder that the EPF ECR and challan payment for the wage month of ' + wage + ' fall due on ' + due + ', two days from now.\n\n' +
+    'Open the PF ECR File Creator to prepare the file: https://tools.complypro.co.in/pf-ecr-creator/\n\n' +
+    'This reminder is the same for every registered user. Techmin does not see your payroll or know whether you have already filed, so please ignore it if the work is done. The due date can change when EPFO notifies an extension; check the current EPFO notice.\n\n' +
+    'Techmin HR Solutions\n\nTo stop these reminders: ' + remUrl_(email) + '\nYou can also switch them on or off under Subscription in the tool.';
+  var html = '<div style="font:15px/1.55 Arial,Helvetica,sans-serif;color:#12212b;max-width:560px"><p>Hello ' + hx_(name || 'there') + ',</p><p>This is a reminder that the EPF ECR and challan payment for the wage month of <b>' + hx_(wage) + '</b> fall due on <b>' + hx_(due) + '</b>, two days from now.</p>' +
+    '<p><a href="https://tools.complypro.co.in/pf-ecr-creator/" style="background:#0a5c7a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Open PF ECR File Creator</a></p>' +
+    '<p style="color:#4a5b68;font-size:13px">This reminder is the same for every registered user. Techmin does not see your payroll or know whether you have already filed, so please ignore it if the work is done. The due date can change when EPFO notifies an extension; check the current EPFO notice.</p>' +
+    '<p>Techmin HR Solutions</p><p style="color:#6b7b88;font-size:12px"><a href="' + hx_(remUrl_(email)) + '">Stop these reminders</a>. You can also switch them on or off under Subscription in the tool.</p></div>';
+  return { text: text, html: html };
+}
+function remMail_(to, subject, text, html) {
+  var o = { name: 'Techmin HR Solutions', replyTo: REM_FROM, htmlBody: html };
+  try { o.from = REM_FROM; GmailApp.sendEmail(to, subject, text, o); return 'gmail'; } catch (x) { remFallback_ = String(x && x.message || x).slice(0, 160); }
+  MailApp.sendEmail({ to: to, subject: subject, body: text, htmlBody: html, name: 'Techmin HR Solutions', replyTo: REM_FROM });
+  return 'mail';
+}
+var remFallback_ = '';
+/** Sends the reminders for the month ym (YYYY-MM) to everyone who has not stopped them and has not had this month's. dry = count only. */
+function remSend_(ym, dry) {
+  if (!remToken_('x')) return { sent: 0, error: 'ADMIN_KEY is not set' };
+  var prefs = {}; readAll_('Tool_Prefs').forEach(function (x) { if (String(x.product) === REM_PRODUCT) prefs[String(x.email).toLowerCase()] = x; });
+  var sh = sheet_('Tool_Prefs'), sent = 0, skipped = 0, failed = 0, left = 0, via = '';
+  readAll_('Tool_Users').forEach(function (u) {
+    if (String(u.product) !== REM_PRODUCT || u.status !== 'ACTIVE') return;
+    var email = String(u.email).toLowerCase(), pr = prefs[email];
+    if (!email || (pr && pr.remind === 'no') || (pr && String(pr.last_sent) === ym)) { skipped++; return; }
+    if (sent >= REM_BATCH) { left++; return; }
+    if (dry) { sent++; return; }
+    try {
+      var m = remBody_(u.name, ym, email);
+      via = remMail_(email, 'Reminder: PF ECR and challan due on 15 ' + remMonthName_(ym), m.text, m.html);
+      if (pr) sh.getRange(pr.row, 5).setValue(ym); else sh.appendRow([REM_PRODUCT, email, 'yes', new Date().toISOString(), ym]);
+      sent++;
+    } catch (x) { failed++; log_(email, 'rem_fail', String(x && x.message || x).slice(0, 160)); }
+  });
+  if (!dry) log_('', 'rem_run', ym + ': sent ' + sent + ', skipped ' + skipped + ', failed ' + failed + ', waiting ' + left + (via ? ', via ' + via : '') + (remFallback_ ? ', from-address fallback: ' + remFallback_ : ''));
+  return { sent: sent, skipped: skipped, failed: failed, waiting: left, via: via };
+}
+/** Called by the daily trigger. Runs on the 13th and, if anything was left over (daily mail limit), on the 14th. */
+function filingReminders_() {
+  var t = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'), day = +t.slice(8, 10);
+  if (day < REM_DUE_DAY - REM_BEFORE || day >= REM_DUE_DAY) return;
+  remSend_(t.slice(0, 7), false);
+}
+/** Run from the editor: shows how many people would get this month's reminder, sends nothing. */
+function remindersDryRun() { var t = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'); Logger.log(JSON.stringify(remSend_(t.slice(0, 7), true)) + ' | aliases: ' + (function () { try { return GmailApp.getAliases().join(', ') || 'none'; } catch (x) { return 'not authorised: ' + x.message; } })()); }
+/** Run from the editor: sends one sample reminder to the owner only. */
+function remindersSendTest() { var to = ownerEmail_(), m = remBody_('Owner', Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd').slice(0, 7), to); Logger.log('sent via ' + remMail_(to, '[TEST] Reminder: PF ECR and challan due', m.text, m.html) + (remFallback_ ? ' (from-address fallback: ' + remFallback_ + ')' : '')); }
+function remGet_(b) { toolSet_(b); var row = g2bSessionRow_(b.token), p = remPref_(row.email); return { remind: !(p && p.remind === 'no'), from: REM_FROM, day: REM_DUE_DAY - REM_BEFORE }; }
+function remSetRoute_(b) { toolSet_(b); var row = g2bSessionRow_(b.token); remSet_(row.email, b.remind === true || b.remind === 'yes'); log_(row.email, 'rem_pref', b.remind === true || b.remind === 'yes' ? 'on' : 'off'); return { remind: b.remind === true || b.remind === 'yes' }; }
+function remUnsub_(b) { toolSet_(b); var email = String(b.email || '').toLowerCase().trim(), t = String(b.t || ''); if (!email || !t || t !== remToken_(email)) throw err_('REM-E001', 'This link is not valid. Sign in to the tool and switch the reminders off under Subscription.'); remSet_(email, false); log_(email, 'rem_pref', 'off by link'); return { remind: false }; }
+/* REMINDERS-END */
 
 /* ------------------------------------------------------------------ GSTR-2B Reconciliation: free registration and sign-in by e-mailed code (no payment, no password) */
 var G2B_PRODUCT = 'GSTR2B_RECONCILIATION';

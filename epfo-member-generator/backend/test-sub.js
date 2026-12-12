@@ -10,10 +10,11 @@ const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encode
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]===undefined?null:props[k],setProperty:(k,v)=>{props[k]=v},deleteProperty:k=>{delete props[k]}})},
  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
  MailApp:{sendEmail(o){mails.push(o)}},
+ GmailApp:{fail:false,getAliases:()=>['info@techmincsc.in'],sendEmail(to,subj,body,o){if(this.fail)throw new Error('alias not configured');mails.push({to,subject:subj,body,from:o.from,htmlBody:o.htmlBody,replyTo:o.replyTo,via:'gmail'})}},
  ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({s,setMimeType(){return this},getContent(){return s}})},
  Utilities:{newBlob:(h,t,n)=>({html:h,getAs(){return{setName(nm){return{getName:()=>nm,getBytes:()=>[37,80,68,70],html:h}}}}}),base64Encode:x=>Buffer.from(x).toString('base64'),DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(a,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),
   computeHmacSha256Signature:(v,k)=>[...crypto.createHmac('sha256',k).update(v).digest()].map(b=>b>127?b-256:b),
-  computeRsaSha256Signature:(v,k)=>[...crypto.sign('sha256',Buffer.from(v),k)].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID(),base64Encode:s=>Buffer.from(s).toString('base64'),formatDate:(d,tz,f)=>{const i=new Date(d.getTime()+19800000).toISOString();const y=i.slice(0,4),mo=i.slice(5,7),da=i.slice(8,10);return f==='yyMMdd'?y.slice(2)+mo+da:f==='yyyy-MM-dd'?y+'-'+mo+'-'+da:f==='dd/MM/yyyy HH:mm'?da+'/'+mo+'/'+y+' '+i.slice(11,16):d.toISOString()}},
+  computeRsaSha256Signature:(v,k)=>[...crypto.sign('sha256',Buffer.from(v),k)].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID(),base64Encode:s=>Buffer.from(s).toString('base64'),formatDate:(d,tz,f)=>{const i=new Date(d.getTime()+19800000).toISOString();const y=i.slice(0,4),mo=i.slice(5,7),da=i.slice(8,10);return f==='yyMMdd'?y.slice(2)+mo+da:f==='yyyy-MM-dd'?y+'-'+mo+'-'+da:f==='dd/MM/yyyy HH:mm'?da+'/'+mo+'/'+y+' '+i.slice(11,16):f==='MMMM yyyy'?['January','February','March','April','May','June','July','August','September','October','November','December'][+mo-1]+' '+y:d.toISOString()}},
  UrlFetchApp:{fetch(u,o){fetchLog.push(u);if(/techmin-logo\.png/.test(u))return{getResponseCode:()=>200,getContent:()=>[1,2,3]};if(u.endsWith('/orders')){const b=JSON.parse(o.payload);ctx.lastOrder='order_'+Math.random().toString(36).slice(2,8);payOrder=ctx.lastOrder;return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:ctx.lastOrder,amount:b.amount})}}
   return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:'pay_1',order_id:payOrder,amount:payAmount,status:payStatus,method:'upi'})}}}
 };
@@ -130,5 +131,35 @@ const bl=call({action:'sub.billing',token:tkb});t('billing lists the receipt wit
 const pdf=call({action:'sub.invoice_pdf',token:tkb,receipt_no:bl.data.receipts[0].receipt_no});t('invoice PDF returned',pdf.ok&&/\.pdf$/.test(pdf.data.filename)&&pdf.data.mime==='application/pdf'&&pdf.data.base64.length>4);
 const att=mails.filter(m=>m.to==='three@example.com'&&/Tax invoice/.test(m.subject)).pop();t('invoice e-mail carries the PDF',att&&att.attachments&&att.attachments.length===1);
 const other=call({action:'sub.invoice_pdf',token:tk4,receipt_no:bl.data.receipts[0].receipt_no});t('another account cannot fetch it',!other.ok&&other.error.code==='SB-SUB-013');
+}
+
+// ---- filing reminders: two days before the 15th, from info@techmincsc.in
+{
+const ym='2026-12';const gm=()=>mails.filter(m=>m.via==='gmail');
+const before=mails.length;let dry=ctx.remSend_(ym,true);t('dry run counts and sends nothing',dry.sent>=3&&mails.length===before);
+const real=ctx.remSend_(ym,false);const sentMails=mails.slice(before);
+t('reminders sent to every active user once',real.sent===dry.sent&&sentMails.length===real.sent);
+t('sent from info@techmincsc.in',sentMails.every(m=>m.from==='info@techmincsc.in'&&m.replyTo==='info@techmincsc.in'));
+t('subject names the due date',sentMails.every(m=>/due on 15 December 2026/.test(m.subject)));
+t('mentions the wage month and has unsubscribe link',sentMails.every(m=>/November 2026/.test(m.body)&&/unsubscribe\/\?e=/.test(m.body)&&/two days from now/.test(m.body)));
+t('no payroll or filing status in the mail',sentMails.every(m=>!/UAN|wages of|you have not filed/i.test(m.body)));
+const again=ctx.remSend_(ym,false);t('not sent twice in a month',again.sent===0);
+const nm='2027-01';const other=ctx.remSend_(nm,false);t('sent again next month',other.sent===real.sent);
+// opt out in the tool
+let r=call({action:'rem.get',token:tk});t('rem.get default on',r.ok&&r.data.remind===true&&r.data.from==='info@techmincsc.in'&&r.data.day===13);
+r=call({action:'rem.set',token:tk,remind:false});t('rem.set off',r.ok&&r.data.remind===false);
+const m2=mails.length;ctx.remSend_('2027-02',false);t('opted-out user gets nothing',!mails.slice(m2).some(m=>m.to==='user@example.com'));
+r=call({action:'rem.set',token:tk,remind:true});t('rem.set on',r.ok&&r.data.remind===true);
+// unsubscribe link
+const tok=ctx.remToken_('user@example.com');t('token is stable and private',tok.length===32&&tok===ctx.remToken_('USER@example.com')&&!/adm1n/.test(tok));
+r=call({action:'rem.unsub',email:'user@example.com',t:'bad'});t('bad link refused',!r.ok&&r.error.code==='REM-E001');
+r=call({action:'rem.unsub',email:'user@example.com',t:tok});t('link unsubscribes',r.ok&&r.data.remind===false);
+r=call({action:'rem.get',token:tk});t('reflected in the tool',r.data.remind===false);
+// window: only the 13th and 14th
+const RealDate=Date;function at(iso){const fixed=new RealDate(iso).getTime();ctx.Date=class extends RealDate{constructor(...a){if(a.length)super(...a);else super(fixed)}static now(){return fixed}}}
+const run=(iso)=>{const b=mails.length;at(iso);ctx.filingReminders_();ctx.Date=RealDate;return mails.length-b};
+t('nothing on the 12th',run('2027-03-12T04:00:00Z')===0);t('sent on the 13th',run('2027-03-13T04:00:00Z')>0);t('nothing on the 15th',run('2027-03-15T04:00:00Z')===0);t('nothing again on the 14th (already sent)',run('2027-03-14T04:00:00Z')===0);
+// from-address not configured: falls back to the normal sender, still replies to info@
+ctx.GmailApp.fail=true;const b3=mails.length;ctx.remSend_('2027-05',false);const fb=mails.slice(b3);t('falls back when the alias is missing',fb.length>0&&fb.every(m=>!m.via&&m.replyTo==='info@techmincsc.in'));ctx.GmailApp.fail=false;
 }
 console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);
