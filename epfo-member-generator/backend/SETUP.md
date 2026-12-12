@@ -104,3 +104,11 @@ Deployed on 12 December 2026 as versions 21, 22 and 23 of the existing web-app d
 - Receipts and GST tax invoices list each establishment; renewal reminders name the establishments. Complimentary accounts (vinodnkunni@gmail.com, vinoddecpl@gmail.com) have every establishment unlocked.
 - Version 22 writes an account row with one read and one write (faster sign-in codes). Version 23 adds the user's name to the console list.
 - The live script also holds the media-studio location functions that are not in this file; paste only the subscription and sign-in sections when updating, as was done here.
+
+## Billing, invoice PDF and blog feed (versions 24 to 26, 12 December 2026)
+Deployed as versions 24, 25 and 26 of the existing web-app deployment (same URL). Only the subscription region, the route lines and `mail_` were replaced in the live script; the live-only functions were kept.
+- New routes: `sub.billing` (the signed-in user's receipts with establishments and periods), `sub.invoice_pdf` (one receipt's GST invoice as a PDF, base64; error SB-SUB-013 if the receipt is not the user's) and `blog.list` (public: latest posts of https://www.complypro.co.in/ from the Blogger JSON feed, cached for an hour under `blog_list_v3`).
+- The invoice e-mail attaches the PDF, which carries the Techmin Wealth Partners logo read from https://tools.complypro.co.in/shared/techmin-logo.png (cached 6 hours). If the PDF cannot be made, the e-mail still goes and `invoice_pdf_error` is logged.
+- `mail_(to, subject, body, html, attachments)` now takes attachments. `admin.sub_list` returns the latest 2000 establishment payments for the console revenue CSV.
+- UrlFetchApp (logo and blog) uses the external-request permission; if Apps Script asks for authorisation after a deploy, approve it once from the owner account.
+- Rollback: Manage deployments, Edit, choose version 23.

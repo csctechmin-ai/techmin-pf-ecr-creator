@@ -80,3 +80,8 @@ Earlier versions saved establishments, wage months, the audit log and the save-f
 
 ### Earlier data and shared computers (gate.js)
 Data from before account separation is moved into the signed-in account automatically only when every account seen in the browser's stored names is that same account; otherwise the account is shown what was found (date, establishment, employee rows, size) and chooses Import, Not mine, or later Delete from the account menu. The account menu also has "Remove my data from this browser when I sign out" (off by default); when on, sign-out deletes this tool's saved items for that account only. `shared/tests/account-choices.e2e.js` checks all of this.
+
+## Billing and blog feed (1.19.0)
+- `sub.billing` and `sub.invoice_pdf` require a signed-in session and return only the caller's own receipts; a receipt of another account returns SB-SUB-013.
+- `blog.list` is public and read-only. It fetches the public Blogger feed of the Techmin blog, accepts no user input, returns only post title, address on www.complypro.co.in, date and a short text, and sends no user data.
+- The filing status on Home is computed in the browser from data kept in the browser.
