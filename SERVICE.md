@@ -21,7 +21,7 @@ After sign-in the tool opens on a Home page (establishments, open month, due dat
 Version 1.19.0 adds a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (generic, because payroll status never reaches Techmin, and needing the owner's consent before real e-mails go out). Several staff on one subscription is not offered.
 
 ## Support
-Support (left menu, Help, Support) in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
+Auto save (switch in the Save menu of the top bar, on by default) saves every change to the browser and the save file. Support (left menu, Help, Support) in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
 
 ## Availability
 The service is provided as is, on a best-effort basis, with no uptime guarantee. Rules, files and layouts are working aids and must be checked against current EPFO instructions.
