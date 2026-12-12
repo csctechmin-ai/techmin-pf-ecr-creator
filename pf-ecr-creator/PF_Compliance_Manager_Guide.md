@@ -57,3 +57,12 @@ No data migration. Backups made by 1.21.0 add an `integrity` field that earlier 
 - **Usage analytics:** not built; the tool deliberately sends nothing about use.
 - **Multi-device sync:** not built; the save file and encrypted backup are the supported ways to move data.
 - **Member ID format check:** not built; no authoritative format rule was supplied.
+
+---
+
+# Version 1.22.0: filing reminders (12 December 2026)
+- One e-mail on the 13th of each month (two days before the due date of the 15th) from info@techmincsc.in to registered users of the tool who have not stopped it. Same text for everyone; no payroll or filing status is known or used.
+- Stop it with the link in the e-mail or the switch under Subscription. A month's reminder is sent once per person.
+- Needs the address info@techmincsc.in set as a Send-As alias of the Google account that owns the script; otherwise the mail comes from that account with Reply-To info@techmincsc.in.
+- Backend change (Apps Script): routes rem.get, rem.set, rem.unsub, sheet Tool_Prefs, a call in the existing daily trigger. Rollback: deploy the previous version of the web app; the sheet can stay.
+- Tests: 21 new backend checks (window, once a month, opt-out, link token, fallback) and the 16 browser checks.

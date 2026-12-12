@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Stop filing reminders | PF ECR File Creator</title>
+<style>
+:root{--bg:#f4f7f9;--ink:#12212b;--card:#fff;--line:#d5dee6;--accent:#0a5c7a}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a22;--ink:#e6eef3;--card:#16262f;--line:#2a3d49;--accent:#6cc4e0}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;max-width:480px;width:100%;padding:24px}
+h1{font-size:20px;margin:0 0 10px}p{margin:0 0 12px}a{color:var(--accent)}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+.ok{color:#0a7a3d}.err{color:#b3261e}
+</style></head><body><main>
+<h1>Filing reminders</h1>
+<p id="msg">Stop the e-mail sent two days before the 15th for <b id="em"></b>?</p>
+<p><button id="go" type="button">Stop reminders</button></p>
+<p style="font-size:14px">You can switch them back on any time under Subscription in <a href="/pf-ecr-creator/">PF ECR File Creator</a>.</p>
+</main>
+<script src="/shared/gate-config.js"></script>
+<script>
+(function(){var q=new URLSearchParams(location.search),e=q.get('e')||'',t=q.get('t')||'',m=document.getElementById('msg'),b=document.getElementById('go');
+document.getElementById('em').textContent=e||'this address';
+if(!e||!t){m.textContent='This link is incomplete. Open the tool, sign in, and switch the reminders off under Subscription.';m.className='err';b.hidden=true;return}
+b.onclick=function(){b.disabled=true;m.textContent='Working...';
+fetch((window.TGCFG||{}).api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'rem.unsub',product:'PF_ECR_CREATOR',email:e,t:t}),redirect:'follow',credentials:'omit'}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.ok){m.textContent='Done. You will not get these reminders any more.';m.className='ok';b.hidden=true}else{m.textContent=(j&&j.error&&j.error.message)||'It did not work. Please try again.';m.className='err';b.disabled=false}}).catch(function(){m.textContent='The service did not answer. Please try again in a moment.';m.className='err';b.disabled=false})}})();
+</script></body></html>

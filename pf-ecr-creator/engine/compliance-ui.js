@@ -86,7 +86,7 @@ function renderExit(){var d=D(),b=M.buildExit(d.exits,knownUans());
  $('exRej').onclick=function(){csvDownload('Bulk_exit_rejected.csv',b.rejected,['uan','exitDate','reason','joinDate'])};
  $('exIss').onclick=function(){csvDownload('Bulk_exit_issues.csv',b.issues,['row','type','field','message'])};
 }
-/* ---------- Employee Master, exit tasks, Monthly ECR helpers (1.21.0) ---------- */
+/* ---------- Employee Master, exit tasks, Monthly ECR helpers (1.22.0) ---------- */
 var MA=window.TPFMaster;
 function MS(){var d=D();if(!d.master||d.master.schema!==MA.SCHEMA)d.master=MA.cleanMaster(d.master);return d.master}
 function who(){try{var a=acct();return (a&&a.email)||'user'}catch(x){return 'user'}}
@@ -356,7 +356,10 @@ function renderSub(){var st=SUB.state,h=DISC+'<div class="panel"><h2>Subscriptio
  h+=estTable(st,pre,'subCk');
  if(!st.comp)h+='<div class="row"><button class="btn pri" id="subPay" type="button" disabled>Pay</button> '+allBtn(st,'subAll')+'</div><p id="subMsg" class="small" role="status"></p>';
  h+='<p class="small">A receipt and a GST tax invoice listing each establishment are e-mailed after every payment. Refunds and cancellation follow the Payment, Refund and Cancellation policy under Help and policies. Questions: info@techmincsc.in.</p></div>';
- $('cm-sub').innerHTML=h;wirePay(st,'subCk','subPay','subMsg','subAll')}
+ $('cm-sub').innerHTML=h;wirePay(st,'subCk','subPay','subMsg','subAll');remPanel()}
+function remPanel(){var G=G_(),host=$('cm-sub');if(!host||!G||!G.api)return;var p=document.createElement('div');p.className='panel';p.id='remPanel';
+ p.innerHTML='<h3>Filing reminders by e-mail</h3><p class="hint">An e-mail from info@techmincsc.in two days before the 15th (the 13th of each month), reminding you that the ECR and challan are due. It is the same for everyone and does not know whether you have filed or anything about your payroll. Every e-mail has a link to stop it.</p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="remOn" disabled> <span>E-mail me the reminder</span></label><div id="remMsg" class="small" role="status"></div>';
+ host.appendChild(p);G.api('rem.get',{}).then(function(r){var c=$('remOn');if(!c)return;c.checked=!!r.remind;c.disabled=false;c.onchange=function(){c.disabled=true;G.api('rem.set',{remind:c.checked}).then(function(r2){c.disabled=false;$('remMsg').textContent=r2.remind?'Reminders are on.':'Reminders are off.';note('Account','Filing reminder '+(r2.remind?'on':'off'),'')},function(x){c.disabled=false;c.checked=!c.checked;$('remMsg').textContent=(x&&x.message)||'Could not save. Try again.'})}},function(){var m=$('remMsg');if(m)m.textContent='The reminder setting could not be loaded now.'})}
 function renderBill(){var G=G_(),h=DISC+'<div class="panel"><h2>Billing</h2><p class="hint">Every payment you made for the subscription, with the establishments it covered. The receipt and the GST tax invoice were also sent to your e-mail; you can download the invoice again here as a PDF.</p><div id="billBody" role="status">Loading...</div></div>';$('cm-bill').innerHTML=h;
  if(!G||!G.api||!G.signedIn||!G.signedIn()){$('billBody').textContent='Sign in to see your payments.';return}
  G.api('sub.billing').then(function(r){var l=r.receipts||[];if(!l.length){$('billBody').innerHTML='<p>No payments yet. When you pay for an establishment it is listed here.</p>';return}
@@ -396,7 +399,7 @@ function openSupport(){var G=G_();if(!G||!G.signedIn||!G.signedIn()){try{G.openA
   if(sub.length<3){out.textContent='[SUP-E002] Write a short subject (at least 3 characters).';return}
   if(msg.length<10){out.textContent='[SUP-E003] Describe the problem in at least 10 characters.';return}
   b.disabled=true;out.textContent='Sending...';
-  G.api('tool.ticket',{category:document.getElementById('spCat').value,subject:sub,message:msg,audit:auditLines(),version:'1.21.0'}).then(function(r){note('Support','Support ticket sent',r.ticket_id);o.querySelector('div').innerHTML='<h2 style="margin:0 0 8px;font-size:18px">Ticket sent</h2><p>Your ticket number is <b>'+e(r.ticket_id)+'</b>. A confirmation was e-mailed to you and we will reply to the same address.</p><p style="text-align:right;margin:12px 0 0"><button type="button" class="btn pri" id="spDone">Close</button></p>';document.getElementById('spDone').onclick=function(){o.remove()}}).catch(function(x){b.disabled=false;out.textContent=(x&&x.message||'The ticket could not be sent.')+(x&&x.code?' ['+x.code+']':'')})}}
+  G.api('tool.ticket',{category:document.getElementById('spCat').value,subject:sub,message:msg,audit:auditLines(),version:'1.22.0'}).then(function(r){note('Support','Support ticket sent',r.ticket_id);o.querySelector('div').innerHTML='<h2 style="margin:0 0 8px;font-size:18px">Ticket sent</h2><p>Your ticket number is <b>'+e(r.ticket_id)+'</b>. A confirmation was e-mailed to you and we will reply to the same address.</p><p style="text-align:right;margin:12px 0 0"><button type="button" class="btn pri" id="spDone">Close</button></p>';document.getElementById('spDone').onclick=function(){o.remove()}}).catch(function(x){b.disabled=false;out.textContent=(x&&x.message||'The ticket could not be sent.')+(x&&x.code?' ['+x.code+']':'')})}}
 /* Support is in the left menu (Help, Support); no floating button */
 var _fb=document.getElementById('cmSupportBtn');if(_fb)_fb.remove();
 document.addEventListener('tg-auth',function(){loadSub()});

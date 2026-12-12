@@ -91,3 +91,6 @@ Employee Master data lives only in the browser (inside backups and the save file
 
 ## Audit chain and backup checksums (1.21.0)
 Audit entries carry the SHA-256 of the previous entry, so an edited or removed entry is detectable on the Audit log page. Someone with access to the device can still rewrite the whole log; the chain detects partial tampering only. Backups carry a SHA-256 checksum of their content, which detects accidental damage and edits, not a deliberate rewrite with a recomputed checksum. Neither is a signature. Column-matching choices are kept in this browser only.
+
+## Filing reminder e-mails (1.22.0)
+The reminder uses only the registered e-mail address and name and never payroll or filing data. The stop link carries a 32-character token made from the e-mail address and a server-side secret, so it cannot be guessed or made for another address. Reminder preferences are stored in the sheet `Tool_Prefs`. No new secret is stored in the page.

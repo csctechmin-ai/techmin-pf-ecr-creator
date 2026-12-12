@@ -112,3 +112,9 @@ Deployed as versions 24, 25 and 26 of the existing web-app deployment (same URL)
 - `mail_(to, subject, body, html, attachments)` now takes attachments. `admin.sub_list` returns the latest 2000 establishment payments for the console revenue CSV.
 - UrlFetchApp (logo and blog) uses the external-request permission; if Apps Script asks for authorisation after a deploy, approve it once from the owner account.
 - Rollback: Manage deployments, Edit, choose version 23.
+
+## v27: filing reminders (PF ECR File Creator 1.22.0)
+1. Paste the block between `REMINDERS-START` and `REMINDERS-END` from Code.gs (it is placed before the "GSTR-2B Reconciliation: free registration" comment), add the line `try { filingReminders_(); } catch (e) {}` after the `subReminders_()` line in `dailyReminders`, and add the three `case 'rem.*'` lines after `case 'blog.list'` in `handle_`.
+2. In Gmail of the account that owns the script (admin@techmincsc.in), Settings, Accounts, "Send mail as", add info@techmincsc.in and verify it. Then run `remindersDryRun()` from the editor: the log must list info@techmincsc.in under aliases. The first run asks for permission to send mail with Gmail; approve it once from that account.
+3. Deploy a new version of the web app. The existing daily trigger (`dailyReminders`) does the rest; no new trigger is needed.
+4. Optional: run `remindersSendTest()` to send one sample to the owner.
