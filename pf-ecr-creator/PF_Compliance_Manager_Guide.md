@@ -31,3 +31,29 @@ Released 12 December 2026. Tool: https://tools.complypro.co.in/pf-ecr-creator/
 - Interest, damages and admin charges are not computed. EDLI and administrative charge rates are working rates until notified.
 - Files are not stored as text in the browser; the register keeps the full SHA-256 and metadata, and the same file can be regenerated from the stored month.
 - Employee data in Employee Master exists once per EPF code in the browser; two establishments with the same EPF code share it.
+
+---
+
+# Version 1.21.0 additions (12 December 2026)
+
+## What changed
+- **Audit chain:** each new entry stores the hash of the previous one (SHA-256). Audit log, Check audit log integrity reports changed entries (AUD-W001) or an intact chain (AUD-I001). Older entries are unchained and cannot be checked. This detects tampering; it does not prevent it.
+- **Backup checksum:** every backup carries `integrity.sum` (SHA-256 of the file without that field). Loading a failing file asks first (BKP-W001); Data and backup, Check a backup file tests a file without loading it. Home shows the date of the last backup and reminds after 7 days or 50 changes.
+- **Employee checks** (CHK-W401 to W407) in Monthly ECR, downloadable as CSV. Warnings only.
+- **Start next month:** opens the next wage month, loads eligible employees with last month's wages, runs the comparison. The user still validates and creates the file.
+- **Go to row** from each validation issue; **column matching** remembered per establishment when payroll headings differ.
+- **Establishments overview** before selection: search, sort, "needing action" filter, last-month status; counts only.
+- **Accessibility and size:** dialogs trap focus, close with Escape and return focus; Employee Master becomes cards on phones; search is debounced. 20,000 employees import in about one second in the test.
+
+## Migration and rollback
+No data migration. Backups made by 1.21.0 add an `integrity` field that earlier versions ignore. Audit entries gain `p` and `h` fields that earlier versions drop on load; restoring an older backup simply loses the chain for entries made after it. To go back, load a backup from before the upgrade.
+
+## Tests
+`node tests/e2e/smoke.e2e.js` (Playwright, Chromium) runs 16 browser checks: menu before and after selection, Employee Master add and duplicate UAN, exit flow and pending task, Exit ECR file name, month panel, employee checks, monthly file name and 11 fields on every line, backup checksum, audit chain intact and edit detected, 20,000-employee import time, no page errors. Unit suites (rules, rules2026, decisions, modules, scope, master, wiring) all pass.
+
+## Not built, and why
+- **Interest and damages calculator:** needs rates and rules taken from an EPFO notification; none is hard-coded until supplied. Entries stay manual.
+- **E-mail reminders before the 15th:** needs a backend job and sending e-mail. Not built; the Home page already shows due-soon and overdue alerts.
+- **Usage analytics:** not built; the tool deliberately sends nothing about use.
+- **Multi-device sync:** not built; the save file and encrypted backup are the supported ways to move data.
+- **Member ID format check:** not built; no authoritative format rule was supplied.

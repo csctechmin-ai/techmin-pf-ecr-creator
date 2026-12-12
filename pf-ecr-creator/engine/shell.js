@@ -107,7 +107,7 @@ $('tbBurger').onclick=function(){side.classList.contains('open')?closeDrawer():o
 function SUBS(){try{return window.TPFCM&&window.TPFCM.sub()&&window.TPFCM.sub().state||null}catch(x){return null}}
 function dayBefore(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return '';var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]-1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
 function subLine(){var s=SUBS();if(!s)return 'Checking your plan...';if(s.comp)return '<b>Complimentary plan</b>, all establishments unlocked';var n=(s.ests||[]).length;if(n&&s.paid_count!=null)return '<b>'+s.paid_count+' of '+n+' establishment'+(n===1?'':'s')+' paid</b>'+(s.unpaid_count?', '+s.unpaid_count+' locked':'');if(s.enforced)return '<b>Not active.</b> Subscribe to continue.';return '<b>Free until '+e(dmy(dayBefore(s.enforce_from)))+'</b>, then Rs '+e(String((s.price&&s.price.total)||294).replace('.00',''))+' a month for each establishment, incl. GST'}
-function paintFoot(){var f=$('snFoot');if(f)f.innerHTML='<div class="sn-plan"><small>Your plan</small><div>'+subLine()+'</div></div><div class="sn-ver">Version 1.20.0</div>'}
+function paintFoot(){var f=$('snFoot');if(f)f.innerHTML='<div class="sn-plan"><small>Your plan</small><div>'+subLine()+'</div></div><div class="sn-ver">Version 1.21.0</div>'}
 
 /* ---------- Home ---------- */
 function cm(){try{return window.TPFCM.get()}catch(x){return {}}}
@@ -191,19 +191,36 @@ function estSummary(){var d=null;try{d=window.TPFCM.dash()}catch(x){}if(!d)retur
  h+=(act.length?'<ul class="hm-act">'+act.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'<p class="hm-empty">Nothing needs action now.</p>');
  if(d.files.length)h+='<p class="hm-note">Recent files: '+d.files.map(function(f){return e(f.file)+' ('+e(String(f.at).slice(0,10))+')'}).join(', ')+'</p>';
  return h+'</section>'}
+window.TPFBk={mark:function(){lsSet('bk',JSON.stringify({t:Date.now(),s:(typeof auSeq!=='undefined'?auSeq:0)}))},
+ info:function(){var o=null;try{o=JSON.parse(lsGet('bk')||'null')}catch(x){}return o}};
+function bkHtml(){var o=window.TPFBk.info(),seq=(typeof auSeq!=='undefined'?auSeq:0),h='';
+ if(!o){if(seq>20)h='<div class="hm-alert warn" role="status"><b>No backup has been downloaded from this browser yet.</b> Your data is kept only here. <button type="button" class="linkbtn" data-go="data">Download a backup</button></div>';return h}
+ var days=Math.floor((Date.now()-o.t)/86400000),ch=seq-o.s;
+ if(days>=7||ch>=50)h='<div class="hm-alert warn" role="status"><b>Last backup: '+(days<1?'today':days+' day'+(days>1?'s':'')+' ago')+', '+Math.max(0,ch)+' changes since.</b> <button type="button" class="linkbtn" data-go="data">Download a backup</button></div>';
+ return h}
+function bkLine(){var o=window.TPFBk.info();return o?'Last backup: '+new Date(o.t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'No backup downloaded yet'}
+var ACC={sort:'name',dir:1,q:'',need:false};
+function accData(list){var base=today().slice(0,7),wm=addM(base,-1);return list.map(function(x){var c={total:0,active:0,exited:0,tasks:0};try{c=window.TPFCM.counts(x.code)}catch(z){}var d=cm()[x.code]||{filings:[],challans:[]},st='-',rank=0;
+  try{var r=TPFMods.calendar(wm,1,d.challans||[],d.filings||[],today())[0];if(r){var ecr=r.ecr==='ECR generated',pay=/^Paid/.test(r.payment);st=ecr&&pay?'Filed':ecr?'Payment pending':'ECR not made';rank=ecr&&pay?0:r.overdue?3:2;if(r.overdue&&!(ecr&&pay))st+=' (overdue)'}}catch(z){}
+  return {id:x.id,name:x.name,code:x.code||'-',total:c.total,exited:c.exited,tasks:c.tasks,status:st,rank:rank,locked:x.locked,need:(c.tasks>0||rank>0)}})}
+function paintAcc(list){var t=$('accT');if(!t)return;var q=ACC.q.trim().toLowerCase(),d=accData(list).filter(function(r){return (!q||(r.name+' '+r.code).toLowerCase().indexOf(q)>=0)&&(!ACC.need||r.need)});
+ var k=ACC.sort;d.sort(function(a,b){var x=a[k==='status'?'rank':k],y=b[k==='status'?'rank':k];if(typeof x==='string')return ACC.dir*x.localeCompare(y);return ACC.dir*((x||0)-(y||0))});
+ var cols=[['name','Establishment'],['code','EPF code'],['total','Employees'],['exited','Exited'],['tasks','Exit ECR tasks'],['status','Last month'],['locked','Months locked']];
+ t.innerHTML='<div class="tablewrap" tabindex="0" role="region" aria-label="Establishments"><table class="hm-t"><thead><tr>'+cols.map(function(c){var on=ACC.sort===c[0];return '<th data-sort="'+c[0]+'" tabindex="0" role="columnheader" aria-sort="'+(on?(ACC.dir>0?'ascending':'descending'):'none')+'">'+e(c[1])+(on?(ACC.dir>0?' &#9650;':' &#9660;'):'')+'</th>'}).join('')+'<th></th></tr></thead><tbody>'+(d.length?d.map(function(r){return '<tr><td>'+e(r.name)+'</td><td>'+e(r.code)+'</td><td class="r">'+r.total+'</td><td class="r">'+r.exited+'</td><td class="r">'+(r.tasks?pill(String(r.tasks),'bad'):'0')+'</td><td>'+(r.rank>=2?pill(r.status,r.rank===3?'bad':'warn'):e(r.status))+'</td><td>'+r.locked+'</td><td><button type="button" class="btn sm pri" data-open="'+e(r.id)+'">Work on this</button></td></tr>'}).join(''):'<tr><td colspan="8">Nothing matches.</td></tr>')+'</tbody></table></div>';
+ Array.prototype.forEach.call(t.querySelectorAll('th[data-sort]'),function(h){function go(){var c=h.dataset.sort;if(ACC.sort===c)ACC.dir=-ACC.dir;else{ACC.sort=c;ACC.dir=1}paintAcc(list)}h.onclick=go;h.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
+ Array.prototype.forEach.call(t.querySelectorAll('[data-open]'),function(b){b.onclick=function(){pick(b.dataset.open,'home')}})}
 function renderAccountHome(s){
  var a=acct()||{},first=String(a.name||'').trim().split(/\s+/)[0]||'there',ests=estRows();
  var h='<div class="hm-hello"><div><h2>'+greeting()+', '+e(first)+'</h2><p>Choose an establishment to start working. Employee data, ECR files and challans are shown only after you choose one.</p></div><div class="hm-cta"><button type="button" class="btn pri" data-go="est">'+(ests.some(function(x){return x.code})?'Open Establishments':'Add establishment')+'</button></div></div>';
- h+=newsHtml();
+ h+=newsHtml()+bkHtml();
  var list=ests.filter(function(x){return x.name||x.code});
  if(!list.length||!list.some(function(x){return x.code}))h+='<section class="hm-card hm-welcome"><h3>No establishment yet</h3><p>Add your establishment with its name, EPF code and address. Then choose it to see its employees and ECR work.</p><div class="row"><button type="button" class="btn pri" data-go="est">Add establishment</button><button type="button" class="btn" id="hmSample">Try with sample data</button></div></section>';
- else h+='<section class="hm-card"><div class="hm-ch"><h3>Your establishments</h3><button type="button" class="linkbtn" data-go="est">Manage</button></div><div class="tablewrap" tabindex="0" role="region" aria-label="Establishments"><table class="hm-t"><thead><tr><th>Establishment</th><th>EPF code</th><th class="r">Employees</th><th class="r">Exited</th><th class="r">Exit ECR tasks</th><th>Wage months locked</th><th></th></tr></thead><tbody>'+list.map(function(x){var c={total:0,active:0,exited:0,tasks:0};try{c=window.TPFCM.counts(x.code)}catch(z){}
-  return '<tr><td>'+e(x.name)+'</td><td>'+e(x.code||'-')+'</td><td class="r">'+c.total+'</td><td class="r">'+c.exited+'</td><td class="r">'+(c.tasks?pill(String(c.tasks),'bad'):'0')+'</td><td>'+x.locked+'</td><td><button type="button" class="btn sm pri" data-open="'+e(x.id)+'">Work on this</button></td></tr>'}).join('')+'</tbody></table></div><p class="hm-note">Only counts are shown here. No employee names or UAN appear on this page.</p></section>';
+ else h+='<section class="hm-card"><div class="hm-ch"><h3>Your establishments</h3><button type="button" class="linkbtn" data-go="est">Manage</button></div><div class="row noprint"><div class="field" style="min-width:200px"><label for="accQ">Find an establishment</label><input id="accQ" type="search" placeholder="Name or EPF code" value="'+e(ACC.q)+'"></div><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="accNeed"'+(ACC.need?' checked':'')+'> Only those needing action</label></div><div id="accT"></div><p class="hm-note">Only counts and status are shown here. No employee names or UAN appear on this page.</p></section>';
  h+=blogHtml();
  h+='<section class="hm-card"><div class="hm-ch"><h3>Subscription</h3></div><p class="hm-plan">'+subLine()+'</p><button type="button" class="btn sm" data-go="sub">View plan</button></section>';
  s.innerHTML=h;paintBlog();loadBlog();var hn=$('hmNews');if(hn)hn.onclick=function(){lsSet('news',RULENEWS.version);renderHome()};
  var hs=$('hmSample');if(hs)hs.onclick=function(){window.TPFSel.set(curId());showTab('create');setTimeout(function(){var b=$('sampleBtn');if(b)b.click()},150)};
- Array.prototype.forEach.call(s.querySelectorAll('[data-open]'),function(b){b.onclick=function(){pick(b.dataset.open,'home')}})}
+ var q=$('accQ');if(q){var lst=list;paintAcc(lst);q.oninput=function(){ACC.q=q.value;paintAcc(lst)};$('accNeed').onchange=function(){ACC.need=this.checked;paintAcc(lst)}}}
 function renderHome(){
  var s=$('cm-home');if(!s)return;
  if(!selId()){renderAccountHome(s);return}
@@ -220,7 +237,7 @@ function renderHome(){
  var firstRun=!(establishment&&establishment.code)&&rows.length===0&&Object.keys(ps).length===0;
  if(firstRun)h+='<section class="hm-card hm-welcome"><h3>Welcome. Your first ECR in three steps</h3><ol><li><b>Add your establishment.</b> Name, EPF code and address.</li><li><b>Upload payroll.</b> One Excel or CSV row for each employee. The template shows the columns.</li><li><b>Review, then download.</b> Fix what the checks find and create the draft ECR file.</li></ol><div class="row"><button type="button" class="btn pri" data-go="est">Add establishment</button><button type="button" class="btn" id="hmSample">Try with sample data</button><button type="button" class="btn" id="hmTpl">Get the Excel template</button></div><p class="hm-note">Sample data is fictional. Clear it from Data and backup before you load real payroll.</p></section>';
  if(cur&&!cur.overdue&&cur.ecr!=='ECR generated'){var dd=Math.ceil((new Date(cur.due+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);if(dd>=0&&dd<=5)h+='<div class="hm-alert warn" role="status"><b>The ECR for '+e(ymLabel(ym))+' is due in '+dd+' day'+(dd===1?'':'s')+'</b> ('+e(dmy(cur.due))+'). <button type="button" class="linkbtn" data-go="create">Open Create ECR</button></div>'}
- h+=newsHtml();
+ h+=newsHtml()+bkHtml();
  h+=estSummary();
  if(overdue.length)h+='<div class="hm-alert" role="status"><b>'+overdue.length+' filing'+(overdue.length>1?'s are':' is')+' past the due date.</b> '+overdue.map(function(r){return e(ymLabel(r.wageMonth))}).join(', ')+'. <button type="button" class="linkbtn" data-go="cal">Open the calendar</button></div>';
  h+='<div class="hm-kpis">'+
@@ -240,7 +257,7 @@ function renderHome(){
  h+=blogHtml();
  h+='<section class="hm-card"><div class="hm-ch"><h3>Subscription</h3></div><p class="hm-plan">'+subLine()+'</p><button type="button" class="btn sm" data-go="sub">View plan</button></section>';
  h+='<section class="hm-card"><div class="hm-ch"><h3>Recent activity</h3><button type="button" class="linkbtn" data-go="audit">Audit log</button></div>'+recent()+'</section>';
- h+='<section class="hm-card hm-priv"><h3>Your data stays with you</h3><p>Payroll data is saved in this browser under your sign-in, and never sent to Techmin. Download a backup after each working session.</p><button type="button" class="btn sm" data-go="data">Data and backup</button></section>';
+ h+='<section class="hm-card hm-priv"><h3>Your data stays with you</h3><p>Payroll data is saved in this browser under your sign-in, and never sent to Techmin. Download a backup after each working session. <b>'+e(bkLine())+'</b></p><button type="button" class="btn sm" data-go="data">Data and backup</button></section>';
  h+='</div></div>';
  s.innerHTML=h;paintBlog();loadBlog();var hn=$('hmNews');if(hn)hn.onclick=function(){lsSet('news',RULENEWS.version);renderHome()};
  var hs=$('hmSample');if(hs)hs.onclick=function(){showTab('create');setTimeout(function(){var b=$('sampleBtn');if(b)b.click()},150)};var ht=$('hmTpl');if(ht)ht.onclick=function(){showTab('create');setTimeout(function(){var b=$('templateBtn');if(b)b.click()},150)};

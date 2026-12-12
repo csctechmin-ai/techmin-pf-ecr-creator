@@ -41,3 +41,9 @@ Home shows the filing status of each establishment for the last three wage month
 - Exit: employees are marked exited in the Employee Master. One pending Exit ECR task is made for each employee (states pending, generated, completed, needs correction, dismissed with a reason). Recording an exit never marks the Exit ECR filed. An exited employee is in the month of exit and in no later wage month.
 - File names set by the tool: `M<code>.txt` (monthly), `E<code>.txt` (exit), `A<code>.txt` (arrear); only letters and digits of the EPF code are used. A dialog shows type, establishment, period, name and the full SHA-256 before the download. The Monthly ECR file cannot be created while validation errors remain; warnings must be accepted and the acceptance is recorded.
 - Subscription, billing, payment verification and invoice flow are unchanged. No backend change in 1.20.0.
+
+## Integrity, checks and speed (1.21.0)
+- Audit entries are hash-chained (SHA-256); the Audit log page can check the chain. Backups carry an integrity checksum and can be tested without loading. Home shows the last backup date and reminds after 7 days or 50 changes.
+- Monthly ECR has Employee checks (CHK-W401 to W407), Start next month, and Go to row on validation issues. Payroll files with different column names are matched once and remembered per establishment (browser only).
+- Home before an establishment is chosen can be searched and sorted and shows last-month status with counts only.
+- Not built, by decision: interest and damages calculator (rates must come from an EPFO notification), e-mail reminders, usage analytics, multi-device sync. No backend change.
