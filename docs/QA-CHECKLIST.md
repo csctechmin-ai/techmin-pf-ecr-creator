@@ -25,3 +25,11 @@ Read the Gazette text of G.S.R. 526(E), 890(E) and 847(E) against the rule regis
 
 ## Accessibility
 Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Home with the keyboard and check the menu opens and closes with Escape.
+
+## PF ECR File Creator 1.20.0 (Employee Master)
+- NAV: before choosing an establishment the menu has only Home, Establishments, Account, Help; opening a gated page redirects to Establishments. After Work on this the menu adds Employee Master, Monthly ECR, Arrear ECR, Challans, Reconcile and reports, Calendar, Change establishment.
+- EMP: add, edit, duplicate UAN rejected, import with preview, masked UAN and names, change history.
+- EXIT: mark exit, review, save; "Create the Exit ECR now?" Yes and No; one task per employee; reminder on re-entry; dismiss needs a reason; saving never marks filed.
+- ECR: load eligible, month of exit included and later months excluded, comparison alerts, percentage revision preview, errors block file, warnings need acceptance.
+- FILE: names M, E, A + EPF code, dialog with full SHA-256, register keeps hash, rule version, totals, user.
+- DATA: backup and restore carry the master; older v3 files open.
