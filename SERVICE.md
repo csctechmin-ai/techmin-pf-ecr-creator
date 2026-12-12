@@ -60,3 +60,4 @@ Home shows the filing status of each establishment for the last three wage month
 - **Deleting an establishment** removes its employee and filing data; Remove data of deleted establishments clears leftovers from earlier deletions.
 - **Logout per establishment.** Log out of the open establishment before opening or adding another.
 - Excel date cells in the Employee Master, Arrear ECR and Exit uploads are read correctly; the menu refreshes after you select an establishment.
+- **Month marks.** In the Filing status table and the Calendar a month can be marked Filed with a TRRN (recorded outside the tool) or Ignored with a reason; the Home and Calendar then stop showing it as Not filed or Overdue. Generating a monthly ECR warns when the three earlier months are still open (FIL-W501).

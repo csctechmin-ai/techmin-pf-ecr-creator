@@ -10,7 +10,7 @@ window.TPFSel={get:function(){var v=null;try{v=sessionStorage.getItem(SELK)}catc
  set:function(id){try{sessionStorage.setItem(SELK,id||curId())}catch(x){}try{document.dispatchEvent(new Event('tpf-sel'))}catch(x){}},
  clear:function(){try{sessionStorage.removeItem(SELK)}catch(x){}try{document.dispatchEvent(new Event('tpf-sel'))}catch(x){}}};
 function selId(){return window.TPFSel.get()}
-function navHtml(){var h='';(selId()?MENU_SEL:MENU_PRE).forEach(function(g){if(g[0]){h+='<div class="sn-group">'+e(g[0]==='Establishment'&&establishment&&establishment.name?establishment.name:g[0])+'</div>'}g[1].forEach(function(i){h+='<button type="button" class="sn-item" data-go="'+i[0]+'">'+ic(i[0]==='estchg'?'est':i[0])+'<span>'+e(i[1])+'</span></button>'})});return h}
+function navHtml(){var h='';(selId()?MENU_SEL:MENU_PRE).forEach(function(g){if(g[0]){h+='<div class="sn-group">'+e(g[0]==='Establishment'&&establishment&&establishment.name?establishment.name:g[0])+'</div>'}g[1].forEach(function(i){h+='<button type="button" class="sn-item" data-go="'+i[0]+'">'+ic(i[0]==='estchg'?'est':i[0]==='acct'?'home':i[0])+'<span>'+e(i[1])+'</span></button>'})});return h}
 var P={
  home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  est:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',
@@ -35,10 +35,10 @@ function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" ari
 var MENU_ACCOUNT=[['Account',[['sub','Subscription'],['bill','Billing'],['data','Data and backup'],['audit','Audit log']]],
  ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['support','Support'],['err','Error codes'],['disc','Disclaimer']]]];
 var MENU_PRE=[[null,[['home','Home'],['est','Establishments']]]].concat(MENU_ACCOUNT);
-var MENU_SEL=[[null,[['home','Establishment home']]],['Establishment',[['emp','Employee Master'],['create','Monthly ECR'],['arr','Arrear ECR'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar'],['estchg','Log out of this establishment']]]].concat(MENU_ACCOUNT);
+var MENU_SEL=[[null,[['home','Establishment home'],['acct','All establishments']]],['Establishment',[['emp','Employee Master'],['create','Monthly ECR'],['arr','Arrear ECR'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar'],['estchg','Log out of this establishment']]]].concat(MENU_ACCOUNT);
 var GATED=['emp','create','arr','exit','chl','rep','cal'];
 var MENU=MENU_SEL;
-var TITLE={exit:'Exit ECR',est:'Establishments',estchg:'Log out'};[MENU_PRE,MENU_SEL].forEach(function(M0){M0.forEach(function(g){g[1].forEach(function(i){if(!TITLE[i[0]]||i[0]==='home')TITLE[i[0]]=i[1]})})});TITLE.home='Home';
+var TITLE={exit:'Exit ECR',est:'Establishments',estchg:'Log out'};[MENU_PRE,MENU_SEL].forEach(function(M0){M0.forEach(function(g){g[1].forEach(function(i){if(!TITLE[i[0]]||i[0]==='home')TITLE[i[0]]=i[1]})})});TITLE.home='Home';TITLE.acct='All establishments';
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function dmy(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+' '+MS[+m[2]-1]+' '+m[1]:''}
@@ -146,13 +146,16 @@ function dashHtml(ests,ym){
  if(!list.length)return '';
  var base=ym||(today().slice(0,7)),months=[addM(base,-3),addM(base,-2),addM(base,-1)];
  var tr=list.map(function(x){var c=cm()[x.code]||{filings:[],challans:[]},cal=[];
-  try{cal=TPFMods.calendar(months[0],3,c.challans||[],c.filings||[],today())}catch(z){}
+  try{cal=TPFMods.calendar(months[0],3,c.challans||[],c.filings||[],today(),c.marks)}catch(z){}
   var cells=months.map(function(m){var r=cal.filter(function(q){return q.wageMonth===m})[0];
    if(!r)return '<td>-</td>';var ecr=r.ecr==='ECR generated',pay=/^Paid/.test(r.payment);
+   var btn=' <button type="button" class="linkbtn" data-mk="'+e(x.code)+'|'+e(m)+'">'+(r.ignored||r.marked?'Change':'Update')+'</button>';
+   if(r.ignored)return '<td><span class="pill" title="'+e(r.mark.reason||'')+'">Ignored</span>'+btn+'<small class="hm-dd">'+e(r.mark.reason||'')+'</small></td>';
+   if(r.marked)return '<td><span class="pill good">Filed</span>'+btn+'<small class="hm-dd">TRRN '+e(r.mark.trrn)+(r.mark.paidOn?', paid '+e(r.mark.paidOn):'')+'</small></td>';
    var t=ecr&&pay?'<span class="pill good">Filed</span>':ecr?'<span class="pill warn">ECR done, payment pending</span>':'<span class="pill bad">Not filed</span>';
-   return '<td>'+t+(r.overdue&&!(ecr&&pay)?' <span class="pill bad">Overdue</span>':'')+'<small class="hm-dd">Due '+e(dmy(r.due))+'</small></td>'}).join('');
+   return '<td>'+t+(r.overdue&&!(ecr&&pay)?' <span class="pill bad">Overdue</span>':'')+btn+'<small class="hm-dd">Due '+e(dmy(r.due))+'</small></td>'}).join('');
   return '<tr><td>'+e(x.name)+'<small class="hm-dd">'+e(x.code)+'</small></td>'+cells+'</tr>'}).join('');
- return '<section class="hm-card"><div class="hm-ch"><h3>Filing status by establishment</h3><button type="button" class="linkbtn" data-go="cal">Calendar</button></div><div class="tablewrap" tabindex="0" role="region" aria-label="Filing status"><table class="hm-t"><thead><tr><th>Establishment</th>'+months.map(function(m){return '<th>'+e(ymLabel(m))+'</th>'}).join('')+'</tr></thead><tbody>'+tr+'</tbody></table></div><p class="hm-note">Filed means the ECR is created and the challan payment is recorded here. Challan due date is the 15th of the following month.</p></section>'}
+ return '<section class="hm-card"><div class="hm-ch"><h3>Filing status by establishment</h3><button type="button" class="linkbtn" data-go="cal">Calendar</button></div><div class="tablewrap" tabindex="0" role="region" aria-label="Filing status"><table class="hm-t"><thead><tr><th>Establishment</th>'+months.map(function(m){return '<th>'+e(ymLabel(m))+'</th>'}).join('')+'</tr></thead><tbody>'+tr+'</tbody></table></div><p class="hm-note">Filed means the ECR is created and the challan payment is recorded here, or you marked the month as Filed with its TRRN. Use Update to mark a month Filed (TRRN) or Ignore it with a reason. Challan due date is the 15th of the following month.</p></section>'}
 var BLOG={state:'idle',posts:[],at:0};
 function loadBlog(){if(BLOG.state==='loading'||(BLOG.state==='done'&&Date.now()-BLOG.at<3600000))return;
  var g=G();if(!g||!g.api){return}BLOG.state='loading';
@@ -203,7 +206,7 @@ function bkHtml(){var o=window.TPFBk.info(),seq=(typeof auSeq!=='undefined'?auSe
 function bkLine(){var o=window.TPFBk.info();return o?'Last backup: '+new Date(o.t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'No backup downloaded yet'}
 var ACC={sort:'name',dir:1,q:'',need:false};
 function accData(list){var base=today().slice(0,7),wm=addM(base,-1);return list.map(function(x){var c={total:0,active:0,exited:0,tasks:0};try{c=window.TPFCM.counts(x.code)}catch(z){}var d=cm()[x.code]||{filings:[],challans:[]},st='-',rank=0;
-  try{var r=TPFMods.calendar(wm,1,d.challans||[],d.filings||[],today())[0];if(r){var ecr=r.ecr==='ECR generated',pay=/^Paid/.test(r.payment);st=ecr&&pay?'Filed':ecr?'Payment pending':'ECR not made';rank=ecr&&pay?0:r.overdue?3:2;if(r.overdue&&!(ecr&&pay))st+=' (overdue)'}}catch(z){}
+  try{var r=TPFMods.calendar(wm,1,d.challans||[],d.filings||[],today(),d.marks)[0];if(r&&r.ignored){st='Ignored';rank=0}else if(r){var ecr=r.ecr==='ECR generated',pay=/^Paid/.test(r.payment);st=ecr&&pay?'Filed':ecr?'Payment pending':'ECR not made';rank=ecr&&pay?0:r.overdue?3:2;if(r.overdue&&!(ecr&&pay))st+=' (overdue)'}}catch(z){}
   return {id:x.id,name:x.name,code:x.code||'-',total:c.total,exited:c.exited,tasks:c.tasks,status:st,rank:rank,locked:x.locked,need:(c.tasks>0||rank>0)}})}
 function paintAcc(list){var t=$('accT');if(!t)return;var q=ACC.q.trim().toLowerCase(),d=accData(list).filter(function(r){return (!q||(r.name+' '+r.code).toLowerCase().indexOf(q)>=0)&&(!ACC.need||r.need)});
  var k=ACC.sort;d.sort(function(a,b){var x=a[k==='status'?'rank':k],y=b[k==='status'?'rank':k];if(typeof x==='string')return ACC.dir*x.localeCompare(y);return ACC.dir*((x||0)-(y||0))});
@@ -225,11 +228,11 @@ function renderAccountHome(s){
  var q=$('accQ');if(q){var lst=list;paintAcc(lst);q.oninput=function(){ACC.q=q.value;paintAcc(lst)};$('accNeed').onchange=function(){ACC.need=this.checked;paintAcc(lst)}}}
 function renderHome(){
  var s=$('cm-home');if(!s)return;
- if(!selId()){renderAccountHome(s);return}
+ if(!selId()||window.TPFAcct){renderAccountHome(s);return}
  var a=acct()||{},first=String(a.name||'').trim().split(/\s+/)[0]||'there';
  var mo=+$('month').value||0,yr=+$('year').value||0,ym=(yr&&mo)?yr+'-'+String(mo).padStart(2,'0'):'';
  var ps=periodsNow(),c=cm()[(establishment&&establishment.code)||'(no establishment code)']||{filings:[],challans:[]};
- var cal=[];try{if(ym)cal=TPFMods.calendar(addM(ym,-1),4,c.challans||[],c.filings||[],today())}catch(x){}
+ var cal=[];try{if(ym)cal=TPFMods.calendar(addM(ym,-1),4,c.challans||[],c.filings||[],today(),c.marks)}catch(x){}
  var cur=cal.filter(function(r){return r.wageMonth===ym})[0];
  var steps=stepList(ym),doneN=steps.filter(function(x){return x.done}).length,nextI=steps.findIndex(function(x){return !x.done});
  var ests=estRows(),locked=Object.keys(locks).length,saved=Object.keys(ps).length;
@@ -272,11 +275,11 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 
 /* ---------- navigation state ---------- */
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
-function rebuildNav(){var m=$('snMenu');if(m)m.innerHTML=navHtml();var cur=document.querySelector('[data-view]:not([hidden])');if(cur)mark(cur.dataset.view);paintEstChip()}
+function rebuildNav(){try{document.documentElement.classList.toggle('est-none',!selId())}catch(x){}var m=$('snMenu');if(m)m.innerHTML=navHtml();var cur=document.querySelector('[data-view]:not([hidden])');if(cur)mark(cur.dataset.view);paintEstChip()}
 function paintEstChip(){var c=$('tbEst');if(!c)return;var sId=selId();c.hidden=!sId;if(sId)c.innerHTML='<span>'+e(establishment.name||'Establishment')+(establishment.code?' <small>'+e(establishment.code)+'</small>':'')+'</span> <button type="button" class="linkbtn" data-go="estchg">Log out</button>'}
-var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFLogout();return}rebuildNav();
+var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFLogout();return}window.TPFAcct=(t==='acct'&&!!selId());if(t==='acct')t='home';rebuildNav();
  var gateMsg=false;if(GATED.indexOf(t)>=0&&!selId()){t='est';gateMsg=true}
- if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer();if(gateMsg){try{estMsg('Choose the establishment you want to work on first, then use Work on this.',false)}catch(x){}}};
+ if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);if(window.TPFAcct)mark('acct');closeDrawer();if(gateMsg){try{estMsg('Choose the establishment you want to work on first, then use Work on this.',false)}catch(x){}}};
 document.addEventListener('tpf-sel',function(){rebuildNav();var v=$('cm-home');if(v&&!v.hidden)renderHome()});
 document.addEventListener('tg-auth',function(){paintUser()});
 var _ap=apply;apply=function(o){_ap(o);var v=$('cm-home');if(v&&!v.hidden)renderHome()};

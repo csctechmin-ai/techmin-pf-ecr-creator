@@ -115,9 +115,12 @@ function epsReport(rows){return rows.map(function(r,i){return {row:r._row||i+2,u
 function outstanding(challans,today){return challans.map(function(c){var v=challanStatusView(c,today);return Object.assign({},c,{total:challanTotal(c),due:v.due,overdue:v.overdue,note:v.note})}).filter(function(c){return EVIDENCE_STATES.indexOf(c.status)<0&&c.status!=='reconciled'})}
 function csv(rows,cols){function q(v){v=v==null?'':String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}return [cols.join(',')].concat(rows.map(function(r){return cols.map(function(c){return q(r[c])}).join(',')})).join('\r\n')}
 /* ---------- Compliance calendar ---------- */
-function calendar(startYM,months,challans,filings,today){
+function calendar(startYM,months,challans,filings,today,marks){
  var out=[],y=+startYM.slice(0,4),m=+startYM.slice(5);
  for(var i=0;i<months;i++){var ym=y+'-'+pad2(m),due=dueDate(y,m);
+  var mk=marks&&marks[ym];
+  if(mk&&mk.state==='ignored'){out.push({wageMonth:ym,due:due,ecr:'Ignored',payment:'Ignored',overdue:false,ignored:true,mark:mk,note:'Ignored by the user: '+(mk.reason||'')});m++;if(m>12){m=1;y++}continue}
+  if(mk&&mk.state==='filed'){out.push({wageMonth:ym,due:due,ecr:'ECR generated',payment:'Paid (TRRN '+mk.trrn+')',overdue:false,marked:true,mark:mk,note:'Marked as filed by the user with TRRN '+mk.trrn});m++;if(m>12){m=1;y++}continue}
   var filed=(filings||[]).some(function(f){return f.wageMonth===ym&&f.kind==='Monthly ECR'});
   var ch=(challans||[]).filter(function(c){return c.wageMonth===ym});
   var paid=ch.some(function(c){return EVIDENCE_STATES.indexOf(c.status)>=0||c.status==='reconciled'});
@@ -125,6 +128,14 @@ function calendar(startYM,months,challans,filings,today){
   m++;if(m>12){m=1;y++}}
  return out;
 }
-var api={ARREAR_REASONS:ARREAR_REASONS,arrearPeriod:arrearPeriod,validateArrear:validateArrear,buildArrear:buildArrear,EXIT_CODES:EXIT_CODES,parseDMY:parseDMY,validateExits:validateExits,buildExit:buildExit,CH_STATUS:CH_STATUS,challanTotal:challanTotal,dueDate:dueDate,validateChallan:validateChallan,challanStatusView:challanStatusView,reconcile:reconcile,monthlySummary:monthlySummary,ceilingImpact:ceilingImpact,zeroContribution:zeroContribution,epsReport:epsReport,outstanding:outstanding,csv:csv,calendar:calendar};
+var MARK_REASONS=['No employees or no contribution in this month','Filed before this tool was used','Not required for this establishment','Other (explain in the note)'];
+/* validates a month mark entered by the user: filed (with TRRN) or ignored (with a reason) */
+function validateMark(x,todayIso){var is=[];function er(f,c,m){is.push({type:'Error',field:f,code:c,message:'['+c+'] '+m})}
+ if(!x||(x.state!=='filed'&&x.state!=='ignored')){er('Choice','MON-E501','Choose Filed with TRRN or Ignore this month.');return is}
+ if(x.state==='filed'){var t=String(x.trrn||'').trim();if(!/^[A-Za-z0-9]{5,30}$/.test(t))er('TRRN','MON-E502','Enter the TRRN of the challan: 5 to 30 letters or digits, no spaces.');
+  var pd=String(x.paidOn||'').trim();if(pd){var dm=parseDMY(pd),d=dm?dm.getFullYear()+'-'+pad2(dm.getMonth()+1)+'-'+pad2(dm.getDate()):(/^\d{4}-\d{2}-\d{2}$/.test(pd)?pd:'');if(!d)er('Date of payment','MON-E503','Date of payment must be a real date (DD/MM/YYYY).');else if(todayIso&&d>todayIso)er('Date of payment','MON-E504','Date of payment is in the future.')}}
+ else{if(MARK_REASONS.indexOf(String(x.reason||''))<0)er('Reason','MON-E505','Choose the reason for ignoring this month.');if(/^Other/.test(String(x.reason||''))&&!String(x.note||'').trim())er('Note','MON-E506','Explain in the note why this month is ignored.')}
+ return is}
+var api={MARK_REASONS:MARK_REASONS,validateMark:validateMark,ARREAR_REASONS:ARREAR_REASONS,arrearPeriod:arrearPeriod,validateArrear:validateArrear,buildArrear:buildArrear,EXIT_CODES:EXIT_CODES,parseDMY:parseDMY,validateExits:validateExits,buildExit:buildExit,CH_STATUS:CH_STATUS,challanTotal:challanTotal,dueDate:dueDate,validateChallan:validateChallan,challanStatusView:challanStatusView,reconcile:reconcile,monthlySummary:monthlySummary,ceilingImpact:ceilingImpact,zeroContribution:zeroContribution,epsReport:epsReport,outstanding:outstanding,csv:csv,calendar:calendar};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TPFMods=api;
 })(typeof window!=='undefined'?window:globalThis);

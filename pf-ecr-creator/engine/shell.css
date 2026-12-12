@@ -152,3 +152,6 @@ tr.flash td{background:#FFF3C4!important;transition:background 1s}
  #cm-emp td:nth-child(8)::before{content:"Status: ";opacity:.7}
 }
 .hm-t th[data-sort]{cursor:pointer}.hm-t th[data-sort]:focus-visible{outline:2px solid var(--accent,#0a6)}
+
+/* the old Working on bar is shown only after the user has chosen an establishment with Work on this */
+html.est-none body .tws{display:none!important}
