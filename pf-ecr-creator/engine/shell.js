@@ -57,6 +57,14 @@ var band=document.querySelector('.band');document.body.insertBefore(top,band?ban
 var right=$('tbRight');
 /* keep the existing controls and their behaviour: they just move into the top bar */
 var sv=$('saveBar');if(sv)right.insertBefore(sv,$('tbNewWrap'));
+/* Auto save switch inside the Save menu, kept in step with the one on Data and backup */
+(function(){var sp=$('savePanel'),ab=$('autoBox');if(!sp||!ab||$('saveAutoBox'))return;
+ var l=document.createElement('label');l.className='sv-auto';l.innerHTML='<input type="checkbox" id="saveAutoBox"> <span><b>Auto save</b><small>Save every change at once</small></span>';
+ sp.insertBefore(l,sp.firstChild);var c=$('saveAutoBox');c.checked=ab.checked;
+ c.addEventListener('change',function(){try{setAuto(c.checked)}catch(x){ab.checked=c.checked;ab.dispatchEvent(new Event('change'))}});
+ ab.addEventListener('change',function(){c.checked=ab.checked});
+ try{var _sa=setAuto;setAuto=function(on,q){_sa(on,q);c.checked=!!on;ab.checked=!!on}}catch(x){}
+ setInterval(function(){if(c.checked!==ab.checked)c.checked=ab.checked},2000)})();
 var fsc=$('fsChip');if(fsc){fsc.classList.add('tb-chip');right.insertBefore(fsc,sv||$('tbNewWrap'))}
 var thm=$('themeBtn');
 var main=$('view');
