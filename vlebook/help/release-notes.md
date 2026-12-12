@@ -2,6 +2,19 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.4.0 — 12 December 2026
+
+- **“Backup needed” stayed on screen — fixed:** in the default VLE360 look, a display rule kept the **Backup needed** button (and the **Sync** button) visible even after VLE360 had hidden it, so it showed all the time, even right after a backup. It now disappears as soon as the backup is taken.
+- **Reminder in plain words, and only when it matters:** point at **Backup needed** to see what changed since the last backup, for example *Bills 12, Customers 3*. The button now appears after a number of changes (20 by default), after **Day Close**, or when the oldest change is more than 24 hours old — whichever comes first. The Owner or a Manager sets this in Data Ownership & Backup → *When to show “Backup needed”* (from every change up to 100 changes). Closing VLE360 with changes not yet backed up still asks for a backup first.
+- **Backup status on the Dashboard:** when and where the last backup was saved, by which computer, its size, whether it was checked and encrypted, the second copy, and what is not yet in a backup. Green: within a day; amber: within 3 days; red: older or never. **Back up now** takes a backup from the card.
+- **Every backup is checked:** right after saving, VLE360 reads each file again (from the folder, when one is used) and checks that it opens, its checksum matches, it decrypts with the password and the number of records is right. A file that fails is not counted as a backup and you are told.
+- **Tidy backup folder:** automatic backups older than the chosen period (30 days by default) are deleted, but the last backup of each older month is kept (switch: *Keep one backup of each month for older months*). Module-selective or date-limited exports no longer count as a full backup.
+- **Backup password:** set it in Data Ownership & Backup → *Backup password (encryption)*. Any user who can open that screen can set, change, show or remove it and switch encryption on or off. While it is on, every automatic and manual backup made on that computer is encrypted (AES-GCM 256). The password is kept only on that computer — never inside a backup, never in the shared sync folder, never sent to Techmin — so set the same password on each computer. Restore and test restore try it automatically. A backup made with it cannot be opened without it; Techmin cannot recover it.
+- **Second copy:** choose a second folder (a USB / external drive or another cloud folder such as Google Drive for desktop). Every backup is also saved there, always encrypted, and checked.
+- **Centres with more than one computer:** the last backup (time, computer, where, size; no data) is shared with the centre's other computers through sync. A backup taken on another computer counts for your changes once they had reached it.
+- **Top bar:** a **More (⋯)** button lists everything the bar is not showing — items moved out to fit the screen and items the Owner hid. The Owner chooses what the top bar shows in Settings → *Top bar* (save status, last saved time, centre name, language, sync, QR, Techmin Updates, licence days, theme); **Save Now** and **Backup needed** always stay.
+- **Legal documents updated** (version 1.33): Privacy Policy (backup password, second copy, shared last-backup details), Terms and Disclaimer (backup password, backup check).
+
 ## Version 4.3.1 — 10 December 2026
 
 - **“Backup needed” no longer comes back on its own:** after a backup, VLE360 keeps a fingerprint of the backed-up data on this computer. If something is later saved again without really changing (for example a setting saved with the same value), VLE360 compares the data with the backup and removes the reminder. It stays only when the data truly differs; point at **Backup needed** to see what kind of data changed (for example customers, bills).
