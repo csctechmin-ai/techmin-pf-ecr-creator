@@ -12,7 +12,7 @@ var P={
  chl:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',
  rep:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
  cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
- sub:'<path d="M3 6h18v12H3zM3 10h18M7 15h3"/>',
+ sub:'<path d="M3 6h18v12H3zM3 10h18M7 15h3"/>',bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
  data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  rel:'<path d="M4 5a1 1 0 0 1 1-1h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 5a1 1 0 0 0-1-1h-6"/><path d="M20 5v12h-7"/>',
@@ -26,8 +26,8 @@ function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" ari
 var MENU=[
  [null,[['home','Home']]],
  ['Compliance',[['est','Establishments'],['create','Create ECR'],['arr','Arrear ECR'],['exit','Bulk Exit'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar']]],
- ['Account',[['sub','Subscription'],['data','Data and backup'],['audit','Audit log']]],
- ['Help',[['rel','Release notes and guide'],['err','Error codes'],['disc','Disclaimer']]]
+ ['Account',[['sub','Subscription'],['bill','Billing'],['data','Data and backup'],['audit','Audit log']]],
+ ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['err','Error codes'],['disc','Disclaimer']]]
 ];
 var TITLE={};MENU.forEach(function(g){g[1].forEach(function(i){TITLE[i[0]]=i[1]})});
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -90,7 +90,7 @@ $('tbBurger').onclick=function(){side.classList.contains('open')?closeDrawer():o
 function SUBS(){try{return window.TPFCM&&window.TPFCM.sub()&&window.TPFCM.sub().state||null}catch(x){return null}}
 function dayBefore(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return '';var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]-1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
 function subLine(){var s=SUBS();if(!s)return 'Checking your plan...';if(s.comp)return '<b>Complimentary plan</b>, all establishments unlocked';var n=(s.ests||[]).length;if(n&&s.paid_count!=null)return '<b>'+s.paid_count+' of '+n+' establishment'+(n===1?'':'s')+' paid</b>'+(s.unpaid_count?', '+s.unpaid_count+' locked':'');if(s.enforced)return '<b>Not active.</b> Subscribe to continue.';return '<b>Free until '+e(dmy(dayBefore(s.enforce_from)))+'</b>, then Rs '+e(String((s.price&&s.price.total)||294).replace('.00',''))+' a month for each establishment, incl. GST'}
-function paintFoot(){var f=$('snFoot');if(f)f.innerHTML='<div class="sn-plan"><small>Your plan</small><div>'+subLine()+'</div></div><div class="sn-ver">Version 1.18.0</div>'}
+function paintFoot(){var f=$('snFoot');if(f)f.innerHTML='<div class="sn-plan"><small>Your plan</small><div>'+subLine()+'</div></div><div class="sn-ver">Version 1.19.0</div>'}
 
 /* ---------- Home ---------- */
 function cm(){try{return window.TPFCM.get()}catch(x){return {}}}
@@ -113,6 +113,52 @@ function stepList(ym){
   {k:'Review and validate',d:'Fix errors and read the warnings before you create the file.',done:val,go:'create',btn:'Review records'},
   {k:'Create the ECR file',d:'Download the draft text file and the contribution summary.',done:filed,go:'create',btn:'Create ECR'},
   {k:'Record the challan payment',d:'Note the TRRN and payment date so the month can be reconciled.',done:paid,go:'chl',btn:'Record payment'}]}
+
+/* ---------- dashboard, blog, rule news, tour ---------- */
+var RULENEWS={version:'2026-12-12.1',items:[
+ 'EDLI and EPF administrative charge rates are shown as working rates until the Central Government notifies them.',
+ 'Government EPS contribution (Rs 15,000 wage base) is information only and is not part of the ECR file or challan totals.',
+ 'The wage ceiling follows the 17 September 2026 amendment. Transition months are flagged.']};
+function lsKey(k){var a=acct()||{};return 'tpf.'+k+'.'+String(a.email||'anon').toLowerCase()}
+function lsGet(k){try{return localStorage.getItem(lsKey(k))}catch(x){return null}}
+function lsSet(k,v){try{localStorage.setItem(lsKey(k),v)}catch(x){}}
+function newsHtml(){if(lsGet('news')===RULENEWS.version)return '';
+ return '<div class="hm-alert info" role="status"><b>Rules updated ('+e(RULENEWS.version)+').</b><ul>'+RULENEWS.items.map(function(i){return '<li>'+e(i)+'</li>'}).join('')+'</ul><button type="button" class="linkbtn" id="hmNews">Got it</button></div>'}
+function dashHtml(ests,ym){
+ var list=ests.filter(function(x){return x.code});
+ if(!list.length)return '';
+ var base=ym||(today().slice(0,7)),months=[addM(base,-3),addM(base,-2),addM(base,-1)];
+ var tr=list.map(function(x){var c=cm()[x.code]||{filings:[],challans:[]},cal=[];
+  try{cal=TPFMods.calendar(months[0],3,c.challans||[],c.filings||[],today())}catch(z){}
+  var cells=months.map(function(m){var r=cal.filter(function(q){return q.wageMonth===m})[0];
+   if(!r)return '<td>-</td>';var ecr=r.ecr==='ECR generated',pay=/^Paid/.test(r.payment);
+   var t=ecr&&pay?'<span class="pill good">Filed</span>':ecr?'<span class="pill warn">ECR done, payment pending</span>':'<span class="pill bad">Not filed</span>';
+   return '<td>'+t+(r.overdue&&!(ecr&&pay)?' <span class="pill bad">Overdue</span>':'')+'<small class="hm-dd">Due '+e(dmy(r.due))+'</small></td>'}).join('');
+  return '<tr><td>'+e(x.name)+'<small class="hm-dd">'+e(x.code)+'</small></td>'+cells+'</tr>'}).join('');
+ return '<section class="hm-card"><div class="hm-ch"><h3>Filing status by establishment</h3><button type="button" class="linkbtn" data-go="cal">Calendar</button></div><div class="tablewrap" tabindex="0" role="region" aria-label="Filing status"><table class="hm-t"><thead><tr><th>Establishment</th>'+months.map(function(m){return '<th>'+e(ymLabel(m))+'</th>'}).join('')+'</tr></thead><tbody>'+tr+'</tbody></table></div><p class="hm-note">Filed means the ECR is created and the challan payment is recorded here. Challan due date is the 15th of the following month.</p></section>'}
+var BLOG={state:'idle',posts:[],at:0};
+function loadBlog(){if(BLOG.state==='loading'||(BLOG.state==='done'&&Date.now()-BLOG.at<3600000))return;
+ var g=G();if(!g||!g.api){return}BLOG.state='loading';
+ g.api('blog.list',{}).then(function(r){BLOG.posts=(r&&r.posts)||[];BLOG.state='done';BLOG.at=Date.now()},function(){BLOG.state='fail';BLOG.at=Date.now()-3000000}).then(function(){var v=$('cm-home');if(v&&!v.hidden)paintBlog()})}
+function blogHtml(){return '<section class="hm-card" id="hmBlog"><div class="hm-ch"><h3>From the Complypro blog</h3><a class="linkbtn" href="https://www.complypro.co.in/search?max-results=10" target="_blank" rel="noopener">All posts</a></div><div id="hmBlogBody"></div></section>'}
+function paintBlog(){var b=$('hmBlogBody');if(!b)return;
+ if(BLOG.state==='done'&&BLOG.posts.length){b.innerHTML='<ul class="hm-act">'+BLOG.posts.slice(0,5).map(function(p){return '<li><a href="'+e(p.url)+'" target="_blank" rel="noopener"><b>'+e(p.title)+'</b></a><small>'+e(p.date||'')+(p.summary?' <span class="hm-dot"></span> '+e(p.summary):'')+'</small></li>'}).join('')+'</ul>'}
+ else if(BLOG.state==='fail'||(BLOG.state==='done'))b.innerHTML='<p class="hm-empty">Posts could not be loaded now. <a href="https://www.complypro.co.in/" target="_blank" rel="noopener">Open the blog</a>.</p>';
+ else b.innerHTML='<p class="hm-empty">Loading posts...</p>'}
+var TOUR=[['est','Establishments','Add each establishment with its EPF code. Each one has its own subscription and its own wage months.'],
+ ['create','Create ECR','Upload payroll, review the checks, then download the draft ECR file.'],
+ ['chl','Challans','Record the payment so the month shows as filed on Home.'],
+ ['sub','Subscription','See which establishments are paid, pay for one or all unpaid ones.'],
+ ['bill','Billing','Download every receipt and GST invoice as a PDF.']];
+function startTour(i){i=i||0;var old=document.getElementById('tpfTour');if(old)old.remove();
+ if(i>=TOUR.length){lsSet('tour','done');return}
+ var t=TOUR[i],d=document.createElement('div');d.id='tpfTour';d.setAttribute('role','dialog');d.setAttribute('aria-label','Guided tour');
+ d.className='hm-tour';d.innerHTML='<b>'+e(t[1])+'</b><p>'+e(t[2])+'</p><div class="row"><span>'+(i+1)+' of '+TOUR.length+'</span><button type="button" class="btn sm" id="tourSkip">Skip tour</button><button type="button" class="btn sm pri" id="tourNext">'+(i===TOUR.length-1?'Finish':'Next')+'</button></div>';
+ document.body.appendChild(d);try{showTab(t[0])}catch(x){}
+ var ni=side.querySelector('[data-go="'+t[0]+'"]');if(ni){try{ni.focus()}catch(x){}}
+ $('tourNext').onclick=function(){startTour(i+1)};$('tourSkip').onclick=function(){lsSet('tour','done');d.remove()}}
+window.TPFTour=startTour;
+
 function renderHome(){
  var s=$('cm-home');if(!s)return;
  var a=acct()||{},first=String(a.name||'').trim().split(/\s+/)[0]||'there';
@@ -128,6 +174,7 @@ function renderHome(){
  var firstRun=!(establishment&&establishment.code)&&rows.length===0&&Object.keys(ps).length===0;
  if(firstRun)h+='<section class="hm-card hm-welcome"><h3>Welcome. Your first ECR in three steps</h3><ol><li><b>Add your establishment.</b> Name, EPF code and address.</li><li><b>Upload payroll.</b> One Excel or CSV row for each employee. The template shows the columns.</li><li><b>Review, then download.</b> Fix what the checks find and create the draft ECR file.</li></ol><div class="row"><button type="button" class="btn pri" data-go="est">Add establishment</button><button type="button" class="btn" id="hmSample">Try with sample data</button><button type="button" class="btn" id="hmTpl">Get the Excel template</button></div><p class="hm-note">Sample data is fictional. Clear it from Data and backup before you load real payroll.</p></section>';
  if(cur&&!cur.overdue&&cur.ecr!=='ECR generated'){var dd=Math.ceil((new Date(cur.due+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);if(dd>=0&&dd<=5)h+='<div class="hm-alert warn" role="status"><b>The ECR for '+e(ymLabel(ym))+' is due in '+dd+' day'+(dd===1?'':'s')+'</b> ('+e(dmy(cur.due))+'). <button type="button" class="linkbtn" data-go="create">Open Create ECR</button></div>'}
+ h+=newsHtml();
  if(overdue.length)h+='<div class="hm-alert" role="status"><b>'+overdue.length+' filing'+(overdue.length>1?'s are':' is')+' past the due date.</b> '+overdue.map(function(r){return e(ymLabel(r.wageMonth))}).join(', ')+'. <button type="button" class="linkbtn" data-go="cal">Open the calendar</button></div>';
  h+='<div class="hm-kpis">'+
   kpi('est','Establishments',String(ests.length),ests.length===1?'1 EPF code':ests.length+' EPF codes')+
@@ -137,16 +184,18 @@ function renderHome(){
  h+='<div class="hm-cols"><div class="hm-main">';
  h+='<section class="hm-card"><div class="hm-ch"><h3>Next steps for '+e(ym?ymLabel(ym):'this month')+'</h3><span class="hm-prog" aria-label="'+doneN+' of '+steps.length+' steps done">'+doneN+' of '+steps.length+' done</span></div><div class="hm-bar" aria-hidden="true"><i style="width:'+Math.round(doneN*100/steps.length)+'%"></i></div><ol class="hm-steps">'+
   steps.map(function(x,i){return '<li class="'+(x.done?'done':(i===nextI?'now':''))+'"><span class="hm-tick">'+(x.done?ic('check'):String(i+1))+'</span><div><b>'+e(x.k)+'</b><small>'+e(x.d)+'</small></div>'+(x.done?'<span class="hm-ok">Done</span>':(i===nextI?'<button type="button" class="btn sm pri" data-go="'+x.go+'">'+e(x.btn)+'</button>':''))+'</li>'}).join('')+'</ol></section>';
+ h+=dashHtml(ests,ym);
  h+='<section class="hm-card"><div class="hm-ch"><h3>Due dates</h3><button type="button" class="linkbtn" data-go="cal">Full calendar</button></div>'+(cal.length?'<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="hm-t"><thead><tr><th>Wage month</th><th>Due</th><th>ECR</th><th>Payment</th></tr></thead><tbody>'+cal.map(function(r){return '<tr><td>'+e(ymLabel(r.wageMonth))+'</td><td>'+e(dmy(r.due))+'</td><td>'+badge(r.ecr==='ECR generated','Created','Pending')+'</td><td>'+badge(/^Paid/.test(r.payment),'Recorded','Pending')+(r.overdue?' <span class="pill bad">Overdue</span>':'')+'</td></tr>'}).join('')+'</tbody></table></div><p class="hm-note">Due date is the 15th of the following month. Check it against the current EPFO notification.</p>':'<p class="hm-empty">Choose the wage month in Create ECR to see its due dates.</p>')+'</section>';
  h+='<section class="hm-card"><div class="hm-ch"><h3>Your establishments</h3><button type="button" class="linkbtn" data-go="est">Manage</button></div>'+(ests.length?'<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="hm-t"><thead><tr><th>Establishment</th><th>EPF code</th><th>Open month</th><th class="r">Employees</th><th class="r">Locked</th><th></th></tr></thead><tbody>'+ests.map(function(x){return '<tr><td>'+e(x.name)+(x.current?' <span class="pill">Open</span>':'')+'</td><td class="num">'+e(x.code)+'</td><td>'+(x.month&&x.year?e(MS[+x.month-1]+' '+x.year):'-')+'</td><td class="r num">'+x.emp+'</td><td class="r num">'+x.locked+'</td><td class="r">'+(x.current?'<button type="button" class="btn sm" data-go="create">Continue</button>':'<button type="button" class="btn sm" data-open="'+e(x.id)+'">Work on this</button>')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="hm-empty">You have not added an establishment yet. <button type="button" class="linkbtn" data-go="est">Add your first one</button>.</p>')+'</section>';
  h+='</div><div class="hm-side">';
  h+='<section class="hm-card"><div class="hm-ch"><h3>Quick actions</h3></div><div class="hm-qa">'+[['create','Monthly ECR','Upload, validate, download'],['arr','Arrear ECR','Revised wages for earlier months'],['exit','Bulk exit','Date and reason of leaving'],['chl','Challans','Payment register'],['rep','Reconcile and reports','Match ECR with payment']].map(function(q){return '<button type="button" data-go="'+q[0]+'">'+ic(q[0])+'<span><b>'+q[1]+'</b><small>'+q[2]+'</small></span></button>'}).join('')+'</div></section>';
  try{if(window.TPFRules&&yr&&mo){var sn=TPFRules.snapshot(yr,mo);h+='<section class="hm-card"><div class="hm-ch"><h3>Rules for '+e(ymLabel(ym))+'</h3></div><ul class="hm-act"><li><b>Wage ceiling Rs '+e(Number(sn.ceiling).toLocaleString('en-IN'))+'</b><small>'+(sn.transition?'Transition month: the ceiling changes within the month':'Applies to the whole month')+'</small></li><li><b>Government EPS support: information only</b><small>Not part of the ECR file or challan totals</small></li><li><small>Rule set '+e(sn.ruleSet)+'. Open Release notes and guide for the sources.</small></li></ul></section>'}}catch(x){}
+ h+=blogHtml();
  h+='<section class="hm-card"><div class="hm-ch"><h3>Subscription</h3></div><p class="hm-plan">'+subLine()+'</p><button type="button" class="btn sm" data-go="sub">View plan</button></section>';
  h+='<section class="hm-card"><div class="hm-ch"><h3>Recent activity</h3><button type="button" class="linkbtn" data-go="audit">Audit log</button></div>'+recent()+'</section>';
  h+='<section class="hm-card hm-priv"><h3>Your data stays with you</h3><p>Payroll data is saved in this browser under your sign-in, and never sent to Techmin. Download a backup after each working session.</p><button type="button" class="btn sm" data-go="data">Data and backup</button></section>';
  h+='</div></div>';
- s.innerHTML=h;
+ s.innerHTML=h;paintBlog();loadBlog();var hn=$('hmNews');if(hn)hn.onclick=function(){lsSet('news',RULENEWS.version);renderHome()};
  var hs=$('hmSample');if(hs)hs.onclick=function(){showTab('create');setTimeout(function(){var b=$('sampleBtn');if(b)b.click()},150)};var ht=$('hmTpl');if(ht)ht.onclick=function(){showTab('create');setTimeout(function(){var b=$('templateBtn');if(b)b.click()},150)};
  Array.prototype.forEach.call(s.querySelectorAll('[data-open]'),function(b){b.onclick=function(){try{TWS.open(b.dataset.open)}catch(x){}setTimeout(function(){showTab('create')},120)}});
 }
@@ -157,7 +206,7 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 
 /* ---------- navigation state ---------- */
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
-var _show=showTab;showTab=function(t){if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer()};
+var _show=showTab;showTab=function(t){if(t==='tour'){closeDrawer();startTour(0);return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer()};
 document.addEventListener('tg-auth',function(){paintUser()});
 var _ap=apply;apply=function(o){_ap(o);var v=$('cm-home');if(v&&!v.hidden)renderHome()};
 function paintUser(){var a=acct();var n=(a&&a.name)||'';$('tbAv').textContent=(n.trim().charAt(0)||'?').toUpperCase();$('tbUn').textContent=n.trim().split(/\s+/)[0]||''}
@@ -167,4 +216,5 @@ setInterval(function(){var v=document.querySelector('[data-view="home"]');if(v&&
 try{if(window.TPFCM&&TPFCM.loadSub&&!SUBS())TPFCM.loadSub().then(function(){paintFoot();var v=$('cm-home');if(v&&!v.hidden)renderHome()},function(){})}catch(x){}
 /* landing: Home after sign-in, unless the address names a section */
 showTab('home');
+setTimeout(function(){if(lsGet('tour')!=='done'&&acct()&&!document.getElementById('tpfTour'))startTour(0)},1500);
 })();

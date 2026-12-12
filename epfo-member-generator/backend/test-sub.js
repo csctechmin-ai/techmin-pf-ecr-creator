@@ -11,10 +11,10 @@ const ctx={console,Date,Math,JSON,String,Number,Object,Array,Error,RegExp,encode
  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
  MailApp:{sendEmail(o){mails.push(o)}},
  ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({s,setMimeType(){return this},getContent(){return s}})},
- Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(a,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),
+ Utilities:{newBlob:(h,t,n)=>({html:h,getAs(){return{setName(nm){return{getName:()=>nm,getBytes:()=>[37,80,68,70],html:h}}}}}),base64Encode:x=>Buffer.from(x).toString('base64'),DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(a,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),
   computeHmacSha256Signature:(v,k)=>[...crypto.createHmac('sha256',k).update(v).digest()].map(b=>b>127?b-256:b),
   computeRsaSha256Signature:(v,k)=>[...crypto.sign('sha256',Buffer.from(v),k)].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID(),base64Encode:s=>Buffer.from(s).toString('base64'),formatDate:(d,tz,f)=>{const i=new Date(d.getTime()+19800000).toISOString();const y=i.slice(0,4),mo=i.slice(5,7),da=i.slice(8,10);return f==='yyMMdd'?y.slice(2)+mo+da:f==='yyyy-MM-dd'?y+'-'+mo+'-'+da:f==='dd/MM/yyyy HH:mm'?da+'/'+mo+'/'+y+' '+i.slice(11,16):d.toISOString()}},
- UrlFetchApp:{fetch(u,o){fetchLog.push(u);if(u.endsWith('/orders')){const b=JSON.parse(o.payload);ctx.lastOrder='order_'+Math.random().toString(36).slice(2,8);payOrder=ctx.lastOrder;return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:ctx.lastOrder,amount:b.amount})}}
+ UrlFetchApp:{fetch(u,o){fetchLog.push(u);if(/techmin-logo\.png/.test(u))return{getResponseCode:()=>200,getContent:()=>[1,2,3]};if(u.endsWith('/orders')){const b=JSON.parse(o.payload);ctx.lastOrder='order_'+Math.random().toString(36).slice(2,8);payOrder=ctx.lastOrder;return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:ctx.lastOrder,amount:b.amount})}}
   return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({id:'pay_1',order_id:payOrder,amount:payAmount,status:payStatus,method:'upi'})}}}
 };
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('/home/claude/techmin-pf-ecr-creator/epfo-member-generator/backend/Code.gs','utf8'),ctx);
@@ -104,7 +104,7 @@ q=call({action:'sub.quote',token:tk2,est_ids:[]});t('nothing chosen is refused',
 o=call({action:'sub.order',token:tk2,est_ids:['est-a0002']});t('order for A2 Rs 294',o.ok&&o.data.amount===29400);
 payAmount=29400;c=call({action:'sub.pay_confirm',token:tk2,order_id:o.data.order_id,payment_id:'pay_a2',signature:sig(o.data.order_id,'pay_a2')});
 t('A2 now paid, none unpaid',c.ok&&c.data.status.unpaid_count===0&&c.data.status.paid_count===2);
-const tk3=mk('three@example.com');call({action:'sub.status',token:tk3,ests:[{id:'est-b0001',name:'B1'},{id:'est-b0002',name:'B2'}]});
+var tk3=mk('three@example.com');call({action:'sub.status',token:tk3,ests:[{id:'est-b0001',name:'B1'},{id:'est-b0002',name:'B2'}]});
 o=call({action:'sub.order',token:tk3,est_ids:['est-b0001','est-b0002']});t('two at once Rs 588',o.ok&&o.data.amount===58800);
 payAmount=100;const bad=call({action:'sub.pay_confirm',token:tk3,order_id:o.data.order_id,payment_id:'pay_x',signature:sig(o.data.order_id,'pay_x')});t('wrong amount refused',!bad.ok&&bad.error.code==='SB-SUB-007');
 payAmount=58800;const good=call({action:'sub.pay_confirm',token:tk3,order_id:o.data.order_id,payment_id:'pay_y',signature:sig(o.data.order_id,'pay_y')});t('both paid with one payment',good.ok&&good.data.status.paid_count===2);
@@ -116,12 +116,19 @@ t('console shows A1 paid and A2 removed with history',acc.establishments.find(x=
 t('console lists establishment payments',l.data.establishment_payments.length>=4&&l.data.establishment_payments.some(x=>x.est_name==='A2 Stores'));
 t('dashboard counts unpaid',typeof l.data.dashboard.unpaid==='number'&&l.data.dashboard.establishments>=1);
 // unpaid in console
-const tk4=mk('four@example.com');call({action:'sub.status',token:tk4,ests:[{id:'est-c0001',name:'C1'},{id:'est-c0002',name:'C2'}]});
+var tk4=mk('four@example.com');call({action:'sub.status',token:tk4,ests:[{id:'est-c0001',name:'C1'},{id:'est-c0002',name:'C2'}]});
 o=call({action:'sub.order',token:tk4,est_ids:['est-c0001']});payAmount=29400;call({action:'sub.pay_confirm',token:tk4,order_id:o.data.order_id,payment_id:'pay_c1',signature:sig(o.data.order_id,'pay_c1')});
 const l2=call({action:'admin.sub_list',key:'adm1n'}).data.subscriptions.find(x=>x.email==='four@example.com');
 t('console: C1 PAID and C2 UNPAID',l2.establishments.find(x=>x.id==='est-c0001').status==='PAID'&&l2.establishments.find(x=>x.id==='est-c0002').status==='UNPAID');
 // permanently unlocked owner accounts
 for(const em of ['vinodnkunni@gmail.com','vinoddecpl@gmail.com']){const k=TOK[em];const rr=call({action:'sub.status',token:k,ests:[{id:'est-o0001',name:'Own 1'},{id:'est-o0002',name:'Own 2'},{id:'est-o0003',name:'Own 3'}]});
  t(em+' all establishments unlocked',rr.ok&&rr.data.status.comp&&rr.data.status.ests.length===3&&rr.data.status.ests.every(x=>x.paid)&&rr.data.status.unpaid_count===0&&JSON.parse(rr.data.entitlement.payload).ests.length===3)}
+}
+// invoice PDF and billing page
+{const tkb=tk3;
+const bl=call({action:'sub.billing',token:tkb});t('billing lists the receipt with both establishments',bl.ok&&bl.data.receipts.length===1&&bl.data.receipts[0].establishments.length===2&&bl.data.receipts[0].total===588);
+const pdf=call({action:'sub.invoice_pdf',token:tkb,receipt_no:bl.data.receipts[0].receipt_no});t('invoice PDF returned',pdf.ok&&/\.pdf$/.test(pdf.data.filename)&&pdf.data.mime==='application/pdf'&&pdf.data.base64.length>4);
+const att=mails.filter(m=>m.to==='three@example.com'&&/Tax invoice/.test(m.subject)).pop();t('invoice e-mail carries the PDF',att&&att.attachments&&att.attachments.length===1);
+const other=call({action:'sub.invoice_pdf',token:tk4,receipt_no:bl.data.receipts[0].receipt_no});t('another account cannot fetch it',!other.ok&&other.error.code==='SB-SUB-013');
 }
 console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);

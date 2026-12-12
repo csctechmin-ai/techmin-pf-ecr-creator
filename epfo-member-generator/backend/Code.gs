@@ -90,7 +90,10 @@ function handle_(action, b) {
     case 'gstr2b.login': case 'tool.login': toolSet_(b); return lock_(function () { return g2bLogin_(b); });
     case 'gstr2b.me': case 'tool.me': toolSet_(b); return g2bMe_(b);
     case 'gstr2b.logout': case 'tool.logout': toolSet_(b); return lock_(function () { return g2bLogout_(b); });
+    case 'blog.list': return blogList_(b);
     case 'sub.status': toolSet_(b); return subStatus_(b);
+    case 'sub.billing': toolSet_(b); return subBilling_(b);
+    case 'sub.invoice_pdf': toolSet_(b); return subInvoicePdfRoute_(b);
     case 'sub.sync': toolSet_(b); return lock_(function () { return subStatus_(b); });
     case 'sub.quote': toolSet_(b); var qrow = g2bSessionRow_(b.token), qq = subQuote_(b, qrow); return { quote: { qty: qq.qty, ids: qq.ids, lines: qq.lines.map(function (l) { return { id: l.id, name: l.name, until: l.until }; }), price: qq.price } };
     case 'sub.order': toolSet_(b); return lock_(function () { return subOrder_(b); });
@@ -667,8 +670,8 @@ function stamp_(d) { return Utilities.formatDate(d, 'Asia/Kolkata', 'dd/MM/yyyy 
 function profileText_(f) {
   return 'Employer name: ' + f.name + '\nAddress: ' + f.address + '\nGSTIN: ' + (f.gstin || '(none - not GST registered)') + '\nMobile: ' + f.mobile + '\nE-mail: ' + f.email + '\nEstablishment code: ' + (f.est_code) + '\n';
 }
-function mail_(to, subject, body, html) {
-  try { var o = { to: to, subject: subject, body: body, name: 'Techmin HR Solutions' }; if (html) o.htmlBody = html; MailApp.sendEmail(o); } catch (x) { log_(to, 'mail_fail', String(x && x.message || x).slice(0, 200)); throw err_('EP-ACC-015', 'The e-mail could not be sent. Please check the address and try again.'); }
+function mail_(to, subject, body, html, attachments) {
+  try { var o = { to: to, subject: subject, body: body, name: 'Techmin HR Solutions' }; if (html) o.htmlBody = html; if (attachments && attachments.length) o.attachments = attachments; MailApp.sendEmail(o); } catch (x) { log_(to, 'mail_fail', String(x && x.message || x).slice(0, 200)); throw err_('EP-ACC-015', 'The e-mail could not be sent. Please check the address and try again.'); }
 }
 function err_(code, message, field) { var x = new Error(message); x.code = code; x.userMessage = message; x.field = field; return x; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1377,6 +1380,75 @@ function subReceiptNo_() {
   var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1, fy = m >= 4 ? y : y - 1;
   return TOOLS[TP].subcode + '/' + fy + '-' + String((fy + 1) % 100).padStart(2, '0') + '/' + String(n).padStart(4, '0');
 }
+/* Techmin logo for the invoice PDF: fetched once from the website and kept in the cache */
+function logoData_() {
+  var c = CacheService.getScriptCache(), v = c.get('logo64');
+  if (v) return v;
+  try {
+    var r = UrlFetchApp.fetch('https://tools.complypro.co.in/shared/techmin-logo.png', { muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) { v = 'data:image/png;base64,' + Utilities.base64Encode(r.getContent()); if (v.length < 90000) c.put('logo64', v, 21600); return v; }
+  } catch (x) { /* the invoice is made without the logo */ }
+  return '';
+}
+function subInvoiceHtml_(inv) {
+  var p = inv.p, row = inv.row, g = String(row.gstin || '').toUpperCase(), intra = !g || g.slice(0, 2) === '32', half = round2_(p.gst / 2);
+  var sellerName = prop_('SELLER_NAME') || 'Techmin HR Solutions (a brand of Techmin Wealth Partners)', sellerAddr = prop_('SELLER_ADDRESS') || '1/676D AK Building, Marampally, Aluva, Kerala 683105', sellerGstin = prop_('SELLER_GSTIN') || '32AEQPV4581H1ZZ';
+  var money = function (n) { return 'Rs ' + Number(n).toFixed(2); }, logo = logoData_();
+  var items = inv.lines.map(function (l, i) { return '<tr><td>' + (i + 1) + '</td><td>' + hx_(l.name) + '<br><small>' + hx_(TOOLS[TP].label) + ' subscription, 1 month</small></td><td>' + hx_(dmy_(new Date(l.from))) + ' to ' + hx_(dmy_(new Date(l.until))) + '</td><td style="text-align:right">' + money(p.unit_base) + '</td></tr>'; }).join('');
+  var tax = intra ? '<tr><td colspan="3">CGST @' + (p.gst_percent / 2) + '%</td><td style="text-align:right">' + money(half) + '</td></tr><tr><td colspan="3">SGST @' + (p.gst_percent / 2) + '%</td><td style="text-align:right">' + money(round2_(p.gst - half)) + '</td></tr>' : '<tr><td colspan="3">IGST @' + p.gst_percent + '%</td><td style="text-align:right">' + money(p.gst) + '</td></tr>';
+  return '<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#12212b}h1{font-size:18px;margin:0;color:#0a6670}table{border-collapse:collapse;width:100%}td,th{border:1px solid #9aa9b6;padding:5px 6px;vertical-align:top}th{background:#eef3f5;text-align:left}.nb td{border:0;padding:2px 0}small{color:#445}</style></head><body>' +
+    '<table class="nb"><tr><td>' + (logo ? '<img src="' + logo + '" style="height:46px">' : '<b style="font-size:16px;color:#0a6670">TECHMIN WEALTH PARTNERS</b>') + '</td><td style="text-align:right"><h1>TAX INVOICE</h1>Invoice no.: <b>' + hx_(inv.no) + '</b><br>Date: ' + hx_(dmy_(inv.date)) + '</td></tr></table><hr style="border:0;border-top:2px solid #b07d2a;margin:8px 0">' +
+    '<table class="nb"><tr><td style="width:50%"><b>Seller</b><br>' + hx_(sellerName) + '<br>' + hx_(sellerAddr) + '<br>GSTIN: ' + hx_(sellerGstin) + '<br>SAC: 997331</td><td><b>Buyer</b><br>' + hx_(row.firm || row.name || '') + (row.address ? '<br>' + hx_(row.address) : '') + '<br>' + (g ? 'GSTIN: ' + hx_(g) : 'Unregistered') + '<br>E-mail: ' + hx_(row.email || '') + '<br>Place of supply: ' + hx_(intra ? 'Kerala (32)' : g.slice(0, 2)) + '</td></tr></table><br>' +
+    '<table><tr><th style="width:24px">#</th><th>Establishment and service</th><th>Service period</th><th style="text-align:right">Taxable value</th></tr>' + items +
+    '<tr><td colspan="3"><b>Taxable value</b></td><td style="text-align:right"><b>' + money(p.base) + '</b></td></tr>' + tax + '<tr><td colspan="3">Round off</td><td style="text-align:right">' + money(p.round_off) + '</td></tr><tr><td colspan="3"><b>Invoice total</b></td><td style="text-align:right"><b>' + money(p.total) + '</b></td></tr></table>' +
+    '<p>Payment ID: ' + hx_(inv.payId) + '. Reverse charge: No.</p><p><small>This is a computer-generated invoice and needs no signature. The subscription is prepaid for the period shown and does not renew automatically. The Terms and the Refund policy apply. Questions: info@techmincsc.in</small></p></body></html>';
+}
+function subInvoicePdf_(inv) {
+  return Utilities.newBlob(subInvoiceHtml_(inv), 'text/html', 'invoice.html').getAs('application/pdf').setName('Invoice-' + String(inv.no).replace(/[^A-Za-z0-9]+/g, '-') + '.pdf');
+}
+/* the user's own receipts, with the establishments on each, for the Billing page */
+function subReceiptLines_(email, no) {
+  return readAll_('Tool_Est_Pay').filter(function (r) { return String(r.receipt_no) === no && String(r.email).toLowerCase() === email; }).map(function (r) { return { id: String(r.est_id), name: String(r.est_name), from: String(r.period_from).slice(0, 10), until: String(r.period_to).slice(0, 10) }; });
+}
+/* ---- public blog feed for the tool home page (Blogger JSON feed, cached 1 h) ---- */
+function blogList_(b) {
+  var cache = CacheService.getScriptCache(), hit = cache.get('blog_list_v1');
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var out = { posts: [] };
+  try {
+    var r = UrlFetchApp.fetch('https://www.complypro.co.in/feeds/posts/default?alt=json&max-results=6', { muteHttpExceptions: true, followRedirects: true });
+    if (r.getResponseCode() === 200) {
+      var j = JSON.parse(r.getContentText()), en = (j.feed && j.feed.entry) || [];
+      out.posts = en.slice(0, 6).map(function (x) {
+        var link = '', i, ls = x.link || [];
+        for (i = 0; i < ls.length; i++) if (ls[i].rel === 'alternate') link = ls[i].href;
+        var txt = String((x.summary && x.summary.$t) || (x.content && x.content.$t) || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&amp;|&#\d+;/g, ' ').replace(/\s+/g, ' ').trim();
+        var d = String((x.published && x.published.$t) || '').slice(0, 10);
+        return { title: String((x.title && x.title.$t) || '').slice(0, 140), url: link, date: d, summary: txt.slice(0, 140) };
+      }).filter(function (p) { return p.title && /^https:\/\/www\.complypro\.co\.in\//.test(p.url); });
+    }
+  } catch (e) { log_('', 'blog_list_error', String(e).slice(0, 120)); }
+  if (out.posts.length) cache.put('blog_list_v1', JSON.stringify(out), 3600);
+  return out;
+}
+
+function subBilling_(b) {
+  var row = g2bSessionRow_(b.token), email = row.email;
+  var list = readAll_('Payments').filter(function (r) { return String(r.email).toLowerCase() === email && String(r.receipt_no).indexOf(TOOLS[TP].subcode + '/') === 0; }).slice(-100).reverse().map(function (r) {
+    return { receipt_no: String(r.receipt_no), date: String(r.date), base: Number(r.base) || 0, gst: Number(r.gst) || 0, round_off: Number(r.round_off) || 0, total: Number(r.total) || 0, payment_id: String(r.payment_id), method: String(r.method || ''), establishments: subReceiptLines_(email, String(r.receipt_no)) };
+  });
+  return { receipts: list, state: subState_(email) };
+}
+function subInvoicePdfRoute_(b) {
+  var row = g2bSessionRow_(b.token), email = row.email, no = String(b.receipt_no || '').trim();
+  var pay = readAll_('Payments').filter(function (r) { return String(r.receipt_no) === no && String(r.email).toLowerCase() === email; })[0];
+  if (!pay) throw err_('SB-SUB-013', 'That receipt was not found for your account.');
+  var lines = subReceiptLines_(email, no).map(function (l) { return { name: l.name, from: l.from + 'T00:00:00+05:30', until: l.until + 'T00:00:00+05:30' }; });
+  if (!lines.length) lines = [{ name: String(pay.name || ''), from: String(pay.period_from), until: String(pay.period_to) }];
+  var p = priceFromBase_(Number(pay.base) || 0, lines.length); p.unit_base = lines.length ? round2_((Number(pay.base) || 0) / lines.length) : TOOLS[TP].sub; p.gst = Number(pay.gst) || p.gst; p.round_off = Number(pay.round_off) || 0; p.total = Number(pay.total) || p.total;
+  var blob = subInvoicePdf_({ no: no, date: new Date(pay.date), row: { name: row.name, firm: pay.name || row.firm, address: row.address, gstin: pay.gstin || row.gstin, email: email }, p: p, payId: String(pay.payment_id), lines: lines });
+  return { filename: blob.getName(), base64: Utilities.base64Encode(blob.getBytes()), mime: 'application/pdf' };
+}
 function subRecordPayment_(row, orderId, payId, method, via, ids) {
   var email = row.email, now = new Date(), st = subState_(email), byId = {};
   st.ests.forEach(function (e) { byId[e.id] = e; });
@@ -1405,7 +1477,7 @@ function subRecordPayment_(row, orderId, payId, method, via, ids) {
     'This receipt is generated by the software; a GST tax invoice follows in a separate e-mail. The subscription is prepaid, does not renew automatically and is covered by the Terms and the Refund policy.\n';
   var html = '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(text) + '</pre>';
   mail_(email, 'Payment receipt ' + no, text, html);
-  try { var inv = subInvoiceText_(no, row, p, payId, now, lines); mail_(email, 'Tax invoice ' + no, inv, '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(inv) + '</pre>'); } catch (ie) { log_(email, 'invoice_error', String(ie && ie.message || ie).slice(0, 120), null, 'system'); }
+  try { var inv = subInvoiceText_(no, row, p, payId, now, lines), att = []; try { att = [subInvoicePdf_({ no: no, date: now, row: { name: row.name, firm: row.firm, address: row.address, gstin: row.gstin, email: email }, p: p, payId: payId, lines: lines })]; } catch (pe) { log_(email, 'invoice_pdf_error', String(pe && pe.message || pe).slice(0, 120), null, 'system'); } mail_(email, 'Tax invoice ' + no, inv + (att.length ? '\nThe invoice is attached as a PDF.\n' : ''), '<pre style="font-family:Consolas,monospace;font-size:13px">' + hx_(inv) + '</pre>', att); } catch (ie) { log_(email, 'invoice_error', String(ie && ie.message || ie).slice(0, 120), null, 'system'); }
   mail_(ownerEmail_(), TOOLS[TP].label + ' subscription received: ' + (row.firm || row.name) + ' (Rs ' + p.total + ', ' + lines.map(function (l) { return l.name; }).join(', ') + ')', text, html);
   return subState_(email);
 }
@@ -1418,7 +1490,7 @@ function subAdminList_(b) {
     return { email: r.email, user_name: String(u.name || ''), comp: comp, comp_note: r.comp_note, paid_until: r.paid_until, establishments: ests, updated: r.updated };
   });
   var pays = readAll_('Payments').filter(function (r) { return String(r.receipt_no).indexOf(TOOLS[TP].subcode + '/') === 0; }).slice(-300).reverse();
-  var estPays = readAll_('Tool_Est_Pay').slice(-600).reverse();
+  var estPays = readAll_('Tool_Est_Pay').slice(-2000).reverse();
   var active = subs.filter(function (r) { return r.comp || r.establishments.some(function (e) { return e.status === 'PAID'; }) || (r.paid_until && new Date(r.paid_until).getTime() > now); }).length;
   return { price: subPrice_(), enforced: subEnforced_(), owner_comp: ownerEmail_(), subscriptions: subs, payments: pays, establishment_payments: estPays, summary: { subscribers: subs.length, active: active }, dashboard: subDashboard_() };
 }

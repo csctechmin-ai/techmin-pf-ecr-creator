@@ -9,7 +9,7 @@ Provider: Techmin HR Solutions, a brand of Techmin Wealth Partners, Aluva, Keral
 - Without an active month: everything except sign-in and payment is blocked; data stays in the user's browser.
 
 ## Billing
-After each payment: receipt and GST tax invoice (SAC 997331) by e-mail. Renewal reminder 7 days before the month ends and when it has ended. Techmin Console: subscriptions dashboard, complimentary grants, manual month, invoice print.
+After each payment: receipt and GST tax invoice (SAC 997331) by e-mail, with the invoice also attached as a PDF carrying the Techmin Wealth Partners logo. The user's Billing page lists every payment with the establishments covered and downloads each invoice PDF again. When two or more establishments are unpaid, Pay all unpaid settles them in one payment. Renewal reminder 7 days before the month ends and when it has ended. Techmin Console: subscriptions dashboard, complimentary grants, manual month, invoice print, establishments expiring in 7 days, and a revenue-by-establishment CSV.
 
 ## Data
 Payroll data is processed in the user's browser and is not sent to Techmin. The service stores registration, payment and support-ticket records only (see the Privacy policy). A support ticket carries the audit log of actions (no UAN or wage figures).
@@ -18,7 +18,7 @@ From version 1.16.0 the data the tool saves in the browser (establishments, wage
 
 After sign-in the tool opens on a Home page (establishments, open month, due dates, next steps, recent activity, plan), with a left menu and a top bar.
 
-Version 1.18.0 adds a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (generic, because payroll status never reaches Techmin, and needing the owner's consent before real e-mails go out). Several staff on one subscription is not offered.
+Version 1.19.0 adds a password-protected (encrypted) backup. The password is never stored or sent, and Techmin cannot recover a lost password. Planned and not yet built: e-mail reminders before the 15th (generic, because payroll status never reaches Techmin, and needing the owner's consent before real e-mails go out). Several staff on one subscription is not offered.
 
 ## Support
 Support button in the tool creates a ticket with the audit log attached; the user gets a ticket number by e-mail (SUP-E001 to SUP-E004 for form errors). Payment problems: category Payment with the Razorpay payment ID. Target first reply: 2 working days (best effort, not a guarantee).
@@ -31,3 +31,6 @@ Rules are in rules/rule-register.json with source, paragraph, verification statu
 
 ## Error codes
 Listed in the tool's Error codes tab. Families: ECR (file and data), WS (establishments), SUP (support), SB/SUB (subscription and payment), RUL (statutory rules).
+
+## Home page additions (1.19.0)
+Home shows the filing status of each establishment for the last three wage months (Filed = ECR created and challan payment recorded, both from the user's own browser data), with challan due dates (15th of the following month) and overdue marks. It also lists the latest posts of https://www.complypro.co.in/. The tool asks the Techmin service for these posts (route `blog.list`, public, cached for an hour); no user data is sent with that request. A notice appears when the rule set changes, and a guided tour is offered to a new account (Help, Take the tour). Sign-in shows a 60-second countdown before a new code can be requested, and a notice when the service is slow to reply.

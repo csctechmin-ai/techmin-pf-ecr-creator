@@ -26,7 +26,7 @@ window.TGTOOLS = {
  },
  "PF_ECR_CREATOR": {
   "name": "PF ECR File Creator",
-  "v": "1.18.0",
+  "v": "1.19.0",
   "date": "12 December 2026",
   "head": "Prepare your EPF ECR text file from a payroll Excel sheet",
   "lead": "Validate every row, calculate Employee PF, EPS and Employer EPF, and download the ECR text draft with a one-page contribution summary. From 20 December 2026 the whole tool, including Arrear ECR, Bulk Exit, Challans, reports and a calendar, is Rs 294 a month for each establishment including GST. Your payroll data stays in your browser.",
