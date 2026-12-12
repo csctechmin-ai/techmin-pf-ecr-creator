@@ -35,10 +35,10 @@ function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" ari
 var MENU_ACCOUNT=[['Account',[['sub','Subscription'],['bill','Billing'],['data','Data and backup'],['audit','Audit log']]],
  ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['support','Support'],['err','Error codes'],['disc','Disclaimer']]]];
 var MENU_PRE=[[null,[['home','Home'],['est','Establishments']]]].concat(MENU_ACCOUNT);
-var MENU_SEL=[[null,[['home','Establishment home']]],['Establishment',[['emp','Employee Master'],['create','Monthly ECR'],['arr','Arrear ECR'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar'],['estchg','Change establishment']]]].concat(MENU_ACCOUNT);
+var MENU_SEL=[[null,[['home','Establishment home']]],['Establishment',[['emp','Employee Master'],['create','Monthly ECR'],['arr','Arrear ECR'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar'],['estchg','Log out of this establishment']]]].concat(MENU_ACCOUNT);
 var GATED=['emp','create','arr','exit','chl','rep','cal'];
 var MENU=MENU_SEL;
-var TITLE={exit:'Exit ECR',est:'Establishments',estchg:'Change establishment'};[MENU_PRE,MENU_SEL].forEach(function(M0){M0.forEach(function(g){g[1].forEach(function(i){if(!TITLE[i[0]]||i[0]==='home')TITLE[i[0]]=i[1]})})});TITLE.home='Home';
+var TITLE={exit:'Exit ECR',est:'Establishments',estchg:'Log out'};[MENU_PRE,MENU_SEL].forEach(function(M0){M0.forEach(function(g){g[1].forEach(function(i){if(!TITLE[i[0]]||i[0]==='home')TITLE[i[0]]=i[1]})})});TITLE.home='Home';
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function dmy(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+' '+MS[+m[2]-1]+' '+m[1]:''}
@@ -177,7 +177,9 @@ function startTour(i){i=i||0;var old=document.getElementById('tpfTour');if(old)o
  $('tourNext').onclick=function(){startTour(i+1)};$('tourSkip').onclick=function(){lsSet('tour','done');d.remove()}}
 window.TPFTour=startTour;
 
-function pick(id,go){try{if(id&&id!==curId())TWS.open(id)}catch(x){}window.TPFSel.set(curId());setTimeout(function(){showTab(go||'home')},80)}
+window.TPFGuard=function(id){var s=selId();if(s&&id!==s){try{toast('Log out of "'+(establishment&&establishment.name||'the current establishment')+'" first, then open the other establishment.')}catch(x){}return false}return true};
+window.TPFLogout=function(){var nm=establishment&&establishment.name||'the establishment';try{persist(true)}catch(x){}try{window.TPFCM.hide()}catch(x){}window.TPFSel.clear();try{log('Session','Logged out of establishment',nm)}catch(x){}rebuildNav();showTab('est');try{toast('Logged out of "'+nm+'". Your data is saved. Open an establishment to continue.')}catch(x){}};
+function pick(id,go){if(id&&!window.TPFGuard(id))return;try{if(id&&id!==curId())TWS.open(id)}catch(x){}window.TPFSel.set(curId());setTimeout(function(){showTab(go||'home')},80)}
 window.TPFPick=pick;window.TPFRebuildNav=function(){try{rebuildNav()}catch(x){}};
 function pill(t,c){return '<span class="pill '+(c||'')+'">'+e(t)+'</span>'}
 function estSummary(){var d=null;try{d=window.TPFCM.dash()}catch(x){}if(!d)return '';var sm=d.sum,lk=!!locks[curKey()];
@@ -271,8 +273,8 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 /* ---------- navigation state ---------- */
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
 function rebuildNav(){var m=$('snMenu');if(m)m.innerHTML=navHtml();var cur=document.querySelector('[data-view]:not([hidden])');if(cur)mark(cur.dataset.view);paintEstChip()}
-function paintEstChip(){var c=$('tbEst');if(!c)return;var sId=selId();c.hidden=!sId;if(sId)c.innerHTML='<span>'+e(establishment.name||'Establishment')+(establishment.code?' <small>'+e(establishment.code)+'</small>':'')+'</span> <button type="button" class="linkbtn" data-go="estchg">Change</button>'}
-var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFSel.clear();t='est'}rebuildNav();
+function paintEstChip(){var c=$('tbEst');if(!c)return;var sId=selId();c.hidden=!sId;if(sId)c.innerHTML='<span>'+e(establishment.name||'Establishment')+(establishment.code?' <small>'+e(establishment.code)+'</small>':'')+'</span> <button type="button" class="linkbtn" data-go="estchg">Log out</button>'}
+var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFLogout();return}rebuildNav();
  var gateMsg=false;if(GATED.indexOf(t)>=0&&!selId()){t='est';gateMsg=true}
  if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer();if(gateMsg){try{estMsg('Choose the establishment you want to work on first, then use Work on this.',false)}catch(x){}}};
 document.addEventListener('tpf-sel',function(){rebuildNav();var v=$('cm-home');if(v&&!v.hidden)renderHome()});

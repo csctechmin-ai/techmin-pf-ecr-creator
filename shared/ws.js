@@ -42,6 +42,7 @@
 
   function switchTo(id) {
     if (id === cur || !find(id)) return;
+    if (cfg.canSwitch && cfg.canSwitch(id) === false) { render(); return; }
     snapshotCurrent();
     var from = find(cur), to = find(id);
     cur = id;

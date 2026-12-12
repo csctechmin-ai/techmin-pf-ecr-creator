@@ -146,8 +146,9 @@ tr.flash td{background:#FFF3C4!important;transition:background 1s}
  #cm-emp td{border:0;padding:2px 0}
  #cm-emp td:nth-child(2)::before{content:"UAN: ";opacity:.7}
  #cm-emp td:nth-child(3)::before{content:"Member ID: ";opacity:.7}
- #cm-emp td:nth-child(5)::before{content:"Joined: ";opacity:.7}
- #cm-emp td:nth-child(6)::before{content:"Exit: ";opacity:.7}
- #cm-emp td:nth-child(7)::before{content:"Status: ";opacity:.7}
+ #cm-emp td:nth-child(5)::before{content:"Date of birth: ";opacity:.7}
+ #cm-emp td:nth-child(6)::before{content:"Joined: ";opacity:.7}
+ #cm-emp td:nth-child(7)::before{content:"Exit: ";opacity:.7}
+ #cm-emp td:nth-child(8)::before{content:"Status: ";opacity:.7}
 }
 .hm-t th[data-sort]{cursor:pointer}.hm-t th[data-sort]:focus-visible{outline:2px solid var(--accent,#0a6)}

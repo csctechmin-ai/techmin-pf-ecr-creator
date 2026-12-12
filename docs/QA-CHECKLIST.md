@@ -50,3 +50,10 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - From the editor, `remindersDryRun()` shows the recipient count and the aliases (info@techmincsc.in must be listed); `remindersSendTest()` sends one sample to the owner and shows the From address.
 - The stop link opens `/pf-ecr-creator/unsubscribe/`, shows the address and, after Stop reminders, confirms; a changed token shows REM-E001.
 - A second run in the same month sends nothing; the 12th and the 15th send nothing; the 13th sends.
+
+## Added 12 December 2026
+- Employee Master: tick two employees, Delete selected, confirm; they and their open exit tasks are gone. Delete all employees asks for the word DELETE.
+- Delete an establishment, then check Data and backup / a full backup: no employees of that code remain. Press Remove data of deleted establishments on the Establishments page for older leftovers.
+- Upload the Employee Master template with real Excel dates (m/d/yy display): rows load, none rejected.
+- Open an establishment, then try to open or add another: it is refused until you press Log out. After Log out the menu shows only Home and Establishments.
+- Employee Master: add an employee with a date of birth 58+ years ago, load the month: the row is marked above 58. Enter a future date of birth: refused (EMP-E111).

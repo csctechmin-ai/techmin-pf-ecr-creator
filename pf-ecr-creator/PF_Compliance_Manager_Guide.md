@@ -66,3 +66,12 @@ No data migration. Backups made by 1.21.0 add an `integrity` field that earlier 
 - Needs the address info@techmincsc.in set as a Send-As alias of the Google account that owns the script; otherwise the mail comes from that account with Reply-To info@techmincsc.in.
 - Backend change (Apps Script): routes rem.get, rem.set, rem.unsub, sheet Tool_Prefs, a call in the existing daily trigger. Rollback: deploy the previous version of the web app; the sheet can stay.
 - Tests: 21 new backend checks (window, once a month, opt-out, link token, fallback) and the 16 browser checks.
+
+
+## Later additions to 1.22.0 (12 December 2026)
+- **Delete employees in bulk:** in the Employee Master tick employees and press Delete selected, or press Delete all employees and type DELETE. Their change history and any open exit task are removed. Locked months, generated files and filing history are not changed. It cannot be undone, so download a backup first. Codes EMP-E310, EMP-E311, EMP-E312.
+- **Deleting an establishment** now also removes its Employee Master, arrears, exits, challans and filing history. For establishments deleted before this change, use **Remove data of deleted establishments** on the Establishments page.
+- **Excel dates** in the Employee Master, Arrear ECR and Exit uploads are read correctly (a real date cell formatted as m/d/yy was rejected before).
+- **Menu:** the left menu refreshes after you select an establishment; Work on this opens the Establishment home and Add opens the Employee Master.
+- **Log out of an establishment:** use Log out of this establishment in the menu (or Log out beside the establishment name). You must log out before you can open or add a different establishment. Your data is saved first and masked fields are hidden again.
+- **Date of birth and age 58:** add the date of birth in the Employee Master (or a Date of birth column in the import file, DD/MM/YYYY). When you load a month, employees who completed 58 years before that month start as above 58 (EPS nil). Employee checks warn if a row disagrees with the date of birth (CHK-W408) or if the 58th birthday falls in the month (CHK-W409); the birthday month is left for you to decide. Codes EMP-E110 to EMP-E112, EMP-W205.

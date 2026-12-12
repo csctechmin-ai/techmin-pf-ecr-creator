@@ -94,3 +94,6 @@ Audit entries carry the SHA-256 of the previous entry, so an edited or removed e
 
 ## Filing reminder e-mails (1.22.0)
 The reminder uses only the registered e-mail address and name and never payroll or filing data. The stop link carries a 32-character token made from the e-mail address and a server-side secret, so it cannot be guessed or made for another address. Reminder preferences are stored in the sheet `Tool_Prefs`. No new secret is stored in the page.
+
+## Date of birth and deletion (1.22.0)
+Date of birth is employee data and is handled like UAN and name: it stays in the browser, is masked on screen until unmasked, and is never sent to Techmin servers. Deleting an establishment or employees removes the data from the browser; backups already downloaded are not changed, so keep them private. Logging out of an establishment saves it, hides masked fields and is required before another establishment is opened.
