@@ -56,7 +56,12 @@
       throw e;
     });
   }
+  function slowOn() { var t = setTimeout(function () { if (document.getElementById("tg-slow")) return; var d = document.createElement("div"); d.id = "tg-slow"; d.setAttribute("role", "status"); d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:99999;background:#fff3cd;color:#5a4300;border:1px solid #e0c36a;border-radius:8px;padding:8px 14px;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)"; d.textContent = "The Techmin service is slow to reply. Please wait; do not press the button again."; document.body.appendChild(d); }, 8000); return function () { clearTimeout(t); var d = document.getElementById("tg-slow"); if (d) d.remove(); }; }
   function call1(action, body) {
+    var slowOff = slowOn();
+    return call2(action, body).then(function (r) { slowOff(); return r; }, function (e) { slowOff(); throw e; });
+  }
+  function call2(action, body) {
     if (!enabled()) return Promise.reject({ code: "TG-NET-002", message: "The account service is not set up yet." });
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 75000);
     return fetch(CFG.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action, product: PRODUCT }, body || {})), redirect: "follow", credentials: "omit", signal: ctl ? ctl.signal : undefined })
@@ -226,6 +231,12 @@
     var again = btn("Send a new code", function () {
       busy(again, true); (reg ? call("tool.resend", { email: d.email }) : call("tool.login_start", { email: d.email })).then(function () { busy(again, false); toast("A new code was sent.", "ok"); }, function (x) { busy(again, false); setErr("c_code", x.message); });
     }, "small");
+    (function () { /* a new code can be asked for after 60 seconds, so a slow mail is not requested twice */
+      var left = 60, lab = again.textContent, iv;
+      function tick() { if (!document.body.contains(again)) { clearInterval(iv); return; } if (left > 0) { again.disabled = true; again.textContent = "Send a new code in " + left + "s"; left--; } else { clearInterval(iv); again.disabled = false; again.textContent = lab; } }
+      var orig = again.onclick; again.addEventListener("click", function () { left = 60; clearInterval(iv); iv = setInterval(tick, 1000); tick(); });
+      iv = setInterval(tick, 1000); tick();
+    })();
     box.appendChild(h("h3", { text: reg ? "Check your e-mail" : "Enter your code" }));
     box.appendChild(h("p", { class: "tg-small" }, "We sent a 6-digit code to ", h("b", { text: d.masked }), ". It is valid for " + (d.minutes || 15) + " minutes. If it does not arrive, check the spam folder."));
     box.appendChild(field("c_code", "Code", code));

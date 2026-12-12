@@ -90,6 +90,7 @@ function handle_(action, b) {
     case 'gstr2b.login': case 'tool.login': toolSet_(b); return lock_(function () { return g2bLogin_(b); });
     case 'gstr2b.me': case 'tool.me': toolSet_(b); return g2bMe_(b);
     case 'gstr2b.logout': case 'tool.logout': toolSet_(b); return lock_(function () { return g2bLogout_(b); });
+    case 'blog.list': return blogList_(b);
     case 'sub.status': toolSet_(b); return subStatus_(b);
     case 'sub.billing': toolSet_(b); return subBilling_(b);
     case 'sub.invoice_pdf': toolSet_(b); return subInvoicePdfRoute_(b);
@@ -1409,6 +1410,28 @@ function subInvoicePdf_(inv) {
 function subReceiptLines_(email, no) {
   return readAll_('Tool_Est_Pay').filter(function (r) { return String(r.receipt_no) === no && String(r.email).toLowerCase() === email; }).map(function (r) { return { id: String(r.est_id), name: String(r.est_name), from: String(r.period_from).slice(0, 10), until: String(r.period_to).slice(0, 10) }; });
 }
+/* ---- public blog feed for the tool home page (Blogger JSON feed, cached 1 h) ---- */
+function blogList_(b) {
+  var cache = CacheService.getScriptCache(), hit = cache.get('blog_list_v1');
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var out = { posts: [] };
+  try {
+    var r = UrlFetchApp.fetch('https://www.complypro.co.in/feeds/posts/default?alt=json&max-results=6', { muteHttpExceptions: true, followRedirects: true });
+    if (r.getResponseCode() === 200) {
+      var j = JSON.parse(r.getContentText()), en = (j.feed && j.feed.entry) || [];
+      out.posts = en.slice(0, 6).map(function (x) {
+        var link = '', i, ls = x.link || [];
+        for (i = 0; i < ls.length; i++) if (ls[i].rel === 'alternate') link = ls[i].href;
+        var txt = String((x.summary && x.summary.$t) || (x.content && x.content.$t) || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&amp;|&#\d+;/g, ' ').replace(/\s+/g, ' ').trim();
+        var d = String((x.published && x.published.$t) || '').slice(0, 10);
+        return { title: String((x.title && x.title.$t) || '').slice(0, 140), url: link, date: d, summary: txt.slice(0, 140) };
+      }).filter(function (p) { return p.title && /^https:\/\/www\.complypro\.co\.in\//.test(p.url); });
+    }
+  } catch (e) { log_('', 'blog_list_error', String(e).slice(0, 120)); }
+  if (out.posts.length) cache.put('blog_list_v1', JSON.stringify(out), 3600);
+  return out;
+}
+
 function subBilling_(b) {
   var row = g2bSessionRow_(b.token), email = row.email;
   var list = readAll_('Payments').filter(function (r) { return String(r.email).toLowerCase() === email && String(r.receipt_no).indexOf(TOOLS[TP].subcode + '/') === 0; }).slice(-100).reverse().map(function (r) {
@@ -1467,7 +1490,7 @@ function subAdminList_(b) {
     return { email: r.email, user_name: String(u.name || ''), comp: comp, comp_note: r.comp_note, paid_until: r.paid_until, establishments: ests, updated: r.updated };
   });
   var pays = readAll_('Payments').filter(function (r) { return String(r.receipt_no).indexOf(TOOLS[TP].subcode + '/') === 0; }).slice(-300).reverse();
-  var estPays = readAll_('Tool_Est_Pay').slice(-600).reverse();
+  var estPays = readAll_('Tool_Est_Pay').slice(-2000).reverse();
   var active = subs.filter(function (r) { return r.comp || r.establishments.some(function (e) { return e.status === 'PAID'; }) || (r.paid_until && new Date(r.paid_until).getTime() > now); }).length;
   return { price: subPrice_(), enforced: subEnforced_(), owner_comp: ownerEmail_(), subscriptions: subs, payments: pays, establishment_payments: estPays, summary: { subscribers: subs.length, active: active }, dashboard: subDashboard_() };
 }

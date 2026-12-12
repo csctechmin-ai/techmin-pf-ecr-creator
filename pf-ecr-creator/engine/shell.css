@@ -123,3 +123,12 @@ html body.shell #fsChip.ok{color:#14653A!important;background:#DDF1E5!important;
 html body.shell footer.site a,html body.shell footer.site .linkbtn{color:#F2CF7E}html body.shell footer.site{background:#102A43;color:#C9D6E3}
 html body.shell footer.site p,html body.shell footer.site .small{color:#C9D6E3}
 html.tg-locked body.shell{padding-left:0!important}
+
+/* guided tour, dashboard, notices */
+.hm-tour{position:fixed;right:20px;bottom:20px;z-index:9999;max-width:320px;background:var(--panel,#fff);color:var(--ink,#1a1f2b);border:1px solid var(--line,#c9d1dc);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hm-tour p{margin:6px 0 10px;line-height:1.45}
+.hm-tour .row{display:flex;gap:8px;align-items:center}.hm-tour .row span{flex:1;font-size:.85em;opacity:.7}
+.hm-dd{display:block;font-size:.78em;opacity:.7;margin-top:2px}
+.hm-alert.info{background:rgba(30,90,170,.1);border-color:rgba(30,90,170,.35)}
+.hm-alert ul{margin:6px 0 8px 18px;padding:0}
+@media(max-width:600px){.hm-tour{left:12px;right:12px;max-width:none}}
