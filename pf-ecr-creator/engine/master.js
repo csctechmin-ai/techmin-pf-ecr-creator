@@ -7,7 +7,7 @@
   var EXIT_CODES = (root.TPFMods && root.TPFMods.EXIT_CODES) || { R: 'Retirement', D: 'Death in Service', S: 'Superannuation', P: 'Permanent Disability', C: 'Cessation (Short Service)', A: 'Death Away from Service' };
   var TASK_STATES = ['pending', 'generated', 'completed', 'needs correction', 'dismissed'];
   var OPEN_STATES = ['pending', 'needs correction'];
-  var CRITICAL = ['uan', 'memberId', 'name', 'doj', 'doe', 'status', 'exitReason'];
+  var CRITICAL = ['uan', 'memberId', 'name', 'dob', 'doj', 'doe', 'status', 'exitReason'];
 
   function str(v, n) { return String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim().slice(0, n || 120); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -33,7 +33,7 @@
     if (!m || typeof m !== 'object') return out;
     (Array.isArray(m.employees) ? m.employees : []).slice(0, 20000).forEach(function (e) {
       if (!e || typeof e !== 'object') return;
-      var o = { uan: str(e.uan, 12), memberId: str(e.memberId, 30), name: str(e.name, 100), doj: parseDate(e.doj), doe: parseDate(e.doe),
+      var o = { uan: str(e.uan, 12), memberId: str(e.memberId, 30), name: str(e.name, 100), dob: parseDate(e.dob), doj: parseDate(e.doj), doe: parseDate(e.doe),
         status: e.status === 'Exited' || parseDate(e.doe) ? 'Exited' : 'Active', exitReason: EXIT_CODES[str(e.exitReason, 1).toUpperCase()] ? str(e.exitReason, 1).toUpperCase() : '',
         createdAt: str(e.createdAt, 32), history: [] };
       (Array.isArray(e.history) ? e.history : []).slice(-60).forEach(function (h) { if (h && typeof h === 'object') o.history.push({ at: str(h.at, 32), field: str(h.field, 20), from: str(h.from, 100), to: str(h.to, 100), by: str(h.by, 80) }); });
@@ -63,8 +63,21 @@
     if (!doe && str(e.exitReason, 1)) add('Warning', 'Exit reason', 'EMP-W203', 'An exit reason is entered without a date of exit; it is ignored.');
     if (!str(e.memberId, 30)) add('Warning', 'Member ID', 'EMP-W201', 'Member ID not entered.');
     else if (!/^[A-Za-z0-9\/\-]{3,30}$/.test(str(e.memberId, 30))) add('Warning', 'Member ID', 'EMP-W202', 'Member ID has unusual characters; check it against the EPFO record.');
+    var dob = str(e.dob, 20);
+    if (dob && !parseDate(dob)) add('Error', 'Date of birth', 'EMP-E110', 'Date of birth must be a real date.');
+    else if (dob && parseDate(dob) > todayIso()) add('Error', 'Date of birth', 'EMP-E111', 'Date of birth is in the future.');
+    else if (dob && parseDate(doj) && parseDate(dob) >= parseDate(doj)) add('Error', 'Date of birth', 'EMP-E112', 'Date of birth must be earlier than the date of joining.');
+    if (!dob) add('Warning', 'Date of birth', 'EMP-W205', 'Date of birth not entered, so the age 58 check cannot run for this employee.');
     if (!doj) add('Warning', 'Date of joining', 'EMP-W204', 'Date of joining not entered, so month eligibility and the exit date cannot be checked against it.');
     return is;
+  }
+  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  /* Age 58 for a wage month (YYYY-MM): 'above' = the 58th birthday was before the month began, 'turns' = it falls in the month,
+     'below' = not yet, '' = no date of birth. EPS is not payable above 58; in the month of the birthday the user is asked to check. */
+  function age58(dob, wm) {
+    var d = parseDate(dob); if (!d || !/^\d{4}-\d{2}$/.test(String(wm || ''))) return '';
+    var b = (+d.slice(0, 4) + 58) + d.slice(4), bm = b.slice(0, 7);
+    return bm < wm ? 'above' : bm === wm ? 'turns' : 'below';
   }
   function hist(emp, field, from, to, by, now) { if (String(from) !== String(to)) { emp.history.push({ at: now, field: field, from: str(from, 100), to: str(to, 100), by: str(by, 80) }); if (emp.history.length > 60) emp.history = emp.history.slice(-60); } }
 
@@ -72,7 +85,7 @@
     var is = validateEmployee(e, master, true);
     if (is.some(function (x) { return x.type === 'Error'; })) return { ok: false, issues: is };
     var doe = parseDate(e.doe);
-    var emp = { uan: str(e.uan, 12), memberId: str(e.memberId, 30), name: str(e.name, 100), doj: parseDate(e.doj), doe: doe, status: doe ? 'Exited' : 'Active', exitReason: doe ? str(e.exitReason, 1).toUpperCase() : '', createdAt: now, history: [] };
+    var emp = { uan: str(e.uan, 12), memberId: str(e.memberId, 30), name: str(e.name, 100), dob: parseDate(e.dob), doj: parseDate(e.doj), doe: doe, status: doe ? 'Exited' : 'Active', exitReason: doe ? str(e.exitReason, 1).toUpperCase() : '', createdAt: now, history: [] };
     emp.history.push({ at: now, field: 'record', from: '', to: 'created', by: str(by, 80) });
     master.employees.push(emp);
     if (doe) upsertTask(master, emp.uan, doe, emp.exitReason, now);
@@ -80,7 +93,7 @@
   }
   function editEmployee(master, uan, ch, by, now) {
     var emp = find(master, uan); if (!emp) return { ok: false, issues: [{ type: 'Error', field: 'UAN', code: 'EMP-E108', message: '[EMP-E108] Employee not found.' }] };
-    var next = { uan: ch.uan != null ? ch.uan : emp.uan, memberId: ch.memberId != null ? ch.memberId : emp.memberId, name: ch.name != null ? ch.name : emp.name, doj: ch.doj != null ? ch.doj : emp.doj, doe: ch.doe != null ? ch.doe : emp.doe, exitReason: ch.exitReason != null ? ch.exitReason : emp.exitReason };
+    var next = { uan: ch.uan != null ? ch.uan : emp.uan, memberId: ch.memberId != null ? ch.memberId : emp.memberId, name: ch.name != null ? ch.name : emp.name, dob: ch.dob != null ? ch.dob : emp.dob, doj: ch.doj != null ? ch.doj : emp.doj, doe: ch.doe != null ? ch.doe : emp.doe, exitReason: ch.exitReason != null ? ch.exitReason : emp.exitReason };
     var is = validateEmployee(next, master, false);
     if (next.uan !== emp.uan && find(master, next.uan)) is.push({ type: 'Error', field: 'UAN', code: 'EMP-E106', message: '[EMP-E106] This UAN is already in the Employee Master of this establishment.' });
     if (is.some(function (x) { return x.type === 'Error'; })) return { ok: false, issues: is };
@@ -88,6 +101,7 @@
     hist(emp, 'uan', emp.uan, str(next.uan, 12), by, now); emp.uan = str(next.uan, 12);
     hist(emp, 'memberId', emp.memberId, str(next.memberId, 30), by, now); emp.memberId = str(next.memberId, 30);
     hist(emp, 'name', emp.name, str(next.name, 100), by, now); emp.name = str(next.name, 100);
+    hist(emp, 'dob', emp.dob || '', parseDate(next.dob), by, now); emp.dob = parseDate(next.dob);
     hist(emp, 'doj', emp.doj, parseDate(next.doj), by, now); emp.doj = parseDate(next.doj);
     var doe = parseDate(next.doe), st = doe ? 'Exited' : 'Active';
     hist(emp, 'doe', emp.doe, doe, by, now); emp.doe = doe;
@@ -101,6 +115,16 @@
   }
 
   /* one task per employee: editing the exit updates it, never adds a second */
+  // Removes employees (by UAN) from the master. Open exit tasks (pending, needs correction) of those employees go too;
+  // generated and completed tasks stay as filing history. Returns the counts.
+  function deleteEmployees(master, uans) {
+    var set = {}; (uans || []).forEach(function (u) { set[u] = 1; });
+    var before = master.employees.length, tBefore = master.tasks.length;
+    master.employees = master.employees.filter(function (x) { return !set[x.uan]; });
+    master.tasks = master.tasks.filter(function (t) { return !(set[t.uan] && OPEN_STATES.indexOf(t.state) >= 0); });
+    return { removed: before - master.employees.length, tasksRemoved: tShort(tBefore, master.tasks.length) };
+  }
+  function tShort(a, b) { return a - b; }
   function upsertTask(master, uan, exitDate, reason, now) {
     var t = null; master.tasks.forEach(function (x) { if (x.uan === uan && x.state !== 'dismissed' && !t) t = x; });
     if (t) {
@@ -157,6 +181,7 @@
       if (have[e.uan]) return;
       var p = prev[e.uan], row = { uan: e.uan, name: e.name, gross: '', pf: '', pension: '', edli: '', employeePF: '', eps: '', employerEPF: '', ncp: '0', refund: '0', ageAbove58: false };
       if (p) { WAGE_KEYS.forEach(function (k) { row[k] = p[k] == null ? row[k] : p[k]; }); row.ageAbove58 = !!p.ageAbove58; }
+      var a = age58(e.dob, wm); if (a === 'above') row.ageAbove58 = true; else if (a === 'below') row.ageAbove58 = false;
       out.push(row);
     });
     return out;
@@ -207,7 +232,7 @@
     var seen = {}, out = { create: [], update: [], same: [], errors: [], issues: [] };
     rows.forEach(function (r, i) {
       var L = i + 1, u = str(r.uan, 20).replace(/\s+/g, '');
-      var rec = { uan: u, memberId: str(r.memberId, 30), name: str(r.name, 100), doj: str(r.doj, 20), doe: str(r.doe, 20), exitReason: str(r.exitReason, 1).toUpperCase() };
+      var rec = { uan: u, memberId: str(r.memberId, 30), name: str(r.name, 100), dob: str(r.dob, 20), doj: str(r.doj, 20), doe: str(r.doe, 20), exitReason: str(r.exitReason, 1).toUpperCase() };
       if (rec.doe && !rec.exitReason) rec.exitReason = '';
       if (u && seen[u]) { out.errors.push({ row: L, uan: u, message: '[EMP-E109] Duplicate UAN in the file (also on row ' + seen[u] + ').' }); return; }
       if (u) seen[u] = L;
@@ -215,9 +240,9 @@
       var errs = is.filter(function (x) { return x.type === 'Error'; });
       if (errs.length) { out.errors.push({ row: L, uan: u, message: errs.map(function (x) { return x.message; }).join(' ') }); return; }
       is.forEach(function (x) { if (x.type === 'Warning') out.issues.push({ row: L, uan: u, message: x.message }); });
-      rec.doj = parseDate(rec.doj); rec.doe = parseDate(rec.doe);
+      rec.dob = parseDate(rec.dob); rec.doj = parseDate(rec.doj); rec.doe = parseDate(rec.doe);
       if (!ex) { out.create.push({ row: L, rec: rec }); return; }
-      var diffs = []; ['memberId', 'name', 'doj', 'doe', 'exitReason'].forEach(function (k) { if (rec[k] !== '' && String(ex[k] || '') !== rec[k]) diffs.push({ field: k, from: ex[k] || '', to: rec[k] }); });
+      var diffs = []; ['memberId', 'name', 'dob', 'doj', 'doe', 'exitReason'].forEach(function (k) { if (rec[k] !== '' && String(ex[k] || '') !== rec[k]) diffs.push({ field: k, from: ex[k] || '', to: rec[k] }); });
       if (diffs.length) out.update.push({ row: L, uan: u, rec: rec, diffs: diffs }); else out.same.push({ row: L, uan: u });
     });
     return out;
@@ -255,6 +280,10 @@
       var st = monthStatus(e, wm);
       if (st === 'not joined yet') add('CHK-W405', u, r.name, 'Date of joining ' + dmy(e.doj) + ' is after this wage month.');
       if (st === 'exited earlier') add('CHK-W407', u, r.name, 'Exited on ' + dmy(e.doe) + ', before this wage month.');
+      var a58 = age58(e.dob, wm);
+      if (a58 === 'above' && !r.ageAbove58) add('CHK-W408', u, r.name, 'Date of birth ' + dmy(e.dob) + ' means this employee is above 58, but the row is not marked above 58. EPS is not payable above 58.');
+      if (a58 === 'below' && r.ageAbove58) add('CHK-W408', u, r.name, 'Marked above 58, but the date of birth ' + dmy(e.dob) + ' shows the employee is not yet 58 in this wage month.');
+      if (a58 === 'turns') add('CHK-W409', u, r.name, 'Completes 58 years on ' + dmy(String(+e.dob.slice(0, 4) + 58) + e.dob.slice(4)) + ' in this wage month. Check EPS for this month before you generate the file.');
       if (r.ageAbove58 && numv(r.pension) > 0) add('CHK-W406', u, r.name, 'Marked above 58, so pension wages are exported as 0 although ' + r.pension + ' is entered.'); });
     eligible(master, wm).forEach(function (e) { if (!byU[e.uan]) add('CHK-W404', e.uan, e.name, 'Eligible this month but not in the wage month. Load it or record the exit.'); });
     return out;
@@ -268,8 +297,8 @@
   }
 
   var api = { SCHEMA: SCHEMA, EXIT_CODES: EXIT_CODES, TASK_STATES: TASK_STATES, OPEN_STATES: OPEN_STATES, CRITICAL: CRITICAL, parseDate: parseDate, dmy: dmy, ym: ym, uanOk: uanOk, maskUan: maskUan, maskName: maskName,
-    newMaster: newMaster, cleanMaster: cleanMaster, find: find, validateEmployee: validateEmployee, addEmployee: addEmployee, editEmployee: editEmployee, upsertTask: upsertTask, markExit: markExit, setTask: setTask,
+    newMaster: newMaster, cleanMaster: cleanMaster, find: find, validateEmployee: validateEmployee, addEmployee: addEmployee, editEmployee: editEmployee, upsertTask: upsertTask, deleteEmployees: deleteEmployees, markExit: markExit, setTask: setTask,
     openTasks: openTasks, taskCounts: taskCounts, monthStatus: monthStatus, eligible: eligible, exitedBefore: exitedBefore, rowsToLoad: rowsToLoad, compare: compare, revisePreview: revisePreview,
-    fromRows: fromRows, applyMigration: applyMigration, importPreview: importPreview, commitImport: commitImport, ecrFileName: ecrFileName, checks: checks, codeForFile: codeForFile, summary: summary };
+    age58: age58, fromRows: fromRows, applyMigration: applyMigration, importPreview: importPreview, commitImport: commitImport, ecrFileName: ecrFileName, checks: checks, codeForFile: codeForFile, summary: summary };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TPFMaster = api;
 })(typeof window !== 'undefined' ? window : globalThis);

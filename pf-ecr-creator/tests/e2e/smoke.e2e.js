@@ -15,10 +15,10 @@ await p.evaluate(()=>{document.documentElement.classList.remove('tg-locked');doc
 const menu=()=>p.$$eval('#snMenu .sn-item',e=>e.map(x=>x.textContent.trim()));
 let m=await menu();ok(m.includes('Establishments')&&!m.includes('Employee Master'),'menu before selection has no establishment items');
 await p.click('#snMenu [data-go="est"]');await p.fill('#nName','Test Co');await p.fill('#nCode','MHABC1234567000');await p.fill('#nAddr','Pune');await p.click('#estAddBtn');await p.waitForTimeout(400);
-m=await menu();ok(m.includes('Employee Master')&&m.includes('Change establishment'),'menu after selection');
+m=await menu();ok(m.includes('Employee Master')&&m.includes('Log out of this establishment'),'menu after selection');
 ok(await p.evaluate(()=>{const v=document.querySelector('#cm-emp');return !!v&&v.offsetParent!==null}),'adding an establishment opens the Employee Master');
 await p.click('#snMenu [data-go="emp"]');
-for(const [u,n] of [['100000000001','Asha Kumari'],['100000000002','Ravi Shah']]){await p.click('#emAdd');await p.fill('#fU',u);await p.fill('#fN',n);await p.fill('#fJ','2026-04-10');await p.click('#fSave');await p.waitForTimeout(150)}
+for(const [u,n] of [['100000000001','Asha Kumari'],['100000000002','Ravi Shah']]){await p.click('#emAdd');await p.fill('#fU',u);await p.fill('#fN',n);await p.fill('#fB','1960-01-01');await p.fill('#fJ','2026-04-10');await p.click('#fSave');await p.waitForTimeout(150)}
 ok(await p.$$eval('#cm-emp tbody tr',r=>r.length)===2,'two employees added');
 await p.click('#emAdd');await p.fill('#fU','100000000001');await p.fill('#fN','Dup');await p.click('#fSave');ok(await p.$('#fMsg .status.error')!==null,'duplicate UAN rejected');await p.click('#fCancel');
 await p.check('[data-sel="100000000002"]');await p.click('#emExit');await p.fill('#xDt','2026-10-15');await p.selectOption('#xRs','R');await p.click('#xReview');await p.click('#xSave');await p.waitForTimeout(200);
@@ -48,6 +48,16 @@ ok(sum&&sum===require('crypto').createHash('sha256').update(JSON.stringify(bo)).
 await p.click('#snMenu [data-go="audit"]');await p.click('#auVerify');ok((await p.$eval('#auVerifyOut',e=>e.textContent)).includes('AUD-I001'),'audit chain intact');
 await p.evaluate(()=>{const k=Object.keys(localStorage).find(x=>/-audit$/.test(x));const o=JSON.parse(localStorage[k]);o.l[2].a='EDITED';localStorage[k]=JSON.stringify(o)});
 await p.reload();await p.waitForTimeout(1800);await p.evaluate(()=>document.documentElement.classList.remove('tg-locked'));await p.evaluate(()=>{document.querySelector('#snMenu [data-go="audit"]').click()});await p.click('#auVerify');ok((await p.$eval('#auVerifyOut',e=>e.textContent)).includes('AUD-W001'),'edited audit entry detected');
+// bulk delete
+await p.evaluate(()=>document.querySelector('#snMenu [data-go="emp"]').click());await p.waitForTimeout(300);
+const ev=(sel)=>p.evaluate(x=>document.querySelector(x).click(),sel);
+await ev('[data-sel="100000000001"]');await ev('#emDel');await ev('#dYes');await p.waitForTimeout(300);
+ok((await p.evaluate(()=>window.TPFCM.get().MHABC1234567000.master.employees.length))===1,'Delete selected removes the employee');
+await ev('#emDelAll');await ev('#dYes');ok(await p.$('#dMsg .status.error')!==null,'Delete all asks for DELETE');await p.fill('#dTxt','DELETE');await ev('#dYes');await p.waitForTimeout(300);
+ok((await p.evaluate(()=>window.TPFCM.get().MHABC1234567000.master.employees.length))===0,'Delete all employees empties the master');
+// logout is required before another establishment
+await p.evaluate(()=>document.querySelector('#snMenu [data-go="estchg"]').click());await p.waitForTimeout(400);
+ok(!(await menu()).includes('Employee Master'),'Log out hides the establishment menu');
 // 20,000 import performance
 await p.evaluate(()=>{const m=window.TPFMaster;const mm=m.newMaster();const rows=[];for(let i=0;i<20000;i++)rows.push({uan:String(200000000000+i),name:'Emp '+i,memberId:'',doj:'01/04/2026',doe:'',exitReason:''});window.__t=performance.now();const pv=m.importPreview(mm,rows);m.commitImport(mm,pv,'t','2026-12-12T00:00:00Z');window.__d=performance.now()-window.__t});
 ok(await p.evaluate(()=>window.__d)<5000,'20,000 employees import under 5 s');

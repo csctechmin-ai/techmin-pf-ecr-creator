@@ -53,3 +53,10 @@ Home shows the filing status of each establishment for the last three wage month
 - Opt-out: a link in every e-mail (page `/pf-ecr-creator/unsubscribe/`, token derived from the e-mail and a server secret) and a switch under Subscription in the tool. Routes `rem.get`, `rem.set`, `rem.unsub`; sheet `Tool_Prefs` (product, email, remind, updated, last_sent).
 - Sender: `GmailApp` with `from: info@techmincsc.in`, which needs that address as a Send-As alias of the account that owns the script (admin@techmincsc.in). If it is not set up, the mail goes from the script owner's address with Reply-To info@techmincsc.in and the run log says so (`rem_run`, "from-address fallback").
 - Editor helpers: `remindersDryRun()` counts recipients and lists the aliases, sending nothing; `remindersSendTest()` sends one sample to the owner only.
+
+## Additions on 12 December 2026 (1.22.0)
+- **Date of birth and the age 58 check.** The Employee Master keeps the date of birth. Loading a month marks employees who turned 58 before it as above 58 (EPS nil); employee checks warn on a mismatch (CHK-W408) and when the 58th birthday falls in the month (CHK-W409). The birthday month is left for the user to decide. Date of birth stays in the browser like all employee data.
+- **Bulk delete** of employees (selected or all, typing DELETE) removes their history and open exit tasks; locked months, files and filing history are not changed.
+- **Deleting an establishment** removes its employee and filing data; Remove data of deleted establishments clears leftovers from earlier deletions.
+- **Logout per establishment.** Log out of the open establishment before opening or adding another.
+- Excel date cells in the Employee Master, Arrear ECR and Exit uploads are read correctly; the menu refreshes after you select an establishment.
