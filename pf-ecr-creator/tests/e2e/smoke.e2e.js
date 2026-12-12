@@ -16,6 +16,7 @@ const menu=()=>p.$$eval('#snMenu .sn-item',e=>e.map(x=>x.textContent.trim()));
 let m=await menu();ok(m.includes('Establishments')&&!m.includes('Employee Master'),'menu before selection has no establishment items');
 await p.click('#snMenu [data-go="est"]');await p.fill('#nName','Test Co');await p.fill('#nCode','MHABC1234567000');await p.fill('#nAddr','Pune');await p.click('#estAddBtn');await p.waitForTimeout(400);
 m=await menu();ok(m.includes('Employee Master')&&m.includes('Change establishment'),'menu after selection');
+ok(await p.evaluate(()=>{const v=document.querySelector('#cm-emp');return !!v&&v.offsetParent!==null}),'adding an establishment opens the Employee Master');
 await p.click('#snMenu [data-go="emp"]');
 for(const [u,n] of [['100000000001','Asha Kumari'],['100000000002','Ravi Shah']]){await p.click('#emAdd');await p.fill('#fU',u);await p.fill('#fN',n);await p.fill('#fJ','2026-04-10');await p.click('#fSave');await p.waitForTimeout(150)}
 ok(await p.$$eval('#cm-emp tbody tr',r=>r.length)===2,'two employees added');
