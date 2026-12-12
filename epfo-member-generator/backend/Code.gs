@@ -1412,7 +1412,7 @@ function subReceiptLines_(email, no) {
 }
 /* ---- public blog feed for the tool home page (Blogger JSON feed, cached 1 h) ---- */
 function blogList_(b) {
-  var cache = CacheService.getScriptCache(), hit = cache.get('blog_list_v2');
+  var cache = CacheService.getScriptCache(), hit = cache.get('blog_list_v3');
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var out = { posts: [] };
   try {
@@ -1422,13 +1422,13 @@ function blogList_(b) {
       out.posts = en.slice(0, 6).map(function (x) {
         var link = '', i, ls = x.link || [];
         for (i = 0; i < ls.length; i++) if (ls[i].rel === 'alternate') link = ls[i].href;
-        var txt = String((x.summary && x.summary.$t) || (x.content && x.content.$t) || '').replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/[#.][\w-]+\s*\{[^}]*\}/g, ' ').replace(/&nbsp;|&amp;|&#\d+;/g, ' ').replace(/\s+/g, ' ').trim();
+        var txt = String((x.content && x.content.$t) || (x.summary && x.summary.$t) || '').replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&amp;|&#\d+;/g, ' ').replace(/\s+/g, ' ').trim(); if (txt.indexOf('}') >= 0) txt = txt.slice(txt.lastIndexOf('}') + 1).trim();
         var d = String((x.published && x.published.$t) || '').slice(0, 10);
         return { title: String((x.title && x.title.$t) || '').slice(0, 140), url: link, date: d, summary: txt.slice(0, 140) };
       }).filter(function (p) { return p.title && /^https:\/\/www\.complypro\.co\.in\//.test(p.url); });
     }
   } catch (e) { log_('', 'blog_list_error', String(e).slice(0, 120)); }
-  if (out.posts.length) cache.put('blog_list_v2', JSON.stringify(out), 3600);
+  if (out.posts.length) cache.put('blog_list_v3', JSON.stringify(out), 3600);
   return out;
 }
 
