@@ -97,3 +97,6 @@ The reminder uses only the registered e-mail address and name and never payroll 
 
 ## Date of birth and deletion (1.22.0)
 Date of birth is employee data and is handled like UAN and name: it stays in the browser, is masked on screen until unmasked, and is never sent to Techmin servers. Deleting an establishment or employees removes the data from the browser; backups already downloaded are not changed, so keep them private. Logging out of an establishment saves it, hides masked fields and is required before another establishment is opened.
+
+## Month marks (1.22.0)
+A month marked Filed (TRRN, date, amount) or Ignored (reason) is a note kept in the browser and in the backup, like other establishment data. It is not sent to Techmin or EPFO and does not change any generated file. The Home overview shows only counts and status.

@@ -11,3 +11,10 @@ test('due date and overdue',()=>{assert.equal(M.dueDate(2026,12),'2027-01-15');c
 test('reconcile never adjusts',()=>{const r=M.reconcile({ecrTotals:1000,challanTotal:900});assert.equal(r[0].status,'Difference');assert.equal(r[0].diff,100);assert.equal(M.reconcile({ecrTotals:5,challanTotal:5})[0].status,'Matched')});
 test('reports and csv safety',()=>{const rows=[{uan:'1',name:'=A',pf:30000,gross:40000,employeePF:3000,eps:2083,employerEPF:917,pension:25000,edli:25000,ncp:2}];assert.equal(M.ceilingImpact(rows,2026,10)[0].excess,5000);assert.equal(M.zeroContribution(rows).length,1);assert.ok(M.csv([{n:'=A'}],['n']).includes("'=A"));assert.equal(M.monthlySummary(rows).total,6000)});
 test('calendar',()=>{const c=M.calendar('2026-10',2,[],[{wageMonth:'2026-10',kind:'Monthly ECR'}],'2026-12-11');assert.equal(c[0].ecr,'ECR generated');assert.ok(c[0].overdue);assert.equal(c[1].due,'2026-12-15');assert.equal(c[1].overdue,false)});
+test('MARK-01 month marks: filed with TRRN and ignored override the calendar',()=>{const T=require('../engine/modules.js');
+ const cal=T.calendar('2026-09',3,[],[],'2026-12-20',{'2026-09':{state:'filed',trrn:'1234567890123'},'2026-10':{state:'ignored',reason:'Filed before this tool was used'}});
+ assert.equal(cal[0].ecr,'ECR generated');assert.ok(/^Paid \(TRRN 1234567890123\)/.test(cal[0].payment));assert.equal(cal[0].overdue,false);
+ assert.equal(cal[1].ignored,true);assert.equal(cal[1].overdue,false);assert.equal(cal[2].overdue,true);
+ assert.equal(T.validateMark({state:'filed',trrn:''},'2026-12-12').length,1);assert.equal(T.validateMark({state:'filed',trrn:'ABC12345',paidOn:'15/11/2026'},'2026-12-12').length,0);
+ assert.equal(T.validateMark({state:'filed',trrn:'ABC12345',paidOn:'15/01/2027'},'2026-12-12')[0].code,'MON-E504');
+ assert.equal(T.validateMark({state:'ignored',reason:''},'2026-12-12')[0].code,'MON-E505');assert.equal(T.validateMark({state:'ignored',reason:'Other (explain in the note)'},'2026-12-12')[0].code,'MON-E506');assert.equal(T.validateMark({state:'ignored',reason:'Not required for this establishment'},'2026-12-12').length,0)});
