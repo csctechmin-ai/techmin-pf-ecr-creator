@@ -166,3 +166,10 @@ details.abt-wrap>summary{cursor:pointer;font:500 14px var(--font-ui,inherit);col
 details.abt-wrap>summary::-webkit-details-marker{display:none}
 details.abt-wrap>summary:before{content:"\25B8  "}
 details.abt-wrap[open]>summary:before{content:"\25BE  "}
+/* top bar: one calm group. The file name lives in the Save panel, the gate's floating avatar is replaced by the account menu */
+html body.shell #fsChip{display:none!important}
+html body.shell .tg-chip,html body.shell #tg-chip{display:none!important}
+html body.shell .tb-right{gap:12px}
+html body.shell .tb-right .savemenu{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:6px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+html body.shell .tb-right .savemenu #autoSaveBtn{margin:0!important;white-space:nowrap}
+html body.shell .tb-right .savemenu .stog{border:0;background:transparent!important;padding:6px 8px;white-space:nowrap}
