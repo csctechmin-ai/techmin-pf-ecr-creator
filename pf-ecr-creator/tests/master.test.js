@@ -42,3 +42,9 @@ test('FILE-01..03 names use the establishment code and the right prefix',()=>{as
  assert.equal(M.ecrFileName('Monthly ECR','kn/koc/0012345/000').name,'MKNKOC0012345000.txt');assert.equal(M.ecrFileName('Monthly ECR','').ok,false);assert.equal(M.ecrFileName('Other','A1').ok,false)});
 test('masking and cleaning',()=>{assert.equal(M.maskUan('100000000001'),'********0001');const c=M.cleanMaster({employees:[{uan:'1',name:'x',doe:'2026-01-01',exitReason:'R'},{name:'nouan'}],tasks:[{uan:'1',state:'weird'}]});assert.equal(c.employees.length,1);assert.equal(c.employees[0].status,'Exited');assert.equal(c.tasks[0].state,'pending')});
 test('summary counts',()=>{const m=mk();M.markExit(m,['100000000002'],'2026-05-10','R','o',NOW);const s=M.summary(m,'2026-06');assert.equal(s.total,2);assert.equal(s.exited,1);assert.equal(s.active,1);assert.equal(s.eligibleThisMonth,1);assert.equal(s.openTasks,1)});
+
+test('employee checks',()=>{const M=require('../engine/master.js');const m=M.newMaster();M.addEmployee(m,{uan:'100000000001',name:'A One',memberId:'X/1',doj:'2026-04-01'},'u','2026-12-12T00:00:00Z');M.addEmployee(m,{uan:'100000000002',name:'B Two',memberId:'X/1',doj:'2026-11-01'},'u','2026-12-12T00:00:00Z');
+ const other={code:'Z',name:'Other Co',master:{employees:[{uan:'100000000001',status:'Active',doe:''}]}};
+ const rows=[{uan:'100000000002',name:'B Two',pension:'5000',ageAbove58:true},{uan:'100000000009',name:'Ghost'}];
+ const c=M.checks(m,[other],rows,'2026-10');const codes=c.map(x=>x.code);
+ for(const k of ['CHK-W401','CHK-W402','CHK-W403','CHK-W404','CHK-W405','CHK-W406'])assert.ok(codes.includes(k),k)});
