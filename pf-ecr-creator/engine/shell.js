@@ -19,7 +19,7 @@ var P={
  err:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
  disc:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
- chev:'<path d="M6 9l6 6 6-6"/>',check:'<path d="M5 12l5 5 9-10"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',check:'<path d="M5 12l5 5 9-10"/>',support:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
  theme:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>'
 };
 function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'}
@@ -27,7 +27,7 @@ var MENU=[
  [null,[['home','Home']]],
  ['Compliance',[['est','Establishments'],['create','Create ECR'],['arr','Arrear ECR'],['exit','Bulk Exit'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar']]],
  ['Account',[['sub','Subscription'],['bill','Billing'],['data','Data and backup'],['audit','Audit log']]],
- ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['err','Error codes'],['disc','Disclaimer']]]
+ ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['support','Support'],['err','Error codes'],['disc','Disclaimer']]]
 ];
 var TITLE={};MENU.forEach(function(g){g[1].forEach(function(i){TITLE[i[0]]=i[1]})});
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -206,7 +206,7 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 
 /* ---------- navigation state ---------- */
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
-var _show=showTab;showTab=function(t){if(t==='tour'){closeDrawer();startTour(0);return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer()};
+var _show=showTab;showTab=function(t){if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer()};
 document.addEventListener('tg-auth',function(){paintUser()});
 var _ap=apply;apply=function(o){_ap(o);var v=$('cm-home');if(v&&!v.hidden)renderHome()};
 function paintUser(){var a=acct();var n=(a&&a.name)||'';$('tbAv').textContent=(n.trim().charAt(0)||'?').toUpperCase();$('tbUn').textContent=n.trim().split(/\s+/)[0]||''}

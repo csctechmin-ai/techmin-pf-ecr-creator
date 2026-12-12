@@ -980,8 +980,8 @@ function openSupport(){var G=G_();if(!G||!G.signedIn||!G.signedIn()){try{G.openA
   if(msg.length<10){out.textContent='[SUP-E003] Describe the problem in at least 10 characters.';return}
   b.disabled=true;out.textContent='Sending...';
   G.api('tool.ticket',{category:document.getElementById('spCat').value,subject:sub,message:msg,audit:auditLines(),version:'1.19.0'}).then(function(r){note('Support','Support ticket sent',r.ticket_id);o.querySelector('div').innerHTML='<h2 style="margin:0 0 8px;font-size:18px">Ticket sent</h2><p>Your ticket number is <b>'+e(r.ticket_id)+'</b>. A confirmation was e-mailed to you and we will reply to the same address.</p><p style="text-align:right;margin:12px 0 0"><button type="button" class="btn pri" id="spDone">Close</button></p>';document.getElementById('spDone').onclick=function(){o.remove()}}).catch(function(x){b.disabled=false;out.textContent=(x&&x.message||'The ticket could not be sent.')+(x&&x.code?' ['+x.code+']':'')})}}
-function addSupportBtn(){if(document.getElementById('cmSupportBtn'))return;var b=document.createElement('button');b.type='button';b.id='cmSupportBtn';b.className='btn pri noprint';b.textContent='Support';b.title='Send a support ticket with your audit log';b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:2147482000;box-shadow:0 4px 14px rgba(0,0,0,.3)';b.onclick=openSupport;document.body.appendChild(b)}
-addSupportBtn();
+/* Support is in the left menu (Help, Support); no floating button */
+var _fb=document.getElementById('cmSupportBtn');if(_fb)_fb.remove();
 document.addEventListener('tg-auth',function(){loadSub()});
 setTimeout(loadSub,1500);setInterval(function(){if(!document.hidden&&SUB.state&&!SUB.loading&&estSig(estList())!==SUB.sig)loadSub()},3000);
 function renewBar(){var id='cmRenew',o=document.getElementById(id),st=SUB.state;var due=[];if(st&&!st.comp)estList().forEach(function(x){var p=estPay(x.id);if(p&&p.paid&&payable(x.id))due.push(x.name+' ('+Math.max(0,daysLeft(p.paid_until))+' day'+(daysLeft(p.paid_until)===1?'':'s')+' left)')});
@@ -999,7 +999,7 @@ function fullLock(){renewBar();var sb=document.getElementById('cmSupportBtn'),id
 }
 function renderAll(){fullLock();var t=(document.querySelector('#tabs [aria-selected="true"]')||{dataset:{}}).dataset.tab;var f={arr:renderArr,exit:renderExit,chl:renderChl,rep:renderRep,cal:renderCal,sub:renderSub,bill:renderBill}[t];if(!f)return;if(t!=='sub'&&t!=='bill'&&locked()){$('cm-'+t).innerHTML=lockHtml();var g=$('goSub');if(g)g.onclick=function(){showTab('sub')};return}f()}
 try{var raw0=localStorage.getItem('techmin-pf-ecr-creator-v1'+(function(){try{var q=window.TGOWNER?window.TGOWNER():'';return q?'-'+q:''}catch(e){return ''}})());if(raw0){var o0=JSON.parse(raw0);if(o0&&o0.cm)CM=clean(o0.cm)}}catch(x){}
-window.TPFCM={paid:function(id){var p=estPay(id);return !!(p&&p.paid)},get:function(){return CM},sub:function(){return SUB},loadSub:loadSub};
+window.TPFCM={support:openSupport,paid:function(id){var p=estPay(id);return !!(p&&p.paid)},get:function(){return CM},sub:function(){return SUB},loadSub:loadSub};
 })();
 
 /*CMUI-END*/
@@ -1025,7 +1025,7 @@ var P={
  err:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
  disc:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
- chev:'<path d="M6 9l6 6 6-6"/>',check:'<path d="M5 12l5 5 9-10"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',check:'<path d="M5 12l5 5 9-10"/>',support:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
  theme:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>'
 };
 function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'}
@@ -1033,7 +1033,7 @@ var MENU=[
  [null,[['home','Home']]],
  ['Compliance',[['est','Establishments'],['create','Create ECR'],['arr','Arrear ECR'],['exit','Bulk Exit'],['chl','Challans'],['rep','Reconcile and reports'],['cal','Calendar']]],
  ['Account',[['sub','Subscription'],['bill','Billing'],['data','Data and backup'],['audit','Audit log']]],
- ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['err','Error codes'],['disc','Disclaimer']]]
+ ['Help',[['rel','Release notes and guide'],['tour','Take the tour'],['support','Support'],['err','Error codes'],['disc','Disclaimer']]]
 ];
 var TITLE={};MENU.forEach(function(g){g[1].forEach(function(i){TITLE[i[0]]=i[1]})});
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1212,7 +1212,7 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 
 /* ---------- navigation state ---------- */
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
-var _show=showTab;showTab=function(t){if(t==='tour'){closeDrawer();startTour(0);return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer()};
+var _show=showTab;showTab=function(t){if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer()};
 document.addEventListener('tg-auth',function(){paintUser()});
 var _ap=apply;apply=function(o){_ap(o);var v=$('cm-home');if(v&&!v.hidden)renderHome()};
 function paintUser(){var a=acct();var n=(a&&a.name)||'';$('tbAv').textContent=(n.trim().charAt(0)||'?').toUpperCase();$('tbUn').textContent=n.trim().split(/\s+/)[0]||''}
