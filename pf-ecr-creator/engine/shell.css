@@ -155,3 +155,14 @@ tr.flash td{background:#FFF3C4!important;transition:background 1s}
 
 /* one establishment at a time: the old Working on bar (it lists every establishment) is never shown; use Log out to change */
 html body .tws{display:none!important}
+
+/* polish: top bar save group, quiet About block */
+html body .savemenu{display:flex;align-items:center;gap:8px}
+html body .savemenu #autoSaveBtn{margin:0!important;white-space:nowrap}
+html body .hm-t{font-size:13px}
+html body .tablewrap{max-height:none}
+details.abt-wrap{max-width:860px;margin:28px auto 8px;border-top:1px solid var(--line,#d5dee6);padding-top:12px}
+details.abt-wrap>summary{cursor:pointer;font:500 14px var(--font-ui,inherit);color:var(--muted,#55677a);list-style:none}
+details.abt-wrap>summary::-webkit-details-marker{display:none}
+details.abt-wrap>summary:before{content:"\25B8  "}
+details.abt-wrap[open]>summary:before{content:"\25BE  "}
