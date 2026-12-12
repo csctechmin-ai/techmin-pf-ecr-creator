@@ -162,7 +162,7 @@ function loadBlog(){if(BLOG.state==='loading'||(BLOG.state==='done'&&Date.now()-
  g.api('blog.list',{}).then(function(r){BLOG.posts=(r&&r.posts)||[];BLOG.state='done';BLOG.at=Date.now()},function(){BLOG.state='fail';BLOG.at=Date.now()-3000000}).then(function(){var v=$('cm-home');if(v&&!v.hidden)paintBlog()})}
 function blogHtml(){return '<section class="hm-card" id="hmBlog"><div class="hm-ch"><h3>From the Complypro blog</h3><a class="linkbtn" href="https://www.complypro.co.in/search?max-results=10" target="_blank" rel="noopener">All posts</a></div><div id="hmBlogBody"></div></section>'}
 function paintBlog(){var b=$('hmBlogBody');if(!b)return;
- if(BLOG.state==='done'&&BLOG.posts.length){b.innerHTML='<ul class="hm-act">'+BLOG.posts.slice(0,5).map(function(p){return '<li><a href="'+e(p.url)+'" target="_blank" rel="noopener"><b>'+e(p.title)+'</b></a><small>'+e(p.date||'')+(p.summary?' <span class="hm-dot"></span> '+e(p.summary):'')+'</small></li>'}).join('')+'</ul>'}
+ if(BLOG.state==='done'&&BLOG.posts.length){b.innerHTML='<ul class="hm-act">'+BLOG.posts.slice(0,5).map(function(p){return '<li><a href="'+e(p.url)+'" target="_blank" rel="noopener"><b>'+e(p.title)+'</b></a><small>'+e(p.date||'')+'</small></li>'}).join('')+'</ul>'}
  else if(BLOG.state==='fail'||(BLOG.state==='done'))b.innerHTML='<p class="hm-empty">Posts could not be loaded now. <a href="https://www.complypro.co.in/" target="_blank" rel="noopener">Open the blog</a>.</p>';
  else b.innerHTML='<p class="hm-empty">Loading posts...</p>'}
 var TOUR=[['est','Establishments','Add each establishment with its EPF code. Each one has its own subscription and its own wage months.'],
@@ -198,7 +198,7 @@ function estSummary(){var d=null;try{d=window.TPFCM.dash()}catch(x){}if(!d)retur
  return h+'</section>'}
 window.TPFBk={mark:function(){lsSet('bk',JSON.stringify({t:Date.now(),s:(typeof auSeq!=='undefined'?auSeq:0)}))},
  info:function(){var o=null;try{o=JSON.parse(lsGet('bk')||'null')}catch(x){}return o}};
-function bkHtml(){var o=window.TPFBk.info(),seq=(typeof auSeq!=='undefined'?auSeq:0),h='';
+function bkHtml(){try{if(FS.h&&FS.state==='ok')return ''}catch(x){}var o=window.TPFBk.info(),seq=(typeof auSeq!=='undefined'?auSeq:0),h='';
  if(!o){if(seq>20)h='<div class="hm-alert warn" role="status"><b>No backup has been downloaded from this browser yet.</b> Your data is kept only here. <button type="button" class="linkbtn" data-go="data">Download a backup</button></div>';return h}
  var days=Math.floor((Date.now()-o.t)/86400000),ch=seq-o.s;
  if(days>=7||ch>=50)h='<div class="hm-alert warn" role="status"><b>Last backup: '+(days<1?'today':days+' day'+(days>1?'s':'')+' ago')+', '+Math.max(0,ch)+' changes since.</b> <button type="button" class="linkbtn" data-go="data">Download a backup</button></div>';
@@ -220,7 +220,7 @@ function renderAccountHome(s){
  h+=newsHtml()+bkHtml();
  var list=ests.filter(function(x){return x.name||x.code});
  if(!list.length||!list.some(function(x){return x.code}))h+='<section class="hm-card hm-welcome"><h3>No establishment yet</h3><p>Add your establishment with its name, EPF code and address. Then choose it to see its employees and ECR work.</p><div class="row"><button type="button" class="btn pri" data-go="est">Add establishment</button><button type="button" class="btn" id="hmSample">Try with sample data</button></div></section>';
- else h+='<section class="hm-card"><div class="hm-ch"><h3>Your establishments</h3><button type="button" class="linkbtn" data-go="est">Manage</button></div><div class="row noprint"><div class="field" style="min-width:200px"><label for="accQ">Find an establishment</label><input id="accQ" type="search" placeholder="Name or EPF code" value="'+e(ACC.q)+'"></div><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="accNeed"'+(ACC.need?' checked':'')+'> Only those needing action</label></div><div id="accT"></div><p class="hm-note">Only counts and status are shown here. No employee names or UAN appear on this page.</p></section>';
+ else h+='<section class="hm-card"><div class="hm-ch"><h3>Your establishments</h3></div><div class="row noprint"><div class="field" style="min-width:200px"><label for="accQ">Find an establishment</label><input id="accQ" type="search" placeholder="Name or EPF code" value="'+e(ACC.q)+'"></div><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="accNeed"'+(ACC.need?' checked':'')+'> Only those needing action</label></div><div id="accT"></div><p class="hm-note">Only counts and status are shown here. No employee names or UAN appear on this page.</p></section>';
  h+=blogHtml();
  h+='<section class="hm-card"><div class="hm-ch"><h3>Subscription</h3></div><p class="hm-plan">'+subLine()+'</p><button type="button" class="btn sm" data-go="sub">View plan</button></section>';
  s.innerHTML=h;paintBlog();loadBlog();var hn=$('hmNews');if(hn)hn.onclick=function(){lsSet('news',RULENEWS.version);renderHome()};
