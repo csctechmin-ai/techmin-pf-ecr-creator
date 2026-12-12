@@ -60,3 +60,4 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - Home, Filing status: press Update on an old month, choose Filed, enter a TRRN: the pill becomes Filed with the TRRN. Choose Ignore without a reason: refused. Clear returns the month to automatic.
 - With earlier months open, generate a monthly ECR: the gate shows FIL-W501 and needs the acknowledgement.
 - Inside an establishment, nothing about other establishments is shown (no switcher, no overview rows). Opening the Establishments page from a link asks you to log out first.
+- Open the tool in Chrome: after sign-in the Choose your backup file dialog cannot be closed. Pick a file: the tool opens and Auto save writes to it. Revoke the permission: Reconnect appears. In a browser without file access: the Use Chrome or Edge message appears.
