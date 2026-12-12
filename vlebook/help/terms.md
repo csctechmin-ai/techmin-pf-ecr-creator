@@ -93,6 +93,8 @@ These Terms & Conditions ("Terms") are an agreement between **{{entity}}** (a pr
 
 **Two-step sign-in (from version 4.3.0).** Each user is responsible for the phone and the backup codes used for two-step sign-in and must not share them. If the Owner makes it compulsory, every user must set it up. Techmin cannot see or recover a user's two-step secret; a lost phone is handled with a backup code or by the Owner's reset, and an Owner without any backup code follows Techmin's identity check through support.
 
+**Backup password and backup check (from version 4.4.0).** The centre is responsible for remembering and safely keeping its backup password. Techmin never receives it and cannot open, recover or reset an encrypted backup for which the password is lost. Users who can open Data Ownership & Backup can set, show, change or remove the backup password on their computer.
+
 ## 5. Notices and communications
 
 By using VLE360 you agree that Techmin may show notices inside the software, send push notifications to computers where notifications are allowed, and contact the registered mobile number or email about your licence, renewals, payments, security and important updates. You can turn push notifications off at any time in your browser or in VLE360.

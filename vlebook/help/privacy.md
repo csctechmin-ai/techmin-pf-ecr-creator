@@ -91,6 +91,12 @@ Techmin may also see the IP address and technical details of each request, as lo
 - **Two-step sign-in** keeps each user's secret key and the scrambled backup codes with the user records on the centre's computers (and in its backups and sync). They are never sent to Techmin.
 - **Automatic renewal reminders** are created on the centre's computer from its own bills; nothing is sent to Techmin.
 
+**Additions in version 4.4.0.**
+- **Backup password.** If a user sets one, it is kept only in the browser storage of that computer. It is not put inside backups, not written to the shared sync folder and not sent to Techmin. Backups made with it are encrypted on the computer before they are saved.
+- **Second copy.** If the centre chooses a second backup folder (for example a USB drive or a folder of Google Drive for desktop, OneDrive or Dropbox), encrypted backups are also written there. Uploading from such a folder is done by the centre's own cloud app and account, not by VLE360 or Techmin.
+- **Last backup details.** The time, computer counter and device code, place (folder name or Downloads), size and check/encryption status of the last backup are shared with the centre's own other computers through its sync folder. No business records are in it and nothing is sent to Techmin.
+- The Top bar choice is a centre setting kept with the other settings.
+
 ## 4. Why we use it (purposes and legal basis)
 
 - To register your Centre, verify its identity (GSTIN, CSC ID, Akshaya ID), issue, renew, verify and cancel licences, raise invoices for licence fees, and prevent misuse of licence keys.

@@ -751,3 +751,15 @@ A setting at Techmin's side. Contact Techmin support.
 | No automatic renewal reminder after a bill | The service has *Renews every* = 0, the customer has no valid mobile number, the bill was cancelled, or automatic reminders are switched off | Set *Renews every (months)* in Services, add the mobile number, and check Renewal & Expiry Reminders → Settings. |
 | *Help improve VLE360* cannot be changed | Only the Owner decides | Ask the Owner. |
 | *Backup needed* stays after a backup | Data really changed after the backup (another user, another computer, or a background update such as a website request) | Point at the button to see which data changed, then click it to back up again. From 4.3.1 a save that changes nothing no longer brings it back. |
+
+## Version 4.4.0 — backup password, backup check, second copy, top bar
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *Decryption failed: Invalid backup password…* when restoring | The backup was encrypted with a different password, or the computer has no backup password saved | Type the backup password used when the backup was made. If several were used, try each. Techmin cannot recover a lost password. |
+| *The backup could not be checked and was not counted…* | The file read back did not open, did not match its checksum or record count, or the folder returned a different file | Take the backup again. If it repeats, choose another backup folder (the disk or cloud folder may be full or failing) and contact support. |
+| *The two passwords are not the same.* | The password was typed differently in the two boxes | Type it again in both boxes. At least 8 characters. |
+| Second copy: *Not saved: set a backup password first* | The second copy is always encrypted | Set a backup password in Data Ownership & Backup. |
+| Second copy: *needs permission again* | The browser asks again after VLE360 is reopened | Click *Reconnect second copy folder*. |
+| *Backup needed* does not appear after a change | The reminder waits for the number of changes, Day Close or the hours set | Point at the Dashboard backup card to see what is waiting, or set *Every change* in *When to show “Backup needed”*. |
+| An item is missing from the top bar | The screen is small, or the Owner hid it in Settings → Top bar | Open the **More (⋯)** button at the top right. |

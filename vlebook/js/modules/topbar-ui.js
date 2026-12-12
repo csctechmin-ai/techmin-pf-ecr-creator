@@ -1,0 +1,7 @@
+import{getRecord as i,putRecord as d,logAudit as h}from"../core/db.js";import{getCurrentUser as p}from"../core/auth.js";import{HEADER_ITEMS as c,applyHeaderItems as m}from"../core/headeritems.js";async function k(a){if(!a)return;const r=p()?.role==="OWNER",l=(await i("settings","CENTRE_CONFIG"))?.headerItems||{};a.innerHTML=`
+    <div class="card-header"><div class="card-title">Top bar</div></div>
+    <p class="form-hint">Choose what shows in the top bar on every computer of the centre. Items you untick are still in the More (⋯) menu at the top right. “Save Now” and “Backup needed” always stay in the bar. On small screens VLE360 also moves items into the More menu by itself.</p>
+    <div class="bk-grid2" id="topbar-items">
+      ${c.map(t=>`<label class="auth-check"><input type="checkbox" data-hk="${t.key}" ${l[t.key]===!1?"":"checked"} ${r?"":"disabled"}> <span>${t.label}</span></label>`).join("")}
+    </div>
+    ${r?"":'<p class="form-hint">Only the Owner can change this.</p>'}`,a.querySelectorAll("[data-hk]").forEach(t=>t.addEventListener("change",async()=>{const n=await i("settings","CENTRE_CONFIG"),s={...n?.headerItems||{}};a.querySelectorAll("[data-hk]").forEach(e=>s[e.dataset.hk]=e.checked),await d("settings",{...n,headerItems:s},{notifyAutosave:!1,audit:!1}),m(s);const o=c.filter(e=>s[e.key]===!1).map(e=>e.label);await h("TOP_BAR_ITEMS","settings","",o.length?`Top bar: hidden ${o.join(", ")}`:"Top bar: all items shown")}))}export{k as renderTopBarCard};

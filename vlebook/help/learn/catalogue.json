@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.3.1",
- "updated": "2026-12-10",
+ "vlebook_version": "4.4.0",
+ "updated": "2026-12-12",
  "languages": [
   "en",
   "hi",
@@ -31,7 +31,9 @@
    "quicksize",
    "day-summary",
    "security-check",
-   "two-step"
+   "two-step",
+   "backup-password",
+   "top-bar"
   ],
   "daily": [
    "services",
@@ -64,7 +66,8 @@
    "recycle-bin",
    "loyalty",
    "scan-to-fill",
-   "auto-renewal"
+   "auto-renewal",
+   "backup-status"
   ],
   "advanced": [
    "billing-edit",
@@ -144,10 +147,12 @@
    "level": "beginner",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.3.1",
+   "updated": "4.4.0",
    "src": [
     "js/app.js",
     "js/core/headerfit.js",
+    "js/core/headeritems.js",
+    "js/modules/backupstatus-ui.js",
     "js/modules/dashboard.js"
    ],
    "img": "dashboard",
@@ -507,13 +512,15 @@
    "level": "beginner",
    "min": 6,
    "added": "3.4.0",
-   "updated": "4.3.1",
+   "updated": "4.4.0",
    "src": [
     "js/core/autobackup.js",
     "js/core/backupcheck.js",
+    "js/core/backupsecret.js",
     "js/core/folderrestore.js",
     "js/core/restoretest.js",
     "js/modules/backup-ui.js",
+    "js/modules/backupextra-ui.js",
     "js/modules/restoretest-ui.js"
    ],
    "img": "backup",
@@ -567,11 +574,12 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.3.0",
+   "updated": "4.4.0",
    "src": [
     "js/core/auditlog.js",
     "js/core/usage.js",
     "js/modules/settings.js",
+    "js/modules/topbar-ui.js",
     "js/modules/usage-ui.js"
    ]
   },
@@ -1096,6 +1104,52 @@
     "js/modules/reminders.js"
    ],
    "img": "auto-renewal"
+  },
+  {
+   "id": "backup-password",
+   "cat": "safety",
+   "nav": "backup",
+   "level": "beginner",
+   "min": 4,
+   "added": "4.4.0",
+   "updated": "4.4.0",
+   "src": [
+    "js/core/backupsecret.js",
+    "js/modules/backupextra-ui.js",
+    "js/core/autobackup.js"
+   ],
+   "img": "backup-password"
+  },
+  {
+   "id": "backup-status",
+   "cat": "safety",
+   "nav": "dashboard",
+   "level": "daily",
+   "min": 4,
+   "added": "4.4.0",
+   "updated": "4.4.0",
+   "src": [
+    "js/modules/backupstatus-ui.js",
+    "js/core/backupcheck.js",
+    "js/core/storelabels.js",
+    "js/core/autobackup.js"
+   ],
+   "img": "backup-status"
+  },
+  {
+   "id": "top-bar",
+   "cat": "start",
+   "nav": "settings",
+   "level": "beginner",
+   "min": 3,
+   "added": "4.4.0",
+   "updated": "4.4.0",
+   "src": [
+    "js/core/headeritems.js",
+    "js/core/headerfit.js",
+    "js/modules/topbar-ui.js"
+   ],
+   "img": "top-bar"
   }
  ],
  "nav_lesson": {
@@ -1182,7 +1236,9 @@
   "referral-code",
   "test-restore",
   "two-step",
-  "backup-code"
+  "backup-code",
+  "backup-password",
+  "second-copy"
  ],
  "faq": [
   "newlook",
@@ -1223,7 +1279,9 @@
   "persist",
   "oldfiles",
   "lostphone",
-  "usage"
+  "usage",
+  "forgot-backup-password",
+  "backup-needed-rule"
  ],
  "tours": {
   "tour-screen": [

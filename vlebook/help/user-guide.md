@@ -149,6 +149,19 @@ Expenses, transfers and daily closing (the books in **Books & GST** follow these
 ### Staff Commission
 Set each staff member's commission (percentage or fixed per service, daily or monthly). See what is payable today or this month and record payouts.
 
+### New in version 4.4.0
+**Backup status (Dashboard).** The Backup card shows the last backup (time, which computer, where, size), whether it was checked after saving and encrypted, the second copy, and what is not yet in a backup. Colour: green within a day, amber within 3 days, red when older or never. **Back up now** takes a backup; **Backup settings** opens Data Ownership & Backup.
+
+**When “Backup needed” shows.** Point at the button to see what changed (for example *Bills 12, Customers 3*). In Data Ownership & Backup → *When to show “Backup needed”* the Owner or a Manager chooses: after a number of changes (every change, 5, 10, 20, 50 or 100), or when the oldest change is older than 4–72 hours, and *Also after Day Close*. Whichever comes first. Closing VLE360 with changes not yet backed up still asks for a backup.
+
+**Backup password.** Data Ownership & Backup → *Backup password (encryption)*: type the password twice (at least 8 characters) and press *Save password*. From then on every backup made on this computer — automatic, Back up now, Backup needed and manual export with the password box left blank — is encrypted. *Encrypt backups* switches encryption off and on; *Show password* shows it for 20 seconds; *Remove password* stops encryption for new backups. Any user who can open Data Ownership & Backup can use these. The password stays on this computer only: set the same password on each computer of the centre. Restore and test restore try it when their password box is left blank. Write it down — an encrypted backup cannot be opened without it and Techmin cannot recover it.
+
+**Second copy.** *Choose second copy folder* (needs a backup password, Chrome or Edge): pick a USB / external drive or a folder of another cloud. Every backup is also written there, encrypted and checked; old copies are cleared like the main folder.
+
+**Backup check and clean-up.** Each backup file is read again after saving and checked (opens, checksum, password, record count). If the check fails the backup is not counted and you see why. Automatic backups older than the chosen period are deleted, keeping the last backup of each older month (*Keep one backup of each month for older months*).
+
+**Top bar.** When the top bar cannot show something — because the screen is small or the Owner hid it — the **More (⋯)** button at the top right lists it. Owner: Settings → *Top bar* chooses what shows for the whole centre.
+
 ### New in version 4.3.0
 **Top bar (4.3.1).** On smaller screens, in Hindi or Malayalam, or when several notices are showing, the top bar hides its less important labels one by one (last-saved time, save status text, centre details, licence days, user role, then button labels) instead of letting them overlap the search box. Point at **Save Now** to see the save status and last-saved time; the licence is always in Users & Licence.
 

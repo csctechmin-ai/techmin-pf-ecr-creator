@@ -152,7 +152,8 @@
     "Use the language box at the top to switch between English, हिन्दी and മലയാളം.",
     "Click your name at the top right for Change my password and Sign out.",
     "The Save button saves all open edits at once. A yellow Backup needed button means data changed since the last backup.",
-    "Small screen? The top bar hides its less important labels instead of overlapping; point at Save Now to see the save status."
+    "Small screen? The top bar hides its less important labels instead of overlapping; point at Save Now to see the save status.",
+    "The Backup card on the Dashboard shows when the last backup was made; the More (⋯) button lists anything the top bar is not showing."
    ],
    "result": "You can open every screen and come back to the Dashboard at any time. After you sign in, VLE360 always opens on the Dashboard.",
    "careful": "Sign out when you leave the counter, so nobody else works under your name.",
@@ -851,7 +852,8 @@
     "Choose Every hour and/or fixed times, and JSON and/or TXT.",
     "To restore: Restore → choose the .json or .txt file → Validate → Restore. On a new computer use Restore from backup folder on the first screen.",
     "Monthly: in Monthly test restore choose your latest backup file and click Test this backup. It is restored into a separate test area, counted and deleted; your data is not touched.",
-    "“Backup needed” shows only when the data really differs from your last backup; point at it to see which data changed."
+    "“Backup needed” shows only when the data really differs from your last backup; point at it to see which data changed.",
+    "Set a backup password and a second copy folder (see the lesson “Backup password and second copy”); every backup is checked after saving."
    ],
    "result": "Backups are saved automatically, without asking, and every save is in the audit log.",
    "careful": "After VLE360 is reopened, Chrome may ask again for folder access: click Reconnect backup folder. Until then automatic backups are paused. On a new browser you can also use Sign in to my centre with your user name and password.",
@@ -935,7 +937,8 @@
     "Open the Audit log to search activity by user, screen or date; download the full log as CSV.",
     "Start fresh (Owner only) clears transactions but keeps users, customers, services and settings — type START FRESH to confirm.",
     "Security check shows what protects your data (OK or Check). Loyalty points sets how customers earn and use points (Owner).",
-    "Help improve VLE360 (Owner): agree to send anonymous usage counts — screens opened and kinds of action per day, no centre or customer details; you can see what is waiting to be sent and switch it off."
+    "Help improve VLE360 (Owner): agree to send anonymous usage counts — screens opened and kinds of action per day, no centre or customer details; you can see what is waiting to be sent and switch it off.",
+    "Top bar (Owner): choose which items show in the top bar for the whole centre; unticked items stay in the More (⋯) menu."
    ],
    "result": "Changes apply at once and are written in the audit log.",
    "careful": "Start fresh cannot be undone except by restoring a backup. Take the offered backup first.",
@@ -2086,6 +2089,90 @@
     ],
     "right": 0
    }
+  },
+  "backup-password": {
+   "title": "Backup password and second copy",
+   "summary": "Encrypt every backup with a password, and keep a second copy on a USB drive or another cloud folder.",
+   "what": "A backup password encrypts every backup made on the computer. A second copy folder receives an encrypted copy of every backup.",
+   "why": "A backup file holds all customers and accounts. With a password, a lost USB drive or a shared cloud folder does not expose them; a second copy protects against a failed disk.",
+   "before": [
+    "Access to Data Ownership & Backup.",
+    "For the second copy: Chrome or Edge, and a USB drive or another cloud folder (for example Google Drive for desktop)."
+   ],
+   "steps": [
+    "Open Data Ownership & Backup → Backup password (encryption).",
+    "Type a password of at least 8 characters twice and press Save password. Write it down and keep it safe.",
+    "Check that “Encrypt backups” is ticked. The Dashboard backup card now shows “Encrypted”.",
+    "Under Second copy of every backup, press Choose second copy folder and pick the USB drive or other cloud folder.",
+    "Press Back up now: the backup is saved, checked, and copied to the second folder.",
+    "On each other computer of the centre, set the same backup password."
+   ],
+   "result": "Backups are encrypted and checked; the second copy shows “Saved” on the Dashboard card.",
+   "careful": "Without the password an encrypted backup cannot be opened, and Techmin cannot recover it. The password stays on that computer only.",
+   "wrong": "Restore says the password is wrong? Type the password used when that backup was made. Second copy “needs permission”? Press Reconnect second copy folder.",
+   "check": {
+    "q": "Where is the backup password kept?",
+    "a": [
+     "Only on that computer",
+     "In the backup file and with Techmin"
+    ],
+    "right": 0
+   }
+  },
+  "backup-status": {
+   "title": "Backup status and the “Backup needed” reminder",
+   "summary": "See at a glance when the last backup was made and decide when VLE360 reminds you.",
+   "what": "The Dashboard backup card shows the last backup, where it went, which computer, its size, whether it was checked and encrypted, and what is not yet backed up. The Backup needed button follows the rule you set.",
+   "why": "You always know whether today’s work is safe, without being nagged after every single change.",
+   "before": [
+    "Owner or Manager to change the rule; any user who can open Data Ownership & Backup sees the card."
+   ],
+   "steps": [
+    "Open the Dashboard and look at the Backup card: green = within a day, amber = within 3 days, red = older or never.",
+    "Read “Not yet in a backup” to see what changed, for example Bills 12, Customers 3.",
+    "Press Back up now to take a backup from the card.",
+    "To change when Backup needed appears, open Data Ownership & Backup → When to show “Backup needed”.",
+    "Choose after how many changes (every change to 100), after how many hours, and whether to remind after Day Close.",
+    "Point at Backup needed in the top bar to see what changed."
+   ],
+   "result": "The card turns green after a backup, and the reminder appears only when your rule says so.",
+   "careful": "Closing VLE360 with changes not yet backed up still asks you to take a backup. Keep the monthly test restore going.",
+   "wrong": "Card says the backup was not checked? Take the backup again; if it repeats, choose another backup folder.",
+   "check": {
+    "q": "The card is amber. What does it mean?",
+    "a": [
+     "The last backup is 1–3 days old",
+     "The backup failed"
+    ],
+    "right": 0
+   }
+  },
+  "top-bar": {
+   "title": "Top bar and the More (⋯) menu",
+   "summary": "Choose what shows in the top bar; anything not shown is in the More menu.",
+   "what": "The top bar keeps Save Now and Backup needed always visible. Other items can be hidden by the Owner, and VLE360 moves items out by itself on small screens. Both are listed in the More (⋯) menu.",
+   "why": "A tidy top bar on every screen size, without losing anything.",
+   "before": [
+    "Owner, to choose what shows."
+   ],
+   "steps": [
+    "Owner: open Settings → Top bar.",
+    "Untick items the centre does not need in the bar, for example Techmin Updates or the theme button.",
+    "The change applies on every computer of the centre.",
+    "Press the More (⋯) button at the top right to reach any hidden item.",
+    "On a small screen the save status also moves into the More menu."
+   ],
+   "result": "A cleaner top bar; hidden items are one click away in the More menu.",
+   "careful": "Save Now and Backup needed cannot be hidden.",
+   "wrong": "Something missing from the top bar? Open the More (⋯) menu, or ask the Owner to tick it in Settings → Top bar.",
+   "check": {
+    "q": "Where do hidden top-bar items go?",
+    "a": [
+     "Into the More (⋯) menu",
+     "They are removed from VLE360"
+    ],
+    "right": 0
+   }
   }
  },
  "tours": {
@@ -2300,6 +2387,14 @@
   "backup-code": {
    "term": "Backup code",
    "def": "One of 8 one-time codes given when you turn on two-step sign-in; type it in place of the 6-digit code if your phone is lost. Each works once."
+  },
+  "backup-password": {
+   "term": "Backup password",
+   "def": "A password, kept only on one computer, that encrypts every backup made there. An encrypted backup cannot be opened without it."
+  },
+  "second-copy": {
+   "term": "Second copy",
+   "def": "An extra, always-encrypted copy of every backup saved in a second folder, such as a USB drive or another cloud folder."
   }
  },
  "faq": {
@@ -2458,6 +2553,14 @@
   "usage": {
    "q": "What do the anonymous usage counts send to Techmin?",
    "a": "Only if the Owner agrees: per day, how many times each screen was opened and each kind of action was done, with the date and VLE360 version. No centre name or ID, device code, user name, customer detail, amount or text. See it in Settings → Help improve VLE360."
+  },
+  "forgot-backup-password": {
+   "q": "I forgot the backup password. Can Techmin open my backup?",
+   "a": "No. Techmin never receives the backup password and cannot open or recover an encrypted backup. If the password is still saved on one of your computers, open Data Ownership & Backup → Show password there. Otherwise use a backup made without the password or with a password you remember."
+  },
+  "backup-needed-rule": {
+   "q": "Why doesn’t “Backup needed” appear after every change?",
+   "a": "By default it appears after 20 changes, after Day Close, or when the oldest change is 24 hours old — whichever comes first. The Owner or a Manager can choose “Every change” in Data Ownership & Backup → When to show “Backup needed”. The Dashboard backup card always shows what is not yet backed up."
   }
  }
 }
