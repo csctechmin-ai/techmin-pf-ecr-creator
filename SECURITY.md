@@ -85,3 +85,6 @@ Data from before account separation is moved into the signed-in account automati
 - `sub.billing` and `sub.invoice_pdf` require a signed-in session and return only the caller's own receipts; a receipt of another account returns SB-SUB-013.
 - `blog.list` is public and read-only. It fetches the public Blogger feed of the Techmin blog, accepts no user input, returns only post title, address on www.complypro.co.in, date and a short text, and sends no user data.
 - The filing status on Home is computed in the browser from data kept in the browser.
+
+## Employee Master (1.20.0)
+Employee Master data lives only in the browser (inside backups and the save file, with the rest of the establishment data). UAN, Member ID and names are masked on screen and in exports unless the user ticks Show full UAN and names; that choice is written to the audit log. Account-level pages show counts only. Selecting an establishment is a convenience guard in the browser, not server-enforced isolation. The audit log remains editable on the device. Backups contain full values and must be kept private.
