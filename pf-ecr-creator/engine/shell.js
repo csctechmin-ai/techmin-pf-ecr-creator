@@ -178,7 +178,7 @@ function startTour(i){i=i||0;var old=document.getElementById('tpfTour');if(old)o
 window.TPFTour=startTour;
 
 function pick(id,go){try{if(id&&id!==curId())TWS.open(id)}catch(x){}window.TPFSel.set(curId());setTimeout(function(){showTab(go||'home')},80)}
-window.TPFPick=pick;
+window.TPFPick=pick;window.TPFRebuildNav=function(){try{rebuildNav()}catch(x){}};
 function pill(t,c){return '<span class="pill '+(c||'')+'">'+e(t)+'</span>'}
 function estSummary(){var d=null;try{d=window.TPFCM.dash()}catch(x){}if(!d)return '';var sm=d.sum,lk=!!locks[curKey()];
  var h='<section class="hm-card"><div class="hm-ch"><h3>'+e(establishment.name||'This establishment')+'</h3><button type="button" class="linkbtn" data-go="emp">Employee Master</button></div><div class="hm-kpis">'+
@@ -272,7 +272,7 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
 function rebuildNav(){var m=$('snMenu');if(m)m.innerHTML=navHtml();var cur=document.querySelector('[data-view]:not([hidden])');if(cur)mark(cur.dataset.view);paintEstChip()}
 function paintEstChip(){var c=$('tbEst');if(!c)return;var sId=selId();c.hidden=!sId;if(sId)c.innerHTML='<span>'+e(establishment.name||'Establishment')+(establishment.code?' <small>'+e(establishment.code)+'</small>':'')+'</span> <button type="button" class="linkbtn" data-go="estchg">Change</button>'}
-var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFSel.clear();rebuildNav();t='est'}
+var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFSel.clear();t='est'}rebuildNav();
  var gateMsg=false;if(GATED.indexOf(t)>=0&&!selId()){t='est';gateMsg=true}
  if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer();if(gateMsg){try{estMsg('Choose the establishment you want to work on first, then use Work on this.',false)}catch(x){}}};
 document.addEventListener('tpf-sel',function(){rebuildNav();var v=$('cm-home');if(v&&!v.hidden)renderHome()});

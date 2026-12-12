@@ -777,7 +777,7 @@ function onPeriodChange(){const n=$('month').value+'/'+$('year').value;if(n===la
   stashPeriod(old[0],old[1]);loadPeriod();log('Data','Wage period changed',old.join('/')+' to '+n+(rows.length?' ('+rows.length+' rows opened)':' (empty month opened)'))}
  persist(true);refreshEst()}
 function refreshEst(){if(!twsOn)return;updLock();const v=document.querySelector('[data-view="est"]');if(v&&!v.hidden)renderEst()}
-function renderEst(){const list=TWS.list(),cid=TWS.current();
+function renderEst(){if(window.TPFRebuildNav)setTimeout(TPFRebuildNav,0);const list=TWS.list(),cid=TWS.current();
  $('estList').innerHTML='<thead><tr><th>Establishment</th><th>EPF code</th><th>Address</th><th>Wage months (locked)</th><th>Open month</th><th>Actions</th></tr></thead><tbody>'+list.map(x=>{const st=(x.current?curState():TWS.stateOf(x.id))||{};const e=Object.assign({code:'',name:'',address:''},st.establishment||{});const p=x.current?periodsNow():(st.periods||{});const nm=Object.keys(p).length;const er=(st.rows||[]).length;
   return '<tr'+(x.current?' style="font-weight:600"':'')+'><td>'+esc(e.name||x.name)+(x.current?' <span class="small">(open)</span>':'')+'</td><td>'+esc(e.code||'-')+'</td><td>'+esc(e.address||'-')+'</td><td>'+nm+' ('+Object.keys(x.current?locks:(st.locks||{})).length+')</td><td>'+(st.month?esc(monthNames[(+st.month)-1]+' '+st.year):'-')+' - '+er+' employee(s)</td><td><div class="row">'+(x.current&&window.TPFSel&&TPFSel.get()===x.id?'<span class="pill good">Selected</span>':'<button class="btn sm pri" type="button" data-est="open" data-id="'+esc(x.id)+'">Work on this</button>')+'<button class="btn sm" type="button" data-est="bk" data-id="'+esc(x.id)+'">Backup</button><button class="btn sm bad" type="button" data-est="del" data-id="'+esc(x.id)+'">Delete</button></div></td></tr>'}).join('')+'</tbody>';
  $('estNow').textContent='You are working on: '+(establishment.name||'(unnamed establishment)')+(establishment.code?' - EPF code '+establishment.code:'')+'.';
@@ -787,9 +787,9 @@ function renderEst(){const list=TWS.list(),cid=TWS.current();
  $('empH').textContent='Employees in '+monthLabel(ck)+' ('+rows.length+')';
  $('empList').innerHTML=rows.length?'<thead><tr><th>#</th><th>UAN</th><th>Name</th><th>Gross</th><th>PF wages</th><th>Pension wages</th><th>EDLI wages</th><th>Action</th></tr></thead><tbody>'+rows.slice(0,300).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(shown(r,'uan'))+'</td><td>'+esc(shown(r,'name'))+'</td><td>'+esc(r.gross)+'</td><td>'+esc(r.pf)+'</td><td>'+esc(r.pension)+'</td><td>'+esc(r.edli)+'</td><td><button class="btn sm bad" type="button" data-emp="del" data-i="'+i+'">Remove</button></td></tr>').join('')+'</tbody>'+(rows.length>300?'<caption>Showing the first 300 of '+rows.length+' employees</caption>':''):'<tbody><tr><td>No employees in this wage month yet.</td></tr></tbody>'}
 function estAdd(){const e={name:$('nName').value.trim(),code:$('nCode').value.trim(),address:$('nAddr').value.trim()};const er=checkEst(e,null);if(er){estMsg(er,true);return}
- if(TWS.count()===1&&!establishment.name&&!establishment.code&&!rows.length&&!Object.keys(periods).length){establishment=e;syncEstablishmentInputs();TWS.rename(TWS.current(),e.name);log('Data','Establishment created',e.name);if(window.TPFSel)TPFSel.set(TWS.current());['nName','nCode','nAddr'].forEach(i=>$(i).value='');persist(true);renderEst();estMsg('Establishment "'+e.name+'" created. You are now working on it.');return}
+ if(TWS.count()===1&&!establishment.name&&!establishment.code&&!rows.length&&!Object.keys(periods).length){establishment=e;syncEstablishmentInputs();TWS.rename(TWS.current(),e.name);log('Data','Establishment created',e.name);if(window.TPFSel)TPFSel.set(TWS.current());['nName','nCode','nAddr'].forEach(i=>$(i).value='');persist(true);renderEst();estMsg('Establishment "'+e.name+'" created. You are now working on it.');setTimeout(function(){showTab('emp')},80);return}
  const id=TWS.create(e.name,blankEstState(e));if(!id){estMsg('[ECR-E804] The limit of '+TWS.max+' establishments is reached. Delete one you no longer need, after downloading its backup.',true);return}
- if(window.TPFSel)TPFSel.set(id);['nName','nCode','nAddr'].forEach(i=>$(i).value='');persist(true);renderEst();estMsg('Establishment "'+e.name+'" created. You are now working on it.')}
+ if(window.TPFSel)TPFSel.set(id);['nName','nCode','nAddr'].forEach(i=>$(i).value='');persist(true);renderEst();estMsg('Establishment "'+e.name+'" created. You are now working on it.');setTimeout(function(){showTab('emp')},80)}
 function estSave(){const e={name:$('eName').value.trim(),code:$('eCode').value.trim(),address:$('eAddr').value.trim()};const er=checkEst(e,TWS.current());if(er){estMsg(er,true);return}
  const old=establishment.name;establishment=e;syncEstablishmentInputs();TWS.rename(TWS.current(),e.name);log('Data','Establishment details saved',e.name+(old&&old!==e.name?' (was '+old+')':''));persist(true);renderEst();estMsg('Details saved.')}
 function empMsg(t,bad){const m=$('empMsg');m.className='status'+(t?(bad?' error':' good'):'');m.textContent=t||''}
@@ -807,7 +807,7 @@ function monCopy(){if(isLocked()){estMsg(lockedNote(),true);return}const ck=curK
  rows=src.map(r=>Object.assign({},r,{_test:undefined}));rows.forEach((r,i)=>{r._row=i+2});filename=periods[from].filename;issues=[];validated=false;$('validateBtn').disabled=false;$('results').classList.add('hidden');
  log('Data','Employees copied from earlier month',monthLabel(from)+' to '+monthLabel(ck)+' - '+rows.length+' employees');persist(true);renderEst();estMsg(rows.length+' employee(s) copied from '+monthLabel(from)+'. Update their wages, then validate.')}
 document.addEventListener('click',e=>{const lb=e.target.closest('[data-lock]');if(lb){if(lb.dataset.lock==='lock')lockMonth(lb.dataset.k);else unlockMonth(lb.dataset.k);return}const b=e.target.closest('[data-est],[data-mon],[data-emp]');if(!b)return;
- if(b.dataset.est==='open'){if(b.dataset.id!==TWS.current())TWS.open(b.dataset.id);if(window.TPFSel)TPFSel.set(b.dataset.id);estMsg('Now working on "'+(establishment.name||'the establishment')+'".')}
+ if(b.dataset.est==='open'){if(b.dataset.id!==TWS.current())TWS.open(b.dataset.id);if(window.TPFSel)TPFSel.set(b.dataset.id);estMsg('Now working on "'+(establishment.name||'the establishment')+'".');setTimeout(function(){showTab('home')},80)}
  else if(b.dataset.est==='bk'){TWS.downloadOne(b.dataset.id)}
  else if(b.dataset.est==='del'){TWS.remove(b.dataset.id);renderEst()}
  else if(b.dataset.mon==='open'){const a=b.dataset.k.split('-');$('year').value=a[0];$('month').value=a[1];onPeriodChange();log('History','Wage month opened to view',(establishment.name||'Establishment')+' - '+monthLabel(b.dataset.k)+(isLocked(b.dataset.k)?' (locked)':''));estMsg('Opened '+monthLabel(b.dataset.k)+'.')}
@@ -1439,7 +1439,7 @@ function startTour(i){i=i||0;var old=document.getElementById('tpfTour');if(old)o
 window.TPFTour=startTour;
 
 function pick(id,go){try{if(id&&id!==curId())TWS.open(id)}catch(x){}window.TPFSel.set(curId());setTimeout(function(){showTab(go||'home')},80)}
-window.TPFPick=pick;
+window.TPFPick=pick;window.TPFRebuildNav=function(){try{rebuildNav()}catch(x){}};
 function pill(t,c){return '<span class="pill '+(c||'')+'">'+e(t)+'</span>'}
 function estSummary(){var d=null;try{d=window.TPFCM.dash()}catch(x){}if(!d)return '';var sm=d.sum,lk=!!locks[curKey()];
  var h='<section class="hm-card"><div class="hm-ch"><h3>'+e(establishment.name||'This establishment')+'</h3><button type="button" class="linkbtn" data-go="emp">Employee Master</button></div><div class="hm-kpis">'+
@@ -1533,7 +1533,7 @@ function recent(){var l=(typeof audit!=='undefined'&&Array.isArray(audit))?audit
 function mark(t){Array.prototype.forEach.call(side.querySelectorAll('.sn-item'),function(b){var on=b.dataset.go===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var tt=$('tbTitle');if(tt)tt.textContent=TITLE[t]||'PF ECR File Creator';document.title=(TITLE[t]?TITLE[t]+' | ':'')+'PF ECR File Creator'}
 function rebuildNav(){var m=$('snMenu');if(m)m.innerHTML=navHtml();var cur=document.querySelector('[data-view]:not([hidden])');if(cur)mark(cur.dataset.view);paintEstChip()}
 function paintEstChip(){var c=$('tbEst');if(!c)return;var sId=selId();c.hidden=!sId;if(sId)c.innerHTML='<span>'+e(establishment.name||'Establishment')+(establishment.code?' <small>'+e(establishment.code)+'</small>':'')+'</span> <button type="button" class="linkbtn" data-go="estchg">Change</button>'}
-var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFSel.clear();rebuildNav();t='est'}
+var _show=showTab;showTab=function(t){if(t==='estchg'){window.TPFSel.clear();t='est'}rebuildNav();
  var gateMsg=false;if(GATED.indexOf(t)>=0&&!selId()){t='est';gateMsg=true}
  if(t==='tour'){closeDrawer();startTour(0);return}if(t==='support'){closeDrawer();try{window.TPFCM.support()}catch(x){}return}if(!TABNAMES.includes(t))t='home';_show(t);if(t==='home'){renderHome();paintFoot()}mark(t);closeDrawer();if(gateMsg){try{estMsg('Choose the establishment you want to work on first, then use Work on this.',false)}catch(x){}}};
 document.addEventListener('tpf-sel',function(){rebuildNav();var v=$('cm-home');if(v&&!v.hidden)renderHome()});
