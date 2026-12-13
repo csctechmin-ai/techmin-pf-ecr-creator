@@ -76,3 +76,13 @@ test('DATE-FMT two-digit years like 10-May-68 and 25-Jan-00', () => {
   const P = require('../engine/master.js').parseDate;
   assert.equal(P('10-May-68'), '1968-05-10'); assert.equal(P('25-Jan-00'), '2000-01-25'); assert.equal(P('27-Oct-04'), '2004-10-27'); assert.equal(P('28-Jun-25'), '2025-06-28');
 });
+
+test('MQM matchUpload: UAN and name checked against the Employee Master', () => {
+  const M2 = require('../engine/master.js');
+  const master = { employees: [{ uan: '100000000001', name: 'Asha Kumari' }, { uan: '100000000002', name: 'Ravi Shah' }] };
+  const r = M2.matchUpload(master, [
+    { uan: '100000000001', name: 'ASHA  KUMARI' }, { uan: '100000000002', name: 'Ravi Shaw' }, { uan: '100000000009', name: 'X' },
+    { uan: '', name: 'Y' }, { uan: '100000000001', name: 'Asha Kumari' }]);
+  assert.equal(r.total, 5); assert.equal(r.matched.length, 1);
+  assert.deepEqual(r.mismatched.map(x => x.code), ['MQM-E603', 'MQM-E602', 'MQM-E602', 'MQM-E604']);
+});

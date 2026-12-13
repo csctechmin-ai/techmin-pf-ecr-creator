@@ -61,3 +61,11 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - With earlier months open, generate a monthly ECR: the gate shows FIL-W501 and needs the acknowledgement.
 - Inside an establishment, nothing about other establishments is shown (no switcher, no overview rows). Opening the Establishments page from a link asks you to log out first.
 - Open the tool in Chrome: after sign-in the Choose your backup file dialog cannot be closed. Pick a file: the tool opens and Auto save writes to it. Revoke the permission: Reconnect appears. In a browser without file access: the Use Chrome or Edge message appears.
+
+## PF ECR File Creator 1.23.0
+- Upload a monthly file in the Techmin ECR template with no Employee Master: Create the employees first (MQM-E601) appears and nothing loads.
+- With a master, upload a file with one matching row, one name that differs and one unknown UAN: totals 3 / 1 / 2, each mismatch is listed with its reason, only the matching row loads, Download mismatches works.
+- Upload a file whose establishment code is a different establishment: refused (MQM-E606).
+- Load employees from the master, type Gross, PF, Pension, EDLI, NCP, Refund with Tab: Employee PF, EPS and Employer EPF recalculate; typing letters is refused (ECR-E410); a locked month does not accept typing.
+- Employee Master upload with dates like 10-May-68, 05/03/90, 5-Mar-26 and Excel date cells: all rows are accepted.
+- Top bar: one Auto save / Saved group, no file-name chip, one avatar.

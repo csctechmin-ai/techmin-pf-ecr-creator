@@ -100,3 +100,6 @@ Date of birth is employee data and is handled like UAN and name: it stays in the
 
 ## Month marks (1.22.0)
 A month marked Filed (TRRN, date, amount) or Ignored (reason) is a note kept in the browser and in the backup, like other establishment data. It is not sent to Techmin or EPFO and does not change any generated file. The Home overview shows only counts and status.
+
+## Upload check and typed values (1.23.0)
+The comparison of an uploaded monthly file with the Employee Master, and values typed into the monthly table, run only in the browser. UAN, names and wages are not sent to Techmin. The mismatch CSV is made on the user's device and contains UAN and names, so it should be stored like any payroll file.
