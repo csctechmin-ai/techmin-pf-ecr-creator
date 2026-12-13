@@ -71,3 +71,8 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - Top bar: one Auto save / Saved group, no file-name chip, one avatar.
 - Challans, Arrear ECR, Reconcile: wage/payment month fields are drop-down month lists, no typing.
 - Challans: a pending-payment entry shows Edit; change it to paid without evidence: refused (CHL-E105); with evidence it becomes paid, Edit disappears and Upload receipt appears. Upload a PNG: name shows in the Receipt column; Open, Replace and Remove work; a 2 MB or .docx file is refused.
+
+## ESIC Monthly Contribution Creator 2.3.1
+- Import the input template with numeric codes in Employee Status (0, 1, 13): rows show Active, On Leave and Duplicate IP; the downloaded .xls carries reason codes 0, 1 and 13.
+- Import a row with status "banana": the row shows Choose status, Validation lists ESIC-E113 and the download is blocked until a status is chosen.
+- Status written as "Left Service*" or "13 - Duplicate IP" is recognised.
