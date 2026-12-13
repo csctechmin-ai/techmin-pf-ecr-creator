@@ -71,3 +71,6 @@ Home shows the filing status of each establishment for the last three wage month
 - **Type or upload.** Gross, PF, Pension, EDLI wages, NCP/LOP days and Refund can be typed in the monthly table as well as uploaded. Calculations and checks refresh at once; each typed change is written to the audit log.
 - **Dates.** Uploads accept dd/mm/yy, dd-mm-yy, dd/mm/yyyy, dd-mm-yyyy, dd/mmm/yy, dd-mmm-yy, dd/mmm/yyyy, dd-mmm-yyyy, yyyy-mm-dd, real Excel dates and Excel date numbers.
 - **Top bar.** Auto save and the save status form one group; the file-name chip and the second avatar were removed.
+
+## ESIC Monthly Contribution Creator 2.3.1 (13 December 2026)
+- **Status in imported files.** The Employee Status column accepts the ESIC reason code (0 to 13, including 13.0 and "13 - Duplicate IP") or the status name, with or without the star. A value that cannot be recognised is no longer turned into Active: the row shows Choose status and the download stays blocked until it is chosen (ESIC-E113). Rates, rounding, the Rs 176 rule and the file layout are unchanged.
