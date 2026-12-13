@@ -29,6 +29,26 @@
     if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
     return y + '-' + pad(mo) + '-' + pad(d);
   }
+
+  /* Checks the UAN and the name of every uploaded payroll row against the Employee Master.
+     Same-name test ignores capital letters, extra spaces and punctuation, nothing else. */
+  function nameKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function matchUpload(master, rows) {
+    var emps = (master && master.employees) || [], byUan = {}, seen = {}, out = { total: (rows || []).length, matched: [], mismatched: [], masterCount: emps.length };
+    emps.forEach(function (e) { byUan[e.uan] = e; });
+    (rows || []).forEach(function (r, i) {
+      var uan = String(r.uan == null ? '' : r.uan).trim(), nm = String(r.name == null ? '' : r.name).trim(), n = i + 1, emp = byUan[uan], msg = '', code = '';
+      if (!uan) { code = 'MQM-E602'; msg = 'UAN is blank.'; }
+      else if (!/^\d{12}$/.test(uan)) { code = 'MQM-E602'; msg = 'UAN is not 12 digits.'; }
+      else if (seen[uan]) { code = 'MQM-E604'; msg = 'UAN appears again in the file (first at row ' + seen[uan] + ').'; }
+      else if (!emp) { code = 'MQM-E602'; msg = 'UAN is not in the Employee Master.'; }
+      else if (nameKey(nm) !== nameKey(emp.name)) { code = 'MQM-E603'; msg = 'Name differs from the Employee Master.'; }
+      if (uan && !seen[uan]) seen[uan] = n;
+      if (msg) out.mismatched.push({ row: n, uan: uan, name: nm, masterName: emp ? emp.name : '', code: code, message: msg });
+      else out.matched.push(i);
+    });
+    return out;
+  }
   function dmy(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function ym(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})/); return m ? m[1] + '-' + m[2] : ''; }
   function uanOk(u) { return /^\d{12}$/.test(String(u || '').trim()); }
@@ -303,7 +323,7 @@
     return { total: master.employees.length, active: a, exited: x, eligibleThisMonth: wm ? eligible(master, wm).length : null, openTasks: c.pending + c['needs correction'], tasks: c };
   }
 
-  var api = { SCHEMA: SCHEMA, EXIT_CODES: EXIT_CODES, TASK_STATES: TASK_STATES, OPEN_STATES: OPEN_STATES, CRITICAL: CRITICAL, parseDate: parseDate, dmy: dmy, ym: ym, uanOk: uanOk, maskUan: maskUan, maskName: maskName,
+  var api = { SCHEMA: SCHEMA, EXIT_CODES: EXIT_CODES, TASK_STATES: TASK_STATES, OPEN_STATES: OPEN_STATES, CRITICAL: CRITICAL, parseDate: parseDate, matchUpload: matchUpload, dmy: dmy, ym: ym, uanOk: uanOk, maskUan: maskUan, maskName: maskName,
     newMaster: newMaster, cleanMaster: cleanMaster, find: find, validateEmployee: validateEmployee, addEmployee: addEmployee, editEmployee: editEmployee, upsertTask: upsertTask, deleteEmployees: deleteEmployees, markExit: markExit, setTask: setTask,
     openTasks: openTasks, taskCounts: taskCounts, monthStatus: monthStatus, eligible: eligible, exitedBefore: exitedBefore, rowsToLoad: rowsToLoad, compare: compare, revisePreview: revisePreview,
     age58: age58, fromRows: fromRows, applyMigration: applyMigration, importPreview: importPreview, commitImport: commitImport, ecrFileName: ecrFileName, checks: checks, codeForFile: codeForFile, summary: summary };
