@@ -12,12 +12,19 @@
   function str(v, n) { return String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim().slice(0, n || 120); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* accepts 2026-12-31, 31/12/2026 and 31-12-2026; returns ISO or '' when it is not a real date */
+  /* accepts 2026-12-31, 31/12/2026, 31-12-26, 31-Oct-2026, 31 October 2026, 2026/12/31, Excel serial numbers and a trailing time; returns ISO or '' when it is not a real date */
+  var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
   function parseDate(s) {
-    s = str(s, 20); if (!s) return '';
-    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/), y, mo, d;
-    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
-    else { m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); if (!m) return ''; d = +m[1]; mo = +m[2]; y = +m[3]; }
+    s = str(s, 40); if (!s) return '';
+    s = s.replace(/[T\s]+\d{1,2}:\d{2}(:\d{2})?(\.\d+)?\s*(am|pm|z)?$/i, '').replace(/^'/, '').replace(/(\d)(st|nd|rd|th)\b/i, '$1').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+    var m, y, mo, d;
+    if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = s.match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2}|\d{4})$/))) { d = +m[1]; mo = +m[2]; y = +m[3]; if (m[3].length === 2) y += y > 60 ? 1900 : 2000; }
+    else if ((m = s.match(/^(\d{1,2})[\/.\- ]([A-Za-z]{3,9})[\/.\- ,]*(\d{2}|\d{4})$/))) { d = +m[1]; mo = MON[m[2].slice(0, 4).toLowerCase()] || MON[m[2].slice(0, 3).toLowerCase()] || 0; y = +m[3]; if (m[3].length === 2) y += y > 60 ? 1900 : 2000; }
+    else if ((m = s.match(/^([A-Za-z]{3,9}) (\d{1,2}) (\d{4})$/))) { mo = MON[m[1].slice(0, 3).toLowerCase()] || 0; d = +m[2]; y = +m[3]; }
+    else if (/^\d{5}(\.\d+)?$/.test(s) && +s > 10000 && +s < 80000) { var t = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 86400000); y = t.getUTCFullYear(); mo = t.getUTCMonth() + 1; d = t.getUTCDate(); }
+    else return '';
+    if (!mo || y < 1900 || y > 2100) return '';
     var dt = new Date(y, mo - 1, d);
     if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
     return y + '-' + pad(mo) + '-' + pad(d);
