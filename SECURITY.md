@@ -103,3 +103,6 @@ A month marked Filed (TRRN, date, amount) or Ignored (reason) is a note kept in 
 
 ## Upload check and typed values (1.23.0)
 The comparison of an uploaded monthly file with the Employee Master, and values typed into the monthly table, run only in the browser. UAN, names and wages are not sent to Techmin. The mismatch CSV is made on the user's device and contains UAN and names, so it should be stored like any payroll file.
+
+## Challan receipts (1.24.0)
+A receipt attached to a challan is stored as part of the establishment data in the browser and in the backup file. It is never sent to Techmin or EPFO. Only PDF, PNG and JPG files up to 1.5 MB are accepted, and the file is opened from a local copy, not from a server.
