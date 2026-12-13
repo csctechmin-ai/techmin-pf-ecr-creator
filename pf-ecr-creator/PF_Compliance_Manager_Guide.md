@@ -84,4 +84,7 @@ No data migration. Backups made by 1.21.0 add an `integrity` field that earlier 
 - **Type or upload:** after loading employees from the Employee Master you can type Gross, PF, Pension, EDLI wages, NCP/LOP days and Refund in the table (Tab moves across). Uploading the Excel file still works.
 - **Dates:** dd/mm/yy, dd-mm-yy, dd/mm/yyyy, dd-mm-yyyy, dd/mmm/yy, dd-mmm-yy, dd/mmm/yyyy and dd-mmm-yyyy are all accepted in uploads.
 - **Top bar:** Auto save and Saved sit together; the file name is in the Save panel.
+
+# Version 1.24.0 (13 December 2026)
+- **Challans: Edit and receipt:** every register entry that is not Paid has an Edit button. Paid, partly paid and reconciled entries have Upload receipt (PDF, PNG or JPG up to 1.5 MB; open, replace or remove later). Codes CHL-E201 to CHL-E203.
 - **Months are chosen, not typed:** wage month, payment month and original wage month on the Challans, Arrear ECR and Reconcile pages are month lists.

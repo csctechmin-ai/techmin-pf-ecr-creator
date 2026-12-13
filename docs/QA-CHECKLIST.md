@@ -62,7 +62,7 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - Inside an establishment, nothing about other establishments is shown (no switcher, no overview rows). Opening the Establishments page from a link asks you to log out first.
 - Open the tool in Chrome: after sign-in the Choose your backup file dialog cannot be closed. Pick a file: the tool opens and Auto save writes to it. Revoke the permission: Reconnect appears. In a browser without file access: the Use Chrome or Edge message appears.
 
-## PF ECR File Creator 1.23.0
+## PF ECR File Creator 1.23.0 and 1.24.0 (challan edit and receipt, month lists)
 - Upload a monthly file in the Techmin ECR template with no Employee Master: Create the employees first (MQM-E601) appears and nothing loads.
 - With a master, upload a file with one matching row, one name that differs and one unknown UAN: totals 3 / 1 / 2, each mismatch is listed with its reason, only the matching row loads, Download mismatches works.
 - Upload a file whose establishment code is a different establishment: refused (MQM-E606).
@@ -70,3 +70,4 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - Employee Master upload with dates like 10-May-68, 05/03/90, 5-Mar-26 and Excel date cells: all rows are accepted.
 - Top bar: one Auto save / Saved group, no file-name chip, one avatar.
 - Challans, Arrear ECR, Reconcile: wage/payment month fields are drop-down month lists, no typing.
+- Challans: a pending-payment entry shows Edit; change it to paid without evidence: refused (CHL-E105); with evidence it becomes paid, Edit disappears and Upload receipt appears. Upload a PNG: name shows in the Receipt column; Open, Replace and Remove work; a 2 MB or .docx file is refused.
