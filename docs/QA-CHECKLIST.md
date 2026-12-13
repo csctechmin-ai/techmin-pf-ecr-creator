@@ -69,3 +69,4 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - Load employees from the master, type Gross, PF, Pension, EDLI, NCP, Refund with Tab: Employee PF, EPS and Employer EPF recalculate; typing letters is refused (ECR-E410); a locked month does not accept typing.
 - Employee Master upload with dates like 10-May-68, 05/03/90, 5-Mar-26 and Excel date cells: all rows are accepted.
 - Top bar: one Auto save / Saved group, no file-name chip, one avatar.
+- Challans, Arrear ECR, Reconcile: wage/payment month fields are drop-down month lists, no typing.
