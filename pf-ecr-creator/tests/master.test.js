@@ -65,3 +65,14 @@ test('DOB-03 loading a month marks employees above 58 and checks warn on mismatc
  const rows=M.rowsToLoad(m,'2026-12',[],[]);const by={};rows.forEach(r=>by[r.uan]=r);assert.equal(by['100000000011'].ageAbove58,true);assert.equal(by['100000000012'].ageAbove58,false);
  const c=M.checks(m,[],[{uan:'100000000011',name:'Old',ageAbove58:false,pension:'0'},{uan:'100000000012',name:'Young',ageAbove58:true,pension:'0'},{uan:'100000000013',name:'Turns',ageAbove58:false,pension:'0'}],'2026-12');
  const codes=c.map(x=>x.code+x.uan.slice(-2));assert.ok(codes.includes('CHK-W40811')&&codes.includes('CHK-W40812')&&codes.includes('CHK-W40913'))});
+
+test('DATE-FMT parseDate accepts the usual spreadsheet date forms', () => {
+  const P = require('../engine/master.js').parseDate;
+  assert.equal(P('1/10/26'), '2026-10-01'); assert.equal(P('10-Oct-2026'), '2026-10-10'); assert.equal(P('10 October 2026'), '2026-10-10');
+  assert.equal(P('2026-10-01 00:00:00'), '2026-10-01'); assert.equal(P('46000'), '2025-12-09'); assert.equal(P('31/02/2026'), ''); assert.equal(P('abc'), '');
+});
+
+test('DATE-FMT two-digit years like 10-May-68 and 25-Jan-00', () => {
+  const P = require('../engine/master.js').parseDate;
+  assert.equal(P('10-May-68'), '1968-05-10'); assert.equal(P('25-Jan-00'), '2000-01-25'); assert.equal(P('27-Oct-04'), '2004-10-27'); assert.equal(P('28-Jun-25'), '2025-06-28');
+});
