@@ -76,3 +76,9 @@ Run `node shared/tests/a11y-axe.e2e.js` (needs `npm i axe-core`). Tab through Ho
 - Import the input template with numeric codes in Employee Status (0, 1, 13): rows show Active, On Leave and Duplicate IP; the downloaded .xls carries reason codes 0, 1 and 13.
 - Import a row with status "banana": the row shows Choose status, Validation lists ESIC-E113 and the download is blocked until a status is chosen.
 - Status written as "Left Service*" or "13 - Duplicate IP" is recognised.
+
+## PF ECR File Creator 1.25.0
+- Challan with principal equal to the ECR contribution total and admin in the Admin field: Reconcile shows Reconciled. Put the admin inside principal instead: Difference of that amount with the hint to correct the challan.
+- Pending challan: outcome Payment pending. Duplicate TRRN: Difference. Paid after the due date: Review.
+- Mark a challan Paid: the calendar month shows ECR generated, Paid (TRRN, date) and Completed by Automatic; Change opens the manual form and overrides it.
+- Record as reconciled turns the paid challans to reconciled and is in the audit log.

@@ -106,3 +106,6 @@ The comparison of an uploaded monthly file with the Employee Master, and values 
 
 ## Challan receipts (1.24.0)
 A receipt attached to a challan is stored as part of the establishment data in the browser and in the backup file. It is never sent to Techmin or EPFO. Only PDF, PNG and JPG files up to 1.5 MB are accepted, and the file is opened from a local copy, not from a server.
+
+## Reconciliation and calendar (1.25.0)
+The month reconciliation and the automatic calendar entries are worked out in the browser from the payroll rows, challan register and filing register already held on the user's device. Nothing is sent to Techmin or EPFO. The reconciliation CSV contains challan references and totals only, no employee data.

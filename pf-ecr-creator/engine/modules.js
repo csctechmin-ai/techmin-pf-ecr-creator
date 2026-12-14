@@ -103,6 +103,31 @@ function reconcile(items){
  if(items.revised!==undefined&&items.original!==undefined)cmp('Revised file vs original file',items.revised,items.original,'Medium','Review every changed row before filing the revised file.');
  return out;
 }
+
+/* Month reconciliation: contributions per payroll/ECR against what was paid on the challan, entry by entry. Differences are reported, never corrected. */
+var COUNTED=['generated','pending payment','paid','partially paid','under verification','reconciled'];
+function reconcileMonth(x){
+ var ym=x.wageMonth,sm=x.summary||{employees:0,total:0},all=(x.challans||[]).filter(function(c){return c.wageMonth===ym}),ch=all.filter(function(c){return COUNTED.indexOf(c.status)>=0}),
+  sum=function(a,k){return a.reduce(function(t,c){return t+(Math.round(toNum(c[k]))||0)},0)},checks=[],n=0;
+ function add(label,res,left,right,sev,hint,unit){n++;checks.push({no:n,check:label,result:res,left:left,right:right,diff:(typeof left==='number'&&typeof right==='number')?left-right:'',severity:res==='Difference'||res==='Review'?(sev||''):'',action:hint||'',unit:unit||'Rs'})}
+ var princ=sum(ch,'principal'),tot=ch.reduce(function(t,c){return t+challanTotal(c)},0),paidCh=ch.filter(function(c){return c.status==='paid'||c.status==='reconciled'}),paidTot=paidCh.reduce(function(t,c){return t+challanTotal(c)},0);
+ if(!x.hasRows)add('Contributions per payroll (Employee PF + Employer EPF + EPS) against challan contributions','Not available','-',princ,'', 'No saved employee rows for this wage month. Open the month on Create ECR first.');
+ else if(!ch.length)add('Contributions per payroll against challan contributions','Not available',sm.total,'-','','No challan is registered for this wage month. Add it on the Challans page.');
+ else{var d=sm.total-princ;add('Contributions per payroll (Employee PF + Employer EPF + EPS) against challan contributions (principal)',d===0?'Matched':'Difference',sm.total,princ,'High',d===0?'':(d<0?'The challan principal is higher by Rs '+(-d)+'. If that amount is an administration charge, interest or damages, correct the challan (Edit) so that it sits in its own field; otherwise check the ECR file used.':'The challan principal is lower by Rs '+d+'. Check for a short payment, or an arrear paid on a separate challan.'))}
+ if(ch.length){var ex=sum(ch,'interest')+sum(ch,'damages')+sum(ch,'admin')+sum(ch,'other');add('Charges other than contributions on the challan (administration, interest, damages, other)','Info',ex,'-','','These are taken from the challan as entered. This tool does not calculate administration charges, interest or damages.')}
+ if(ch.length){var unp=ch.filter(function(c){return c.status!=='paid'&&c.status!=='reconciled'});var d2=tot-paidTot;add('Challan total payable against payments completed (paid or reconciled)',d2===0?'Matched':'Review',tot,paidTot,'Medium',d2===0?'':'Rs '+d2+' is on challans that are not yet marked paid ('+unp.map(function(c){return (c.trrn||'no TRRN')+' - '+c.status}).join(', ')+'). Edit each one and mark it paid, with the payment date and evidence, once payment is made.')}
+ if(paidCh.length){var ev=paidCh.filter(function(c){return (c.receipt&&c.receipt.name)||String(c.evidence||'').trim()});add('Paid challans with payment evidence (receipt file or reference)',ev.length===paidCh.length?'Matched':'Difference',paidCh.length,ev.length,'Medium',ev.length===paidCh.length?'':'Upload the receipt or note the bank reference for each paid challan.','entries')}
+ if(paidCh.length){var due=x.due,late=paidCh.filter(function(c){return c.paymentDate&&c.paymentDate>due});add('Paid on or before the due date ('+due+')',late.length?'Review':'Matched',paidCh.length,paidCh.length-late.length,'Medium',late.length?'Paid after the due date: '+late.map(function(c){return c.trrn+' on '+c.paymentDate}).join('; ')+'. Interest and damages may apply; confirm under the current EPFO rules. This tool does not calculate them.':'','entries')}
+ var seen={},dup=[];ch.forEach(function(c){var t=String(c.trrn||'').trim().toUpperCase();if(!t)return;if(seen[t])dup.push(t);seen[t]=1});
+ if(ch.length)add('Challan entries included for this month',dup.length?'Difference':(ch.length>1?'Review':'Matched'),ch.length,ch.length-dup.length,dup.length?'High':'Low',dup.length?'The same TRRN is entered more than once: '+dup.join(', ')+'. Delete the duplicate entry.':(ch.length>1?'More than one challan is registered for this month and their amounts are added together. Confirm that each is genuine.':''),'entries');
+ var fl=(x.filings||[]).filter(function(f){return f.wageMonth===ym&&f.kind==='Monthly ECR'}),last=fl[fl.length-1];
+ if(!x.hasRows)add('Employees in payroll against rows in the ECR file generated here','Not available','-','-','','');
+ else if(!last)add('Employees in payroll against rows in the ECR file generated here','Not available',sm.employees,'-','','No monthly ECR file has been generated here for this wage month.','rows');
+ else add('Employees in payroll against rows in the ECR file generated here',+last.rows===sm.employees?'Matched':'Difference',sm.employees,+last.rows,'High',+last.rows===sm.employees?'':'The payroll now has a different number of rows from the file generated on '+String(last.at||'').slice(0,10)+'. Generate the file again if the payroll was edited.','rows');
+ var diffs=checks.filter(function(c){return c.result==='Difference'}).length,rev=checks.filter(function(c){return c.result==='Review'}).length,na=checks.filter(function(c){return c.result==='Not available'}).length;
+ var unpaid=ch.some(function(c){return c.status!=='paid'&&c.status!=='reconciled'});var outcome=diffs?'Not reconciled':(unpaid?'Payment pending':(na||!ch.length?'Incomplete':(rev?'Reconciled with points to review':'Reconciled')));
+ return {wageMonth:ym,checks:checks,challans:ch,excluded:all.length-ch.length,summary:sm,differences:diffs,review:rev,outcome:outcome,paidAll:!!ch.length&&ch.every(function(c){return c.status==='paid'||c.status==='reconciled'})};
+}
 /* ---------- Reports ---------- */
 function monthlySummary(rows){
  var t={employees:rows.length,pfWages:0,employeePF:0,eps:0,employerEPF:0,pensionWages:0,edliWages:0};
@@ -119,12 +144,14 @@ function calendar(startYM,months,challans,filings,today,marks){
  var out=[],y=+startYM.slice(0,4),m=+startYM.slice(5);
  for(var i=0;i<months;i++){var ym=y+'-'+pad2(m),due=dueDate(y,m);
   var mk=marks&&marks[ym];
-  if(mk&&mk.state==='ignored'){out.push({wageMonth:ym,due:due,ecr:'Ignored',payment:'Ignored',overdue:false,ignored:true,mark:mk,note:'Ignored by the user: '+(mk.reason||'')});m++;if(m>12){m=1;y++}continue}
-  if(mk&&mk.state==='filed'){out.push({wageMonth:ym,due:due,ecr:'ECR generated',payment:'Paid (TRRN '+mk.trrn+')',overdue:false,marked:true,mark:mk,note:'Marked as filed by the user with TRRN '+mk.trrn});m++;if(m>12){m=1;y++}continue}
+  if(mk&&mk.state==='ignored'){out.push({wageMonth:ym,due:due,ecr:'Ignored',payment:'Ignored',overdue:false,ignored:true,source:'Manual',mark:mk,note:'Ignored by the user: '+(mk.reason||'')});m++;if(m>12){m=1;y++}continue}
+  if(mk&&mk.state==='filed'){out.push({wageMonth:ym,due:due,ecr:'ECR generated',payment:'Paid (TRRN '+mk.trrn+')',overdue:false,marked:true,source:'Manual',mark:mk,note:'Marked as filed by the user with TRRN '+mk.trrn});m++;if(m>12){m=1;y++}continue}
   var filed=(filings||[]).some(function(f){return f.wageMonth===ym&&f.kind==='Monthly ECR'});
   var ch=(challans||[]).filter(function(c){return c.wageMonth===ym});
+  var pd=ch.filter(function(c){return c.status==='paid'||c.status==='reconciled'});
+  if(pd.length){var lead=pd[pd.length-1],tr=pd.map(function(c){return c.trrn}).filter(Boolean).join(', ');out.push({wageMonth:ym,due:due,ecr:'ECR generated',payment:'Paid (TRRN '+(tr||'not entered')+(lead.paymentDate?', '+lead.paymentDate:'')+')',overdue:false,auto:true,source:'Automatic, from the paid challan',note:'Completed automatically from the challan marked '+lead.status+'. Use Change to record it differently.'});m++;if(m>12){m=1;y++}continue}
   var paid=ch.some(function(c){return EVIDENCE_STATES.indexOf(c.status)>=0||c.status==='reconciled'});
-  out.push({wageMonth:ym,due:due,ecr:filed?'ECR generated':'ECR pending',payment:paid?'Paid (evidence on record)':'Payment pending',overdue:(!filed||!paid)&&today>due,note:'Due date: 15th of the following month (verify against current EPFO notification)'});
+  out.push({wageMonth:ym,due:due,ecr:filed?'ECR generated':'ECR pending',payment:paid?'Paid (evidence on record)':'Payment pending',overdue:(!filed||!paid)&&today>due,source:'',note:'Due date: 15th of the following month (verify against current EPFO notification)'});
   m++;if(m>12){m=1;y++}}
  return out;
 }
@@ -136,6 +163,6 @@ function validateMark(x,todayIso){var is=[];function er(f,c,m){is.push({type:'Er
   var pd=String(x.paidOn||'').trim();if(pd){var dm=parseDMY(pd),d=dm?dm.getFullYear()+'-'+pad2(dm.getMonth()+1)+'-'+pad2(dm.getDate()):(/^\d{4}-\d{2}-\d{2}$/.test(pd)?pd:'');if(!d)er('Date of payment','MON-E503','Date of payment must be a real date (DD/MM/YYYY).');else if(todayIso&&d>todayIso)er('Date of payment','MON-E504','Date of payment is in the future.')}}
  else{if(MARK_REASONS.indexOf(String(x.reason||''))<0)er('Reason','MON-E505','Choose the reason for ignoring this month.');if(/^Other/.test(String(x.reason||''))&&!String(x.note||'').trim())er('Note','MON-E506','Explain in the note why this month is ignored.')}
  return is}
-var api={MARK_REASONS:MARK_REASONS,validateMark:validateMark,ARREAR_REASONS:ARREAR_REASONS,arrearPeriod:arrearPeriod,validateArrear:validateArrear,buildArrear:buildArrear,EXIT_CODES:EXIT_CODES,parseDMY:parseDMY,validateExits:validateExits,buildExit:buildExit,CH_STATUS:CH_STATUS,challanTotal:challanTotal,dueDate:dueDate,validateChallan:validateChallan,challanStatusView:challanStatusView,reconcile:reconcile,monthlySummary:monthlySummary,ceilingImpact:ceilingImpact,zeroContribution:zeroContribution,epsReport:epsReport,outstanding:outstanding,csv:csv,calendar:calendar};
+var api={MARK_REASONS:MARK_REASONS,validateMark:validateMark,ARREAR_REASONS:ARREAR_REASONS,arrearPeriod:arrearPeriod,validateArrear:validateArrear,buildArrear:buildArrear,EXIT_CODES:EXIT_CODES,parseDMY:parseDMY,validateExits:validateExits,buildExit:buildExit,CH_STATUS:CH_STATUS,challanTotal:challanTotal,dueDate:dueDate,validateChallan:validateChallan,challanStatusView:challanStatusView,reconcile:reconcile,reconcileMonth:reconcileMonth,monthlySummary:monthlySummary,ceilingImpact:ceilingImpact,zeroContribution:zeroContribution,epsReport:epsReport,outstanding:outstanding,csv:csv,calendar:calendar};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TPFMods=api;
 })(typeof window!=='undefined'?window:globalThis);

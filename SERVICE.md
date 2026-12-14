@@ -62,6 +62,10 @@ Home shows the filing status of each establishment for the last three wage month
 - Excel date cells in the Employee Master, Arrear ECR and Exit uploads are read correctly; the menu refreshes after you select an establishment.
 - **Month marks.** In the Filing status table and the Calendar a month can be marked Filed with a TRRN (recorded outside the tool) or Ignored with a reason; the Home and Calendar then stop showing it as Not filed or Overdue. Generating a monthly ECR warns when the three earlier months are still open (FIL-W501).
 
+## Version 1.25.0 (14 December 2026)
+- **Reconcile and reports.** Contributions per payroll (Employee PF + Employer EPF + EPS) are compared with the challan principal; administration charges, interest and damages are shown apart. Other checks: challan total against completed payments, payment evidence, payment by the due date, duplicate TRRN, payroll rows against the ECR file generated. Report with outcome, challan entries and CSV; Record as reconciled.
+- **Calendar.** A challan marked Paid or Reconciled completes its wage month automatically (ECR generated, Paid with TRRN and date, Completed by Automatic). Filed or ignore remains for months handled outside the tool.
+
 ## Version 1.24.0 (13 December 2026)
 - **Challans: Edit and receipt.** Entries that are not Paid can be edited (audit-logged). Paid, partly paid and reconciled entries accept a receipt file (PDF, PNG, JPG up to 1.5 MB), stored in the browser and backup file only.
 - **Months are chosen, not typed.** Wage month, payment month and original wage month on the Challans, Arrear ECR and Reconcile pages are month lists.
