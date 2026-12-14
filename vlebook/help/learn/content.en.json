@@ -2173,6 +2173,36 @@
     ],
     "right": 0
    }
+  },
+  "connect": {
+   "title": "VLE360 Connect — the common discussion",
+   "summary": "Ask other VLEs, share circulars and answers, and follow who is handling what — in one discussion for all centres.",
+   "what": "VLE360 Connect is a separate Techmin app for all VLE360 centres. It opens in a new tab from the menu and signs you in with this computer and your VLE360 user.",
+   "why": "Questions about portals, GST, EPFO or CSC work are often answered faster by another centre. Connect keeps the answer, the files and who is following up in one place everyone can search.",
+   "before": [
+    "VLE360 opened while online.",
+    "Techmin has opened VLE360 Connect (until then the screen says so).",
+    "The centre is active and this computer has a valid licence (or the centre is on trial)."
+   ],
+   "steps": [
+    "Open the menu Intelligence & System → VLE360 Connect. A new tab opens, already signed in as D1, D2 … of your centre.",
+    "Read All Discussions. Every message has a reference such as VLE360-DISC-2026-0000125.",
+    "To ask, type your question, choose Question as the type and press Enter. Use @ to tag a centre or a computer — it only sends a notification.",
+    "Attach a JPG, PNG or PDF with 📎 Attach, or record a voice note with 🎤 Voice (each file up to 15 MB).",
+    "To follow up, press Mark as action or I will handle this; set a due date and mark it Resolved with a note when done.",
+    "Check Open actions, Highlights and the Knowledge Vault for answers that are already there."
+   ],
+   "result": "Your message appears for every centre at once; tagged centres get a notification, and the action shows who is handling it.",
+   "careful": "Everyone in Connect can read everything — there are no private chats. Never post customer data (Aadhaar, PAN, bank or mobile numbers, customer documents).",
+   "wrong": "“Techmin has not opened VLE360 Connect yet”: wait for Techmin. Tab blocked: use the link shown or allow pop-ups. “Connect key does not match”: ask Techmin support to reset the key for this computer.",
+   "check": {
+    "q": "You tag @BHARAT-0001 in a message. Who can read it?",
+    "a": [
+     "Everyone in VLE360 Connect",
+     "Only Bharat's centre"
+    ],
+    "right": 0
+   }
   }
  },
  "tours": {
@@ -2395,6 +2425,10 @@
   "second-copy": {
    "term": "Second copy",
    "def": "An extra, always-encrypted copy of every backup saved in a second folder, such as a USB drive or another cloud folder."
+  },
+  "connect": {
+   "term": "VLE360 Connect",
+   "def": "Techmin's common discussion app for all VLE360 centres, opened from the VLE360 menu; every message is visible to everyone."
   }
  },
  "faq": {
@@ -2561,6 +2595,14 @@
   "backup-needed-rule": {
    "q": "Why doesn’t “Backup needed” appear after every change?",
    "a": "By default it appears after 20 changes, after Day Close, or when the oldest change is 24 hours old — whichever comes first. The Owner or a Manager can choose “Every change” in Data Ownership & Backup → When to show “Backup needed”. The Dashboard backup card always shows what is not yet backed up."
+  },
+  "connect-private": {
+   "q": "Can I send a private message to one centre in VLE360 Connect?",
+   "a": "No. Connect is one common discussion: every message is visible to all centres and to Techmin. Tagging a centre with @ only sends it a notification."
+  },
+  "connect-not-open": {
+   "q": "VLE360 Connect says “Techmin has not opened VLE360 Connect yet”.",
+   "a": "Techmin has not switched Connect on yet. Nothing needs to be done on your computer; the menu item starts working without an update once Techmin opens it."
   }
  }
 }

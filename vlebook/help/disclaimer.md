@@ -70,6 +70,8 @@ Notices and blog articles shown in VLE360 are for general information. They may 
 
 **Techmin websites and outside portals.** The Techmin tab links to websites run by Techmin (ComplyPro, Finance and Accounting Tools, Techmin Wealth Partners, IFSC Tracker); their content and services are governed by the terms published on those sites. Other links in the catalogue lead to government and third-party portals that Techmin does not control; check fees, rules and documents on the official portal before you act.
 
+**VLE360 Connect (from version 4.5.0).** Messages, answers and files in Connect are written by other centres and are not checked by Techmin unless Techmin says so. Knowledge Vault items are collected for convenience; always confirm them with the official source (government portal, notification or circular) before acting. An item marked *Superseded* must not be relied on. Nothing in Connect is legal, tax, financial or professional advice from Techmin.
+
 ## 6. Availability
 
 VLE360 works offline once loaded. Online features — licence delivery, notices, blog articles and push notifications — depend on the internet and on third-party services (such as GitHub, Google and browser push services) and may occasionally be unavailable.

@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.4.0",
- "updated": "2026-12-12",
+ "vlebook_version": "4.5.0",
+ "updated": "2026-12-14",
  "languages": [
   "en",
   "hi",
@@ -67,7 +67,8 @@
    "loyalty",
    "scan-to-fill",
    "auto-renewal",
-   "backup-status"
+   "backup-status",
+   "connect"
   ],
   "advanced": [
    "billing-edit",
@@ -105,7 +106,7 @@
    "level": "beginner",
    "min": 3,
    "added": "3.4.0",
-   "updated": "3.5.0",
+   "updated": "4.5.0",
    "src": [
     "index.html",
     "js/app.js"
@@ -147,7 +148,7 @@
    "level": "beginner",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.4.0",
+   "updated": "4.5.0",
    "src": [
     "js/app.js",
     "js/core/headerfit.js",
@@ -165,7 +166,7 @@
    "level": "beginner",
    "min": 2,
    "added": "3.5.0",
-   "updated": "4.0.0",
+   "updated": "4.5.0",
    "src": [
     "js/modules/dashboard.js",
     "js/app.js"
@@ -1150,6 +1151,20 @@
     "js/modules/topbar-ui.js"
    ],
    "img": "top-bar"
+  },
+  {
+   "id": "connect",
+   "cat": "daily",
+   "nav": "connect",
+   "level": "daily",
+   "min": 5,
+   "added": "4.5.0",
+   "updated": "4.5.0",
+   "src": [
+    "js/core/connect.js",
+    "js/modules/connect.js"
+   ],
+   "img": "connect"
   }
  ],
  "nav_lesson": {
@@ -1188,7 +1203,8 @@
   "ops_assets": "ops-assets",
   "ops_website": "ops-website",
   "ops_customers": "ops-customers",
-  "ops_reports": "ops-reports"
+  "ops_reports": "ops-reports",
+  "connect": "connect"
  },
  "glossary": [
   "dashboard",
@@ -1238,7 +1254,8 @@
   "two-step",
   "backup-code",
   "backup-password",
-  "second-copy"
+  "second-copy",
+  "connect"
  ],
  "faq": [
   "newlook",
@@ -1281,7 +1298,9 @@
   "lostphone",
   "usage",
   "forgot-backup-password",
-  "backup-needed-rule"
+  "backup-needed-rule",
+  "connect-private",
+  "connect-not-open"
  ],
  "tours": {
   "tour-screen": [

@@ -149,6 +149,23 @@ Expenses, transfers and daily closing (the books in **Books & GST** follow these
 ### Staff Commission
 Set each staff member's commission (percentage or fixed per service, daily or monthly). See what is payable today or this month and record payouts.
 
+### VLE360 Connect (version 4.5.0)
+
+VLE360 Connect is one common discussion for all VLE360 centres. Open it from the menu: **Intelligence & System → VLE360 Connect**. It opens in a new browser tab and signs you in with this computer and your VLE360 user — there is no separate registration or password. The Connect screens are in English for now.
+
+- **Who you are in Connect:** each computer of your centre is shown as D1, D2 … with the centre name, for example *D1 – Akshaya Centre Kottayam*, and the user's display name.
+- **Everyone sees everything.** There are no private chats, rooms or groups. Tag a centre (for example @AKSHAYA-0001) or one computer (@AKSHAYA-0001-D2) to send it a notification; the message stays visible to everyone.
+- **Posting:** type and press Enter (Shift+Enter for a new line). Choose the type: Information, Question, Action Required or Follow-up Required. You can reply, react, and edit or delete your own message within 24 hours — the earlier text stays in the message history that everyone can see.
+- **Files:** JPG, JPEG, PNG, PDF and audio, up to 15 MB each (a file of exactly 15 MB is accepted). One message can carry up to 5 files and 45 MB in total unless Techmin changes this. Record a voice note with **🎤 Voice**. Video and WebP files are refused before they are uploaded. Pictures, PDFs and audio open inside Connect; audio never plays by itself. **File record** shows the file's reference, size, SHA-256 fingerprint and history.
+- **Actions:** turn a question into an action, press **I will handle this**, set a due date, and mark it Resolved with a note. **Open actions** lists everything still open and who is handling it.
+- **Highlights and Knowledge Vault:** moderators mark important messages as highlights and save approved answers, circulars and documents in the Knowledge Vault by category (GST, Income Tax, EPFO, ESIC, Banking, CSC, Accounting, Business Registration, Software, Government Notifications, General). Do not rely on an item marked **Superseded**.
+- **Bookmarks** are your own shortcuts; they hide nothing from others.
+- **Search** by words or by a reference such as VLE360-DISC-2026-0000125. Every message and file has such a reference.
+- **Notifications:** the bell shows tags and actions for you. **Turn on alerts** shows a browser alert while Connect is open in a tab; there are no alerts when the tab is closed.
+- **Weak connection:** a message that could not be sent stays on screen with **Retry** (it is also tried again when the connection returns); a file that failed to upload shows **Retry**. Sending the same message again never creates a duplicate.
+- **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
+- Connect works only after Techmin has opened it; until then the screen says so. If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
+
 ### New in version 4.4.0
 **Backup status (Dashboard).** The Backup card shows the last backup (time, which computer, where, size), whether it was checked after saving and encrypted, the second copy, and what is not yet in a backup. Colour: green within a day, amber within 3 days, red when older or never. **Back up now** takes a backup; **Backup settings** opens Data Ownership & Backup.
 

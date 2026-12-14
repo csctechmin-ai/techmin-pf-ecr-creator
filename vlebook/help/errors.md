@@ -763,3 +763,25 @@ A setting at Techmin's side. Contact Techmin support.
 | Second copy: *needs permission again* | The browser asks again after VLE360 is reopened | Click *Reconnect second copy folder*. |
 | *Backup needed* does not appear after a change | The reminder waits for the number of changes, Day Close or the hours set | Point at the Dashboard backup card to see what is waiting, or set *Every change* in *When to show “Backup needed”*. |
 | An item is missing from the top bar | The screen is small, or the Owner hid it in Settings → Top bar | Open the **More (⋯)** button at the top right. |
+
+## Version 4.5.0 — VLE360 Connect
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *Techmin has not opened VLE360 Connect yet* | Techmin has not switched Connect on | Nothing to do on your computer. The menu item works without an update once Techmin opens Connect. |
+| *The browser blocked the new tab* | Pop-ups are blocked for the VLE360 site | Click the *Open VLE360 Connect* link shown (it works once, within 90 seconds), or allow pop-ups for the VLE360 site. |
+| *This sign-in link was already used or has expired* | The sign-in link from VLE360 works once and for 90 seconds | Open VLE360 Connect again from the VLE360 menu. Do not bookmark or share the Connect address that contains *#sso=*. |
+| *Please open VLE360 Connect from the VLE360 menu* | Connect was opened directly, or the Connect session ended (after 12 hours without use, or 7 days) | Open it again from the VLE360 menu. |
+| *This computer has been blocked from VLE360 Connect* | Techmin blocked this computer in Connect | Contact Techmin support. |
+| *This centre is suspended in VLE360* / *This computer has no valid VLE360 licence* | The centre is suspended or closed, or the licence for this computer has ended | Renew the licence or contact Techmin support. Connect works again as soon as the centre is allowed. |
+| *This computer's Connect key does not match the one Techmin has* | The browser data was cleared, another browser is used, or VLE360 was set up again with the same device code | Ask Techmin support to reset the Connect key of this computer's device code, then open Connect again. |
+| A message shows *Not sent* with **Retry** | No connection at that moment | Press **Retry**, or wait — it is tried again when the connection returns. It is never sent twice. |
+| A file shows *Techmin Drive is not answering right now* | The file service is busy or unreachable | Your message text is kept. Press **Retry** on the file a little later. |
+| *This file type is not allowed* | Only JPG, JPEG, PNG, PDF and audio are accepted; video and WebP are not | Save the picture as JPG or PNG, or send a PDF. |
+| *… is larger than 15 MB* | Each file can be at most 15 MB (15,728,640 bytes) | Make the file smaller (lower resolution, fewer pages) or split the PDF. |
+| *The file content does not match its name or type* | The file's content is not what its name says (for example a PDF renamed to .jpg) | Send the file with its correct type. |
+| *Microphone permission was not given* | The browser was not allowed to use the microphone | Allow the microphone for the Connect site in the browser, or attach an audio file. |
+| *The file did not pass its integrity check* | The copy received differs from the one uploaded | Press **Retry**. If it repeats, tell Techmin the file reference (VLE360-FILE-…). |
+| *VLE360 Connect is in safe mode for maintenance* | Techmin paused posting for maintenance | Messages can be read; post again later. |
+| *You are sending messages too quickly* | More than 20 messages in a minute | Wait a moment and send again. |
+| The top shows *Reconnecting…* | The live connection dropped | Connect reconnects by itself and fetches anything missed. |

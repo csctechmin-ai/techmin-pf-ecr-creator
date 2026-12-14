@@ -2,6 +2,16 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.5.0 — 14 December 2026
+
+- **VLE360 Connect (new):** a common discussion for all VLE360 centres, opened from the menu **Intelligence & System → VLE360 Connect**. It opens in a new tab and signs you in automatically with this computer and your VLE360 user, using a one-time sign-in code valid for 90 seconds that Connect checks with Techmin's registry on its server. There is no separate registration or password. Connect is a separate Techmin service; VLE360's own screens and data are unchanged.
+- **In Connect:** one discussion visible to everyone (no private chats or groups); replies, reactions, @tags that send notifications, edit and delete with history, actions with owner, due date and status history, Community Highlights, the Knowledge Vault, personal bookmarks, search by words or reference, voice notes, JPG/JPEG/PNG pictures and PDFs up to 15 MB each, a file record with SHA-256 fingerprint for every file, and messages that wait and retry when the connection is weak.
+- **Each computer has its own Connect key**, kept only in that computer's browser — never in backups, sync or sent to Techmin; Techmin keeps only a one-way fingerprint of it. A copied device code alone cannot open Connect as another computer.
+- **Immediate blocking:** when Techmin blocks a computer in Connect, suspends or closes a centre, or cancels a licence, its open Connect sessions end at once.
+- **Before Techmin opens Connect** the screen says *Techmin has not opened VLE360 Connect yet*; it starts working without an update when Techmin opens it.
+- **Techmin console:** new *VLE360 Connect* tab — Connect address, who may use it, open the Connect administration signed in, the computers that opened Connect, block / allow again and reset key.
+- **Legal documents updated** (version 1.34): Privacy Policy (what VLE360 Connect stores and where), Terms (rules for posting in Connect), Disclaimer (content written by other centres, Knowledge Vault), Refund Policy (Connect has no separate fee).
+
 ## Version 4.4.0 — 12 December 2026
 
 - **“Backup needed” stayed on screen — fixed:** in the default VLE360 look, a display rule kept the **Backup needed** button (and the **Sync** button) visible even after VLE360 had hidden it, so it showed all the time, even right after a backup. It now disappears as soon as the backup is taken.

@@ -97,6 +97,13 @@ Techmin may also see the IP address and technical details of each request, as lo
 - **Last backup details.** The time, computer counter and device code, place (folder name or Downloads), size and check/encryption status of the last backup are shared with the centre's own other computers through its sync folder. No business records are in it and nothing is sent to Techmin.
 - The Top bar choice is a centre setting kept with the other settings.
 
+**Additions in version 4.5.0 — VLE360 Connect** (only when a user opens it).
+- **Opening Connect.** VLE360 sends Techmin's registry the Device Code, Centre ID, this computer's Connect key (the registry keeps only its SHA-256 fingerprint), the user name, display name and role, and the VLE360 version. The registry returns a one-time code. Connect's server then receives from the registry: the centre's ID, name, Owner's name, district, state and status, the computer's Device Code and its label (D1, D2 …), and the user name, display name and role.
+- **What Connect keeps.** Everything users post: messages, replies, earlier versions of edited messages, reactions, tags, actions with their history, highlights, Knowledge Vault items, bookmarks, read positions and notifications; the sessions (start, last activity, browser); and an audit record of actions such as sign-ins, messages sent, files uploaded or opened, and moderation. **Everything posted is visible to every centre and computer using Connect and to Techmin's Connect administrators.** Bookmarks are not shown to others; from read positions, a sender sees only how many computers have seen their message.
+- **Files** sent in Connect (pictures, PDFs, audio) are stored in Techmin's own Google Drive account (techminerp2026@gmail.com) in private folders, with the file name, size, type and SHA-256 fingerprint. They are not shared publicly; Connect hands out only short-lived signed links to signed-in users. The browser may keep copies of opened files in its own storage on that computer (up to about 150 MB) to show them faster.
+- **Where it runs.** Connect runs on Cloudflare (Workers and Durable Objects) and Google (Apps Script and Drive). A daily backup of Connect and its files is kept in Techmin's Google Drive.
+- **Not sent.** VLE360's business records (customers, bills, accounts and so on) are never sent to Connect. Connect is not meant for customer data; users are asked not to post it.
+
 ## 4. Why we use it (purposes and legal basis)
 
 - To register your Centre, verify its identity (GSTIN, CSC ID, Akshaya ID), issue, renew, verify and cancel licences, raise invoices for licence fees, and prevent misuse of licence keys.
@@ -134,6 +141,8 @@ Data may be stored on servers of these providers in or outside India, subject to
 Centre registration, licence and payment records are kept while your Centre uses VLE360 and for up to 8 years afterwards to meet accounting and tax requirements, unless a longer period is required by law. Push addresses are deleted when notifications are turned off or the push service reports them invalid. **Sign-in records and notice-seen records are kept for 12 months** and then deleted.
 
 **Faircent Sub DSA applications** are kept while the application is considered and, if approved, while the partnership continues. Techmin removes the full PAN and Aadhaar numbers from its registry once they are no longer needed for the application (the masked numbers and the history of the application stay). The applicant can ask Techmin to delete the application at any time (see section 12).
+
+**VLE360 Connect** (from version 4.5.0). Connect messages, files, Knowledge Vault items and the audit record are kept while Connect runs. A message deleted by its sender or hidden by a moderator disappears from view, but its text is kept in a protected archive for audit and safety, and files are not deleted when a message is deleted. Daily backups of Connect are kept in Techmin's Google Drive. At present nothing in Connect is deleted automatically; Techmin will set retention periods for Connect and publish them in this policy before applying them.
 
 ## 7. Security
 
