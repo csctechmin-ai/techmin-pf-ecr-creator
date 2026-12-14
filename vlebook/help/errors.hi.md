@@ -768,7 +768,7 @@ Refresh responses दबाएँ। गूगल फ़ॉर्म्स स�
 
 | संदेश या समस्या | कारण | क्या करें |
 |---|---|---|
-| *Techmin has not opened VLE360 Connect yet* | Techmin ने अभी Connect चालू नहीं किया है | आपके कंप्यूटर पर कुछ नहीं करना है। Techmin के Connect खोलते ही मेनू आइटम बिना अपडेट के काम करेगा। |
+| *Techmin has not opened VLE360 Connect yet* | Techmin ने अभी Connect चालू नहीं किया है | आपके कंप्यूटर पर कुछ नहीं करना है; यह बताने वाला टैब बंद कर सकते हैं। 15 मिनट तक मेनू आइटम बिना टैब खोले तुरंत जवाब देता है। Techmin के Connect खोलने पर VLE360 Connect स्क्रीन पर **Open VLE360 Connect** दबाएँ (या 15 मिनट रुकें) — कोई अपडेट ज़रूरी नहीं। |
 | *The browser blocked the new tab* | VLE360 साइट के लिए पॉप-अप रोके गए हैं | दिखाए गए *Open VLE360 Connect* लिंक पर क्लिक करें (यह एक बार, 90 सेकंड के अंदर काम करता है), या VLE360 साइट के लिए पॉप-अप की अनुमति दें। |
 | *This sign-in link was already used or has expired* | VLE360 से मिला साइन-इन लिंक एक बार और 90 सेकंड तक ही काम करता है | VLE360 मेनू से VLE360 Connect फिर खोलें। *#sso=* वाला Connect पता बुकमार्क या साझा न करें। |
 | *Please open VLE360 Connect from the VLE360 menu* | Connect सीधे खोला गया, या Connect सत्र खत्म हो गया (12 घंटे बिना उपयोग, या 7 दिन बाद) | VLE360 मेनू से फिर खोलें। |

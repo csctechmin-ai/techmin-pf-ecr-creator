@@ -2,6 +2,11 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.5.1 — 14 December 2026
+
+- **VLE360 Connect, before Techmin opens it:** the new tab no longer waits and then disappears. It now says plainly that Techmin has not opened VLE360 Connect yet, and you can close it. For the next 15 minutes the menu item answers at once without opening a tab; the **Open VLE360 Connect** button on the VLE360 Connect screen always checks again.
+- No change to legal documents (still version 1.34).
+
 ## Version 4.5.0 — 14 December 2026
 
 - **VLE360 Connect (new):** a common discussion for all VLE360 centres, opened from the menu **Intelligence & System → VLE360 Connect**. It opens in a new tab and signs you in automatically with this computer and your VLE360 user, using a one-time sign-in code valid for 90 seconds that Connect checks with Techmin's registry on its server. There is no separate registration or password. Connect is a separate Techmin service; VLE360's own screens and data are unchanged.

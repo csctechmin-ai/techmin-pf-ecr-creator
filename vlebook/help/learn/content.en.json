@@ -2602,7 +2602,7 @@
   },
   "connect-not-open": {
    "q": "VLE360 Connect says “Techmin has not opened VLE360 Connect yet”.",
-   "a": "Techmin has not switched Connect on yet. Nothing needs to be done on your computer; the menu item starts working without an update once Techmin opens it."
+   "a": "Techmin has not switched Connect on yet. Nothing needs to be done on your computer; close the tab. For 15 minutes the menu answers at once without a tab. Once Techmin opens Connect, press Open VLE360 Connect on the VLE360 Connect screen (or wait 15 minutes) — no update is needed."
   }
  }
 }
