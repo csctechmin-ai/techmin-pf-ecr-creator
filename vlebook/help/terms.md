@@ -95,6 +95,8 @@ These Terms & Conditions ("Terms") are an agreement between **{{entity}}** (a pr
 
 **Backup password and backup check (from version 4.4.0).** The centre is responsible for remembering and safely keeping its backup password. Techmin never receives it and cannot open, recover or reset an encrypted backup for which the password is lost. Users who can open Data Ownership & Backup can set, show, change or remove the backup password on their computer.
 
+**VLE360 Connect (from version 4.5.0).** Connect is a common discussion that every centre and computer using it, and Techmin, can read. The Centre is responsible for what its users post. Users must not post: customers' personal data or documents (Aadhaar, PAN, bank or mobile numbers and the like); passwords, OTPs or licence keys; content that is unlawful, defamatory, abusive, obscene, misleading or infringes someone's rights; advertisements unrelated to centre work; or anything they are not allowed to share. Techmin's moderators may hide a message (the reason is shown to everyone), block a computer or centre from Connect, and keep records for audit. Connect is provided without a separate fee and as available; Techmin may change it, pause posting (safe mode) or close it.
+
 ## 5. Notices and communications
 
 By using VLE360 you agree that Techmin may show notices inside the software, send push notifications to computers where notifications are allowed, and contact the registered mobile number or email about your licence, renewals, payments, security and important updates. You can turn push notifications off at any time in your browser or in VLE360.

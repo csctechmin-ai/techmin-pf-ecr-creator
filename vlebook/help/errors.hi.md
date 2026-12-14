@@ -763,3 +763,25 @@ Refresh responses दबाएँ। गूगल फ़ॉर्म्स स�
 | दूसरी प्रति: *needs permission again* | VLE360 फिर खोलने के बाद ब्राउज़र फिर पूछता है | *Reconnect second copy folder* दबाएँ। |
 | बदलाव के बाद *Backup needed* नहीं दिखता | रिमाइंडर तय बदलावों, Day Close या घंटों की प्रतीक्षा करता है | क्या प्रतीक्षारत है देखने के लिए डैशबोर्ड का बैकअप कार्ड देखें, या *When to show “Backup needed”* में *Every change* चुनें। |
 | ऊपरी पट्टी में कोई चीज़ नहीं दिखती | स्क्रीन छोटी है, या Owner ने Settings → Top bar में छिपाई | ऊपर दाएँ **More (⋯)** बटन खोलें। |
+
+## संस्करण 4.5.0 — VLE360 Connect
+
+| संदेश या समस्या | कारण | क्या करें |
+|---|---|---|
+| *Techmin has not opened VLE360 Connect yet* | Techmin ने अभी Connect चालू नहीं किया है | आपके कंप्यूटर पर कुछ नहीं करना है। Techmin के Connect खोलते ही मेनू आइटम बिना अपडेट के काम करेगा। |
+| *The browser blocked the new tab* | VLE360 साइट के लिए पॉप-अप रोके गए हैं | दिखाए गए *Open VLE360 Connect* लिंक पर क्लिक करें (यह एक बार, 90 सेकंड के अंदर काम करता है), या VLE360 साइट के लिए पॉप-अप की अनुमति दें। |
+| *This sign-in link was already used or has expired* | VLE360 से मिला साइन-इन लिंक एक बार और 90 सेकंड तक ही काम करता है | VLE360 मेनू से VLE360 Connect फिर खोलें। *#sso=* वाला Connect पता बुकमार्क या साझा न करें। |
+| *Please open VLE360 Connect from the VLE360 menu* | Connect सीधे खोला गया, या Connect सत्र खत्म हो गया (12 घंटे बिना उपयोग, या 7 दिन बाद) | VLE360 मेनू से फिर खोलें। |
+| *This computer has been blocked from VLE360 Connect* | Techmin ने इस कंप्यूटर को Connect में रोका है | Techmin सहायता से संपर्क करें। |
+| *This centre is suspended in VLE360* / *This computer has no valid VLE360 licence* | केंद्र निलंबित या बंद है, या इस कंप्यूटर का लाइसेंस खत्म हो गया है | लाइसेंस नवीनीकृत करें या Techmin सहायता से संपर्क करें। अनुमति मिलते ही Connect फिर काम करेगा। |
+| *This computer's Connect key does not match the one Techmin has* | ब्राउज़र डेटा मिटाया गया, दूसरा ब्राउज़र इस्तेमाल हुआ, या उसी डिवाइस कोड से VLE360 फिर से सेट किया गया | Techmin सहायता से इस कंप्यूटर के डिवाइस कोड की Connect key रीसेट करवाएँ, फिर Connect खोलें। |
+| संदेश पर *Not sent* और **Retry** दिखता है | उस समय कनेक्शन नहीं था | **Retry** दबाएँ, या रुकें — कनेक्शन लौटने पर फिर कोशिश होगी। संदेश दो बार नहीं जाता। |
+| फ़ाइल पर *Techmin Drive is not answering right now* | फ़ाइल सेवा व्यस्त है या पहुँच से बाहर है | आपका संदेश पाठ सुरक्षित है। थोड़ी देर बाद फ़ाइल पर **Retry** दबाएँ। |
+| *This file type is not allowed* | केवल JPG, JPEG, PNG, PDF और ऑडियो स्वीकार हैं; वीडियो और WebP नहीं | चित्र को JPG या PNG में सेव करें, या PDF भेजें। |
+| *… is larger than 15 MB* | हर फ़ाइल अधिकतम 15 MB (1,57,28,640 बाइट) हो सकती है | फ़ाइल छोटी करें (कम रेज़ोल्यूशन, कम पेज) या PDF को बाँटें। |
+| *The file content does not match its name or type* | फ़ाइल की सामग्री उसके नाम से मेल नहीं खाती (जैसे .jpg नाम वाली PDF) | फ़ाइल को सही प्रकार में भेजें। |
+| *Microphone permission was not given* | ब्राउज़र को माइक्रोफ़ोन की अनुमति नहीं मिली | ब्राउज़र में Connect साइट के लिए माइक्रोफ़ोन की अनुमति दें, या ऑडियो फ़ाइल जोड़ें। |
+| *The file did not pass its integrity check* | मिली हुई कॉपी अपलोड की गई कॉपी से अलग है | **Retry** दबाएँ। दोबारा हो तो Techmin को फ़ाइल संदर्भ (VLE360-FILE-…) बताएँ। |
+| *VLE360 Connect is in safe mode for maintenance* | Techmin ने रखरखाव के लिए पोस्ट करना रोका है | संदेश पढ़े जा सकते हैं; बाद में पोस्ट करें। |
+| *You are sending messages too quickly* | एक मिनट में 20 से ज़्यादा संदेश | थोड़ा रुककर फिर भेजें। |
+| ऊपर *Reconnecting…* दिखता है | लाइव कनेक्शन टूट गया | Connect अपने-आप जुड़ता है और छूटे संदेश ले आता है। |

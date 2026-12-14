@@ -31,6 +31,8 @@ VLE360 is in **early access**. Please use the trial to check that it suits your 
 
 **Referral rewards (from version 4.2.0)** are reimbursements under the referral programme in the Terms, not refunds of the referring centre's own fee. They are paid only after the referred centre's qualifying payment is received, and are not due — or may be recovered — if that payment is refunded or reversed.
 
+**VLE360 Connect** (from version 4.5.0) is offered without a separate fee, so there is nothing to refund for it.
+
 ## 4. Cancellation
 
 - You may stop using VLE360 at any time. Your licence stays valid until its end date; unused periods are not refunded except as stated above.
