@@ -88,3 +88,7 @@ No data migration. Backups made by 1.21.0 add an `integrity` field that earlier 
 # Version 1.24.0 (13 December 2026)
 - **Challans: Edit and receipt:** every register entry that is not Paid has an Edit button. Paid, partly paid and reconciled entries have Upload receipt (PDF, PNG or JPG up to 1.5 MB; open, replace or remove later). Codes CHL-E201 to CHL-E203.
 - **Months are chosen, not typed:** wage month, payment month and original wage month on the Challans, Arrear ECR and Reconcile pages are month lists.
+
+# Version 1.25.0 (14 December 2026)
+- **Reconciliation:** run it for a wage month on Reconcile and reports. Payroll contributions are compared with the challan principal; admin charge, interest and damages are shown separately, so enter them in their own challan fields. Read the outcome, resolve differences, download the CSV, then Record as reconciled.
+- **Calendar:** mark the challan Paid (with TRRN, payment date and evidence) and the month completes by itself. Use Filed or ignore only for months handled outside the tool.

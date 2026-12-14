@@ -18,3 +18,23 @@ test('MARK-01 month marks: filed with TRRN and ignored override the calendar',()
  assert.equal(T.validateMark({state:'filed',trrn:''},'2026-12-12').length,1);assert.equal(T.validateMark({state:'filed',trrn:'ABC12345',paidOn:'15/11/2026'},'2026-12-12').length,0);
  assert.equal(T.validateMark({state:'filed',trrn:'ABC12345',paidOn:'15/01/2027'},'2026-12-12')[0].code,'MON-E504');
  assert.equal(T.validateMark({state:'ignored',reason:''},'2026-12-12')[0].code,'MON-E505');assert.equal(T.validateMark({state:'ignored',reason:'Other (explain in the note)'},'2026-12-12')[0].code,'MON-E506');assert.equal(T.validateMark({state:'ignored',reason:'Not required for this establishment'},'2026-12-12').length,0)});
+
+test('REC-01 reconcileMonth compares contributions with challan principal and lists differences', () => {
+  const M2 = require('../engine/modules.js');
+  const base = { wageMonth: '2026-11', due: '2026-12-15', hasRows: true, summary: { employees: 31, total: 85338 }, filings: [{ wageMonth: '2026-11', kind: 'Monthly ECR', rows: 31, at: '2026-12-10' }] };
+  const ok = M2.reconcileMonth(Object.assign({}, base, { challans: [{ wageMonth: '2026-11', trrn: 'T1', status: 'paid', principal: 85338, admin: 3556, interest: 0, damages: 0, other: 0, paymentDate: '2026-12-14', evidence: 'ref' }] }));
+  assert.equal(ok.outcome, 'Reconciled'); assert.equal(ok.differences, 0);
+  const bad = M2.reconcileMonth(Object.assign({}, base, { challans: [{ wageMonth: '2026-11', trrn: 'T1', status: 'paid', principal: 88894, admin: 0, interest: 0, damages: 0, other: 0, paymentDate: '2026-12-14', evidence: 'ref' }] }));
+  assert.equal(bad.outcome, 'Not reconciled'); assert.equal(bad.checks[0].diff, -3556);
+  const dup = M2.reconcileMonth(Object.assign({}, base, { challans: [{ wageMonth: '2026-11', trrn: 'T1', status: 'paid', principal: 85338, evidence: 'r', paymentDate: '2026-12-14' }, { wageMonth: '2026-11', trrn: 't1', status: 'paid', principal: 0, evidence: 'r', paymentDate: '2026-12-14' }] }));
+  assert.ok(dup.checks.some(c => /Challan entries/.test(c.check) && c.result === 'Difference'));
+  const pend = M2.reconcileMonth(Object.assign({}, base, { challans: [{ wageMonth: '2026-11', trrn: 'T2', status: 'pending payment', principal: 85338 }] }));
+  assert.equal(pend.outcome, 'Payment pending');
+});
+test('CAL-AUTO paid challan completes the calendar month automatically', () => {
+  const M2 = require('../engine/modules.js');
+  const r = M2.calendar('2026-11', 2, [{ wageMonth: '2026-11', trrn: 'T1', status: 'paid', paymentDate: '2026-12-14' }], [], '2026-12-20', {});
+  assert.equal(r[0].ecr, 'ECR generated'); assert.ok(/^Paid \(TRRN T1/.test(r[0].payment)); assert.equal(r[0].auto, true); assert.equal(r[1].ecr, 'ECR pending');
+  const m = M2.calendar('2026-11', 1, [{ wageMonth: '2026-11', trrn: 'T1', status: 'paid' }], [], '2026-12-20', { '2026-11': { state: 'ignored', reason: M2.MARK_REASONS[0] } });
+  assert.equal(m[0].ignored, true);
+});
