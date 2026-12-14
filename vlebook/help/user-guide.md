@@ -164,7 +164,7 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Notifications:** the bell shows tags and actions for you. **Turn on alerts** shows a browser alert while Connect is open in a tab; there are no alerts when the tab is closed.
 - **Weak connection:** a message that could not be sent stays on screen with **Retry** (it is also tried again when the connection returns); a file that failed to upload shows **Retry**. Sending the same message again never creates a duplicate.
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
-- Connect works only after Techmin has opened it; until then the screen says so. If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
+- Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
 
 ### New in version 4.4.0
 **Backup status (Dashboard).** The Backup card shows the last backup (time, which computer, where, size), whether it was checked after saving and encrypted, the second copy, and what is not yet in a backup. Colour: green within a day, amber within 3 days, red when older or never. **Back up now** takes a backup; **Backup settings** opens Data Ownership & Backup.

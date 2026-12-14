@@ -768,7 +768,7 @@ A setting at Techmin's side. Contact Techmin support.
 
 | Message or problem | Why | What to do |
 |---|---|---|
-| *Techmin has not opened VLE360 Connect yet* | Techmin has not switched Connect on | Nothing to do on your computer. The menu item works without an update once Techmin opens Connect. |
+| *Techmin has not opened VLE360 Connect yet* | Techmin has not switched Connect on | Nothing to do on your computer; you can close the tab that says so. For 15 minutes the menu item answers at once without a tab. Once Techmin opens Connect, press **Open VLE360 Connect** on the VLE360 Connect screen (or wait 15 minutes) — no update is needed. |
 | *The browser blocked the new tab* | Pop-ups are blocked for the VLE360 site | Click the *Open VLE360 Connect* link shown (it works once, within 90 seconds), or allow pop-ups for the VLE360 site. |
 | *This sign-in link was already used or has expired* | The sign-in link from VLE360 works once and for 90 seconds | Open VLE360 Connect again from the VLE360 menu. Do not bookmark or share the Connect address that contains *#sso=*. |
 | *Please open VLE360 Connect from the VLE360 menu* | Connect was opened directly, or the Connect session ended (after 12 hours without use, or 7 days) | Open it again from the VLE360 menu. |
