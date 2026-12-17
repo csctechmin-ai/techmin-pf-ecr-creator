@@ -2435,6 +2435,22 @@
   "connect": {
    "term": "VLE360 Connect",
    "def": "Techmin's common discussion app for all VLE360 centres, opened from the VLE360 menu; every message is visible to everyone."
+  },
+  "knowledge-vault": {
+   "term": "Knowledge Vault",
+   "def": "The part of VLE360 Connect that keeps approved answers, circulars and documents, each linked to its original message. Always confirm an item with the official source before acting."
+  },
+  "ask-centres": {
+   "term": "Ask other centres",
+   "def": "A button on Errors & Solutions and in the Learning Centre that opens VLE360 Connect with only the topic typed in. Nothing is sent until you press Send."
+  },
+  "connect-count": {
+   "term": "Connect menu count",
+   "def": "The number next to VLE360 Connect in the menu: new messages and, after @, items for you (tags and actions). Checked every 5 minutes; the Owner can switch it off in Settings."
+  },
+  "upgrade-hint": {
+   "term": "Upgrade hint",
+   "def": "A short plan suggestion shown only to the Owner, worked out on the computer from the centre's own records of the last 30 days. Nothing is sent to Techmin and nothing has to be bought."
   }
  },
  "faq": {

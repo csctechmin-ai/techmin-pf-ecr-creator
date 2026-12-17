@@ -1,6 +1,6 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.6.0",
+ "vlebook_version": "4.6.1",
  "updated": "2026-12-17",
  "languages": [
   "en",
@@ -560,7 +560,7 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.6.0",
+   "updated": "4.6.1",
    "src": [
     "js/modules/account.js",
     "js/core/licence.js",
@@ -575,14 +575,15 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.6.0",
+   "updated": "4.6.1",
    "src": [
     "js/core/auditlog.js",
     "js/core/usage.js",
     "js/modules/settings.js",
     "js/modules/topbar-ui.js",
     "js/modules/usage-ui.js"
-   ]
+   ],
+   "img": "connect-count"
   },
   {
    "id": "news",
@@ -619,11 +620,12 @@
    "level": "beginner",
    "min": 3,
    "added": "3.4.0",
-   "updated": "4.6.0",
+   "updated": "4.6.1",
    "src": [
     "js/modules/help.js",
     "js/modules/learn.js"
-   ]
+   ],
+   "img": "ask-centres"
   },
   {
    "id": "productivity",
@@ -1258,7 +1260,11 @@
   "backup-code",
   "backup-password",
   "second-copy",
-  "connect"
+  "connect",
+  "knowledge-vault",
+  "ask-centres",
+  "connect-count",
+  "upgrade-hint"
  ],
  "faq": [
   "newlook",
