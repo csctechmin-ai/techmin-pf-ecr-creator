@@ -785,3 +785,15 @@ A setting at Techmin's side. Contact Techmin support.
 | *VLE360 Connect is in safe mode for maintenance* | Techmin paused posting for maintenance | Messages can be read; post again later. |
 | *You are sending messages too quickly* | More than 20 messages in a minute | Wait a moment and send again. |
 | The top shows *Reconnecting…* | The live connection dropped | Connect reconnects by itself and fetches anything missed. |
+
+## Version 4.6.0 — Connect count, Ask other centres, upgrade hints
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| No count next to *VLE360 Connect* in the menu | Nothing new; or Connect has not been opened from this computer since version 4.6.0; or the Owner switched the count off; or the computer is offline | Open VLE360 Connect once from the menu of this computer; the count starts within a few minutes. Check **Settings → VLE360 Connect menu count**. |
+| The count does not go down after reading | It is checked every 5 minutes | Wait a few minutes, or click on the VLE360 tab again. |
+| The count disappeared and does not come back | Connect refused the check (for example this computer was blocked in Connect) | Open VLE360 Connect from the menu again. If it says the computer is blocked, contact Techmin support. |
+| *Techmin has not opened VLE360 Connect yet* next to **Ask other centres** | Connect is not switched on yet | Use Errors & Solutions or Help & Support for now. |
+| *The browser blocked the new tab* next to **Ask other centres** | Pop-ups are blocked for the VLE360 site | Click the *Open VLE360 Connect* link shown, or allow pop-ups for the VLE360 site. |
+| **Ask other centres** is not shown | The user's role cannot open VLE360 Connect, or the help page was opened outside VLE360 (help.html) | Ask the Owner, or open Help from inside VLE360. |
+| No upgrade hint on the Dashboard | It shows only to the Owner, only with a concrete reason (trial ending, Basic mode, more staff than the plan allows), and not for 14 days after **Not now** | Nothing to do. **Users & Licence** always shows the current hint, if there is one. |

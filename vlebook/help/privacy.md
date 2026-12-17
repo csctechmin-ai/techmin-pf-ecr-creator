@@ -104,6 +104,11 @@ Techmin may also see the IP address and technical details of each request, as lo
 - **Where it runs.** Connect runs on Cloudflare (Workers and Durable Objects) and Google (Apps Script and Drive). A daily backup of Connect and its files is kept in Techmin's Google Drive.
 - **Not sent.** VLE360's business records (customers, bills, accounts and so on) are never sent to Connect. Connect is not meant for customer data; users are asked not to post it.
 
+**Additions in version 4.6.0.**
+- **VLE360 Connect menu count.** After VLE360 Connect has been opened once from a computer, VLE360 on that computer asks Connect every 5 minutes, while VLE360 is open, how many messages are new and how many items (tags, actions) are for that computer or its centre. The request carries only the computer's Device Code, the time, a random number and a signature. The signature is made with a key that VLE360 works out from this computer's Connect key; Techmin's registry gives Connect the same key when the computer opens Connect, and Connect keeps it only for this purpose (it is not in Connect's backups). Connect answers with two numbers only. No business records, user names or message text are sent or fetched, and Connect keeps no record of these requests apart from a few minutes' protection against repeated requests. The Owner can switch this off in Settings → VLE360 Connect menu count.
+- **Ask other centres.** On Errors & Solutions and in the Learning Centre, this button opens Connect with only the topic (the error heading or lesson title) typed in the message box. Nothing is sent unless the user presses Send; what is sent is then an ordinary Connect message, as described above.
+- **Upgrade hints.** VLE360 may show the Owner a plan suggestion. It is worked out on the computer from the centre's own records of the last 30 days (screens opened, invoices per day, active users and staff) and the licence state. Nothing about it is sent to Techmin; only the date until which the Owner chose "Not now" is kept on that computer.
+
 ## 4. Why we use it (purposes and legal basis)
 
 - To register your Centre, verify its identity (GSTIN, CSC ID, Akshaya ID), issue, renew, verify and cancel licences, raise invoices for licence fees, and prevent misuse of licence keys.

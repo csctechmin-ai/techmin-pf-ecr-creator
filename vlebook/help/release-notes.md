@@ -2,6 +2,14 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.6.0 — 17 December 2026
+
+- **VLE360 Connect count on the menu:** after VLE360 Connect has been opened once from a computer, the menu shows next to *VLE360 Connect* how many messages are new and, after **@**, how many are for you (tags and actions) — for example *12 · @2*. It is checked every 5 minutes while VLE360 is open. Only the device code, the time and a security signature are sent, and only the two numbers come back — never message text. The Owner can switch it off in **Settings → VLE360 Connect menu count**.
+- **Ask other centres:** every error in **Help → Errors & Solutions**, every Learning Centre lesson and the Learning Centre box *Something is not working?* have an **Ask other centres** button. It opens VLE360 Connect with only the topic typed in the message box (for example *Question about: …*). Nothing is sent until you press **Send** in Connect. Add your question in your own words, but never customer details.
+- **Knowledge Vault from VLE360:** **Open the Knowledge Vault** on the VLE360 Connect screen and **Knowledge Vault (VLE360 Connect)** in the Learning Centre open Connect straight at the Knowledge Vault.
+- **Upgrade hints for the Owner:** near the end of the free trial, in Basic mode, or when the plan allows fewer users than the centre's active staff, the Dashboard and **Users & Licence** show a short hint — what the centre actually used in the last 30 days (for example full-version screens or the busiest day's invoices) and the smallest plan that fits, with its price from the plan list (plus GST). It is worked out on the computer from the centre's own records; nothing is sent to Techmin. **Not now** hides it on the Dashboard for 14 days.
+- **Legal documents updated** (version 1.35): Privacy Policy (the Connect menu count; upgrade hints are worked out on the computer) and Disclaimer (upgrade hints are suggestions). No change to the Terms or the Refund Policy.
+
 ## Version 4.5.1 — 14 December 2026
 
 - **VLE360 Connect, before Techmin opens it:** the new tab no longer waits and then disappears. It now says plainly that Techmin has not opened VLE360 Connect yet, and you can close it. For the next 15 minutes the menu item answers at once without opening a tab; the **Open VLE360 Connect** button on the VLE360 Connect screen always checks again.
