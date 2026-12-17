@@ -2,6 +2,12 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.6.1 — 17 December 2026
+
+- **Ask other centres on every error:** in **Help → Errors & Solutions** the button is now under each error, and each row of an error table has a small **💬** button at the end of the message (4.6.0 showed it once per section). Each opens VLE360 Connect with that error typed in; nothing is sent until you press **Send**.
+- **Learning Centre:** new glossary terms (Knowledge Vault, Ask other centres, Connect menu count, Upgrade hint) and new pictures for the Settings, Learning Centre and Users & Licence lessons. The complete manual (PDF) is updated.
+- No change to legal documents (still version 1.35).
+
 ## Version 4.6.0 — 17 December 2026
 
 - **VLE360 Connect count on the menu:** after VLE360 Connect has been opened once from a computer, the menu shows next to *VLE360 Connect* how many messages are new and, after **@**, how many are for you (tags and actions) — for example *12 · @2*. It is checked every 5 minutes while VLE360 is open. Only the device code, the time and a security signature are sent, and only the two numbers come back — never message text. The Owner can switch it off in **Settings → VLE360 Connect menu count**.
