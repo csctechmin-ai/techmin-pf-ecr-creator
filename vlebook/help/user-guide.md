@@ -166,6 +166,15 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
 
+### New in version 4.6.0
+**VLE360 Connect count.** After VLE360 Connect has been opened once from this computer, the menu shows next to **VLE360 Connect** the number of new messages and, after **@**, the items for you (tags and actions) — for example *12 · @2*. It is checked every 5 minutes while VLE360 is open and when you come back to the VLE360 tab; reading the messages in Connect clears it. Only the device code, the time and a security signature are sent. The Owner can switch it off in **Settings → VLE360 Connect menu count**.
+
+**Ask other centres.** In **Help → Errors & Solutions** each error has an **Ask other centres** button; the Learning Centre has one on every lesson and in the box *Something is not working?*. It opens VLE360 Connect with only the topic typed in (for example *Question about: …*). Add your question in your own words and press **Send** — nothing is sent before that. Never add customer details. If Techmin has not opened Connect yet, or the browser blocks the new tab, a short message appears next to the button.
+
+**Knowledge Vault.** **Open the Knowledge Vault** (VLE360 Connect screen) and **Knowledge Vault (VLE360 Connect)** (Learning Centre) open Connect directly at the Knowledge Vault: approved answers, circulars and documents.
+
+**Upgrade hints (Owner).** Near the end of the free trial, in Basic mode, or when your plan allows fewer users than your active staff, the Dashboard and **Users & Licence** show a short hint: what your centre used in the last 30 days and the smallest plan that fits, with its price from the plan list (plus GST). **See plans** opens the plans; **Not now** hides the Dashboard hint for 14 days (it stays on Users & Licence). It is worked out on this computer from your own records; nothing is sent to Techmin.
+
 ### New in version 4.4.0
 **Backup status (Dashboard).** The Backup card shows the last backup (time, which computer, where, size), whether it was checked after saving and encrypted, the second copy, and what is not yet in a backup. Colour: green within a day, amber within 3 days, red when older or never. **Back up now** takes a backup; **Backup settings** opens Data Ownership & Backup.
 

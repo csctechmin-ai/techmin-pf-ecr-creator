@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.5.1",
- "updated": "2026-12-14",
+ "vlebook_version": "4.6.0",
+ "updated": "2026-12-17",
  "languages": [
   "en",
   "hi",
@@ -560,7 +560,7 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.3.0",
+   "updated": "4.6.0",
    "src": [
     "js/modules/account.js",
     "js/core/licence.js",
@@ -575,7 +575,7 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.4.0",
+   "updated": "4.6.0",
    "src": [
     "js/core/auditlog.js",
     "js/core/usage.js",
@@ -619,7 +619,7 @@
    "level": "beginner",
    "min": 3,
    "added": "3.4.0",
-   "updated": "4.2.0",
+   "updated": "4.6.0",
    "src": [
     "js/modules/help.js",
     "js/modules/learn.js"
@@ -1159,10 +1159,13 @@
    "level": "daily",
    "min": 5,
    "added": "4.5.0",
-   "updated": "4.5.1",
+   "updated": "4.6.0",
    "src": [
     "js/core/connect.js",
-    "js/modules/connect.js"
+    "js/modules/connect.js",
+    "js/modules/help.js",
+    "js/modules/learn.js",
+    "js/modules/usage-ui.js"
    ],
    "img": "connect"
   }
@@ -1300,7 +1303,10 @@
   "forgot-backup-password",
   "backup-needed-rule",
   "connect-private",
-  "connect-not-open"
+  "connect-not-open",
+  "connect-count",
+  "ask-centres",
+  "upgrade-hint"
  ],
  "tours": {
   "tour-screen": [

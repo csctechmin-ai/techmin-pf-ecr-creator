@@ -72,6 +72,8 @@ Notices and blog articles shown in VLE360 are for general information. They may 
 
 **VLE360 Connect (from version 4.5.0).** Messages, answers and files in Connect are written by other centres and are not checked by Techmin unless Techmin says so. Knowledge Vault items are collected for convenience; always confirm them with the official source (government portal, notification or circular) before acting. An item marked *Superseded* must not be relied on. Nothing in Connect is legal, tax, financial or professional advice from Techmin.
 
+**Upgrade hints (from version 4.6.0).** A plan suggestion is worked out automatically from the centre's own records of the last 30 days. It may not fit every centre's needs, is not financial advice, and does not oblige the Centre to buy anything. Prices are taken from VLE360's plan list and are shown before GST.
+
 ## 6. Availability
 
 VLE360 works offline once loaded. Online features — licence delivery, notices, blog articles and push notifications — depend on the internet and on third-party services (such as GitHub, Google and browser push services) and may occasionally be unavailable.

@@ -76,7 +76,9 @@
   "check_q": "Quick check",
   "check_right": "Correct.",
   "check_wrong": "Not quite — read the steps again.",
-  "lang_label": "Lesson language"
+  "lang_label": "Lesson language",
+  "ask_centres": "Ask other centres",
+  "knowledge_vault": "Knowledge Vault (VLE360 Connect)"
  },
  "lessons": {
   "gs-what": {
@@ -909,7 +911,8 @@
     "Click Add User, enter the name, user name and password, and choose the role: Owner, Manager, Operator or Accountant.",
     "Use Reset password when a staff member forgets theirs.",
     "To renew, use Buy or renew on this screen: choose a plan and pay with Razorpay — the licence is applied at once and Techmin's GST invoice is emailed. A key sent by Techmin can still be pasted in Activate Licence.",
-    "Two-step sign-in card: set it up for yourself; the Owner can make it compulsory for every user and reset it for a user who lost their phone."
+    "Two-step sign-in card: set it up for yourself; the Owner can make it compulsory for every user and reset it for a user who lost their phone.",
+    "Upgrade hint (Owner): when the trial is ending, VLE360 is in Basic mode or your plan allows fewer users than your active staff, a short hint at the top shows what your centre used in the last 30 days and the smallest plan that fits — worked out on this computer, nothing is sent."
    ],
    "result": "Staff can sign in. The top of the screen shows how many days the licence is valid.",
    "careful": "After the trial or licence ends, VLE360 moves to Basic mode — your data is never locked, and only the Owner can sign in. Passwords need 8 or more characters with letters and numbers.",
@@ -938,7 +941,8 @@
     "Start fresh (Owner only) clears transactions but keeps users, customers, services and settings — type START FRESH to confirm.",
     "Security check shows what protects your data (OK or Check). Loyalty points sets how customers earn and use points (Owner).",
     "Help improve VLE360 (Owner): agree to send anonymous usage counts — screens opened and kinds of action per day, no centre or customer details; you can see what is waiting to be sent and switch it off.",
-    "Top bar (Owner): choose which items show in the top bar for the whole centre; unticked items stay in the More (⋯) menu."
+    "Top bar (Owner): choose which items show in the top bar for the whole centre; unticked items stay in the More (⋯) menu.",
+    "VLE360 Connect menu count (Owner): show or hide the number of new Connect messages next to VLE360 Connect in the menu. Only the device code, the time and a security signature are sent every 5 minutes."
    ],
    "result": "Changes apply at once and are written in the audit log.",
    "careful": "Start fresh cannot be undone except by restoring a backup. Take the offered backup first.",
@@ -1020,7 +1024,8 @@
     "Open a lesson and read the steps. Click Open this screen to go there, or Show me on the screen for a guided tour.",
     "Click Mark as completed when you can do it yourself.",
     "Use Manuals to print or save the complete manual, the quick start or the staff training checklist as PDF.",
-    "Search also finds the User Guide, Errors & Solutions and answers Techmin published from solved support questions. Complete manual (PDF) downloads the whole manual in English."
+    "Search also finds the User Guide, Errors & Solutions and answers Techmin published from solved support questions. Complete manual (PDF) downloads the whole manual in English.",
+    "Still stuck? Ask other centres (on every lesson and in Something is not working?) opens VLE360 Connect with the topic typed in, and Knowledge Vault (VLE360 Connect) opens the answers other centres have collected."
    ],
    "result": "Your progress is shown by path and kept on this computer for your user name.",
    "careful": "Tours only point at things; they never click, save or delete anything.",
@@ -2190,7 +2195,8 @@
     "To ask, type your question, choose Question as the type and press Enter. Use @ to tag a centre or a computer — it only sends a notification.",
     "Attach a JPG, PNG or PDF with 📎 Attach, or record a voice note with 🎤 Voice (each file up to 15 MB).",
     "To follow up, press Mark as action or I will handle this; set a due date and mark it Resolved with a note when done.",
-    "Check Open actions, Highlights and the Knowledge Vault for answers that are already there."
+    "Check Open actions, Highlights and the Knowledge Vault for answers that are already there.",
+    "The menu shows next to VLE360 Connect how many messages are new and, after @, how many are for you. From Help → Errors & Solutions or any lesson, Ask other centres opens Connect with only the topic typed in — add your question and press Send."
    ],
    "result": "Your message appears for every centre at once; tagged centres get a notification, and the action shows who is handling it.",
    "careful": "Everyone in Connect can read everything — there are no private chats. Never post customer data (Aadhaar, PAN, bank or mobile numbers, customer documents).",
@@ -2603,6 +2609,18 @@
   "connect-not-open": {
    "q": "VLE360 Connect says “Techmin has not opened VLE360 Connect yet”.",
    "a": "Techmin has not switched Connect on yet. Nothing needs to be done on your computer; close the tab. For 15 minutes the menu answers at once without a tab. Once Techmin opens Connect, press Open VLE360 Connect on the VLE360 Connect screen (or wait 15 minutes) — no update is needed."
+  },
+  "connect-count": {
+   "q": "What is the number next to VLE360 Connect in the menu?",
+   "a": "The number of new Connect messages and, after @, the items for you (tags and actions). It appears after Connect has been opened once from this computer and is checked every 5 minutes. Only the device code, the time and a security signature are sent; message text is never fetched. The Owner can switch it off in Settings → VLE360 Connect menu count."
+  },
+  "ask-centres": {
+   "q": "Does Ask other centres send my question by itself?",
+   "a": "No. It only opens VLE360 Connect with the topic typed in the message box. Change it, add your question in your own words and press Send. Never add customer details — everything in Connect is seen by all centres."
+  },
+  "upgrade-hint": {
+   "q": "Why does the Dashboard suggest a plan? Is my data sent to Techmin for this?",
+   "a": "Only the Owner sees it, and only with a concrete reason: the trial is ending, VLE360 is in Basic mode, or the plan allows fewer users than your active staff. It is worked out on this computer from your own records of the last 30 days — nothing is sent to Techmin. Not now hides it on the Dashboard for 14 days; you never have to buy anything."
   }
  }
 }
