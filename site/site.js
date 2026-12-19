@@ -4,7 +4,7 @@
  * it asks the registry for the published copy and draws the same page.
  * A form shows "Sent" only when Techmin's registry answers that the request was saved.
  */
-import { REGISTRY, isSlug, headHtml, bodyHtml, notFoundBody, esc } from './render.js';
+import { REGISTRY, isSlug, isSvcKey, headHtml, bodyHtml, notFoundBody, servicePageParts, esc } from './render.js';
 
 async function registry(action, payload) {
   const r = await fetch(REGISTRY, { method: 'POST', body: JSON.stringify({ action, ...payload }), redirect: 'follow' });
@@ -46,6 +46,12 @@ function wire() {
       filter();
     })
   );
+  // 4.7.0: coming from a service page ("Book this service") — choose that service in the forms
+  const want = new URLSearchParams(location.search).get('service');
+  if (want) root.querySelectorAll('select[name=service]').forEach((sel) => {
+    const o = [...sel.options].find((x) => x.value === want);
+    if (o) sel.value = want;
+  });
   const today = new Date();
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   root.querySelectorAll('input[type=date]').forEach((i) => {
@@ -96,18 +102,22 @@ function wire() {
 
 /** On the 404 page: draw the centre page if this address is a centre website. */
 async function fallback() {
-  const slug = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
-  if (!isSlug(slug)) return;
+  const parts = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase().split('/');
+  const slug = parts[0];
+  const key = parts[1] || '';
+  if (!isSlug(slug) || parts.length > 2 || (key && !isSvcKey(key))) return;
   const main = document.body;
   try {
     const d = await registry('vle.pub_site', { slug });
+    const svc = key ? servicePageParts(d, key) : null;
+    if (key && !svc) return;
     const head = document.createElement('template');
-    head.innerHTML = headHtml(d).replace(/<script[\s\S]*?<\/script>/g, '');
+    head.innerHTML = (svc ? svc.head : headHtml(d)).replace(/<script[\s\S]*?<\/script>/g, '');
     document.head.querySelectorAll('title,meta[name=description],meta[name=robots],style').forEach((n) => n.remove());
     document.head.append(...head.content.childNodes);
     if (!document.querySelector('link[href="/site/site.css"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/site/site.css">');
     document.documentElement.lang = d.profile?.lang || 'en';
-    main.innerHTML = bodyHtml(d);
+    main.innerHTML = svc ? svc.body : bodyHtml(d);
     wire();
   } catch (e) {
     if (/no published/i.test(e.message)) main.insertAdjacentHTML('afterbegin', notFoundBody());

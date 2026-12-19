@@ -2,6 +2,19 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.7.0 — 19 December 2026
+
+- **Faster start:** screens load when first opened, and the Hindi or Malayalam word list only when that language is chosen. After an update, large unchanged parts (the PDF engine and the HSN/SAC list) are not downloaded again.
+- **Find a customer while typing:** in Billing and in AEPS & Banking, type 3 digits of the mobile number or 2 letters of the name and pick the customer from the list (mouse, or arrow keys and Enter).
+- **New reports:** **Staff-wise Business** (bills, amounts, collections, dues, discounts and cancellations per staff member), **Owner's Audit Report** (Owner only: edits, deletions, discounts, cancelled bills and after-hours work per user, with a *Check these* list) and the **Monthly Owner Report** on one page (print or save as PDF). All are worked out on the computer.
+- **Year-end archive (Owner):** in Data Ownership & Backup, move a finished financial year's fully paid or cancelled bills, their payments and finished jobs out of the daily tables; search them and restore a whole year at any time. Kept on the computer and in every backup.
+- **Sync conflicts for every plan:** the conflict list (until now only in Books & GST) is in **Data Ownership & Backup → Sync conflicts**, and conflicts are now also held for customers, jobs and services, not only money records.
+- **Health check with support tickets:** an optional summary of this computer's state (backup age, sharing, storage, Print Bridge, offline copy, errors) is added to the ticket, shown in full before sending.
+- **VLE360 Connect 1.2:** polls and event notices in the common discussion; the Dashboard card **From VLE360 Connect** shows highlights, coming events and open polls (checked at most once a day; the Owner can switch it off in Settings).
+- **Mini Website growth pack:** a page for every service with your town in the title, WhatsApp buttons with a ready message, **Book this service** choosing the service in the form, a new **Town / place** field, and **Print price list** with a QR code to your website.
+- **"Built by a working CSC VLE in Kerala"** on the sign-in screen, the About page and centre websites.
+- **Legal documents updated** (version 1.36): Privacy Policy (Connect highlights on the Dashboard, polls and event notices, the health check in support tickets, the year-end archive and owner reports stay on the computer, the Town field on the mini website) and Disclaimer (audit report items and the archive). No change to the Terms or the Refund Policy.
+
 ## Version 4.6.1 — 17 December 2026
 
 - **Ask other centres on every error:** in **Help → Errors & Solutions** the button is now under each error, and each row of an error table has a small **💬** button at the end of the message (4.6.0 showed it once per section). Each opens VLE360 Connect with that error typed in; nothing is sent until you press **Send**.

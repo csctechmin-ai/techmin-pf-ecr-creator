@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.6.1",
- "updated": "2026-12-17",
+ "vlebook_version": "4.7.0",
+ "updated": "2026-12-19",
  "languages": [
   "en",
   "hi",
@@ -84,8 +84,10 @@
    "cv",
    "catalogue",
    "reports",
+   "owner-reports",
    "news",
    "multi",
+   "year-archive",
    "account",
    "settings",
    "health",
@@ -148,12 +150,13 @@
    "level": "beginner",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.5.0",
+   "updated": "4.7.0",
    "src": [
     "js/app.js",
     "js/core/headerfit.js",
     "js/core/headeritems.js",
     "js/modules/backupstatus-ui.js",
+    "js/modules/connect-hl.js",
     "js/modules/dashboard.js"
    ],
    "img": "dashboard",
@@ -220,10 +223,11 @@
    "level": "beginner",
    "min": 6,
    "added": "3.4.0",
-   "updated": "4.2.0",
+   "updated": "4.7.0",
    "src": [
-    "js/modules/billing.js",
-    "js/core/invoicelayout.js"
+    "js/core/custsuggest.js",
+    "js/core/invoicelayout.js",
+    "js/modules/billing.js"
    ],
    "img": "billing",
    "tour": "tour-bill"
@@ -276,8 +280,9 @@
    "level": "daily",
    "min": 3,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.7.0",
    "src": [
+    "js/core/custsuggest.js",
     "js/modules/aeps.js"
    ],
    "img": "aeps"
@@ -367,8 +372,10 @@
    "level": "advanced",
    "min": 3,
    "added": "3.4.0",
-   "updated": "3.4.0",
+   "updated": "4.7.0",
    "src": [
+    "js/core/ownerreports.js",
+    "js/modules/owner-reports.js",
     "js/modules/reports.js"
    ],
    "img": "reports"
@@ -513,13 +520,14 @@
    "level": "beginner",
    "min": 6,
    "added": "3.4.0",
-   "updated": "4.4.0",
+   "updated": "4.7.0",
    "src": [
     "js/core/autobackup.js",
     "js/core/backupcheck.js",
     "js/core/backupsecret.js",
     "js/core/folderrestore.js",
     "js/core/restoretest.js",
+    "js/modules/archive-ui.js",
     "js/modules/backup-ui.js",
     "js/modules/backupextra-ui.js",
     "js/modules/restoretest-ui.js"
@@ -534,9 +542,10 @@
    "level": "advanced",
    "min": 5,
    "added": "3.4.0",
-   "updated": "3.5.0",
+   "updated": "4.7.0",
    "src": [
-    "js/core/sync.js"
+    "js/core/sync.js",
+    "js/modules/conflicts-ui.js"
    ]
   },
   {
@@ -575,7 +584,7 @@
    "level": "advanced",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.6.1",
+   "updated": "4.7.0",
    "src": [
     "js/core/auditlog.js",
     "js/core/usage.js",
@@ -605,10 +614,11 @@
    "level": "daily",
    "min": 4,
    "added": "3.4.0",
-   "updated": "4.2.0",
+   "updated": "4.7.0",
    "src": [
     "js/core/auditexport.js",
     "js/core/support.js",
+    "js/core/supporthealth.js",
     "js/modules/support.js"
    ],
    "img": "support"
@@ -957,10 +967,11 @@
    "level": "advanced",
    "min": 7,
    "added": "4.0.0",
-   "updated": "4.2.0",
+   "updated": "4.7.0",
    "src": [
-    "js/modules/ops-website.js",
     "js/core/opssite.js",
+    "js/modules/ops-website.js",
+    "js/modules/site-poster.js",
     "website/site/render.js"
    ],
    "img": "ops-website"
@@ -1161,15 +1172,44 @@
    "level": "daily",
    "min": 5,
    "added": "4.5.0",
-   "updated": "4.6.0",
+   "updated": "4.7.0",
    "src": [
     "js/core/connect.js",
+    "js/modules/connect-hl.js",
     "js/modules/connect.js",
     "js/modules/help.js",
     "js/modules/learn.js",
     "js/modules/usage-ui.js"
    ],
    "img": "connect"
+  },
+  {
+   "id": "owner-reports",
+   "cat": "money",
+   "nav": "reports",
+   "level": "advanced",
+   "min": 5,
+   "added": "4.7.0",
+   "updated": "4.7.0",
+   "src": [
+    "js/core/ownerreports.js",
+    "js/modules/owner-reports.js"
+   ],
+   "img": "owner-reports"
+  },
+  {
+   "id": "year-archive",
+   "cat": "safety",
+   "nav": "backup",
+   "level": "advanced",
+   "min": 5,
+   "added": "4.7.0",
+   "updated": "4.7.0",
+   "src": [
+    "js/core/archive.js",
+    "js/modules/archive-ui.js"
+   ],
+   "img": "year-archive"
   }
  ],
  "nav_lesson": {
@@ -1264,7 +1304,13 @@
   "knowledge-vault",
   "ask-centres",
   "connect-count",
-  "upgrade-hint"
+  "upgrade-hint",
+  "year-archive",
+  "sync-conflict",
+  "owner-audit",
+  "health-check",
+  "connect-highlights",
+  "service-page"
  ],
  "faq": [
   "newlook",
@@ -1312,7 +1358,12 @@
   "connect-not-open",
   "connect-count",
   "ask-centres",
-  "upgrade-hint"
+  "upgrade-hint",
+  "archive-safe",
+  "audit-flags",
+  "typeahead",
+  "connect-highlights-data",
+  "service-page-town"
  ],
  "tours": {
   "tour-screen": [

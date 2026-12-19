@@ -1,0 +1,11 @@
+import{esc as i,drawQRCodeOnCanvas as c}from"../core/utils.js";function m(a,l){const e=a.profile||{},n=`${l}${a.slug||""}`,o=(()=>{try{const t=document.createElement("canvas");return c(t,n,360),t.toDataURL("image/png")}catch{return""}})(),d=(e.services||[]).filter(t=>t.published!==!1&&t.name),r=d.filter(t=>t.charge),s=d.filter(t=>!t.charge),p=[e.town,e.district].filter(Boolean).join(", ");return`<div style="width:190mm;margin:0 auto;font:14px/1.45 system-ui,sans-serif;color:#111">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #087E8B;padding-bottom:8px">
+      <div><div data-no-i18n style="font-size:26px;font-weight:800">${i(e.centreName||"")}</div>${p?`<div data-no-i18n>${i(p)}</div>`:""}${e.tagline?`<div data-no-i18n style="color:#444">${i(e.tagline)}</div>`:""}</div>
+      ${o&&a.slug?`<div style="text-align:center;font-size:11px"><img src="${o}" alt="QR code" style="width:34mm;height:34mm"><div>Scan for our website</div><div data-no-i18n>${i(n.replace(/^https:\/\//,""))}</div></div>`:""}
+    </div>
+    <h2 style="font-size:18px;margin:12px 0 6px">Services and charges</h2>
+    ${r.length?`<table style="width:100%;border-collapse:collapse;font-size:13.5px"><tbody>${r.map(t=>`<tr><td data-no-i18n style="border-bottom:1px solid #ddd;padding:5px 4px">${i(t.name)}</td><td data-no-i18n style="border-bottom:1px solid #ddd;padding:5px 4px;text-align:right;white-space:nowrap;font-weight:600">${i(t.charge)}</td></tr>`).join("")}</tbody></table>`:"<p>Ask at the counter for charges.</p>"}
+    ${s.length?`<h3 style="font-size:15px;margin:12px 0 4px">Also available</h3><p data-no-i18n style="margin:0">${s.map(t=>i(t.name)).join(" · ")}</p>`:""}
+    <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;font-size:14px">${e.mobile?`<div>📞 <b data-no-i18n>${i(e.mobile)}</b></div>`:""}${e.whatsapp?`<div>WhatsApp <b data-no-i18n>${i(e.whatsapp)}</b></div>`:""}${e.hours?`<div data-no-i18n>🕘 ${i(e.hours)}</div>`:""}</div>
+    <p style="font-size:11px;color:#555;margin-top:14px">Charges are set by the centre. Government fees, where they apply, are as fixed by the department. This is not a Government notice.</p>
+  </div>`}export{m as pricePosterHtml};
