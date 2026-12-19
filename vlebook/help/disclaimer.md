@@ -74,6 +74,8 @@ Notices and blog articles shown in VLE360 are for general information. They may 
 
 **Upgrade hints (from version 4.6.0).** A plan suggestion is worked out automatically from the centre's own records of the last 30 days. It may not fit every centre's needs, is not financial advice, and does not oblige the Centre to buy anything. Prices are taken from VLE360's plan list and are shown before GST.
 
+**Owner reports and the year-end archive (from version 4.7.0).** The Owner's audit report lists items by simple rules (for example deletions, big discounts or work after the working hours the Owner sets). An item listed is not proof of a mistake or of wrongdoing, and an item not listed is not proof that everything is right; the Owner should check the records before acting. Reports of an archived year show only the records left in the daily tables until the year is restored. The Centre remains responsible for keeping the records the law requires for as long as it requires, and for restoring an archived year before using its reports or exports for returns, audits or other official purposes.
+
 ## 6. Availability
 
 VLE360 works offline once loaded. Online features — licence delivery, notices, blog articles and push notifications — depend on the internet and on third-party services (such as GitHub, Google and browser push services) and may occasionally be unavailable.

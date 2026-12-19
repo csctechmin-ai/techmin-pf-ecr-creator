@@ -155,7 +155,8 @@
     "Click your name at the top right for Change my password and Sign out.",
     "The Save button saves all open edits at once. A yellow Backup needed button means data changed since the last backup.",
     "Small screen? The top bar hides its less important labels instead of overlapping; point at Save Now to see the save status.",
-    "The Backup card on the Dashboard shows when the last backup was made; the More (⋯) button lists anything the top bar is not showing."
+    "The Backup card on the Dashboard shows when the last backup was made; the More (⋯) button lists anything the top bar is not showing.",
+    "After VLE360 Connect has been opened once here, the Dashboard card From VLE360 Connect shows highlights, coming events and open polls; click a title to open it."
    ],
    "result": "You can open every screen and come back to the Dashboard at any time. After you sign in, VLE360 always opens on the Dashboard.",
    "careful": "Sign out when you leave the counter, so nobody else works under your name.",
@@ -271,7 +272,8 @@
     "Click Generate Invoice & Post to Ledger.",
     "Customer paying part in cash and part by UPI or bank? Choose Payment Mode → Split and type each amount; each part goes into its own account.",
     "Print (A4 or 80 mm), download the PDF, or share it on WhatsApp.",
-    "The WhatsApp invoice message ends with a short request for a Google review when your review link is set in Settings."
+    "The WhatsApp invoice message ends with a short request for a Google review when your review link is set in Settings.",
+    "Find a customer while typing: type 3 digits of the mobile (any part) or 2 letters of the name and pick from the list with the mouse, or the arrow keys and Enter."
    ],
    "result": "The invoice gets the next number, the money goes to the right account, and the customer's ledger is updated. The total is rounded to the nearest rupee.",
    "careful": "Check the services and amounts before generating — a generated bill is not deleted. To correct it, it is edited or cancelled with a credit note (see Correct or cancel a bill).",
@@ -385,7 +387,8 @@
     "Open AEPS & Banking Records.",
     "Choose the type: withdrawal, deposit, Aadhaar Pay, DMT or BBPS.",
     "Enter the amount, commission and reference number from the portal.",
-    "Save. The effect on cash and wallet is shown at once."
+    "Save. The effect on cash and wallet is shown at once.",
+    "Returning customer? Type 2 letters of the name or 3 digits of the mobile and pick from the list; name and mobile are filled in."
    ],
    "result": "The entry is saved and the cash and wallet figures in Accounts update.",
    "careful": "Never type a customer's PIN, OTP or biometric data into VLE360. VLE360 does not connect to bank systems — it only records what you did on the portal.",
@@ -576,7 +579,8 @@
     "Open Reports & Profit BI.",
     "Choose the report and the period (day, month or year).",
     "Read the totals and the table.",
-    "Export to CSV, Excel or PDF, or print."
+    "Export to CSV, Excel or PDF, or print.",
+    "New tabs: Staff-wise Business, Owner's Audit Report (Owner only) and Monthly Owner Report (print or save as PDF) — see the lesson Owner reports."
    ],
    "result": "The report shows your figures for the chosen period.",
    "careful": "Reports show what was entered. Service profitability is an estimate from your own figures.",
@@ -855,7 +859,8 @@
     "To restore: Restore → choose the .json or .txt file → Validate → Restore. On a new computer use Restore from backup folder on the first screen.",
     "Monthly: in Monthly test restore choose your latest backup file and click Test this backup. It is restored into a separate test area, counted and deleted; your data is not touched.",
     "“Backup needed” shows only when the data really differs from your last backup; point at it to see which data changed.",
-    "Set a backup password and a second copy folder (see the lesson “Backup password and second copy”); every backup is checked after saving."
+    "Set a backup password and a second copy folder (see the lesson “Backup password and second copy”); every backup is checked after saving.",
+    "After a financial year ends, the Owner can move its settled bills out of the daily tables with Year-end archive (see that lesson); they stay in every backup."
    ],
    "result": "Backups are saved automatically, without asking, and every save is in the audit log.",
    "careful": "After VLE360 is reopened, Chrome may ask again for folder access: click Reconnect backup folder. Until then automatic backups are paused. On a new browser you can also use Sign in to my centre with your user name and password.",
@@ -883,11 +888,12 @@
     "On each other computer: install Google Drive for desktop with the same account, open VLE360 and click Join my centre (shared Google Drive folder), choosing the same folder.",
     "Staff sign in with their own user name and password.",
     "Ask Techmin to issue the licence for Any computer.",
-    "On another browser or computer you can also use Sign in to my centre on the first screen: your user name, password and the shared folder."
+    "On another browser or computer you can also use Sign in to my centre on the first screen: your user name, password and the shared folder.",
+    "If two computers changed the same bill, customer, job or service before syncing, the other version waits in Data Ownership & Backup → Sync conflicts: the Owner clicks Compare and keeps one."
    ],
    "result": "Changes reach the other computers in about a minute. Each counter has its own invoice series (VLE-A-1001, VLE-B-1001).",
    "careful": "Start fresh on one computer clears transactions on every computer. Restoring a backup changes only the computer where it is done. The Owner can Remove a counter that is no longer used; it stops sharing and is no longer counted for the licence. Counters unseen for 30 days show inactive. A new computer gets the lowest free letter (A, then B …); letters already given do not change.",
-   "wrong": "If the Sync button shows Sync paused, click Reconnect backup folder. Money records changed on two computers are kept as a sync conflict for the Owner in Books & GST → Day close. If a browser says the Owner removed it, use the other browser or join again.",
+   "wrong": "If the Sync button shows Sync paused, click Reconnect backup folder. Money records changed on two computers are kept as a sync conflict for the Owner in Data Ownership & Backup → Sync conflicts (also customers, jobs and services from 4.7.0). If a browser says the Owner removed it, use the other browser or join again.",
    "check": {
     "q": "How are changes shared between computers?",
     "a": [
@@ -942,7 +948,8 @@
     "Security check shows what protects your data (OK or Check). Loyalty points sets how customers earn and use points (Owner).",
     "Help improve VLE360 (Owner): agree to send anonymous usage counts — screens opened and kinds of action per day, no centre or customer details; you can see what is waiting to be sent and switch it off.",
     "Top bar (Owner): choose which items show in the top bar for the whole centre; unticked items stay in the More (⋯) menu.",
-    "VLE360 Connect menu count (Owner): show or hide the number of new Connect messages next to VLE360 Connect in the menu. Only the device code, the time and a security signature are sent every 5 minutes."
+    "VLE360 Connect menu count (Owner): show or hide the number of new Connect messages next to VLE360 Connect in the menu. Only the device code, the time and a security signature are sent every 5 minutes.",
+    "Connect highlights on the Dashboard (Owner): show or hide the card From VLE360 Connect. Its titles are fetched at most once a day with only the device code, the time and a security signature."
    ],
    "result": "Changes apply at once and are written in the audit log.",
    "careful": "Start fresh cannot be undone except by restoring a backup. Take the offered backup first.",
@@ -996,7 +1003,8 @@
     "Optional: add up to 3 screenshots. Drag on each to black out customer names, numbers or amounts.",
     "Tick the privacy check and click Send to Techmin.",
     "Read replies in the conversation; confirm and close when solved, or reopen with a reason.",
-    "The activity log of the last 30 days is always attached to a new ticket, with names, mobile, Aadhaar, PAN, UPI, email and account numbers masked. Click View to see exactly what is sent."
+    "The activity log of the last 30 days is always attached to a new ticket, with names, mobile, Aadhaar, PAN, UPI, email and account numbers masked. Click View to see exactly what is sent.",
+    "Add a health check of this computer is ticked: it adds backup age, sharing, storage, Print Bridge, offline copy and errors (no customer details). Click See exactly what is added; untick to leave it out."
    ],
    "result": "Techmin receives only what you typed and chose. The menu shows a badge for new replies.",
    "careful": "Never send passwords, OTPs, full Aadhaar numbers or bank credentials. VLE360 warns if your text looks like it contains them.",
@@ -1813,7 +1821,8 @@
     "Build the service list (Add from my service list helps); write charges only if you will honour them.",
     "Tick what visitors can do, press Preview, then Save.",
     "Press Send to Techmin to publish. After approval, later changes go live with Publish changes. Requests appear in Requests from the website and Appointments & Tokens.",
-    "Optional: tick Let customers check their application status and add your Google review link. Customers type only their mobile number to see their service names and status; no names or amounts are shown."
+    "Optional: tick Let customers check their application status and add your Google review link. Customers type only their mobile number to see their service names and status; no names or amounts are shown.",
+    "Fill in Town / place: each service gets its own page with your town in the title, WhatsApp with a ready message and Book this service. Print price list prints your charges with a QR code to the website."
    ],
    "result": "A public page that never shows your customers or business records; visitor requests come into VLE360 and are deleted from Techmin. The Mini Website screen opens at once with the last copy on this computer and checks Techmin in the background. Preview opens a new tab with exactly the page visitors will see.",
    "careful": "Do not claim to be a government office or put customer details on the page. Always confirm requested appointments by phone or WhatsApp.",
@@ -2196,7 +2205,8 @@
     "Attach a JPG, PNG or PDF with 📎 Attach, or record a voice note with 🎤 Voice (each file up to 15 MB).",
     "To follow up, press Mark as action or I will handle this; set a due date and mark it Resolved with a note when done.",
     "Check Open actions, Highlights and the Knowledge Vault for answers that are already there.",
-    "The menu shows next to VLE360 Connect how many messages are new and, after @, how many are for you. From Help → Errors & Solutions or any lesson, Ask other centres opens Connect with only the topic typed in — add your question and press Send."
+    "The menu shows next to VLE360 Connect how many messages are new and, after @, how many are for you. From Help → Errors & Solutions or any lesson, Ask other centres opens Connect with only the topic typed in — add your question and press Send.",
+    "📊 Poll makes a poll (2 to 6 choices, one answer per computer); 📅 Event adds an event notice with a date. Highlights, coming events and open polls also appear on the VLE360 Dashboard (once a day)."
    ],
    "result": "Your message appears for every centre at once; tagged centres get a notification, and the action shows who is handling it.",
    "careful": "Everyone in Connect can read everything — there are no private chats. Never post customer data (Aadhaar, PAN, bank or mobile numbers, customer documents).",
@@ -2206,6 +2216,64 @@
     "a": [
      "Everyone in VLE360 Connect",
      "Only Bharat's centre"
+    ],
+    "right": 0
+   }
+  },
+  "owner-reports": {
+   "title": "Owner reports: staff-wise, audit and monthly",
+   "summary": "See each staff member's business, check unusual activity and print a one-page monthly report.",
+   "what": "Three tabs in Reports: Staff-wise Business, Owner's Audit Report (Owner only) and Monthly Owner Report.",
+   "why": "The Owner sees who did how much, spots deletions, big discounts or late changes early, and keeps a simple monthly record.",
+   "before": [
+    "Bills made with the staff member chosen on the bill (otherwise the user who made it is shown).",
+    "For the audit report: sign in as the Owner."
+   ],
+   "steps": [
+    "Open Reports & Profit BI and choose the period at the top (today, week, month, financial year or all time).",
+    "Staff-wise Business: read each staff member's bills, amount billed, collected, due, discount given, average bill and cancelled bills; export to Excel or CSV.",
+    "Owner's Audit Report: set your working hours and the big discount % and press Save; read the table per user and the list Check these.",
+    "Monthly Owner Report: choose the month; read income, collections, earnings, top services, staff, dues and backups, each compared with the month before.",
+    "Press Print / Save as PDF and choose Save as PDF in the print window to keep a file."
+   ],
+   "result": "You get the three reports from the records on this computer; nothing is sent to Techmin.",
+   "careful": "An item under Check these is something to look at, not proof of a mistake. Cancelled bills are counted separately and never added to the amounts.",
+   "wrong": "If the audit tab is missing, sign in as the Owner. If too many items are listed, adjust the working hours or the discount %.",
+   "check": {
+    "q": "Who can open the Owner's Audit Report?",
+    "a": [
+     "Every user",
+     "Only the Owner"
+    ],
+    "right": 1
+   }
+  },
+  "year-archive": {
+   "title": "Year-end archive",
+   "summary": "Move a finished year's settled bills out of the daily tables so VLE360 stays fast; search and restore them any time.",
+   "what": "Data Ownership & Backup → Year-end archive moves fully paid or cancelled bills, their payments and finished jobs of an ended financial year into the archive.",
+   "why": "Older computers open and search faster when the daily tables hold fewer old records.",
+   "before": [
+    "Sign in as the Owner.",
+    "Take a backup (one from the last 12 hours is needed).",
+    "If you use Books & GST, close that year there first.",
+    "Every computer that shares your data has VLE360 4.7.0 or later."
+   ],
+   "steps": [
+    "Open Data Ownership & Backup and find Year-end archive.",
+    "Read the table: for each ended year it shows how many bills, payments and jobs can move, and how many stay (money due or paid later).",
+    "Click Archive for the year and confirm.",
+    "To find an old bill, type its invoice number, the customer's name or mobile in Search the archive and click View.",
+    "To bring a year back, click Restore next to it."
+   ],
+   "result": "The year's settled records leave the daily tables but stay on this computer, in every backup and on your other computers.",
+   "careful": "Bills with money due, accounts entries, AEPS entries, commissions, expenses and the books are never archived. Restore a year before you need its reports or GST exports (for returns or an audit).",
+   "wrong": "If it asks for a backup, take one and try again. If it asks to close the year in Books, do that first. If it names a counter to update, open VLE360 there with internet.",
+   "check": {
+    "q": "Which bills are never archived?",
+    "a": [
+     "Bills with money still due",
+     "Fully paid bills of an ended year"
     ],
     "right": 0
    }
@@ -2451,6 +2519,30 @@
   "upgrade-hint": {
    "term": "Upgrade hint",
    "def": "A short plan suggestion shown only to the Owner, worked out on the computer from the centre's own records of the last 30 days. Nothing is sent to Techmin and nothing has to be bought."
+  },
+  "year-archive": {
+   "term": "Year-end archive",
+   "def": "Settled bills, their payments and finished jobs of an ended financial year moved out of the daily tables by the Owner. They stay on the computer and in backups; search or restore them in Data Ownership & Backup."
+  },
+  "sync-conflict": {
+   "term": "Sync conflict",
+   "def": "The same bill, customer, job or service changed on two computers before they synced. VLE360 keeps this computer's version and holds the other; the Owner chooses in Data Ownership & Backup → Sync conflicts."
+  },
+  "owner-audit": {
+   "term": "Owner's audit report",
+   "def": "A report for the Owner with each user's edits, deletions, discounts, cancelled bills and after-hours work, and a list of items to check. Worked out on the computer."
+  },
+  "health-check": {
+   "term": "Health check (support)",
+   "def": "A short summary of this computer's state — backup age, sharing, storage, Print Bridge, offline copy, errors — that can be added to a support ticket. No customer details; shown before sending."
+  },
+  "connect-highlights": {
+   "term": "Connect highlights (Dashboard)",
+   "def": "The card From VLE360 Connect on the Dashboard: titles of highlights, coming events and open polls, fetched at most once a day. The Owner can switch it off in Settings."
+  },
+  "service-page": {
+   "term": "Service page (Mini Website)",
+   "def": "A page for one service of a published centre website, with the town in the title, the charge, WhatsApp with a ready message and Book this service."
   }
  },
  "faq": {
@@ -2637,6 +2729,26 @@
   "upgrade-hint": {
    "q": "Why does the Dashboard suggest a plan? Is my data sent to Techmin for this?",
    "a": "Only the Owner sees it, and only with a concrete reason: the trial is ending, VLE360 is in Basic mode, or the plan allows fewer users than your active staff. It is worked out on this computer from your own records of the last 30 days — nothing is sent to Techmin. Not now hides it on the Dashboard for 14 days; you never have to buy anything."
+  },
+  "archive-safe": {
+   "q": "Is my data deleted when I archive a year?",
+   "a": "No. Archived bills, payments and jobs move to another table on the same computer, stay in every backup and on your other computers, and can be searched and restored. Bills with money due are never archived."
+  },
+  "audit-flags": {
+   "q": "The audit report lists a staff member's discount. Did they do something wrong?",
+   "a": "Not necessarily. Check these lists items by simple rules (deletions, discounts above your %, late changes, work after your working hours). Open the bill or the activity log and ask before deciding."
+  },
+  "typeahead": {
+   "q": "Do I still need to type the full mobile number in Billing?",
+   "a": "No. Type 3 digits from any part of the number, or 2 letters of the name, and pick the customer from the list. The full 10-digit number still works as before."
+  },
+  "connect-highlights-data": {
+   "q": "Does the Dashboard card From VLE360 Connect send my data?",
+   "a": "No business data. At most once a day VLE360 sends the device code, the time and a security signature and gets back only titles of highlights, events and open polls, kept on this computer. The Owner can switch it off in Settings."
+  },
+  "service-page-town": {
+   "q": "How do I get my town's name on my website's service pages?",
+   "a": "Fill in Town / place on the Mini Website screen and press Publish changes. Until then the district is used."
   }
  }
 }

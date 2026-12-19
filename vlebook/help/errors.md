@@ -797,3 +797,29 @@ A setting at Techmin's side. Contact Techmin support.
 | *The browser blocked the new tab* next to **Ask other centres** | Pop-ups are blocked for the VLE360 site | Click the *Open VLE360 Connect* link shown, or allow pop-ups for the VLE360 site. |
 | **Ask other centres** is not shown | The user's role cannot open VLE360 Connect, or the help page was opened outside VLE360 (help.html) | Ask the Owner, or open Help from inside VLE360. |
 | No upgrade hint on the Dashboard | It shows only to the Owner, only with a concrete reason (trial ending, Basic mode, more staff than the plan allows), and not for 14 days after **Not now** | Nothing to do. **Users & Licence** always shows the current hint, if there is one. |
+
+## Version 4.7.0 — type-ahead, owner reports, archive, conflicts, health check, Connect highlights, service pages
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| No list appears under the mobile box in Billing | Fewer than 3 digits typed, no customer matches, or a customer is already selected | Type at least 3 digits (or 2 letters in the name box). Click **Clear** next to the selected customer to search again. |
+| A screen takes a moment the first time after an update | Its program is loaded the first time it is opened | Wait a second; later openings are quick. If it does not open while offline, open VLE360 once with internet. |
+| *Owner's Audit Report* tab is missing | It is shown only to the Owner | Sign in as the Owner. |
+| Many items under **Check these** | The working hours or the big-discount % do not fit your centre | Set your working hours and discount % in the report and press **Save**. An item listed is not necessarily wrong. |
+| Monthly report shows *No backup recorded this month on this computer* | Backups were not taken on this computer that month (or were taken on another computer) | Take backups regularly (Data Ownership & Backup). Each computer records its own backups. |
+| *Take a backup first … made in the last 12 hours* | Archiving needs a fresh backup | Take a backup in Data Ownership & Backup, then archive. |
+| *Close the year … in Books first* | The centre uses Books & GST and the year is not closed | Books & GST → Year-end close for that year, then archive. |
+| *Update VLE360 to 4.7.0 or later on counter …* | Another computer that shares your data has an older version | Open VLE360 on that computer with internet so it updates, then archive. |
+| A bill is missing from reports of an old year | That year was archived | Search it in Data Ownership & Backup → Year-end archive, or **Restore** the year. |
+| Some bills of an archived year are still in the daily tables | They had money due, or were paid in a later year | That is by design; they stay where balances need them. |
+| *Sync conflicts* card is not shown | Work on more than one computer is off on this computer | Nothing to do — conflicts can only arise when computers share data. |
+| *Only the Owner* … when choosing a version | Settling a conflict needs the Owner (permission *Authorise corrections to closed days*) | Ask the Owner to choose. |
+| The health check says *Not running or not installed* for the Print Bridge | The VLE360 Print Bridge is not running on this computer | Only matters for printer problems; start the Print Bridge if you use it. |
+| No *From VLE360 Connect* card on the Dashboard | Connect has not been opened from this computer, there is nothing to show, the Owner switched it off, or the computer is offline | Open VLE360 Connect once from the menu; check **Settings → Connect highlights on the Dashboard**. The card is refreshed at most once a day. |
+| A new event does not appear on the Dashboard card | The card is refreshed at most once a day | Wait until the next day, or open VLE360 Connect to see it now. |
+| *A poll needs at least 2 choices* / *at most 6 choices* (Connect) | The poll choices are not within the limits | Write 2 to 6 different choices. |
+| *This poll is closed* (Connect) | Its time ended or its maker closed it | Nothing to do; the counts stay visible. |
+| *The event date has already passed* / *The link must start with https://* (Connect) | Event notices are for coming dates and secure links | Choose a coming date; use an https:// link. |
+| A service page of my website shows the page *not found* | The service was renamed or removed, or the website changes are not yet published | Publish your changes on the Mini Website screen; links follow the current service names. |
+| The service page shows the district, not my town | **Town / place** is empty on the Mini Website screen, or the change is not published yet | Fill in **Town / place** and press **Publish changes**. |
+| **Print price list** has no QR code | The web address is not filled in | Fill in your web address on the Mini Website screen, then print again. |
