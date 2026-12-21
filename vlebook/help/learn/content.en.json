@@ -2277,6 +2277,36 @@
     ],
     "right": 0
    }
+  },
+  "seva-directory": {
+   "title": "Seva Directory",
+   "summary": "Look up 1,281 Kerala and Central Government services in English or Malayalam, print a document checklist for the customer and start the job.",
+   "what": "VLE Operations → Seva Directory lists services with their department, documents, steps, official links and how far each checklist has been verified.",
+   "why": "You can answer \"what do I need to bring?\" at the counter in a few seconds, in the customer's language, and start the work without typing it again.",
+   "before": [
+    "Open the directory once with internet on this computer. After that it works without internet.",
+    "Know that this is an information aid. The official portal is always final."
+   ],
+   "steps": [
+    "Click Seva Directory in the menu (under VLE Operations).",
+    "Type a service name, a word or an ID in English or Malayalam. Narrow it with Category, Department, Document checklist or Link status.",
+    "Click a service. Choose English, മലയാളം or Both at the top.",
+    "Read Documents. A yellow note means the list is not a verified official list — confirm on the portal.",
+    "Click Print checklist to give the customer a sheet (A4, or Save as PDF). The customer's name on the sheet is optional and is not saved.",
+    "Click Start a job to open a job for a customer, or Add to my services to put it in your price list with your own charge.",
+    "If something is wrong, click Note a correction. Notes stay on this computer."
+   ],
+   "result": "The customer gets a clear checklist; the job and your charge are in VLE360; your favourites and recent services are remembered for you.",
+   "careful": "Government fees are shown as \"not recorded\" in the directory: never quote a fee from memory — check the portal. Your service charge is separate from the government fee. Links were not all checked live; portals change.",
+   "wrong": "If it says it could not be opened, connect to the internet once and click Try again. If search finds nothing, try fewer words or Malayalam. If a saved copy looks wrong, use Correction notes → Reset saved directory copy.",
+   "check": {
+    "q": "A service shows \"Checklist not verified\". What do you do?",
+    "a": [
+     "Confirm the documents on the official portal before accepting the application",
+     "Accept the application with only the listed documents"
+    ],
+    "right": 0
+   }
   }
  },
  "tours": {
@@ -2543,6 +2573,14 @@
   "service-page": {
    "term": "Service page (Mini Website)",
    "def": "A page for one service of a published centre website, with the town in the title, the charge, WhatsApp with a ready message and Book this service."
+  },
+  "seva-directory": {
+   "term": "Seva Directory",
+   "def": "The built-in list of 1,281 Kerala and Central Government services (dataset v182) with documents, steps and official links, in English and Malayalam. It is an information aid, not a Government website."
+  },
+  "checklist-status": {
+   "term": "Checklist status (Seva Directory)",
+   "def": "How far a service's document list has been checked: Official list, Conditional guidance, Identifiers only, or Not verified. Only an official list is a requirement; the others must be confirmed on the portal."
   }
  },
  "faq": {
@@ -2749,6 +2787,18 @@
   "service-page-town": {
    "q": "How do I get my town's name on my website's service pages?",
    "a": "Fill in Town / place on the Mini Website screen and press Publish changes. Until then the district is used."
+  },
+  "seva-offline": {
+   "q": "Does the Seva Directory work without internet?",
+   "a": "Yes, after it has been opened once with internet on that computer. The copy is checked and kept on the computer; search, print and copy then work offline."
+  },
+  "seva-fees": {
+   "q": "Why does the Seva Directory not show the government fee?",
+   "a": "The directory does not hold verified fee amounts, so it says \"not recorded\" instead of guessing. Check the fee on the official portal. If you add the service to your price list, you enter the government fee and your own charge separately."
+  },
+  "seva-correction": {
+   "q": "I found a mistake in the Seva Directory. Who gets my correction?",
+   "a": "Nobody automatically. Correction notes are kept only on your computer. You can export them as CSV and send them to Techmin yourself if you wish."
   }
  }
 }

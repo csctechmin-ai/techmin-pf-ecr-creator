@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.7.0",
- "updated": "2026-12-19",
+ "vlebook_version": "4.8.0",
+ "updated": "2026-12-21",
  "languages": [
   "en",
   "hi",
@@ -36,6 +36,7 @@
    "top-bar"
   ],
   "daily": [
+   "seva-directory",
    "services",
    "pending",
    "accounts",
@@ -1210,6 +1211,21 @@
     "js/modules/archive-ui.js"
    ],
    "img": "year-archive"
+  },
+  {
+   "id": "seva-directory",
+   "cat": "daily",
+   "nav": "seva",
+   "level": "beginner",
+   "min": 5,
+   "added": "4.8.0",
+   "updated": "4.8.0",
+   "src": [
+    "js/core/seva.js",
+    "js/modules/seva.js",
+    "tools/seva/build-seva.mjs"
+   ],
+   "img": "seva-directory"
   }
  ],
  "nav_lesson": {
@@ -1249,7 +1265,8 @@
   "ops_website": "ops-website",
   "ops_customers": "ops-customers",
   "ops_reports": "ops-reports",
-  "connect": "connect"
+  "connect": "connect",
+  "seva": "seva-directory"
  },
  "glossary": [
   "dashboard",
@@ -1310,7 +1327,9 @@
   "owner-audit",
   "health-check",
   "connect-highlights",
-  "service-page"
+  "service-page",
+  "seva-directory",
+  "checklist-status"
  ],
  "faq": [
   "newlook",
@@ -1363,7 +1382,10 @@
   "audit-flags",
   "typeahead",
   "connect-highlights-data",
-  "service-page-town"
+  "service-page-town",
+  "seva-offline",
+  "seva-fees",
+  "seva-correction"
  ],
  "tours": {
   "tour-screen": [

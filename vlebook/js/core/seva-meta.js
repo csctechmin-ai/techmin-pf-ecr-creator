@@ -1,0 +1,1 @@
+const a={dataset:"v182",file:"data/seva/seva-v182.json",sha256:"c5c59695f5eab915829a1f0b29b2d20e40a716cc00142e4109512cf39b0eca7b",bytes:6034685,records:1281,sources:495,portals:87,built:"2026-12-21"};export{a as SEVA_META};

@@ -116,6 +116,10 @@ Techmin may also see the IP address and technical details of each request, as lo
 - **Year-end archive and owner reports stay on the computer.** Archived records are moved to another table in VLE360's database on the same computer; they remain in backups and are shared with the centre's own computers through its own Google Drive folder, as before. The staff-wise business report, the Owner's audit report and the monthly owner report are worked out on the computer. Nothing about them is sent to Techmin.
 - **Mini website.** The optional *Town / place* field is published with the other profile fields, and each published service also gets its own page made from the same published copy. No new visitor data is collected.
 
+
+**Additions in version 4.8.0.**
+- **Seva Directory.** The directory of services is a file published on VLE360's own website. On first opening (and after an update or a reset) the computer downloads it from that site in the same way as the rest of the app; the request carries no user, centre or customer details. The copy is kept in the browser's storage on that computer and is not in backups or sync. Searches, the language chosen, favourites, recently opened and often-used services and correction notes are kept only on that computer (favourites, recent and often used per user; correction notes with the user name and time) and are part of the centre's own data on that computer. They are not sent to Techmin; correction notes leave the computer only if the user exports them and sends them. A customer's name typed for a printed checklist is used for that print only and is not saved. *Start a job* and *Add to my services* create ordinary Job Tracking and Service Management records, handled like other business records. Official links open the Government or other site in a new tab; that site's own terms and privacy policy apply there.
+
 ## 4. Why we use it (purposes and legal basis)
 
 - To register your Centre, verify its identity (GSTIN, CSC ID, Akshaya ID), issue, renew, verify and cancel licences, raise invoices for licence fees, and prevent misuse of licence keys.
