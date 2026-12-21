@@ -823,3 +823,20 @@ A setting at Techmin's side. Contact Techmin support.
 | A service page of my website shows the page *not found* | The service was renamed or removed, or the website changes are not yet published | Publish your changes on the Mini Website screen; links follow the current service names. |
 | The service page shows the district, not my town | **Town / place** is empty on the Mini Website screen, or the change is not published yet | Fill in **Town / place** and press **Publish changes**. |
 | **Print price list** has no QR code | The web address is not filled in | Fill in your web address on the Mini Website screen, then print again. |
+
+## Version 4.8.0 — Seva Directory
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *The Seva Directory could not be opened* | The directory has not been downloaded on this computer yet and there is no internet, or the site could not be reached | Connect to the internet once and click **Try again**. After one successful opening it works offline. |
+| *The downloaded directory did not pass the integrity check* | The downloaded file did not match the fingerprint this version of VLE360 expects (incomplete download, a proxy changed it, or a version mismatch) | Click **Try again**. If it repeats, reload VLE360 so the app updates, then try again. A copy that fails the check is never used. |
+| *The directory could not be saved for offline use (the browser storage is full)* | The computer's browser storage is full | Free space (Data Ownership & Backup shows storage), then open the directory again. It still works online without a saved copy. |
+| *Offline copy* shown above the list | No internet; the saved copy is in use | Nothing to do. Reopen with internet later to pick up a newer copy after an update. |
+| *0 of 1,281 services* | No service contains all the words typed, or a filter is set | Use fewer words, try Malayalam or English, and click **Clear search and filters**. |
+| *Checklist not verified* / *No verified official checklist* | The directory has no confirmed official document list for this service | Confirm the documents on the official portal before accepting the application. |
+| *Government fee: not recorded* | The directory holds no verified fee amounts | Check the fee on the official portal. Enter your own charge separately. |
+| An official link opens the wrong page or an error | Government portals change; links were not checked live in this release | Find the service from the department's home page and use **Note a correction** with the right link. |
+| *This customer already has an open job for this service* | A job for the same customer and service is still open in Job Tracking | Open that job instead, or press **Create the job** again if it really is a second application. |
+| **Add to my services** is missing or not allowed | Only the Owner or a user allowed to manage services can add, and not in Basic mode | Ask the Owner, or renew the plan. |
+| *The evidence link must start with https:// or http://* | The evidence link is not a web address | Paste the official page address (https://…), or leave it empty. |
+| Favourites or recent services are not on another computer | These lists are kept per user on each computer | Mark favourites on each computer you use. |

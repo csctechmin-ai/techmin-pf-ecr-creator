@@ -166,6 +166,23 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
 
+### New in version 4.8.0 — Seva Directory
+
+**Seva Directory** (menu → VLE Operations) holds 1,281 Kerala and Central Government services (dataset v182). It is an information aid compiled by Techmin, not a Government website; the official portal is always final.
+
+- **Find a service:** type a name, a word, a department or an ID (for example *TW-KER-0009*) in English or Malayalam. All words must match, in any order; old and new ways of typing Malayalam chillu letters both work. Narrow the list with **Category**, **Department**, **Document checklist** (Official list, Conditional guidance, Identifiers only, Not verified) and **Link status**. **Show more services** adds 40 at a time.
+- **Language:** **English**, **മലയാളം** or **Both** at the top changes the service text; your choice is remembered for you.
+- **A service** shows About, How to apply, Documents, Fees and charges, Time and validity, Notes, Official links, Verification and Related services. When the document list is not an official list, a note says so — confirm on the portal. The government fee is shown as *not recorded* — the directory has no verified fee amounts. If the service is in your price list, your own charge is shown.
+- **Favourites / Recent / Often used:** star a service with **Favourite**. These lists belong to the signed-in user on this computer. **Correction notes → Clear my recent and often-used list** empties them.
+- **Copy** puts the details on the clipboard to paste into WhatsApp or a document.
+- **Print checklist** prints an A4 sheet (or choose *Save as PDF* in the print window) in English, Malayalam or both. You may type the customer's name for the sheet; it is not saved. With a paired VLE360 Print Bridge the shared print window opens.
+- **Start a job** picks a customer (type 3 digits of the mobile or 2 letters of the name) and opens a job in **Job Tracking** with the documents to collect, an optional due date, the government fee and your charge. If the same customer already has an open job for this service, VLE360 asks again before making a second one.
+- **Add to my services** (Owner or a user allowed to manage services; not in Basic mode) adds the service to **Service Management** with the government fee and your service charge as separate amounts. It is added once; afterwards the button says *In my services*.
+- **Note a correction** records what is wrong, with an optional official link (starting with https:// or http://). **Correction notes** lists them, lets you mark them done and exports CSV. Notes stay on this computer; nothing is sent to Techmin.
+- **Sources** lists the 495 entries of the source register and **Kerala portals** the 87 entries of the Kerala e-services portal inventory, as received.
+- **Offline:** the first opening downloads the directory (about 6 MB, compressed in transfer) from VLE360's own site and checks its fingerprint. After that the directory opens without internet. **Correction notes → Reset saved directory copy** downloads a fresh copy.
+- **Links:** the address shows *#seva* or *#seva/<ID>*, so Back, Forward, refresh and a copied link reopen the same place.
+
 ### New in version 4.7.0
 **Faster start.** Each screen's program is now loaded the first time you open that screen, and the Hindi or Malayalam word list only when that language is chosen. VLE360 therefore starts noticeably faster on slower centre computers. When VLE360 is updated, large parts that did not change (the PDF engine and the HSN/SAC list) are kept and not downloaded again. Nothing changes in how you work; the very first opening of a screen after an update can take a moment.
 

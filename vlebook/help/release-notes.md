@@ -2,6 +2,17 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.8.0 — 21 December 2026
+
+- **Seva Directory (new menu item under VLE Operations):** 1,281 Kerala and Central Government services (Techmin Seva Directory, dataset v182) inside VLE360 — no separate site, no second sign-in. Search in English or Malayalam (all words, any order), filter by category, department, checklist status and link status, and open a service to see documents, steps, official links and how far its checklist has been verified. English, Malayalam or both side by side.
+- **At the counter:** favourites, recently opened and often used services (kept per user on this computer); copy the details; **Print checklist** for the customer in English, Malayalam or both (A4, or Save as PDF; the customer's name on the sheet is optional and not saved).
+- **Into your work:** **Start a job** for a customer (Job Tracking, with a warning before a second open job for the same customer and service) and **Add to my services** with the government fee and your own service charge kept separate.
+- **Honest information:** the directory shows *not recorded* for government fees and *not verified* for document lists that are not official; it never fills these in. Of 1,281 services, 24 have an official document list, 427 conditional guidance, 60 identifiers only and 770 no verified list yet; 357 have no recorded steps. Links were not checked live for this release.
+- **Correction notes:** note a mistake with an optional official link; notes stay on this computer and can be exported as CSV. Nothing is sent to Techmin.
+- **Works offline:** after it has been opened once with internet on a computer, the directory (about 6 MB, checked by its SHA-256 fingerprint) is kept on that computer.
+- Links such as *…#seva/TW-KER-0009* open a service directly; Back, Forward and refresh keep your place.
+- **Legal documents updated** (version 1.37): Privacy Policy (the directory is downloaded from VLE360's own site; searches, favourites, notes and printed names stay on the computer) and Disclaimer (directory information, fees and external links). No change to the Terms or the Refund Policy.
+
 ## Version 4.7.0 — 19 December 2026
 
 - **Faster start:** screens load when first opened, and the Hindi or Malayalam word list only when that language is chosen. After an update, large unchanged parts (the PDF engine and the HSN/SAC list) are not downloaded again.

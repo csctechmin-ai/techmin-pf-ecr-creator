@@ -64,6 +64,9 @@ PDF & Image Tools and the Document Workbench process files on the centre's compu
 
 **Backup check (from version 4.4.0).** The check made after each backup confirms that the file opens, its checksum and record count match and it decrypts with the password at that moment. It does not guarantee that the folder, disk, USB drive or cloud service will keep the file safe later; keep more than one copy and run the monthly test restore.
 
+
+**Seva Directory (from version 4.8.0).** The Seva Directory is an independent information aid compiled by Techmin from official and other public sources (dataset v182). It is not a Government website and is not endorsed by any department. Services, documents, steps, timelines, eligibility, fees and links change without notice and may be incomplete or out of date; a document list marked *conditional*, *identifiers only* or *not verified* is not a requirement, and a government fee shown as *not recorded* is not known to the directory. Links were not all checked live for this release, and Techmin is not responsible for the content or availability of external sites. The official portal, notification or office always prevails. The Centre must confirm eligibility, documents, fees and dates there before accepting an application or money from a customer, and remains responsible for the charges it sets and the advice it gives. Malayalam text may be a translation; where the English and Malayalam differ, check the official source.
+
 ## 5. Techmin Updates and blog
 
 Notices and blog articles shown in VLE360 are for general information. They may be summaries and may not reflect the latest change in law or procedure. Always confirm with the official source.
