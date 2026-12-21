@@ -4,7 +4,7 @@ import{computeBusinessIntelligence as tt,computeAccountBalances as et}from"../co
         ${u}
         <h3>What's new</h3>
         <ul>
-          <li>Seva Directory: 1,281 Kerala and Central Government services in English and Malayalam, inside VLE360 (4.8)</li>
+          <li>Seva Directory: 1,280 Kerala and Central Government services in English and Malayalam, inside VLE360 (4.8)</li>
           <li>Print a document checklist for the customer, start the job and add the service to your price list (4.8)</li>
           <li>Works without internet after the first opening; fees and unverified lists are clearly marked (4.8)</li>
           <li>Find a customer while typing, owner reports, year-end archive and sync conflicts for every plan (4.7)</li>

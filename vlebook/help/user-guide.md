@@ -168,7 +168,7 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 
 ### New in version 4.8.0 — Seva Directory
 
-**Seva Directory** (menu → VLE Operations) holds 1,281 Kerala and Central Government services (dataset v182). It is an information aid compiled by Techmin, not a Government website; the official portal is always final.
+**Seva Directory** (menu → VLE Operations) holds 1,280 Kerala and Central Government services (dataset v182). It is an information aid compiled by Techmin, not a Government website; the official portal is always final.
 
 - **Find a service:** type a name, a word, a department or an ID (for example *TW-KER-0009*) in English or Malayalam. All words must match, in any order; old and new ways of typing Malayalam chillu letters both work. Narrow the list with **Category**, **Department**, **Document checklist** (Official list, Conditional guidance, Identifiers only, Not verified) and **Link status**. **Show more services** adds 40 at a time.
 - **Language:** **English**, **മലയാളം** or **Both** at the top changes the service text; your choice is remembered for you.

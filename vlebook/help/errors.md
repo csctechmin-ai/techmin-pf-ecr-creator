@@ -832,7 +832,7 @@ A setting at Techmin's side. Contact Techmin support.
 | *The downloaded directory did not pass the integrity check* | The downloaded file did not match the fingerprint this version of VLE360 expects (incomplete download, a proxy changed it, or a version mismatch) | Click **Try again**. If it repeats, reload VLE360 so the app updates, then try again. A copy that fails the check is never used. |
 | *The directory could not be saved for offline use (the browser storage is full)* | The computer's browser storage is full | Free space (Data Ownership & Backup shows storage), then open the directory again. It still works online without a saved copy. |
 | *Offline copy* shown above the list | No internet; the saved copy is in use | Nothing to do. Reopen with internet later to pick up a newer copy after an update. |
-| *0 of 1,281 services* | No service contains all the words typed, or a filter is set | Use fewer words, try Malayalam or English, and click **Clear search and filters**. |
+| *0 of 1,280 services* | No service contains all the words typed, or a filter is set | Use fewer words, try Malayalam or English, and click **Clear search and filters**. |
 | *Checklist not verified* / *No verified official checklist* | The directory has no confirmed official document list for this service | Confirm the documents on the official portal before accepting the application. |
 | *Government fee: not recorded* | The directory holds no verified fee amounts | Check the fee on the official portal. Enter your own charge separately. |
 | An official link opens the wrong page or an error | Government portals change; links were not checked live in this release | Find the service from the department's home page and use **Note a correction** with the right link. |

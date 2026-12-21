@@ -2280,7 +2280,7 @@
   },
   "seva-directory": {
    "title": "Seva Directory",
-   "summary": "Look up 1,281 Kerala and Central Government services in English or Malayalam, print a document checklist for the customer and start the job.",
+   "summary": "Look up 1,280 Kerala and Central Government services in English or Malayalam, print a document checklist for the customer and start the job.",
    "what": "VLE Operations → Seva Directory lists services with their department, documents, steps, official links and how far each checklist has been verified.",
    "why": "You can answer \"what do I need to bring?\" at the counter in a few seconds, in the customer's language, and start the work without typing it again.",
    "before": [
@@ -2576,7 +2576,7 @@
   },
   "seva-directory": {
    "term": "Seva Directory",
-   "def": "The built-in list of 1,281 Kerala and Central Government services (dataset v182) with documents, steps and official links, in English and Malayalam. It is an information aid, not a Government website."
+   "def": "The built-in list of 1,280 Kerala and Central Government services (dataset v182) with documents, steps and official links, in English and Malayalam. It is an information aid, not a Government website."
   },
   "checklist-status": {
    "term": "Checklist status (Seva Directory)",
