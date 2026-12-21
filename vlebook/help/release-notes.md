@@ -2,6 +2,14 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.8.1 — 21 December 2026
+
+- **Menu fix:** if you clicked another menu item while the Dashboard (or another screen) was still loading, the slower screen could appear instead of the one you chose. Each screen now opens in its own area, so you always see the screen you clicked last.
+- **What's new pictures** on the Dashboard now show the Seva Directory: search, a service with its documents, and a printed checklist (English, Hindi and Malayalam versions).
+- **Seva Directory:** *Accounting software setup* is removed from the directory because it does not apply to VLE360 (owner decision); the directory now shows 1,280 services. The record stays in Techmin's source data with its ID.
+- **Seva Directory wording:** all directory content is presented as Techmin's own; record TW-HBK-0483 is now named *Employment Exchange Renewal*.
+- No change to legal documents (still version 1.37).
+
 ## Version 4.8.0 — 21 December 2026
 
 - **Seva Directory (new menu item under VLE Operations):** 1,281 Kerala and Central Government services (Techmin Seva Directory, dataset v182) inside VLE360 — no separate site, no second sign-in. Search in English or Malayalam (all words, any order), filter by category, department, checklist status and link status, and open a service to see documents, steps, official links and how far its checklist has been verified. English, Malayalam or both side by side.
