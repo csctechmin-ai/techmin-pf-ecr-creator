@@ -174,7 +174,8 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
   - the name on the card and a short name;
   - the line under the name and the **card number prefix**: cards are numbered PREFIX-00001, PREFIX-00002 …, and each organisation needs its own prefix;
   - how many months cards are valid (0 = no expiry);
-  - the main and light colours, the logo (use only a logo the organisation has given you), and the address and phone for the back.
+  - the main and light colours, and the address and phone for the back.
+  - **Logo** (at the top of the form): *Add logo* takes a PNG (transparent background looks best) or JPG. Use only the logo the institution has given you. *Logo style* puts it on a white square or directly on the colour band. You can also show it as a faint watermark behind the details and on the back, beside the return address. The New card screen reminds you when an organisation has no logo.
 
   Under *Card wording* you can change the labels, for example into Malayalam. *Design* can be the built-in design or one of your designs from PDF & Image Studio → PVC ID & Print. A Studio design uses placeholders such as {{name}}, {{idNumber}}, {{photo}} and {{qr}}; the full list is shown on the screen.
 - **2. Make a card** (tab *New card*):

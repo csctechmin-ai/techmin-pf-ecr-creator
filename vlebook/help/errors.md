@@ -859,3 +859,5 @@ A setting at Techmin's side. Contact Techmin support.
 | The check page says *Open the link from the centre first* | The phone has not opened the centre's verification link yet | Open the link or QR from the Verify tab once on that phone. |
 | *The file needs a Name column and an ID number column* | The headings of the Excel / CSV file were not recognised | Rename the headings to Name and ID number (or Admission no, Roll no, Employee ID). *Download a sample file* shows the layout. |
 | *no photo found* in the import check | No photo file matched the row | Name the photo after the ID number (for example ADM041.jpg) or add a Photo column. The row is imported; add the photo later with Edit. |
+| *The logo picture is too large* | The logo file is very large even after resizing | Save the logo as a smaller PNG or JPG (for example under 1 MB) and add it again. |
+| The logo looks boxed or has a white background on the colour band | The logo is a JPG, or the style is *On a white square* | Use a PNG with a transparent background and choose *Directly on the colour band*. |

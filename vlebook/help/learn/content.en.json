@@ -2318,7 +2318,7 @@
     "Set up your card printer profile in PDF & Image Studio → PVC ID & Print if you print on PVC."
    ],
    "steps": [
-    "Open ID Cards and add the organisation: name, colours, logo, card number prefix and how many months cards are valid.",
+    "Open ID Cards and add the organisation: click Add logo at the top (a PNG with a transparent background looks best), then enter the name, colours, card number prefix and how many months cards are valid.",
     "Click New card, fill in the name and ID number, add the photo and check the preview. Click Save card.",
     "For many people, use Import from Excel: choose the file and all photos at once, click Check the rows, then Import.",
     "Select the cards and click Print selected. Choose A4 sheet, PVC card printer or PVC tray, and print at 100%.",
@@ -2326,7 +2326,7 @@
     "Give the school or office the link from Verify a card so their phones can check your cards too."
    ],
    "result": "Printed cards with a QR that proves they came from your centre unchanged, and a register you can search, reissue from and mark lost or cancelled.",
-   "careful": "A valid signature does not prove the person is who they say: always compare the photo. The check page on other phones cannot see lost or cancelled status. Keep your backups safe, because they hold your signing key. Never make cards that look like Aadhaar, PAN or other Government IDs.",
+   "careful": "A valid signature does not prove the person is who they say: always compare the photo. The check page on other phones cannot see lost or cancelled status. Keep your backups safe, because they hold your signing key. Never make cards that look like Aadhaar, PAN or other Government IDs. Use only the logo the institution has given you.",
    "wrong": "If Verify says Not signed by this centre for your own card, restore the backup that holds your key. If a card is too big or small on paper, print at 100% (actual size), not fit to page.",
    "check": {
     "q": "A card's QR shows VALID CARD, but the photo in the register is of someone else. What do you do?",
