@@ -69,7 +69,7 @@ If the trial ends, or a licence ends and is not renewed, VLE360 does **not** loc
 | Billing – up to **10 invoices a day**, print and share | AEPS & banking records |
 | Pending work & applications | Commissions and staff commission |
 | Service catalogue (view) | Stock & inventory |
-| Techmin Updates, Help & Legal | Document studio, **CV & resume builder** (incl. Europass format), PDF & image tools |
+| Techmin Updates, Help & Legal | Document studio, **CV & resume builder** (incl. Europass format), PDF & image tools, **ID Cards** |
 | Data backup and restore (automatic backup keeps running) | Reports & profit, saved links vault |
 | Settings, Users & Licence | Staff sign-in (only the **Owner** can sign in) |
 
@@ -165,6 +165,50 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Weak connection:** a message that could not be sent stays on screen with **Retry** (it is also tried again when the connection returns); a file that failed to upload shows **Retry**. Sending the same message again never creates a duplicate.
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
+
+### New in version 4.9.0 — ID Cards
+
+**ID Cards** (menu → Digital Studio) makes identity cards for schools, colleges, offices, clubs and events, and keeps a register of every card. Available on paid plans and during the trial; not for the Accountant role.
+
+- **1. Add the organisation** (tab *Organisations*). Enter:
+  - the name on the card and a short name;
+  - the line under the name and the **card number prefix**: cards are numbered PREFIX-00001, PREFIX-00002 …, and each organisation needs its own prefix;
+  - how many months cards are valid (0 = no expiry);
+  - the main and light colours, the logo (use only a logo the organisation has given you), and the address and phone for the back.
+
+  Under *Card wording* you can change the labels, for example into Malayalam. *Design* can be the built-in design or one of your designs from PDF & Image Studio → PVC ID & Print. A Studio design uses placeholders such as {{name}}, {{idNumber}}, {{photo}} and {{qr}}; the full list is shown on the screen.
+- **2. Make a card** (tab *New card*):
+  - choose the organisation and role, then enter the name and the ID number (admission, roll or employee number);
+  - add the class or department and, if you like, date of birth, blood group and emergency contact;
+  - add the photo: *Choose photo* or *Use camera*. Phone photos are turned upright.
+
+  The valid-until date is filled from the organisation; change it if needed. The preview shows the front and back. *Save card* gives the card its number and signs the QR code. *Save and print* opens printing straight away.
+- **Same person twice:** if the organisation already has an active card for the same ID number, VLE360 stops and names that card. Use **Reissue** for a lost or damaged card. *Save a second card anyway* is there for real exceptions.
+- **3. The register** (tab *Cards*):
+  - search by name, ID number, card number or class, and filter by organisation and status (Active, Expiring within a month, Expired, Lost, Cancelled, Replaced);
+  - **Edit** keeps the card number and signs the QR again; reprint the card after editing;
+  - **Reissue** makes a new card with a new number, and the old card becomes *Replaced*;
+  - **Lost / cancel** marks a card Lost or Cancelled;
+  - **Export list (CSV)** saves the list.
+
+  Each card keeps its history (issued, changed, printed, replaced).
+- **4. Import from Excel or CSV** (tab *Import from Excel*). Choose the organisation, the file (one row per person) and all the photos at once.
+  - Columns are recognised by their heading: Name; ID number (or Admission no, Roll no, Employee ID); Class or Department; Role; Date of birth; Blood group; Mobile; Valid until; Photo.
+  - Photos are matched by the Photo column, or by the ID number (for example ADM041.jpg).
+  - *Check the rows* lists every problem (name or ID number missing, the same ID number twice, an ID number that already has an active card, no photo). Rows marked in red are skipped. Rows without a photo are imported, and you add the photo later with Edit.
+- **5. Print:** select cards and click *Print selected*, or *Print* on one card. Choose:
+  - **A4 sheet** — 8 cards per page with cut marks (with the standard margins); backs on the next page, mirrored for two-sided printing;
+  - **PVC card printer** — one card per page, in card size;
+  - **PVC tray** — uses the printer profile's tray layout.
+
+  Printer profiles and test sheets are in PDF & Image Studio → PVC ID & Print. Print at 100% (actual size). PVC printers are to be checked by you after going live. *Download PNG pictures* saves each side at 300 DPI.
+- **6. Verify a card** (tab *Verify a card*). Scan the QR with a USB or Bluetooth QR scanner: it types into the box, and Enter checks. You can also use *Scan with camera* (browsers that can read QR codes, such as Chrome on Android, ChromeOS or Mac), or paste the text. The result is one of:
+  - **VALID CARD**, with the photo from your register to compare with the person;
+  - **FAKE OR ALTERED** — the details were changed or the code was invented;
+  - **Not signed by this centre**;
+  - **NOT VALID — Lost / Cancelled / Replaced / Expired**.
+- **Let others check your cards:** the Verify tab shows a link and its QR. Give them to the school or office, for example to the security staff. Opened once on a phone, the page checks the signature of your cards, even without internet afterwards. It shows GENUINE SIGNATURE, FAKE OR ALTERED or EXPIRED CARD. It cannot know whether a card was later marked lost or cancelled, because only your computers know that.
+- **The signing key** is made when the first card is saved. It is kept in your settings, backups and sync between your own computers, so the same cards keep verifying after a restore. Keep your backups safe: anyone who has a copy of your backup could sign cards in your name.
 
 ### New in version 4.8.0 — Seva Directory
 

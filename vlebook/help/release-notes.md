@@ -2,6 +2,20 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.9.0 — 1 January 2027
+
+- **ID Cards (new menu item under Digital Studio):** make identity cards for the schools, colleges, offices, clubs and events you serve.
+  - **Organisations:** name, logo, colours, card number prefix (for example GHS-00001), how long cards are valid, the back side, and the card wording (for example in Malayalam). You can also use your own design from PDF & Image Studio.
+  - **Cards:** photo (file or camera; phone photos are turned upright), name, ID number, class or department, role, date of birth, blood group, emergency contact, issue and valid-until dates, with a live preview.
+  - **Register:** search, filter by organisation and status, edit, **Reissue** (new number; the old card becomes *Replaced*), mark **Lost** or **Cancelled**, and export a CSV list. A second active card for the same ID number needs a second confirmation.
+  - **Import from Excel or CSV** with a folder of photos, matched by file name or ID number. Every row is checked before anything is saved.
+  - **Printing:** A4 sheets with cut marks (8 cards per page with the standard margins, backs for two-sided printing), PVC card printers (one card per page) or PVC trays, at 600 DPI, using the printer profiles of the PVC Studio. PVC printers are to be checked by you after going live.
+- **Signed QR code:** each card's QR holds the card details and a digital signature made with this centre's own key. **Verify a card** (QR scanner, camera where the browser supports it, or pasted text) shows **VALID CARD**, **FAKE OR ALTERED**, or **NOT VALID — Lost / Cancelled / Replaced / Expired**, with the photo from your register.
+- **Check page for others:** share a link or QR with the school or office. Their phone can then check the signature of your cards, offline after the first opening. This page cannot know whether a card was later marked lost or cancelled; only your computers know that.
+- Cards, photos and the signing key stay on your computers (backup and sync between your own computers). Nothing is sent to Techmin.
+- Database version 17 (new table for ID cards).
+- **Legal documents updated** (version 1.38): Terms (who may be given cards, photos and consent, your signing key), Privacy Policy (card holders' data and the check page) and Disclaimer (what a signed QR proves). No change to the Refund Policy.
+
 ## Version 4.8.1 — 21 December 2026
 
 - **Menu fix:** if you clicked another menu item while the Dashboard (or another screen) was still loading, the slower screen could appear instead of the one you chose. Each screen now opens in its own area, so you always see the screen you clicked last.
