@@ -127,6 +127,11 @@ Techmin may also see the IP address and technical details of each request, as lo
 - The public check page (idverify.html) is a page on VLE360's website. It receives only the Centre's public key, in the part of the link after #, which browsers do not send to the website. It keeps that key in the browser of the phone or computer that opened it. It checks scanned codes on that device and sends nothing anywhere.
 - The Centre is responsible for having the organisation's authority and, where required, the card holders' (or parents') consent to collect photos and details. It should keep the records only as long as the organisation needs them.
 
+**Additions in version 4.10.0.**
+- **Visiting Cards.** When the Centre makes a visiting card, it records the details typed for the card (the ticked ones among name, designation, business name, tagline, phone numbers, WhatsApp number, e-mail, website, address, GSTIN, UPI ID and services), the photo and logo if added, the customer who ordered it (name and mobile), the chosen design, the approval and the print history. These stay on the Centre's computers, in its backups and in sync between its own computers. Print settings are kept only on the computer where they were set. Nothing is sent to Techmin.
+- A QR code on a visiting card contains what the Centre chose for it (for example the contact details, a website, a WhatsApp link with the number, or a UPI payment link with the UPI ID and name). Anyone who scans the card can read it. The choices picture and the card pictures leave the computer only when the Centre sends them, for example on WhatsApp.
+- **ID card fields and Excel templates.** The fields an organisation decides are kept with the organisation, and their values with each card, like the other card details. The Excel template contains only column headings and instructions. The filled file and the photos are read on the Centre's computer and are not sent anywhere. The Centre should collect only the details the organisation needs.
+
 ## 4. Why we use it (purposes and legal basis)
 
 - To register your Centre, verify its identity (GSTIN, CSC ID, Akshaya ID), issue, renew, verify and cancel licences, raise invoices for licence fees, and prevent misuse of licence keys.

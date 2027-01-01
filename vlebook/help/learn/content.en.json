@@ -2319,8 +2319,9 @@
    ],
    "steps": [
     "Open ID Cards and add the organisation: click Add logo at the top (a PNG with a transparent background looks best), then enter the name, colours, card number prefix and how many months cards are valid.",
-    "Click New card, fill in the name and ID number, add the photo and check the preview. Click Save card.",
-    "For many people, use Import from Excel: choose the file and all photos at once, click Check the rows, then Import.",
+    "Under Fields on the card, add the fields the institution wants (or use Quick add), mark the needed ones, and click Download Excel template with these fields to send to the school or office.",
+    "Click New card, fill in the name, the ID number and the fields the institution decided, add the photo and check the preview. Click Save card.",
+    "For many people, use Import from Excel: choose the filled template and all photos at once, click Check the rows, then Import.",
     "Select the cards and click Print selected. Choose A4 sheet, PVC card printer or PVC tray, and print at 100%.",
     "To check a card, open Verify a card and scan its QR with a QR scanner (or the camera where available).",
     "Give the school or office the link from Verify a card so their phones can check your cards too."
@@ -2333,6 +2334,35 @@
     "a": [
      "Do not accept the card; the card may have been copied onto someone else",
      "Accept it, because the signature is valid"
+    ],
+    "right": 0
+   }
+  },
+  "vcards": {
+   "title": "Visiting Cards for your customers",
+   "summary": "Tick what goes on the card, show the customer 10 designs with their own details, and print on your paper and printer.",
+   "what": "Digital Studio → Visiting Cards makes business cards: you choose the details, VLE360 draws 10 designs filled with them, the customer approves one, and the print preview places every copy on the paper you use.",
+   "why": "Customers decide faster when they see their own name, logo and numbers on real designs, and you waste less card stock because you see the whole sheet before printing.",
+   "before": [
+    "Collect the customer’s details and the logo of their business (a PNG with a clear background is best).",
+    "Know your paper and printer: A4 or card sheets, ready-cut card sheets, or a PVC card printer."
+   ],
+   "steps": [
+    "Open Visiting Cards. Under 1 · What goes on the card, tick only what the customer wants printed.",
+    "Under 2 · Details, add the logo at the top, then type the details and choose the QR code, the card size and whether to print a back side.",
+    "Under 3, look at the 10 designs with the customer (Show to the customer), or click Choices picture for WhatsApp and send it.",
+    "Click the design the customer chose and press Customer approved the chosen design.",
+    "Under 4 · Print, choose the printer, paper, margin, gap and copies, and check the print preview sheet by sheet.",
+    "Click Make print PDF, print one sheet at 100% / Actual size, check it, then print the rest."
+   ],
+   "result": "Approved cards printed without wasted places on the sheet, and a list of every card with its approval and print history.",
+   "careful": "Use only logos and names the customer has the right to use. Scan the QR code on the preview with a phone before printing many cards, especially a UPI QR code. If you change an approved card, get the customer’s approval again. Card printers are to be checked by you after going live.",
+   "wrong": "If cards print shifted or at the wrong size, print at 100% (not fit to page) and set offsets and scale in a printer profile. If the backs do not line up, change the two-sided flip or back offsets in the printer profile.",
+   "check": {
+    "q": "The customer approved design 3, then asked you to change the phone number. What happens?",
+    "a": [
+     "The card goes back to waiting for the customer; show the new version and get approval again",
+     "You can print straight away with the old approval"
     ],
     "right": 0
    }
@@ -2614,6 +2644,14 @@
   "signed-qr": {
    "term": "Signed QR (ID Cards)",
    "def": "A QR code that carries the card details plus a digital signature made with the centre's private key. Changing any detail makes the signature fail, so edited or invented cards are caught. It does not show whether the card was later lost or cancelled; Verify on the centre's computers does."
+  },
+  "ready-cut-sheet": {
+   "term": "Ready-cut card sheet",
+   "def": "A sheet with card places already cut or perforated. In Visiting Cards you enter its columns, rows, where the first card starts and the distance from one card place to the next, so that each card lands in its place."
+  },
+  "excel-template": {
+   "term": "Excel template (your fields)",
+   "def": "An .xlsx file VLE360 makes with exactly the fields you decided, plus a How to fill sheet. The institution fills one row per person; the import checks every value by its type before anything is saved."
   }
  },
  "faq": {
@@ -2844,6 +2882,18 @@
   "idcard-key": {
    "q": "What happens to my ID cards if my computer breaks?",
    "a": "The signing key is in your settings and backups. Restore your latest backup on the new computer and your old cards keep verifying. If you have no backup, a new key is made and old cards show Not signed by this centre."
+  },
+  "vcard-approval": {
+   "q": "Why is the Print section hidden on a visiting card?",
+   "a": "Printing opens only after you press Customer approved the chosen design. If anything is changed after the approval, printing closes until you save and the customer approves the new version."
+  },
+  "vcard-sheet": {
+   "q": "How many visiting cards fit on an A4 sheet?",
+   "a": "With the usual 3.5 × 2 inch card, 8 mm margins and a 4 mm gap: 10 cards (2 × 5). With a 5 mm margin and no gap (for a paper cutter) it is still 10; bigger sheets such as 13 × 19 inch fit many more. The print preview shows the exact number for your settings."
+  },
+  "idcard-excel-template": {
+   "q": "How do I get the school to send the details in the right format?",
+   "a": "In ID Cards → Organisations, set the fields on the card, then click Download Excel template with these fields. The file has exactly those columns and a How to fill sheet. The school fills one row per person and sends it back with the photos named by the ID number; then use Import from Excel and Check the rows."
   }
  }
 }

@@ -70,6 +70,10 @@ PDF & Image Tools and the Document Workbench process files on the centre's compu
 
 **ID Cards (from version 4.9.0).** Cards made in VLE360 are identity cards issued by the Centre on behalf of the organisation named on them. They are not Government identity documents and must not be made to look like one (for example Aadhaar, PAN, voter ID or a driving licence). A valid signature on the QR code proves only that the details in the code were signed with the Centre's key and have not been changed since. It does not prove that the details are true, that the photo is of the person holding the card, or that the card has not been lost, cancelled or replaced. Check the person and the photo, and ask the Centre or the organisation about the card's current status. Anyone who obtains a copy of the Centre's backups can sign cards with its key, so the Centre must keep its backups and computers secure. Techmin does not issue, verify or stand behind any card made by a Centre.
 
+**Visiting Cards (from version 4.10.0).** The designs are ready-made layouts filled with the details typed. Check the spelling, the numbers and the QR code on the preview and on one printed sample before printing all copies. Colours and sizes on paper depend on the printer, the paper and the settings; VLE360 cannot guarantee how a particular printer will print. A QR code works only if the details typed for it are right; scan it with a phone before printing. VLE360 does not check whether a customer may use a name, logo or GSTIN. Card printers are to be checked by you after going live.
+
+**Excel templates (from version 4.10.0).** The template and the import check values by their type only (for example that a date is a real date, or that a choice is one of the allowed choices). They do not check whether the details are true.
+
 ## 5. Techmin Updates and blog
 
 Notices and blog articles shown in VLE360 are for general information. They may be summaries and may not reflect the latest change in law or procedure. Always confirm with the official source.

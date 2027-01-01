@@ -861,3 +861,28 @@ A setting at Techmin's side. Contact Techmin support.
 | *no photo found* in the import check | No photo file matched the row | Name the photo after the ID number (for example ADM041.jpg) or add a Photo column. The row is imported; add the photo later with Edit. |
 | *The logo picture is too large* | The logo file is very large even after resizing | Save the logo as a smaller PNG or JPG (for example under 1 MB) and add it again. |
 | The logo looks boxed or has a white background on the colour band | The logo is a JPG, or the style is *On a white square* | Use a PNG with a transparent background and choose *Directly on the colour band*. |
+
+## Version 4.10.0 — Visiting Cards and ID card fields
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *Type the name (or the business name) to see the designs* | Neither the name nor the business name is filled | Type at least one of them. |
+| *The e-mail address does not look right* | The e-mail has no @ or no domain | Correct it, or untick E-mail. |
+| *GSTIN should have 15 letters and numbers* | The GSTIN typed is not 15 characters | Check it with the customer, or untick GSTIN. |
+| *For this QR code, type …* | The QR code needs a detail that is empty or not ticked (website, WhatsApp or mobile number, a UPI ID like name@bank, or the link) | Tick and fill that detail, or choose another QR code. |
+| *The photo / logo picture is too large* | The picture is very large even after resizing | Save it as a smaller PNG or JPG and choose it again. |
+| *Click the design the customer chose, then press this button* | No design is selected | Click a design, or use *Customer likes this one* in the full-screen view. |
+| Printing is hidden, or *You changed an approved card* | Something was changed after the customer approved | Save, show the customer the new version, and press *Customer approved the chosen design* again. |
+| *A … mm card does not fit on this paper with … mm margins* | The paper is too small for the card with these margins | Use smaller margins or a bigger paper, or allow turning cards sideways. |
+| *The custom paper size must be between 50 and 1300 mm* | The custom size is too small or too big | Enter the paper width and height in millimetres. |
+| *These card places do not fit on the paper* / *… at least the card size* | The ready-cut sheet measurements do not match the paper or the card | Measure the blank sheet again: where the first card starts from the left and top edge, and the distance from the start of one card place to the start of the next. |
+| Cards print shifted or at the wrong size | The PDF was printed with "fit to page", or the printer feeds the paper slightly off | Print at 100% / Actual size. Set offsets and scale in a printer profile (PDF & Image Studio → PVC ID & Print) and print one test sheet. |
+| Backs do not line up with the fronts | The printer turns two-sided sheets on the other edge | In the printer profile, change the two-sided flip (long / short edge) or the back offsets, and test with one sheet. |
+| The QR code on the card does not open anything | A detail in the QR code is wrong, or the QR is printed too small or too light | Check the detail, scan the preview with a phone before printing, and print on good paper. |
+| *The front of the card has room for … fields* | Too many ID card fields are set for the front of the built-in design | Move some fields to the back, or use a Studio design. |
+| *The back of the card has room for 5 lines* | Too many back fields (a long text takes 2 lines) | Remove some back fields, or use a Studio design. |
+| *Some fields are set for the back, but "Print a back side" is off* | Back fields need a back side | Turn on *Print a back side*, or move those fields to the front. |
+| *Two fields are called …* / *Every field needs a name* / *… type at least two choices* | The field list has a repeated or empty name, or a choice field with fewer than two choices | Give each field its own name; type the choices separated by commas. |
+| *… is needed* (when saving a card or in the import check) | A field marked *Needed* is empty | Fill it, or untick *Needed* for that field in the organisation. |
+| *… is not one of …* / *… is not a date (use DD-MM-YYYY)* / *… is not a number* | A value on the card or in the Excel file does not fit the field type | Correct the value: dates as DD-MM-YYYY, choices exactly as listed in the *How to fill* sheet. |
+| *The file needs the column …* | The Excel file does not have a needed heading | Use the template downloaded for that organisation and do not change row 1. |
