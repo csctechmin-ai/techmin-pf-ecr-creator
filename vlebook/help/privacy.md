@@ -132,6 +132,11 @@ Techmin may also see the IP address and technical details of each request, as lo
 - A QR code on a visiting card contains what the Centre chose for it (for example the contact details, a website, a WhatsApp link with the number, or a UPI payment link with the UPI ID and name). Anyone who scans the card can read it. The choices picture and the card pictures leave the computer only when the Centre sends them, for example on WhatsApp.
 - **ID card fields and Excel templates.** The fields an organisation decides are kept with the organisation, and their values with each card, like the other card details. The Excel template contains only column headings and instructions. The filled file and the photos are read on the Centre's computer and are not sent anywhere. The Centre should collect only the details the organisation needs.
 
+**Additions in version 4.10.1 — Restore my centre with my registered e-mail.**
+- When someone asks for a restore code, Techmin's registry receives the e-mail address typed and the Device Code of that browser. If the address belongs to a registered centre, a 6-digit code is e-mailed to it. The code is kept only as a salted one-way hash in the registry's temporary cache for at most 15 minutes, is used once, and is removed after 5 wrong tries. The number of requests per e-mail address and per browser is counted for one hour to prevent misuse. The answer on the screen is the same whether or not the address is registered.
+- After the right code, the browser is shown the registered centre name, centre ID and the Device Codes of the centre's computers, and receives the centre's registration details (the same details the Centre gave at registration) to fill the Owner form. Techmin adds a line to the centre's registration record saying when the restore was made and for which Device Code.
+- No business data is sent or received for this: customers, bills, user names, passwords and staff accounts come back only from the Centre's own backup or shared folder.
+
 ## 4. Why we use it (purposes and legal basis)
 
 - To register your Centre, verify its identity (GSTIN, CSC ID, Akshaya ID), issue, renew, verify and cancel licences, raise invoices for licence fees, and prevent misuse of licence keys.

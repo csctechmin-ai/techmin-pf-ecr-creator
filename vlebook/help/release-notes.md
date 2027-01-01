@@ -2,6 +2,15 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.10.1 — 1 January 2027
+
+- **Restore my centre with my registered e-mail:** if a browser's data is cleared (*Cookies and other site data*), VLE360 used to ask for a new registration, which made a new centre with a new trial, and the paid licence (made for the old Device Code) no longer applied. Now the first screen has **Cleared your browser data? Restore my centre with my registered e-mail**: type the e-mail used when the centre was registered, type the 6-digit code that Techmin e-mails (it works for 15 minutes), and choose which of the centre's computers this is. The same centre ID and Device Code come back, so the same licence comes back when the computer is online — no new trial.
+  - Then bring your data back as before: **Sign in to my centre** or **Restore from backup folder** (your backup or shared Google Drive folder), after which the Owner and staff sign in with their own user names and passwords. Techmin does not keep your customers, bills or user accounts, so without a backup only the centre and licence come back; the Owner form is then filled with the centre's registered details and continues the same centre.
+  - Clearing only *Cached images and files* does not sign anyone out; only clearing *Cookies and other site data* removes VLE360's data from that browser. Keep backups on.
+  - Choose only the computer whose browser data was cleared. If the centre's other computers still work, do not choose them.
+- **Basic mode now allows one invoice a day** (it was 10). A cancelled invoice does not count. Centres on a paid licence, the trial or the free launch licence are not limited.
+- **Legal documents updated** (version 1.40): Terms (Basic mode: one invoice a day) and Privacy Policy (the restore code e-mailed to the registered e-mail). No change to the Refund Policy or Disclaimer.
+
 ## Version 4.10.0 — 1 January 2027
 
 - **Visiting Cards (new menu item under Digital Studio):** design and print business / visiting cards for your customers. Available on paid plans and during the trial; not for the Accountant role.

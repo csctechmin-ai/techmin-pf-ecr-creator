@@ -1292,7 +1292,7 @@
     "Allow Chrome to use the folder when it asks."
    ],
    "result": "VLE360 checks the password on this computer, brings the centre here and signs you in. Nothing is sent to Techmin for the check.",
-   "careful": "Do not click Create Owner Account for a centre that already exists. Use the same Chrome profile every day — another browser or profile counts as another computer.",
+   "careful": "Do not click Create Owner Account for a centre that already exists. Use the same Chrome profile every day — another browser or profile counts as another computer. If this browser's data was cleared, first use Restore my centre with my registered e-mail at the top of the first screen, so the same centre and licence come back, then sign in here.",
    "wrong": "If it says the user name or password does not match, type them exactly as on the main computer. If the backups are password-protected, use Restore from backup folder with the backup password.",
    "check": {
     "q": "Your centre already uses VLE360. On a new computer you see Create the Owner account. What do you do?",
@@ -2665,7 +2665,7 @@
   },
   "browserclear": {
    "q": "Will clearing the browser delete my data?",
-   "a": "Clearing history or cached images does not. Clearing 'Cookies and site data' for VLE360, resetting the browser or using another Windows user removes the copy in the browser — restore it with Restore from backup folder."
+   "a": "Clearing history or cached images does not. Clearing 'Cookies and site data' for VLE360, resetting the browser or using another Windows user removes the copy in the browser. Do not register a new centre: on the first screen use Restore my centre with my registered e-mail (the same centre and licence come back), then Sign in to my centre or Restore from backup folder to bring your data back."
   },
   "newpc": {
    "q": "How do I move to a new computer?",

@@ -8,7 +8,7 @@ Find the message you see (or the problem) below. If it is not solved, contact {{
 Creating the Owner account and activating a licence are done online with {{entity}}. Connect the computer to the internet (Wi-Fi, broadband or mobile hotspot) and click the button again. If the internet works and the message continues, the Techmin service may be busy: try again after a few minutes, or contact {{entity}}. After activation, daily work continues offline.
 
 ### "Your 45-day full-version trial has ended. VLE360 now works in Basic mode"
-The trial is over. Your data is safe and you can still add customers, make up to 10 invoices a day, track pending work and take backups. To use all features again, send your **Device Code** (Users & Licence) and payment to {{entity}} for a licence of 1 month or more. The licence arrives automatically when the computer is online, or paste the licence key you receive and click **Activate Licence**.
+The trial is over. Your data is safe and you can still add customers, make one invoice a day, track pending work and take backups. To use all features again, send your **Device Code** (Users & Licence) and payment to {{entity}} for a licence of 1 month or more. The licence arrives automatically when the computer is online, or paste the licence key you receive and click **Activate Licence**.
 
 ### "Your licence ended on …. VLE360 now works in Basic mode" / red strip "VLE360 will change to Basic mode in … day(s)"
 Renew with {{entity}}. After payment, keep the computer connected to the internet and reopen VLE360 (or click **Check licence online** in Users & Licence), or paste the new key in Users & Licence. All features return at once.
@@ -16,8 +16,11 @@ Renew with {{entity}}. After payment, keep the computer connected to the interne
 ### "This feature needs a VLE360 licence" / menu items with a FULL tag
 In Basic mode, accounts, AEPS, commissions, staff, stock, studio, tools, reports and the vault need the full version. Buy or renew a licence in **Users & Licence**.
 
-### "Basic mode allows 10 invoices a day, and today's limit is reached"
-In Basic mode up to 10 invoices can be made each day; cancelled invoices do not count. Continue tomorrow, or buy a licence for unlimited invoices.
+### "Basic mode allows one invoice a day, and today's invoice is already made"
+From version 4.10.1, Basic mode allows one invoice each day (before, 10); a cancelled invoice does not count. Continue tomorrow, or buy a licence for unlimited invoices.
+
+### After clearing browser data, VLE360 asks to register the centre again
+Clearing *Cookies and other site data* removes VLE360's data from that browser (clearing only *Cached images and files* does not). Do not register a new centre — that would start a new trial and the paid licence would not apply. From version 4.10.1 use **Restore my centre with my registered e-mail** on the first screen: type the registered e-mail, type the 6-digit code from the e-mail and choose this computer. Then bring your data back with **Sign in to my centre** or **Restore from backup folder**. No code arrives: check Spam, check that you typed the e-mail used at registration, and wait a few minutes; "Too many codes were asked for" means wait an hour. If the e-mail has changed or the restore does not work, contact Techmin support with your centre name and mobile number.
 
 ### "VLE360 is in Basic mode, so only the Owner can sign in"
 Staff logins work only with a trial or paid licence. The Owner can sign in and work; staff can sign in again as soon as the licence is renewed.
