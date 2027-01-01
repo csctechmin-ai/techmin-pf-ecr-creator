@@ -69,7 +69,7 @@ If the trial ends, or a licence ends and is not renewed, VLE360 does **not** loc
 | Billing – up to **10 invoices a day**, print and share | AEPS & banking records |
 | Pending work & applications | Commissions and staff commission |
 | Service catalogue (view) | Stock & inventory |
-| Techmin Updates, Help & Legal | Document studio, **CV & resume builder** (incl. Europass format), PDF & image tools, **ID Cards** |
+| Techmin Updates, Help & Legal | Document studio, **CV & resume builder** (incl. Europass format), PDF & image tools, **ID Cards**, **Visiting Cards** |
 | Data backup and restore (automatic backup keeps running) | Reports & profit, saved links vault |
 | Settings, Users & Licence | Staff sign-in (only the **Owner** can sign in) |
 
@@ -165,6 +165,46 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Weak connection:** a message that could not be sent stays on screen with **Retry** (it is also tried again when the connection returns); a file that failed to upload shows **Retry**. Sending the same message again never creates a duplicate.
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
+
+### New in version 4.10.0 — Visiting Cards
+
+**Visiting Cards** (menu → Digital Studio) designs and prints business / visiting cards for your customers, and keeps a list of every card made. Available on paid plans and during the trial; not for the Accountant role.
+
+- **1. What goes on the card.** Tick only what the customer wants printed: name (always), designation, business / shop name, tagline, mobile, second phone, WhatsApp number, e-mail, website, address, GSTIN, UPI ID, services (for the back), photo of the person and the logo of the customer's business. Only ticked details are asked for and shown in the designs. *Keep these ticks for my next cards* saves your usual choice.
+- **2. Details.** Enter who ordered the card (customer and mobile, for your list) and the card details.
+  - **Logo** is at the top. Ask the customer for their business logo; a PNG with a clear background looks best. Use only a logo the customer has the right to use. Until a logo is added, a reminder is shown and the designs show the business initials.
+  - **QR code:** none; *save contact* (a phone that scans it offers to save the name, numbers, e-mail, website and address); *open the website*; *start a WhatsApp chat* (10-digit numbers get 91 in front); *UPI payment* to the UPI ID, with no amount; or *any link*, such as a Google Maps location.
+  - **Card size:** 3.5 × 2 inch (89 × 51 mm, the usual size), 85.6 × 54 mm (PVC / ATM card size), 85 × 55 mm or 90 × 55 mm.
+  - **Back side:** logo, business name, tagline, services and, if you choose, the QR code only on the back.
+
+  Problems are shown under the details — for example an e-mail without @, a GSTIN that is not 15 characters, or a UPI QR code without a UPI ID.
+- **3. Choose a design with the customer.** 10 designs appear, each filled with the customer's own details (front and back). *Colours* changes all designs at once; *Brand colour* uses the customer's colour in every design.
+  - *Show to the customer* opens a full-screen view: ← → or the buttons change the design; *Customer likes this one* chooses it.
+  - *Choices picture for WhatsApp* downloads one picture with all 10 designs numbered. Send it to the customer; when they reply with a number, click that design.
+  - Press **Customer approved the chosen design** (with a note if you like, for example "approved on WhatsApp"). Printing opens only after this. If you change anything on an approved card, printing closes until you save and the customer approves again.
+- **4. Print.** Choose:
+  - **Printer:** *inkjet / laser printer* — cards laid out on a sheet with cut marks; *ready-cut card sheets* — enter the columns and rows of card places, where the first card starts (from the left and the top edge) and the distance from the start of one card place to the next (measure the blank sheet or read the pack); *PVC card printer* — one card per page at card size.
+  - **Paper:** A4, A3, Letter, Legal, 12 × 18 inch, 13 × 19 inch, 4 × 6 inch photo paper or a custom size; the paper direction (or whichever fits more cards); the margin (most printers cannot print the outer 4–6 mm); the gap between cards (0 for a paper cutter, 3–4 mm for scissors); and whether cards may be turned sideways to fit more.
+  - **Copies**, the printer profile (offsets, scale and two-sided settings from PDF & Image Studio → PVC ID & Print) and cut marks.
+
+  The **print preview** draws the actual sheet with every copy, says how many cards fit on one sheet and how many sheets are needed, and lets you look at each sheet and at the backs. *Fill the sheets* rounds the copies up so no card place is left empty. The settings are remembered on this computer.
+
+  *Make print PDF* opens the PDF. Print at 100% / Actual size, never "fit to page", and print one sheet first to check it. For two-sided cards the back pages follow the front pages, placed to land behind them; use the printer's two-sided setting or turn the sheets over as your printer needs. *Download card pictures* gives 300 DPI pictures of the front and back (also a digital card for WhatsApp). PVC and card printers are to be checked by you after going live.
+- **Cards made** (tab): search by number, customer, name or mobile; filter by status (waiting for customer, approved, printed); *Open* to change or print again; *Copy* for a reorder or a similar card — the copy gets a new number and needs the customer's approval again.
+
+### New in version 4.10.0 — ID Cards: fields you decide and the Excel template
+
+- In **Organisations**, under *Fields on the card*, set what this institution wants on its cards:
+  - *Name is called* and *ID number is called* change these two headings (for example STUDENT NAME, ADMISSION NO). Name, ID number, photo and the QR code are always on the card.
+  - *+ Add a field*, or a *Quick add* button (Class / Division, Department, Designation, Role, Course, Roll number, Date of birth, Blood group, Parent / guardian, Emergency contact, Address, Bus route, House). For each field choose its name, its type (text, long text, date, number, phone / mobile, e-mail, or choice from a list — type the choices separated by commas), *Needed* (every card must have it), and Front or Back. ↑ ↓ change the order; ✕ removes the field.
+  - The built-in front has room for 3 fields besides name, ID number and valid-until (4 when cards have no expiry). The back has room for 5 lines (a long text takes 2). VLE360 tells you when there are too many. A Studio design can use any field as {{field}}; the list is shown under *Design*.
+- The New card form asks for exactly these fields; needed fields are marked *. Dates, numbers, phones, e-mails and choices are checked when you save.
+- **Excel template:** *Download Excel template with these fields* (organisation form), *Excel template* (Organisations list) or *Download the Excel template for this organisation* (Import from Excel) makes an .xlsx file:
+  - the first sheet has the column headings: name, ID number, every field, Valid until, Photo;
+  - the *How to fill* sheet explains each column: needed or not, dates as DD-MM-YYYY, the allowed choices, and how to name the photos.
+
+  Send it to the school or office. They fill one row per person and return it with the photos, each named by the ID number (for example ADM041.jpg) or in the Photo column. In *Import from Excel*, choose the file and the photos and click *Check the rows*: every value is checked by its type, and rows with a problem are listed and skipped.
+- Organisations made before version 4.10.0 keep the standard fields (class, role, date of birth, blood group, emergency contact). *Choose our own fields* turns them into a field list you can change; cards already made keep their details and QR codes.
 
 ### New in version 4.9.0 — ID Cards
 

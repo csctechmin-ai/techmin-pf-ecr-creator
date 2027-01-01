@@ -1,6 +1,6 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.9.1",
+ "vlebook_version": "4.10.0",
  "updated": "2027-01-01",
  "languages": [
   "en",
@@ -1234,14 +1234,31 @@
    "level": "beginner",
    "min": 6,
    "added": "4.9.0",
-   "updated": "4.9.1",
+   "updated": "4.10.0",
    "src": [
     "js/core/idcards.js",
     "js/core/idcode.js",
     "js/modules/idcards.js",
-    "idverify.html"
+    "idverify.html",
+    "js/core/fieldkit.js",
+    "js/modules/fieldeditor.js"
    ],
    "img": "idcards"
+  },
+  {
+   "id": "vcards",
+   "cat": "daily",
+   "nav": "vcards",
+   "level": "beginner",
+   "min": 6,
+   "added": "4.10.0",
+   "updated": "4.10.0",
+   "src": [
+    "js/core/vcards.js",
+    "js/core/vcardprint.js",
+    "js/modules/vcards.js"
+   ],
+   "img": "vcards"
   }
  ],
  "nav_lesson": {
@@ -1283,7 +1300,8 @@
   "ops_reports": "ops-reports",
   "connect": "connect",
   "seva": "seva-directory",
-  "idcards": "idcards"
+  "idcards": "idcards",
+  "vcards": "vcards"
  },
  "glossary": [
   "dashboard",
@@ -1347,7 +1365,9 @@
   "service-page",
   "seva-directory",
   "checklist-status",
-  "signed-qr"
+  "signed-qr",
+  "ready-cut-sheet",
+  "excel-template"
  ],
  "faq": [
   "newlook",
@@ -1406,7 +1426,10 @@
   "seva-correction",
   "idcard-check-page",
   "idcard-lost",
-  "idcard-key"
+  "idcard-key",
+  "vcard-approval",
+  "vcard-sheet",
+  "idcard-excel-template"
  ],
  "tours": {
   "tour-screen": [

@@ -99,6 +99,10 @@ These Terms & Conditions ("Terms") are an agreement between **{{entity}}** (a pr
 
 **ID Cards (from version 4.9.0).** The Centre may make cards only for an organisation that has asked it to, or for the Centre's own staff. It must have the organisation's authority to use its name and logo and, where the law requires, the consent of the card holders (or their parents or guardians) for their photos and details. The Centre must not make cards that imitate a Government identity document or another organisation's card. The signing key is the Centre's own; keeping its computers and backups secure is the Centre's responsibility. Techmin cannot recover a lost key or cancel cards signed with it. The Centre sets its own charges for cards, and these Terms do not make Techmin a party to any card.
 
+**Visiting Cards (from version 4.10.0).** The Centre prints visiting cards on its customers' instructions. The customer is responsible for the details, logos, photos and QR codes on their card being correct and theirs to use. The Centre must not print a name, logo or trade mark that the customer has no right to use, or a card that pretends to be another business or a Government office. The Centre should show the design to the customer and record the approval before printing. A UPI QR code contains only the UPI ID typed; the Centre and the customer should check it by scanning before many cards are printed. The Centre sets its own charges, and these Terms do not make Techmin a party to any card.
+
+**ID card fields (from version 4.10.0).** The Centre decides with the organisation which details are printed on its cards and collected in the Excel template, and must not collect more than the organisation needs.
+
 ## 5. Notices and communications
 
 By using VLE360 you agree that Techmin may show notices inside the software, send push notifications to computers where notifications are allowed, and contact the registered mobile number or email about your licence, renewals, payments, security and important updates. You can turn push notifications off at any time in your browser or in VLE360.

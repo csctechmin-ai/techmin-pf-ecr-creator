@@ -2,6 +2,21 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.10.0 — 1 January 2027
+
+- **Visiting Cards (new menu item under Digital Studio):** design and print business / visiting cards for your customers. Available on paid plans and during the trial; not for the Accountant role.
+  - **1 · What goes on the card:** tick the details the customer wants — name, designation, business name, tagline, mobile, second phone, WhatsApp, e-mail, website, address, GSTIN, UPI ID, services, photo and the **logo of the customer's business**. Only the ticked details are asked for. *Keep these ticks* remembers your usual choice.
+  - **2 · Details:** type them once. The logo box is at the top (a PNG with a clear background looks best); add a photo if wanted. Choose a QR code (save contact, website, WhatsApp chat, UPI payment to the UPI ID with no amount, or any link), the card size (3.5 × 2 inch, PVC card size, 85 × 55 or 90 × 55 mm) and whether to print a back side.
+  - **3 · Choose a design with the customer:** 10 designs are drawn with the customer's own details, front and back. Change the colours or use the customer's brand colour. *Show to the customer* opens them full screen; *Choices picture for WhatsApp* makes one picture with all designs numbered, so the customer can reply with a number. Click the chosen design and press *Customer approved the chosen design*. Changing anything afterwards needs the customer's approval again.
+  - **4 · Print:** choose the printer — inkjet / laser on a sheet, ready-cut card sheets (enter columns, rows, first card position and spacing) or a PVC card printer — then the paper (A4, A3, Letter, Legal, 12 × 18 inch, 13 × 19 inch, 4 × 6 inch photo paper or a custom size), paper direction, margin, gap and copies. The **print preview** shows each sheet with every copy placed, the cut marks and the number of sheets; *Fill the sheets* rounds up so no card place is left empty. Backs are placed for two-sided printing. *Make print PDF* gives a PDF at the exact size; *Download card pictures* gives 300 DPI pictures, also usable as a digital card on WhatsApp. PVC and card printers are to be checked by you after going live.
+  - **Cards made:** a list with number (VC-00001 …), customer, status (waiting for customer / approved / printed) and print history, and *Copy* for a reorder or a similar card.
+- **ID Cards — fields decided by you or the institution:** each organisation now has its own list of fields (text, long text, date, number, phone, e-mail or a choice from a list; needed or not; front or back), in the order you choose, with quick-add suggestions. The headings for the name and the ID number can be changed (for example STUDENT NAME, REGISTER NO). The built-in design shows the fields, the card form asks for them, search finds their values, and a Studio design can use them as placeholders.
+  - **Excel template:** *Download Excel template* (in the organisation form, the Organisations list and Import from Excel) makes an .xlsx file with exactly that organisation's columns and a *How to fill* sheet. The school or office fills one row per person and sends it back with the photos. *Check the rows* checks every value by its type (needed fields, dates, numbers, phones, e-mails, choices) before anything is saved.
+  - Organisations made before this version keep their fields (class, role, date of birth, blood group, emergency contact) until you press *Choose our own fields*. Cards already made keep their details and their QR codes.
+- Visiting cards, their pictures and the print settings stay on your computers (print settings on each computer separately). Nothing is sent to Techmin.
+- Database version 18 (new table for visiting cards).
+- **Legal documents updated** (version 1.39): Terms (customers' logos and details on visiting cards, approval before printing, QR codes; ID card fields), Privacy Policy (visiting card details, ID card fields and Excel templates) and Disclaimer (designs, QR codes, printing and Excel templates). No change to the Refund Policy.
+
 ## Version 4.9.1 — 1 January 2027
 
 - **ID Cards — logo of the school or college:** the logo field is now at the top of the organisation form (**Add logo**), and the card shows it bigger at the top left. New choices:
