@@ -2307,6 +2307,35 @@
     ],
     "right": 0
    }
+  },
+  "idcards": {
+   "title": "ID Cards with a signed QR",
+   "summary": "Make identity cards for schools, offices and clubs, print them on A4 or a PVC printer, and check any card in seconds.",
+   "what": "Digital Studio → ID Cards keeps a register of every card you make: organisation, photo, details, card number, valid-until date and status. Each card's QR code is signed with your centre's own key.",
+   "why": "A school or office gets neat cards and a way to spot fakes: a changed name or date, or an invented card, fails the check. Lost and replaced cards show as not valid at your counter.",
+   "before": [
+    "Get the organisation's list of people, their photos and permission to use its name and logo.",
+    "Set up your card printer profile in PDF & Image Studio → PVC ID & Print if you print on PVC."
+   ],
+   "steps": [
+    "Open ID Cards and add the organisation: name, colours, logo, card number prefix and how many months cards are valid.",
+    "Click New card, fill in the name and ID number, add the photo and check the preview. Click Save card.",
+    "For many people, use Import from Excel: choose the file and all photos at once, click Check the rows, then Import.",
+    "Select the cards and click Print selected. Choose A4 sheet, PVC card printer or PVC tray, and print at 100%.",
+    "To check a card, open Verify a card and scan its QR with a QR scanner (or the camera where available).",
+    "Give the school or office the link from Verify a card so their phones can check your cards too."
+   ],
+   "result": "Printed cards with a QR that proves they came from your centre unchanged, and a register you can search, reissue from and mark lost or cancelled.",
+   "careful": "A valid signature does not prove the person is who they say: always compare the photo. The check page on other phones cannot see lost or cancelled status. Keep your backups safe, because they hold your signing key. Never make cards that look like Aadhaar, PAN or other Government IDs.",
+   "wrong": "If Verify says Not signed by this centre for your own card, restore the backup that holds your key. If a card is too big or small on paper, print at 100% (actual size), not fit to page.",
+   "check": {
+    "q": "A card's QR shows VALID CARD, but the photo in the register is of someone else. What do you do?",
+    "a": [
+     "Do not accept the card; the card may have been copied onto someone else",
+     "Accept it, because the signature is valid"
+    ],
+    "right": 0
+   }
   }
  },
  "tours": {
@@ -2581,6 +2610,10 @@
   "checklist-status": {
    "term": "Checklist status (Seva Directory)",
    "def": "How far a service's document list has been checked: Official list, Conditional guidance, Identifiers only, or Not verified. Only an official list is a requirement; the others must be confirmed on the portal."
+  },
+  "signed-qr": {
+   "term": "Signed QR (ID Cards)",
+   "def": "A QR code that carries the card details plus a digital signature made with the centre's private key. Changing any detail makes the signature fail, so edited or invented cards are caught. It does not show whether the card was later lost or cancelled; Verify on the centre's computers does."
   }
  },
  "faq": {
@@ -2799,6 +2832,18 @@
   "seva-correction": {
    "q": "I found a mistake in the Seva Directory. Who gets my correction?",
    "a": "Nobody automatically. Correction notes are kept only on your computer. You can export them as CSV and send them to Techmin yourself if you wish."
+  },
+  "idcard-check-page": {
+   "q": "Can a school check my ID cards without VLE360?",
+   "a": "Yes. Give them the link or QR shown in ID Cards → Verify a card. Opened once on a phone, the page checks your cards' signatures, even without internet afterwards. It cannot see lost or cancelled status; only your computers know that."
+  },
+  "idcard-lost": {
+   "q": "A student lost the ID card. What should I do?",
+   "a": "Find the card in ID Cards and click Reissue. A new card with a new number is made and the old card becomes Replaced, so it shows not valid when checked at your counter."
+  },
+  "idcard-key": {
+   "q": "What happens to my ID cards if my computer breaks?",
+   "a": "The signing key is in your settings and backups. Restore your latest backup on the new computer and your old cards keep verifying. If you have no backup, a new key is made and old cards show Not signed by this centre."
   }
  }
 }

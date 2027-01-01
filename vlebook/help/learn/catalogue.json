@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.8.1",
- "updated": "2026-12-21",
+ "vlebook_version": "4.9.0",
+ "updated": "2027-01-01",
  "languages": [
   "en",
   "hi",
@@ -1226,6 +1226,22 @@
     "tools/seva/build-seva.mjs"
    ],
    "img": "seva-directory"
+  },
+  {
+   "id": "idcards",
+   "cat": "daily",
+   "nav": "idcards",
+   "level": "beginner",
+   "min": 6,
+   "added": "4.9.0",
+   "updated": "4.9.0",
+   "src": [
+    "js/core/idcards.js",
+    "js/core/idcode.js",
+    "js/modules/idcards.js",
+    "idverify.html"
+   ],
+   "img": "idcards"
   }
  ],
  "nav_lesson": {
@@ -1266,7 +1282,8 @@
   "ops_customers": "ops-customers",
   "ops_reports": "ops-reports",
   "connect": "connect",
-  "seva": "seva-directory"
+  "seva": "seva-directory",
+  "idcards": "idcards"
  },
  "glossary": [
   "dashboard",
@@ -1329,7 +1346,8 @@
   "connect-highlights",
   "service-page",
   "seva-directory",
-  "checklist-status"
+  "checklist-status",
+  "signed-qr"
  ],
  "faq": [
   "newlook",
@@ -1385,7 +1403,10 @@
   "service-page-town",
   "seva-offline",
   "seva-fees",
-  "seva-correction"
+  "seva-correction",
+  "idcard-check-page",
+  "idcard-lost",
+  "idcard-key"
  ],
  "tours": {
   "tour-screen": [

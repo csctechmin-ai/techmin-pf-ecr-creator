@@ -840,3 +840,22 @@ A setting at Techmin's side. Contact Techmin support.
 | **Add to my services** is missing or not allowed | Only the Owner or a user allowed to manage services can add, and not in Basic mode | Ask the Owner, or renew the plan. |
 | *The evidence link must start with https:// or http://* | The evidence link is not a web address | Paste the official page address (https://…), or leave it empty. |
 | Favourites or recent services are not on another computer | These lists are kept per user on each computer | Mark favourites on each computer you use. |
+
+## Version 4.9.0 — ID Cards
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *… already has an active card for ID number …* | The organisation already has an active card for the same ID number | Use **Reissue** on that card for a lost or damaged card. Use *Save a second card anyway* only for a real exception. |
+| *Another organisation already uses the prefix …* | Card numbers must stay unique across organisations | Choose a different prefix, for example the school's short code. |
+| *The valid-until date is before the issue date* | The dates are the wrong way round | Correct the valid-until date, or leave it empty for no expiry. |
+| *Choose a JPG, PNG or WEBP picture* / *This picture could not be read* | The file is not a picture, or the browser cannot open it | Save the photo as JPG or PNG and choose it again. |
+| **FAKE OR ALTERED — the signature does not match** | The details in the QR were changed after the card was made, or the code was invented | Do not accept the card. Check the person's documents and ask the organisation. |
+| **Not signed by this centre** | The card was made by another centre or a different copy of VLE360, or with a key that is not on this computer | If it should be yours, restore the backup that holds your signing key. Otherwise it is not your card. |
+| *Genuine signature, but this card is not in this computer's register* | The card was made on another of your computers that has not synced yet, or the register was restored from an older backup | Sync or restore your latest backup, then check again. |
+| **NOT VALID — Lost / Cancelled / Replaced / Expired** | The card was marked so in the register, or its valid-until date has passed | Do not accept it as a current card. For Replaced, the result names the new card number. |
+| *This printer profile has no tray layout* | The PVC tray option needs a profile with tray positions | Choose another profile, print on A4, or set up the tray in PDF & Image Studio → PVC ID & Print. |
+| Printed card is too small or too big | The PDF was printed with "fit to page" | Print at 100% (actual size). Use the calibration sheet in the PVC Studio to check the printer. |
+| *Scan with camera* is not shown | This browser cannot read QR codes with the camera (for example desktop Chrome on Windows) | Use a USB or Bluetooth QR scanner, or open the check page on an Android phone. |
+| The check page says *Open the link from the centre first* | The phone has not opened the centre's verification link yet | Open the link or QR from the Verify tab once on that phone. |
+| *The file needs a Name column and an ID number column* | The headings of the Excel / CSV file were not recognised | Rename the headings to Name and ID number (or Admission no, Roll no, Employee ID). *Download a sample file* shows the layout. |
+| *no photo found* in the import check | No photo file matched the row | Name the photo after the ID number (for example ADM041.jpg) or add a Photo column. The row is imported; add the photo later with Edit. |
