@@ -2,6 +2,15 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.9.1 — 1 January 2027
+
+- **ID Cards — logo of the school or college:** the logo field is now at the top of the organisation form (**Add logo**), and the card shows it bigger at the top left. New choices:
+  - **Logo style** — on a white square (any logo) or directly on the colour band (logos with a transparent background);
+  - a faint, large **watermark** of the logo behind the details;
+  - the logo on the **back**, beside the return address.
+- PNG logos now keep their transparent background. The New card screen reminds you when the organisation has no logo yet, with an **Add the logo** button. The Organisations list shows each logo.
+- Use only the logo the institution has given you. No change to legal documents (still version 1.38).
+
 ## Version 4.9.0 — 1 January 2027
 
 - **ID Cards (new menu item under Digital Studio):** make identity cards for the schools, colleges, offices, clubs and events you serve.
