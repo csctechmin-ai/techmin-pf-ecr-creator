@@ -66,7 +66,7 @@ If the trial ends, or a licence ends and is not renewed, VLE360 does **not** loc
 |---|---|
 | Dashboard (today's summary) | Services management |
 | Customers – add, search, history | Accounts, expenses and day closing |
-| Billing – up to **10 invoices a day**, print and share | AEPS & banking records |
+| Billing – **one invoice a day**, print and share | AEPS & banking records |
 | Pending work & applications | Commissions and staff commission |
 | Service catalogue (view) | Stock & inventory |
 | Techmin Updates, Help & Legal | Document studio, **CV & resume builder** (incl. Europass format), PDF & image tools, **ID Cards**, **Visiting Cards** |
@@ -165,6 +165,16 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Weak connection:** a message that could not be sent stays on screen with **Retry** (it is also tried again when the connection returns); a file that failed to upload shows **Retry**. Sending the same message again never creates a duplicate.
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
+
+### New in version 4.10.1 — Restore my centre with my registered e-mail
+If this browser's data was cleared (*Cookies and other site data*), the first screen asks you to set up VLE360 again. **Do not register a new centre.** Use **Cleared your browser data? Restore my centre with my registered e-mail** at the top:
+1. Type the e-mail used when the centre was registered and click **E-mail me a code**. The screen does not say whether the e-mail is registered; if it is, Techmin sends a 6-digit code that works for 15 minutes on this computer (look in Spam too).
+2. Type the code and click **Check the code** (5 wrong tries cancel the code; you can ask for up to 3 codes an hour).
+3. Choose this computer from the centre's list of computers — only the one whose browser data was cleared — and click **Restore my centre on this computer**. The same centre ID and Device Code come back, so the licence comes back when the computer is online. No new trial starts.
+4. Bring your data back: **Sign in to my centre** or **Restore from backup folder** (backup or shared Google Drive folder). The Owner and staff then sign in with their own user names and passwords.
+5. No backup? Techmin does not keep your customers, bills or user accounts, so they cannot be brought back. Create the Owner account again — the form is filled with the centre's registered details and continues the same centre and licence.
+
+Clearing only *Cached images and files* does not sign anyone out.
 
 ### New in version 4.10.0 — Visiting Cards
 

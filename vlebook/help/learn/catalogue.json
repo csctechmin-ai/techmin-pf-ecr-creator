@@ -1,6 +1,6 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.10.0",
+ "vlebook_version": "4.10.1",
  "updated": "2027-01-01",
  "languages": [
   "en",
@@ -137,10 +137,11 @@
    "level": "beginner",
    "min": 3,
    "added": "3.5.0",
-   "updated": "4.2.0",
+   "updated": "4.10.1",
    "src": [
     "js/core/centresignin.js",
-    "js/modules/gate.js"
+    "js/modules/gate.js",
+    "js/core/emailrestore.js"
    ],
    "img": "signin-centre"
   },
