@@ -914,3 +914,25 @@ A setting at Techmin's side. Contact Techmin support.
 | No result (PASSED / NOT PASSED) on a mark sheet | No pass marks were given for the subjects, or *Show the result* is off | Add pass marks to the subject lines in the set and tick *Show the result*. |
 | The check page says *Not signed by this centre* | The phone has the check link of another centre, or none | Open this centre's check link once (Register → *Let others check your certificates*). |
 | A cancelled certificate still shows GENUINE on the check page | The check page works offline and cannot know about later cancellation | Ask the institution; the centre's register shows it as Cancelled. |
+
+## Version 4.12.0 — Event Passes
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *This event is full: … passes are already made.* | The event has a limit (*Most passes*) | Raise the limit in Events → Edit, or cancel passes that are not needed. |
+| *The prefix … is already used by another event.* | Each event numbers its passes with its own prefix | Choose another short prefix, e.g. ANV27. |
+| *Choose the pass type (…)* / *Pass type “…” is not one of …* | The event has pass types and the pass (or Excel row) has none or another one | Choose one of the event's pass types, or correct the Excel column *Pass type*. |
+| **NOT FOR TODAY** at the gate | The event's date (or its days) is not today | Check the date in Events → Edit; for events of several days fill *Last day*; for classes or repeated meetings choose *Any number of entries*. |
+| **ALREADY ENTERED** for a person who says they did not enter | The pass was used earlier — possibly a copy of the pass | Check the time shown. If this computer let in the wrong pass, use *Undo this entry*; otherwise the organiser decides. |
+| **PASS FOR ANOTHER EVENT** | The pass belongs to another event of this centre, or the wrong event is chosen at the top | Choose the right event at the top of Check-in. |
+| **LET IN — genuine pass, not yet on this computer** | The pass was made on another computer of the centre that has not synced yet | The entry is recorded. Sync the computers before the event so both know every pass and cancellation. |
+| *Use the camera* is not shown | This browser cannot read QR codes by itself (most Windows computers) | Use a USB or Bluetooth QR scanner (it types into the box), or type the pass number. |
+| The scanner types the code but nothing happens | The cursor is not in the box, or the scanner does not press Enter | Click the box once; set the scanner to add Enter (see its manual), or press *Check*. |
+| The check page says GENUINE for a pass that was cancelled or used | The check page works offline and cannot know about entries or cancellation | Use Check-in on a centre computer for entry. |
+| *The gate opens on your mini website. Publish your website first* | The centre has no published mini website | Publish it in VLE Operations → Website (paid plans; Techmin approves it), then press *Check my website again*. |
+| Gate phone: *The PIN is not correct.* / *Too many wrong PINs* | Wrong PIN, or 10 wrong tries in an hour | Check the PIN in Gate on website (or *Change the PIN* and send the new message); wait an hour after 10 wrong tries. |
+| Gate phone: *The gate session ended. Type the PIN again.* | The PIN is remembered for 6 hours, or the centre changed the PIN or closed the gate | Type the PIN again; ask the centre if the gate was closed. |
+| Gate phone: *No internet — this pass cannot be checked now* | The gate page needs internet for every check | Move to a place with signal or use mobile data; otherwise check passes at the centre's computer (Check-in). |
+| A new or cancelled pass is not known at the gate | The changes were not sent to the gate | Press *Send pass changes to the gate* in Gate on website. |
+| Scanning a pass with the phone camera only shows text | The pass was made before the website was published (its QR holds only the code) | Search the name or pass number on the gate page; reprint the pass if needed. |
+| Gate entries are not in the attendance report | They are brought in when you open Gate on website or press *Bring gate entries here* | Open the tab or press the button (before the gate is deleted 7 days after the event). |

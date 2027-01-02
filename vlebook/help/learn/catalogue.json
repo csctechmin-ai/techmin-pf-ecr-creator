@@ -1,7 +1,7 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.11.0",
- "updated": "2027-01-01",
+ "vlebook_version": "4.12.0",
+ "updated": "2027-01-02",
  "languages": [
   "en",
   "hi",
@@ -1275,6 +1275,23 @@
     "js/idverify.js"
    ],
    "img": "certs"
+  },
+  {
+   "id": "events",
+   "cat": "daily",
+   "nav": "events",
+   "level": "beginner",
+   "min": 8,
+   "added": "4.12.0",
+   "updated": "4.12.0",
+   "src": [
+    "js/core/events.js",
+    "js/modules/events.js",
+    "js/core/eventgate.js",
+    "website/site/gate.js",
+    "registry/VLEBookGate.gs"
+   ],
+   "img": "events"
   }
  ],
  "nav_lesson": {
@@ -1318,7 +1335,8 @@
   "seva": "seva-directory",
   "idcards": "idcards",
   "vcards": "vcards",
-  "certs": "certs"
+  "certs": "certs",
+  "events": "events"
  },
  "glossary": [
   "dashboard",
@@ -1448,7 +1466,8 @@
   "vcard-sheet",
   "idcard-excel-template",
   "vcard-fonts-logo",
-  "cert-marks"
+  "cert-marks",
+  "event-gate"
  ],
  "tours": {
   "tour-screen": [

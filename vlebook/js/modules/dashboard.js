@@ -4,6 +4,7 @@ import{computeBusinessIntelligence as tt,computeAccountBalances as et}from"../co
         ${u}
         <h3>What's new</h3>
         <ul>
+          <li>Event Passes: your own guest details, passes from Excel, scan at the gate — also on the organiser’s phones through your mini website (4.12.0)</li>
           <li>Certificates and mark sheets with a signed QR code, your own fields, subjects and wording, single or from Excel (4.11.0)</li>
           <li>Visiting Cards: 20 designs, your choice of fonts and text style, and the logo on a white panel when needed (4.10.2)</li>
           <li>Browser data cleared? Restore my centre with my registered e-mail brings back the same centre and licence (4.10.1)</li>

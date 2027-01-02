@@ -2394,6 +2394,35 @@
     ],
     "right": 0
    }
+  },
+  "events": {
+   "title": "Event passes and gate check-in",
+   "summary": "Make passes for an event with your own guest details, print or send them, and check guests in at the gate — on your computer or on the organiser's phones through your mini website.",
+   "what": "Digital Studio → Event Passes: you make an event, then passes one by one or from the organiser's Excel guest list. Each pass is numbered and its QR code is signed. Check-in lets each pass in once (or once a day), and the Gate on website tab lets the organiser's staff do it on their phones.",
+   "why": "Schools, families and clubs want neat passes and a quick, fair gate: a copied or used pass is refused, and you get an attendance report.",
+   "before": [
+    "Get from the organiser: the event name, date, venue, the guest list (or who fills the Excel template), and the pass types they want.",
+    "For the gate on phones: your mini website must be published (VLE Operations → Website)."
+   ],
+   "steps": [
+    "Open Events and press New event. Type the name, date and venue, add the guest details you need (Front = printed, Back = list only), pass types, entry rule, size and design. Save.",
+    "Make passes under Make a pass, or use From Excel with the event's guest list template.",
+    "Print the passes (Print ticked (PDF), at 100%) or send the picture of a pass from your own WhatsApp.",
+    "At the gate on your computer: Check-in, keep the cursor in the box and scan with a QR scanner or type the pass number.",
+    "For the organiser's phones: Gate on website → Open the gate on my website, then Copy message for the organiser and send it. Their staff open the link, type the PIN and scan each pass with the phone camera.",
+    "After the event: Bring gate entries here, download the Attendance report (Excel) and press Close the gate now."
+   ],
+   "result": "Numbered passes with a signed QR code, a gate that lets each pass in once, and an attendance report.",
+   "careful": "Only the details marked Front are printed and sent to the website gate; keep mobile numbers as Back. The website gate needs internet; close it after the event (it is deleted 7 days after the event anyway).",
+   "wrong": "Let in the wrong pass by mistake: press Undo this entry (on the gate phone, within 10 minutes).",
+   "check": {
+    "q": "A guest's pass was already used at gate 1. What does gate 2's phone show when it is scanned?",
+    "a": [
+     "ALREADY ENTERED, with the time",
+     "LET IN again"
+    ],
+    "right": 0
+   }
   }
  },
  "tours": {
@@ -2930,6 +2959,10 @@
   "cert-marks": {
    "q": "Can I make school mark sheets with the marks added up automatically?",
    "a": "Yes. In Certificates & Mark Sheets make a mark sheet set with your subjects and maximum marks (pass marks optional). VLE360 adds the total and percentage; a result is shown only from the pass marks you typed. Use it only for documents the institution itself issues — never for board or university mark sheets."
+  },
+  "event-gate": {
+   "q": "Can the school or family check guests in on their own phones?",
+   "a": "Yes, when your mini website is published. In Event Passes → Gate on website open the gate with a PIN and send the organiser the message. Their staff open the gate link on their phones, type the PIN and scan each pass with the phone camera (or search the name). All phones share the entries. While the gate is open the pass number, name, pass type and printed lines are kept on Techmin's server; never the Back details. It is deleted 7 days after the event or when you close the gate."
   }
  }
 }
