@@ -2,6 +2,24 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.10.2 — 2 January 2027
+
+- **Visiting Cards — 20 designs.** Ten new designs: Logo first, Right panel, Soft waves, Corner ribbon, Tech lines, Round badge, Two tone, Bold outline, Traditional border and Big name. Buttons above the designs show *All*, *Light*, *Dark*, *Logo first*, *With photo* or *Classic*. A design keeps its number in every list, in the full-screen view and in the choices picture, so the number the customer replies with always matches.
+- **Photo and business logo together.** Next to the logo box there is now *+ Add the person's photo too* (and *+ Add the business logo* when the logo is not ticked). The 8 designs marked *With photo* show the person's photo and the business logo together.
+- **Logo easy to read on every design.** New *Logo on the designs* settings:
+  - *White panel behind the logo*: **Automatic** (the usual choice), *Always on a white panel*, *On a white circle* or *Never*. Automatic checks the colours of the logo when it is added. A dark logo on a dark card, or a white logo on a white card, goes on a white panel; a logo with its own background is left as it is.
+  - *Logo size*: small, normal or large.
+- **No initials badge.** When there is no logo or photo, the designs no longer show a circle or square with the business initials or an empty picture frame; the text uses the space.
+- **Fonts and text style** (applies to every design, so the customer compares them the same way):
+  - separate fonts for the person's name, the business name and the other text, chosen from about 50 fonts that come with Windows or Microsoft Office. VLE360 does not download fonts: a font not installed on the computer is shown with ✕ and cannot be chosen;
+  - 10 ready font pairs (Modern, Corporate, Classic, Elegant, Royal, Bold, Clean, Tech, Friendly, Signature), shown only when all their fonts are installed;
+  - size of the name (75–130 %) and of the other text (80–125 %), letter spacing, thickness, italic and capital letters for the name, capital letters for the business name, and a text colour.
+  - Long text still shrinks to fit its place on the card. Malayalam and Hindi letters use Nirmala UI when the chosen font has no such letters.
+- Changing a font, the logo panel or the logo size after the customer approved sends the card back for approval, like any other change.
+- If the approved card uses fonts that are not installed on the computer you print from, the print step warns you (the card would print in another font).
+- Text on coloured bands (for example with the *Navy and gold* colours) now turns dark or white by itself, so it stays readable.
+- No change to the legal documents. Nothing new is sent to Techmin; fonts, logo settings and cards stay on the centre's computers.
+
 ## Version 4.10.1 — 1 January 2027
 
 - **Restore my centre with my registered e-mail:** if a browser's data is cleared (*Cookies and other site data*), VLE360 used to ask for a new registration, which made a new centre with a new trial, and the paid licence (made for the old Device Code) no longer applied. Now the first screen has **Cleared your browser data? Restore my centre with my registered e-mail**: type the e-mail used when the centre was registered, type the 6-digit code that Techmin e-mails (it works for 15 minutes), and choose which of the centre's computers this is. The same centre ID and Device Code come back, so the same licence comes back when the computer is online — no new trial.

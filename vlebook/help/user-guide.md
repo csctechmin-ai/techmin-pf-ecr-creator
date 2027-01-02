@@ -166,6 +166,13 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
 
+### New in version 4.10.2 — Visiting Cards: 20 designs, photo with logo, fonts and logo panel
+- **Pictures:** the logo box and the photo box are side by side at the top of *2 · Details*. Use *+ Add the person's photo too* (or *+ Add the business logo*) to add the other one. The designs marked **With photo** show the photo and the logo together. When there is neither a logo nor a photo, the designs show only text (no initials badge).
+- **Logo on the designs:** *White panel behind the logo* — **Automatic** puts the logo on a white panel only when it would not stand out (for example a dark logo on a dark card); *Always on a white panel*, *On a white circle* or *Never*. *Logo size* — small, normal or large.
+- **Fonts and text style:** open the panel under the colours. Choose a ready font pair, or separate fonts for the name, the business name and the other text (fonts marked ✕ are not installed on this computer). Set the size of the name and of the other text, letter spacing, thickness, italic and capital letters. *Text colour* changes the main text colour of every design. Everything applies to all designs at once.
+- **20 designs** with the buttons *All*, *Light*, *Dark*, *Logo first*, *With photo* and *Classic*. *Show to the customer* and *Choices picture for WhatsApp* use the designs currently shown, with their usual numbers.
+- Changing fonts or logo settings after approval needs the customer's approval again. Print from a computer that has the same fonts; the print step warns you when a font is missing.
+
 ### New in version 4.10.1 — Restore my centre with my registered e-mail
 If this browser's data was cleared (*Cookies and other site data*), the first screen asks you to set up VLE360 again. **Do not register a new centre.** Use **Cleared your browser data? Restore my centre with my registered e-mail** at the top:
 1. Type the e-mail used when the centre was registered and click **E-mail me a code**. The screen does not say whether the e-mail is registered; if it is, Techmin sends a 6-digit code that works for 15 minutes on this computer (look in Spam too).
@@ -182,15 +189,15 @@ Clearing only *Cached images and files* does not sign anyone out.
 
 - **1. What goes on the card.** Tick only what the customer wants printed: name (always), designation, business / shop name, tagline, mobile, second phone, WhatsApp number, e-mail, website, address, GSTIN, UPI ID, services (for the back), photo of the person and the logo of the customer's business. Only ticked details are asked for and shown in the designs. *Keep these ticks for my next cards* saves your usual choice.
 - **2. Details.** Enter who ordered the card (customer and mobile, for your list) and the card details.
-  - **Logo** is at the top. Ask the customer for their business logo; a PNG with a clear background looks best. Use only a logo the customer has the right to use. Until a logo is added, a reminder is shown and the designs show the business initials.
+  - **Logo** is at the top. Ask the customer for their business logo; a PNG with a clear background looks best. Use only a logo the customer has the right to use. Until a logo is added, a reminder is shown (from 4.10.2 the designs show only text, no initials).
   - **QR code:** none; *save contact* (a phone that scans it offers to save the name, numbers, e-mail, website and address); *open the website*; *start a WhatsApp chat* (10-digit numbers get 91 in front); *UPI payment* to the UPI ID, with no amount; or *any link*, such as a Google Maps location.
   - **Card size:** 3.5 × 2 inch (89 × 51 mm, the usual size), 85.6 × 54 mm (PVC / ATM card size), 85 × 55 mm or 90 × 55 mm.
   - **Back side:** logo, business name, tagline, services and, if you choose, the QR code only on the back.
 
   Problems are shown under the details — for example an e-mail without @, a GSTIN that is not 15 characters, or a UPI QR code without a UPI ID.
-- **3. Choose a design with the customer.** 10 designs appear, each filled with the customer's own details (front and back). *Colours* changes all designs at once; *Brand colour* uses the customer's colour in every design.
+- **3. Choose a design with the customer.** 20 designs appear (10 up to version 4.10.1), each filled with the customer's own details (front and back). *Colours* changes all designs at once; *Brand colour* uses the customer's colour in every design.
   - *Show to the customer* opens a full-screen view: ← → or the buttons change the design; *Customer likes this one* chooses it.
-  - *Choices picture for WhatsApp* downloads one picture with all 10 designs numbered. Send it to the customer; when they reply with a number, click that design.
+  - *Choices picture for WhatsApp* downloads one picture with the designs shown, numbered. Send it to the customer; when they reply with a number, click that design.
   - Press **Customer approved the chosen design** (with a note if you like, for example "approved on WhatsApp"). Printing opens only after this. If you change anything on an approved card, printing closes until you save and the customer approves again.
 - **4. Print.** Choose:
   - **Printer:** *inkjet / laser printer* — cards laid out on a sheet with cut marks; *ready-cut card sheets* — enter the columns and rows of card places, where the first card starts (from the left and the top edge) and the distance from the start of one card place to the next (measure the blank sheet or read the pack); *PVC card printer* — one card per page at card size.

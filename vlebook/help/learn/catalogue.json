@@ -1,6 +1,6 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.10.1",
+ "vlebook_version": "4.10.2",
  "updated": "2027-01-01",
  "languages": [
   "en",
@@ -1253,7 +1253,7 @@
    "level": "beginner",
    "min": 6,
    "added": "4.10.0",
-   "updated": "4.10.0",
+   "updated": "4.10.2",
    "src": [
     "js/core/vcards.js",
     "js/core/vcardprint.js",
@@ -1430,7 +1430,8 @@
   "idcard-key",
   "vcard-approval",
   "vcard-sheet",
-  "idcard-excel-template"
+  "idcard-excel-template",
+  "vcard-fonts-logo"
  ],
  "tours": {
   "tour-screen": [
