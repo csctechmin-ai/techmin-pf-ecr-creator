@@ -4,7 +4,7 @@
  * it asks the registry for the published copy and draws the same page.
  * A form shows "Sent" only when Techmin's registry answers that the request was saved.
  */
-import { REGISTRY, isSlug, isSvcKey, headHtml, bodyHtml, notFoundBody, servicePageParts, esc } from './render.js';
+import { REGISTRY, isSlug, isSvcKey, headHtml, bodyHtml, notFoundBody, servicePageParts, gateFullPage, esc } from './render.js';
 
 async function registry(action, payload) {
   const r = await fetch(REGISTRY, { method: 'POST', body: JSON.stringify({ action, ...payload }), redirect: 'follow' });
@@ -109,6 +109,15 @@ async function fallback() {
   const main = document.body;
   try {
     const d = await registry('vle.pub_site', { slug });
+    if (key === 'gate') {
+      // 4.12.0: event gate page (normally served by the function; this is the fallback)
+      const doc = new DOMParser().parseFromString(gateFullPage(d), 'text/html');
+      document.title = doc.title;
+      document.body.innerHTML = doc.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, '');
+      if (!document.querySelector('link[href="/site/site.css"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/site/site.css">');
+      await import('./gate.js');
+      return;
+    }
     const svc = key ? servicePageParts(d, key) : null;
     if (key && !svc) return;
     const head = document.createElement('template');

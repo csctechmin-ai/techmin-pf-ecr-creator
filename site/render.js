@@ -95,7 +95,7 @@ export function bodyHtml(d) {
   return `<div id="vle-site" data-slug="${esc(d.slug)}" style="--c:${c}">
 <a class="skip" href="#main">${esc(t.services)}</a>
 <header class="top"><div class="wrap bar"><a class="brand" href="#top">${mark}<span>${esc(p.centreName)}</span></a>
-<nav class="links" aria-label="${esc(t.menu)}">${(p.services || []).length ? `<a href="#services">${esc(t.services)}</a>` : ''}<a href="#visit">${esc(t.contact)}</a>${forms.length ? `<a href="#contact">${esc(t.getInTouch)}</a>` : ''}</nav>
+<nav class="links" aria-label="${esc(t.menu)}">${(p.services || []).length ? `<a href="#services">${esc(t.services)}</a>` : ''}<a href="#visit">${esc(t.contact)}</a>${forms.length ? `<a href="#contact">${esc(t.getInTouch)}</a>` : ''}${p.gate ? `<a href="/${esc(d.slug)}/gate" rel="nofollow">${esc(GATE_LINK[p.lang] || GATE_LINK.en)}</a>` : ''}</nav>
 ${tel ? `<a class="btn sm" href="tel:+91${tel}">${icon.phone}<span>${esc(t.call)}</span></a>` : ''}</div></header>
 <section class="hero" id="top"><div class="wrap hero-in"><div class="hero-text">
 ${place ? `<p class="eyebrow">${icon.pin}${esc(place)}</p>` : ''}<h1>${esc(p.centreName)}</h1>${p.tagline ? `<p class="lead">${esc(p.tagline)}</p>` : ''}
@@ -130,12 +130,12 @@ export function svcKey(list, svc) {
   const seen = new Map();
   all.forEach((x, i) => {
     let k = base(x, i);
-    if (seen.has(k)) k = `${k}-${i + 1}`;
+    if (seen.has(k) || k === 'gate') k = `${k}-${i + 1}`; // 4.12.0: /<slug>/gate is the event gate page
     seen.set(k, true);
     keys.push(k);
   });
   const i = all.indexOf(svc);
-  return i >= 0 ? keys[i] : base(svc, 0);
+  return i >= 0 ? keys[i] : base(svc, 0) === 'gate' ? 'gate-1' : base(svc, 0);
 }
 export const isSvcKey = (k) => /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(String(k || ''));
 export const waLink = (wa, text) => `https://wa.me/91${wa}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
@@ -197,6 +197,19 @@ export function serviceFullPage(d, key) {
   if (!x) return null;
   return `<!DOCTYPE html><html lang="${esc(x.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
 ${x.head}<link rel="icon" href="/vlebook/icons/favicon-32.png"><link rel="stylesheet" href="/site/site.css"></head><body>${x.body}<script type="module" src="/site/site.js"></script></body></html>`;
+}
+
+/* ---------------- 4.12.0 Event Passes: the organiser's gate page /<slug>/gate ---------------- */
+export const GATE_LINK = { en: 'Event gate', ml: 'ഇവന്റ് ഗേറ്റ്', hi: 'इवेंट गेट' };
+export function gateFullPage(d) {
+  const p = d.profile || {};
+  const lang = L[p.lang] ? p.lang : 'en';
+  const c = THEMES[p.theme] || THEMES.teal;
+  return `<!DOCTYPE html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>${esc(GATE_LINK[lang])} — ${esc(p.centreName || '')}</title><meta name="theme-color" content="${c}"><link rel="icon" href="/vlebook/icons/favicon-32.png"><link rel="stylesheet" href="/site/site.css"></head>
+<body><div class="gate-page" style="--c:${c}"><header class="top"><div class="wrap bar"><a class="brand" href="/${esc(d.slug)}"><span>${esc(p.centreName || '')}</span></a></div></header>
+<main class="wrap"><div id="vle-gate" data-slug="${esc(d.slug)}" data-lang="${esc(lang)}"><p class="note">…</p></div></main>
+<footer class="foot"><div class="wrap"><p class="small">VLE360 · ${esc((L[lang] || L.en).builtBy)}</p></div></footer></div><script type="module" src="/site/gate.js"></script></body></html>`;
 }
 
 export function notFoundBody(lang = 'en') {

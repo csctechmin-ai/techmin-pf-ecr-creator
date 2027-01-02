@@ -3,7 +3,7 @@
  * published centre website, with the town name in the title (for search engines and link previews).
  * Same published copy and cache rules as the centre page; anything else passes on to the static site.
  */
-import { REGISTRY, isSlug, isSvcKey, serviceFullPage, CSP } from '../../site/render.js';
+import { REGISTRY, isSlug, isSvcKey, serviceFullPage, gateFullPage, CSP } from '../../site/render.js';
 
 const HEADERS = {
   'content-type': 'text/html; charset=utf-8',
@@ -30,6 +30,7 @@ export async function onRequestGet(ctx) {
   const slug = String(ctx.params.slug || '').toLowerCase();
   const key = String(ctx.params.service || '').toLowerCase();
   if (!isSlug(slug) || slug !== ctx.params.slug || !isSvcKey(key) || key !== ctx.params.service) return passOn(ctx);
+  if (key === 'gate') return gatePage(ctx, slug);
   const cache = caches.default;
   const ck = new Request(new URL(`/__vle_site/${slug}/${key}`, ctx.request.url).toString());
   const hit = await cache.match(ck);
@@ -47,4 +48,21 @@ export async function onRequestGet(ctx) {
   const res = new Response(html, { status: 200, headers: { ...HEADERS, 'cache-control': 'public, max-age=300' } });
   ctx.waitUntil(cache.put(ck, res.clone()));
   return res;
+}
+
+/** 4.12.0: the Event Passes gate page for the organiser's gate staff (never cached by search engines; camera allowed
+ * for this page only, for browsers that can read QR codes). The guest list is loaded by the page after the PIN. */
+async function gatePage(ctx, slug) {
+  let data;
+  try {
+    const r = await fetch(REGISTRY, { method: 'POST', body: JSON.stringify({ action: 'vle.pub_site', slug }), redirect: 'follow' });
+    data = await r.json();
+  } catch (_) {
+    return passOn(ctx);
+  }
+  if (!data?.ok) return passOn(ctx);
+  return new Response(gateFullPage(data.data), {
+    status: 200,
+    headers: { ...HEADERS, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'permissions-policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()', 'x-vle360-site': 'gate' }
+  });
 }

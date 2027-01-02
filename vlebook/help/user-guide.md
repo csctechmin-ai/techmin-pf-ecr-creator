@@ -166,6 +166,23 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
 
+### New in version 4.12.0 — Event Passes with QR check-in
+Digital Studio → **Event Passes** (paid plans and trial; not for the Accountant role).
+1. **Events** → *New event*. Type the name, organiser, date (and *Last day* for events of several days), time, venue and logo. Add the details each guest has with *+ Add a field* — *Front* prints it on the pass, *Back* keeps it only in the list (for example the mobile number). Type pass types if you want them (for example *Parent, Guest, Volunteer*). Choose the **Entry** rule, the most passes allowed (0 = no limit), a number prefix, the **Size** (card, ticket or badge), the design and a colour. The preview shows sample details. Save.
+2. **Make a pass**: choose the event, type the name, pass type and details, and press *Save and sign* (or *Save and make the next*). Then *Print (PDF)* or *Picture to send (JPEG)* to send the pass from your own phone or WhatsApp.
+3. **From Excel**: *Download the Excel guest list template for this event*, give it to the organiser, then choose the filled file. Each row shows *Ready* or its problems; *Make and sign* makes all the ready rows (up to the limit) and *Print all* gives one PDF of A4 sheets. Print at 100% (actual size) and cut along the marks.
+4. **Check-in** (on the event day): choose the event and keep the cursor in the box. A USB or Bluetooth QR scanner types the code and presses Enter by itself; *Use the camera* appears where the browser can read QR codes; or type the pass number printed under the QR code. Let the person in only on a green **LET IN**. **ALREADY ENTERED** shows when the pass was used. *Undo this entry* if you let in the wrong pass.
+5. **Passes & attendance**: counts, search, *Entered or not*, print the ticked passes, *Change*, *Picture*, *Cancel*, and **Attendance report (Excel)**.
+- With two computers at two gates, each keeps its own entries; a pass used at both is caught only after the computers sync. For events where this matters, use one gate or one computer.
+- The check page link (under *Let others check a pass on their phone*) shows whether a pass is genuine, but not whether it was used or cancelled — use Check-in for entry.
+
+**Gate on your mini website (for the organiser's gate staff).** Needs a published mini website (VLE Operations → Website; paid plans, approved by Techmin). Make and print the passes after the website is published, so their QR codes open the gate page.
+1. Event Passes → **Gate on website** → choose the event, keep or type a 6-digit PIN and press *Open the gate on my website*.
+2. Press *Copy message for the organiser* and send it (WhatsApp) — it has the gate link, the PIN and the steps. Your website now shows an **Event gate** link.
+3. At the gate, each volunteer opens the link and types the PIN. Scanning a pass with the phone's camera app opens the gate page and shows **LET IN** (green) or the reason to refuse; they can also search the name or pass number and press *Let in*. All gate phones share the entries. A volunteer can undo their own entry within 10 minutes.
+4. After making, changing or cancelling passes, press *Send pass changes to the gate*. Press *Bring gate entries here* to add the gate entries to your attendance report (this also happens when you open the tab).
+5. After the event press *Close the gate now* to delete the guest list from the website at once (otherwise it is deleted 7 days after the event).
+
 ### New in version 4.11.0 — Certificates & Mark Sheets
 Digital Studio → **Certificates & Mark Sheets** (paid plans and trial; not for the Accountant role).
 1. **Certificate sets** → *New certificate set* or *New mark sheet set*. Type the institution's name (and, if wanted, a line under it, the address and the logo), the heading, your own fields (*+ Add a field*), the wording (put details in with {{name}}, {{regNo}}, {{issue}} or a field such as {{event}}), up to 3 signatories with signature pictures, a number prefix, the design and a colour. For a mark sheet type the subjects, one per line: *Subject, maximum marks, pass marks* (pass marks optional). The preview shows sample details. Save.
