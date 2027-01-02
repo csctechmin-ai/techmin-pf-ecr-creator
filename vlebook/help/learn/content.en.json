@@ -2340,8 +2340,8 @@
   },
   "vcards": {
    "title": "Visiting Cards for your customers",
-   "summary": "Tick what goes on the card, show the customer 10 designs with their own details, and print on your paper and printer.",
-   "what": "Digital Studio → Visiting Cards makes business cards: you choose the details, VLE360 draws 10 designs filled with them, the customer approves one, and the print preview places every copy on the paper you use.",
+   "summary": "Tick what goes on the card, show the customer 20 designs with their own details, photo, logo and fonts, and print on your paper and printer.",
+   "what": "Digital Studio → Visiting Cards makes business cards: you choose the details, VLE360 draws 20 designs filled with them (with the photo and logo together where you want), you can set the fonts and text style, the customer approves one, and the print preview places every copy on the paper you use.",
    "why": "Customers decide faster when they see their own name, logo and numbers on real designs, and you waste less card stock because you see the whole sheet before printing.",
    "before": [
     "Collect the customer’s details and the logo of their business (a PNG with a clear background is best).",
@@ -2349,14 +2349,14 @@
    ],
    "steps": [
     "Open Visiting Cards. Under 1 · What goes on the card, tick only what the customer wants printed.",
-    "Under 2 · Details, add the logo at the top, then type the details and choose the QR code, the card size and whether to print a back side.",
-    "Under 3, look at the 10 designs with the customer (Show to the customer), or click Choices picture for WhatsApp and send it.",
+    "Under 2 · Details, add the logo (and, with + Add the person’s photo too, the photo) at the top, then type the details and choose the QR code, the card size and whether to print a back side.",
+    "Under 3, set the colours, open Fonts and text style and Logo on the designs if needed, then look at the 20 designs with the customer (Show to the customer) or send the Choices picture for WhatsApp.",
     "Click the design the customer chose and press Customer approved the chosen design.",
     "Under 4 · Print, choose the printer, paper, margin, gap and copies, and check the print preview sheet by sheet.",
     "Click Make print PDF, print one sheet at 100% / Actual size, check it, then print the rest."
    ],
    "result": "Approved cards printed without wasted places on the sheet, and a list of every card with its approval and print history.",
-   "careful": "Use only logos and names the customer has the right to use. Scan the QR code on the preview with a phone before printing many cards, especially a UPI QR code. If you change an approved card, get the customer’s approval again. Card printers are to be checked by you after going live.",
+   "careful": "Use only logos and names the customer has the right to use. Scan the QR code on the preview with a phone before printing many cards, especially a UPI QR code. If you change an approved card, get the customer’s approval again. Card printers are to be checked by you after going live. If the approved card uses fonts, print from a computer that has the same fonts.",
    "wrong": "If cards print shifted or at the wrong size, print at 100% (not fit to page) and set offsets and scale in a printer profile. If the backs do not line up, change the two-sided flip or back offsets in the printer profile.",
    "check": {
     "q": "The customer approved design 3, then asked you to change the phone number. What happens?",
@@ -2894,6 +2894,10 @@
   "idcard-excel-template": {
    "q": "How do I get the school to send the details in the right format?",
    "a": "In ID Cards → Organisations, set the fields on the card, then click Download Excel template with these fields. The file has exactly those columns and a How to fill sheet. The school fills one row per person and sends it back with the photos named by the ID number; then use Import from Excel and Check the rows."
+  },
+  "vcard-fonts-logo": {
+   "q": "How do I make the logo stand out and change the fonts on visiting cards?",
+   "a": "In step 3 open Logo on the designs: Automatic puts the logo on a white panel only when it would not stand out; you can also always use a white panel or circle, and make the logo smaller or larger. Open Fonts and text style to pick a ready font pair or separate fonts for the name, business name and other text, and set sizes, spacing, italic and capital letters. Fonts marked ✕ are not installed on that computer."
   }
  }
 }

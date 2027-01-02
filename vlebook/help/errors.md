@@ -889,3 +889,15 @@ A setting at Techmin's side. Contact Techmin support.
 | *… is needed* (when saving a card or in the import check) | A field marked *Needed* is empty | Fill it, or untick *Needed* for that field in the organisation. |
 | *… is not one of …* / *… is not a date (use DD-MM-YYYY)* / *… is not a number* | A value on the card or in the Excel file does not fit the field type | Correct the value: dates as DD-MM-YYYY, choices exactly as listed in the *How to fill* sheet. |
 | *The file needs the column …* | The Excel file does not have a needed heading | Use the template downloaded for that organisation and do not change row 1. |
+
+## Version 4.10.2 — Visiting Cards: fonts, logo and photo
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| A font is shown with ✕ and cannot be chosen | The font is not installed on this computer; VLE360 only uses fonts already on the computer | Choose another font, or install the font in Windows (Settings → Personalisation → Fonts) if you have the right to use it, then reopen VLE360. |
+| *These fonts of the approved card are not installed on this computer …* (print step) | The card was designed on a computer that has these fonts | Print from that computer, or install the same fonts here. Otherwise the card prints in another font. |
+| The logo is hard to see on a design | The logo and the card colours are too close | Set *White panel behind the logo* to *Automatic* or *Always on a white panel*, or choose other colours. A PNG logo with a transparent background looks best. |
+| The logo has a white box around it | *Always on a white panel* / *On a white circle* is chosen, or the logo picture has its own white background | Choose *Automatic* or *Never*; use a PNG logo with a transparent background. |
+| The name did not get bigger after increasing its size | A long name already fills its place; it shrinks to fit | Use a narrower font, less letter spacing, or a shorter form of the name. |
+| The photo does not appear in a design | That design shows only the logo, or *Photo of the person* is not ticked | Use the *With photo* button to see the designs that show the photo and the logo together; add the photo with *+ Add the person's photo too*. |
+| Printing closed after changing a font or the logo settings | Any change after approval needs the customer's approval again | Save, show the customer the new version and press *Customer approved the chosen design* again. |
