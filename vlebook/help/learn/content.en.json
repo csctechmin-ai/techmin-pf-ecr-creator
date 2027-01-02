@@ -2327,7 +2327,7 @@
     "Give the school or office the link from Verify a card so their phones can check your cards too."
    ],
    "result": "Printed cards with a QR that proves they came from your centre unchanged, and a register you can search, reissue from and mark lost or cancelled.",
-   "careful": "A valid signature does not prove the person is who they say: always compare the photo. The check page on other phones cannot see lost or cancelled status. Keep your backups safe, because they hold your signing key. Never make cards that look like Aadhaar, PAN or other Government IDs. Use only the logo the institution has given you.",
+   "careful": "A valid signature does not prove the person is who they say: always compare the photo. The check page on other phones cannot see lost or cancelled status. Keep your backups safe, because they hold your signing key. Never make cards that look like Aadhaar, PAN or other Government IDs. Use only the logo the institution has given you. The same check page also checks certificates made in Certificates & Mark Sheets (4.11.0).",
    "wrong": "If Verify says Not signed by this centre for your own card, restore the backup that holds your key. If a card is too big or small on paper, print at 100% (actual size), not fit to page.",
    "check": {
     "q": "A card's QR shows VALID CARD, but the photo in the register is of someone else. What do you do?",
@@ -2363,6 +2363,34 @@
     "a": [
      "The card goes back to waiting for the customer; show the new version and get approval again",
      "You can print straight away with the old approval"
+    ],
+    "right": 0
+   }
+  },
+  "certs": {
+   "title": "Certificates and mark sheets",
+   "summary": "Make certificates and mark sheets for an institution with your own fields, subjects and wording, one by one or from Excel, with a signed QR code.",
+   "what": "Digital Studio → Certificates & Mark Sheets: you make a set for each institution and kind of document, then make certificates one by one or from the institution's Excel file. Each one is numbered and its QR code is signed so anyone can check it.",
+   "why": "Schools, tuition centres and clubs need many certificates at once; a set and an Excel file make them in minutes, and the signed QR stops edited copies.",
+   "before": [
+    "Get from the institution: its name and logo, the wording, the people who sign (and their signature pictures), and for mark sheets the subjects with maximum and pass marks.",
+    "Make sure the institution issues these documents in its own name."
+   ],
+   "steps": [
+    "Open Certificate sets and press New certificate set or New mark sheet set.",
+    "Type the institution's details, the heading, your fields, the wording (with [name] and your field names), the signatories, the prefix and the design; for a mark sheet type the subjects. Save.",
+    "Under Make one, choose the set, type the details and marks, check the preview and press Save and sign.",
+    "For many, use From Excel: download the set's template, let the institution fill it, choose the file, check the rows and press Make and sign.",
+    "In Register, tick the certificates and press Print ticked (PDF); print on A4 at 100%."
+   ],
+   "result": "Numbered certificates or mark sheets, one A4 page each, with a QR code that the check page shows as GENUINE CERTIFICATE.",
+   "careful": "Use it only for documents the institution itself issues; never imitate Government, board or university certificates. The result on a mark sheet comes only from the pass marks you typed.",
+   "wrong": "Wrong marks after printing: press Cancel in the Register (the certificate stays, marked Cancelled) and make a new one.",
+   "check": {
+    "q": "A mark sheet set has no pass marks for its subjects. What does the mark sheet show?",
+    "a": [
+     "The total and the percentage, but no PASSED / NOT PASSED result",
+     "VLE360 decides the result by itself"
     ],
     "right": 0
    }
@@ -2898,6 +2926,10 @@
   "vcard-fonts-logo": {
    "q": "How do I make the logo stand out and change the fonts on visiting cards?",
    "a": "In step 3 open Logo on the designs: Automatic puts the logo on a white panel only when it would not stand out; you can also always use a white panel or circle, and make the logo smaller or larger. Open Fonts and text style to pick a ready font pair or separate fonts for the name, business name and other text, and set sizes, spacing, italic and capital letters. Fonts marked ✕ are not installed on that computer."
+  },
+  "cert-marks": {
+   "q": "Can I make school mark sheets with the marks added up automatically?",
+   "a": "Yes. In Certificates & Mark Sheets make a mark sheet set with your subjects and maximum marks (pass marks optional). VLE360 adds the total and percentage; a result is shown only from the pass marks you typed. Use it only for documents the institution itself issues — never for board or university mark sheets."
   }
  }
 }

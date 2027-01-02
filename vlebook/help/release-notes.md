@@ -2,6 +2,19 @@
 
 Published by {{entity}}. The version you are using is shown in **Settings** and in the footer of exported reports.
 
+## Version 4.11.0 — 2 January 2027
+
+- **Certificates & Mark Sheets** (new, in Digital Studio; paid plans and trial). Certificates (merit, participation, course completion and others) and mark sheets for schools, tuition centres, training institutes and clubs:
+  - **You decide everything:** first make a *certificate set* — the institution's name, line under the name, address and logo, the heading, your own fields (for example Class, Event, Prize, Course), the wording with details such as {{name}} or {{event}} put in, up to 3 signatories with their signature pictures, the number prefix, the design and a colour. A mark sheet set also has your subjects with maximum marks and (if you want) pass marks.
+  - **Mark sheets** add up the total and the percentage. A result (PASSED / NOT PASSED) is shown only when you give pass marks, and only from those pass marks. AB = absent (counted as 0).
+  - **Make one** at a time with a live preview, or **From Excel**: download the set's Excel template (its fields and subjects as columns), give it to the institution, choose the filled file, see each row with its problems, then make and sign all the ready rows at once.
+  - **Signed QR code:** every certificate is numbered (e.g. SMS-00001) and its QR code is signed on the centre's computer with the same key as ID Cards. The same check page now also checks certificates: it shows GENUINE CERTIFICATE with the name, number, institution and result, or FAKE OR ALTERED when the details were changed.
+  - **Register:** search, print the ticked ones in one PDF (one A4 page each: certificates landscape, mark sheets portrait), change, or cancel (a cancelled certificate stays in the register, marked Cancelled).
+  - Designs: 4 for certificates (Royal border, Modern band, Elegant corners, Simple frame) and 2 for mark sheets (Standard table, Boxed).
+  - Use it only for documents the institution itself issues. VLE360 does not make documents that look like Government, board or university certificates.
+- **Legal documents updated** (version 1.41): Terms (certificates only for institutions that ask and authorise the centre; no imitation of official certificates), Disclaimer (what the signed QR does and does not prove; VLE360 does not check marks or results) and Privacy Policy (certificate details stay on the centre's computers). No change to the Refund Policy.
+- Nothing new is sent to Techmin.
+
 ## Version 4.10.2 — 2 January 2027
 
 - **Visiting Cards — 20 designs.** Ten new designs: Logo first, Right panel, Soft waves, Corner ribbon, Tech lines, Round badge, Two tone, Bold outline, Traditional border and Big name. Buttons above the designs show *All*, *Light*, *Dark*, *Logo first*, *With photo* or *Classic*. A design keeps its number in every list, in the full-screen view and in the choices picture, so the number the customer replies with always matches.

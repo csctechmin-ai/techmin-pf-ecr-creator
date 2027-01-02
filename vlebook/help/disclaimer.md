@@ -74,6 +74,8 @@ PDF & Image Tools and the Document Workbench process files on the centre's compu
 
 **Excel templates (from version 4.10.0).** The template and the import check values by their type only (for example that a date is a real date, or that a choice is one of the allowed choices). They do not check whether the details are true.
 
+**Certificates and mark sheets (from version 4.11.0).** Certificates and mark sheets made in VLE360 are documents issued by the institution named on them. VLE360 adds up the marks and shows a result only from the pass marks typed in; it does not check whether the marks, results or other details are correct. A valid signature on the QR code proves only that the details in the code were signed with the Centre's key and have not been changed since; it does not prove that they are true or that the certificate has not been cancelled later. Techmin does not issue, verify or stand behind any certificate made by a Centre.
+
 ## 5. Techmin Updates and blog
 
 Notices and blog articles shown in VLE360 are for general information. They may be summaries and may not reflect the latest change in law or procedure. Always confirm with the official source.

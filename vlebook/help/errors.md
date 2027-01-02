@@ -901,3 +901,16 @@ A setting at Techmin's side. Contact Techmin support.
 | The name did not get bigger after increasing its size | A long name already fills its place; it shrinks to fit | Use a narrower font, less letter spacing, or a shorter form of the name. |
 | The photo does not appear in a design | That design shows only the logo, or *Photo of the person* is not ticked | Use the *With photo* button to see the designs that show the photo and the logo together; add the photo with *+ Add the person's photo too*. |
 | Printing closed after changing a font or the logo settings | Any change after approval needs the customer's approval again | Save, show the customer the new version and press *Customer approved the chosen design* again. |
+
+## Version 4.11.0 — Certificates & Mark Sheets
+
+| Message or problem | Why | What to do |
+|---|---|---|
+| *Add at least one subject with its maximum marks.* | A mark sheet set needs subjects | Type the subjects one per line: *Subject, maximum marks, pass marks* (pass marks optional). |
+| *Maximum marks for … must be a number above 0* / *Pass marks … must be between 0 and …* | A subject line has a wrong number | Correct that line, e.g. *Science, 50, 18*. |
+| *The prefix … is already used by another set.* | Each set numbers its documents with its own prefix | Choose another short prefix. |
+| *… marks must be between 0 and … (or AB).* | Marks above the maximum, or not a number | Type the marks, or AB if the student was absent. |
+| Excel import shows *Columns not found in the file* | The headings of the file differ from the template | Download the set's template again and copy the rows into it, keeping row 1 as it is. |
+| No result (PASSED / NOT PASSED) on a mark sheet | No pass marks were given for the subjects, or *Show the result* is off | Add pass marks to the subject lines in the set and tick *Show the result*. |
+| The check page says *Not signed by this centre* | The phone has the check link of another centre, or none | Open this centre's check link once (Register → *Let others check your certificates*). |
+| A cancelled certificate still shows GENUINE on the check page | The check page works offline and cannot know about later cancellation | Ask the institution; the centre's register shows it as Cancelled. |
