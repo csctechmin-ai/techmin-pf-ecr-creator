@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <title>Check an ID card — VLE360</title>
+  <title>Check an ID card or certificate — VLE360</title>
   <link rel="icon" href="icons/favicon-32.png">
   <style>
     :root { --navy: #12345A; --teal: #0B7A8A; --line: #D5DEE8; --muted: #5B6B7B; }
@@ -36,14 +36,14 @@
   </style>
 </head>
 <body>
-  <header><b>Check an ID card</b><small id="org-line">Cards made with VLE360</small></header>
+  <header><b>Check an ID card or certificate</b><small id="org-line">Cards and certificates made with VLE360</small></header>
   <main>
     <div class="card" id="nokey" hidden>
       <h1>Open the link from the centre first</h1>
-      <p>This page checks cards signed by one centre. Open the verification link or QR code that the centre gave you, once. After that the page works here without internet.</p>
+      <p>This page checks cards and certificates signed by one centre. Open the verification link or QR code that the centre gave you, once. After that the page works here without internet.</p>
     </div>
     <div class="card" id="ready" hidden>
-      <h1>Scan the QR code on the card</h1>
+      <h1>Scan the QR code on the card or certificate</h1>
       <p class="muted" id="keyinfo"></p>
       <button id="cam" class="alt" hidden>Scan with the camera</button>
       <video id="video" autoplay playsinline muted hidden></video>
@@ -53,7 +53,7 @@
       <div id="result" role="status" aria-live="polite"></div>
     </div>
     <div class="card">
-      <p class="muted"><strong>What this page can tell:</strong> whether the details in the QR code were signed by the centre and have not been changed, and whether the card is past its valid-until date. It cannot tell whether the card was later reported lost or cancelled — ask the centre or the organisation for that. Always compare the photo on the card with the person.</p>
+      <p class="muted"><strong>What this page can tell:</strong> whether the details in the QR code were signed by the centre and have not been changed, and whether a card is past its valid-until date. It cannot tell whether a card or certificate was later reported lost or cancelled — ask the centre or the institution for that. Always compare the photo on a card with the person.</p>
       <p class="muted">Nothing you scan is sent anywhere. VLE360 — Built by a working CSC VLE in Kerala.</p>
     </div>
   </main>

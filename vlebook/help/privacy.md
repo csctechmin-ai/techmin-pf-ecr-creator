@@ -137,6 +137,10 @@ Techmin may also see the IP address and technical details of each request, as lo
 - After the right code, the browser is shown the registered centre name, centre ID and the Device Codes of the centre's computers, and receives the centre's registration details (the same details the Centre gave at registration) to fill the Owner form. Techmin adds a line to the centre's registration record saying when the restore was made and for which Device Code.
 - No business data is sent or received for this: customers, bills, user names, passwords and staff accounts come back only from the Centre's own backup or shared folder.
 
+**Additions in version 4.11.0 — Certificates and mark sheets.**
+- When the Centre makes certificates or mark sheets for an institution, it records the names, register numbers, the details of the fields the Centre chose, the marks, and the institution's name, logo and signature pictures. These records and the signing key stay on the Centre's computers, in its backups and in sync between its own computers. They are not sent to Techmin.
+- The QR code on each certificate contains the certificate number, name, register number, institution, heading, date and the result or first detail, with the Centre's signature. Anyone who scans it can read these details. The public check page receives only the Centre's public key, in the link, and keeps it in that browser.
+
 ## 4. Why we use it (purposes and legal basis)
 
 - To register your Centre, verify its identity (GSTIN, CSC ID, Akshaya ID), issue, renew, verify and cancel licences, raise invoices for licence fees, and prevent misuse of licence keys.

@@ -103,6 +103,8 @@ These Terms & Conditions ("Terms") are an agreement between **{{entity}}** (a pr
 
 **ID card fields (from version 4.10.0).** The Centre decides with the organisation which details are printed on its cards and collected in the Excel template, and must not collect more than the organisation needs.
 
+**Certificates and mark sheets (from version 4.11.0).** The Centre may make certificates and mark sheets only for a school, institute, club or other institution that has asked it to and that issues them in its own name, using the wording, marks and signatures that the institution gives. The Centre must have the institution's authority to use its name, logo and signatures and must not make documents that imitate a Government, board or university certificate or another institution's document. Marks, results and other details are entered by the Centre or the institution; Techmin does not check them. The Centre sets its own charges, and these Terms do not make Techmin a party to any certificate.
+
 ## 5. Notices and communications
 
 By using VLE360 you agree that Techmin may show notices inside the software, send push notifications to computers where notifications are allowed, and contact the registered mobile number or email about your licence, renewals, payments, security and important updates. You can turn push notifications off at any time in your browser or in VLE360.

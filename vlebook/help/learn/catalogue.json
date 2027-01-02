@@ -1,6 +1,6 @@
 {
  "doc_version": "2.0",
- "vlebook_version": "4.10.2",
+ "vlebook_version": "4.11.0",
  "updated": "2027-01-01",
  "languages": [
   "en",
@@ -1235,7 +1235,7 @@
    "level": "beginner",
    "min": 6,
    "added": "4.9.0",
-   "updated": "4.10.0",
+   "updated": "4.11.0",
    "src": [
     "js/core/idcards.js",
     "js/core/idcode.js",
@@ -1260,6 +1260,21 @@
     "js/modules/vcards.js"
    ],
    "img": "vcards"
+  },
+  {
+   "id": "certs",
+   "cat": "daily",
+   "nav": "certs",
+   "level": "beginner",
+   "min": 7,
+   "added": "4.11.0",
+   "updated": "4.11.0",
+   "src": [
+    "js/core/certs.js",
+    "js/modules/certs.js",
+    "js/idverify.js"
+   ],
+   "img": "certs"
   }
  ],
  "nav_lesson": {
@@ -1302,7 +1317,8 @@
   "connect": "connect",
   "seva": "seva-directory",
   "idcards": "idcards",
-  "vcards": "vcards"
+  "vcards": "vcards",
+  "certs": "certs"
  },
  "glossary": [
   "dashboard",
@@ -1431,7 +1447,8 @@
   "vcard-approval",
   "vcard-sheet",
   "idcard-excel-template",
-  "vcard-fonts-logo"
+  "vcard-fonts-logo",
+  "cert-marks"
  ],
  "tours": {
   "tour-screen": [

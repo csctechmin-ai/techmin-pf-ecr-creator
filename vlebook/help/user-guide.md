@@ -166,6 +166,15 @@ VLE360 Connect is one common discussion for all VLE360 centres. Open it from the
 - **Do not post customer data** — Aadhaar, PAN, bank or mobile numbers, or customer documents.
 - Connect works only after Techmin has opened it; until then the new tab and the VLE360 Connect screen say so, and for 15 minutes the menu answers at once without opening a tab (the **Open VLE360 Connect** button checks again). If this computer is blocked, or the centre is suspended or its licence for this computer has ended, Connect stops working for it at once.
 
+### New in version 4.11.0 — Certificates & Mark Sheets
+Digital Studio → **Certificates & Mark Sheets** (paid plans and trial; not for the Accountant role).
+1. **Certificate sets** → *New certificate set* or *New mark sheet set*. Type the institution's name (and, if wanted, a line under it, the address and the logo), the heading, your own fields (*+ Add a field*), the wording (put details in with {{name}}, {{regNo}}, {{issue}} or a field such as {{event}}), up to 3 signatories with signature pictures, a number prefix, the design and a colour. For a mark sheet type the subjects, one per line: *Subject, maximum marks, pass marks* (pass marks optional). The preview shows sample details. Save.
+2. **Make one**: choose the set, type the name, register number, the fields and the marks (AB = absent), check the preview and press *Save and sign* (or *Save and make the next*). Then *Print (PDF)*.
+3. **From Excel**: *Download the Excel template for this set*, give it to the institution, then choose the filled file. Each row shows *Ready* or its problems; *Make and sign* makes all the ready rows and *Print all* gives one PDF.
+4. **Register**: search, tick and *Print ticked (PDF)* (one A4 page each, print at 100%), *Change* or *Cancel*. The link under *Let others check your certificates* is the same check page as ID Cards.
+- Mark sheets show the total and the percentage; a result is shown only from the pass marks you typed.
+- Use it only for documents the institution itself issues; do not imitate Government, board or university certificates.
+
 ### New in version 4.10.2 — Visiting Cards: 20 designs, photo with logo, fonts and logo panel
 - **Pictures:** the logo box and the photo box are side by side at the top of *2 · Details*. Use *+ Add the person's photo too* (or *+ Add the business logo*) to add the other one. The designs marked **With photo** show the photo and the logo together. When there is neither a logo nor a photo, the designs show only text (no initials badge).
 - **Logo on the designs:** *White panel behind the logo* — **Automatic** puts the logo on a white panel only when it would not stand out (for example a dark logo on a dark card); *Always on a white panel*, *On a white circle* or *Never*. *Logo size* — small, normal or large.
